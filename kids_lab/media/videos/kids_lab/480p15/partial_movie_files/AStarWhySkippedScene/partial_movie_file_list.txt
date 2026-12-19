@@ -1,0 +1,4 @@
+# This file records the segment order used by Manim.
+file 'file:/home/jielin/workspace/PythonRobotics/kids_lab/media/videos/kids_lab/480p15/partial_movie_files/AStarWhySkippedScene/643666b338c2688c4160ecb26feabc86c10f1ba65ba5880075f739a7d1973109.mp4'
+file 'file:/home/jielin/workspace/PythonRobotics/kids_lab/media/videos/kids_lab/480p15/partial_movie_files/AStarWhySkippedScene/3a5075dbc2d847352c4c4c1ba4d83dbd69f14ae856ff633b13ae6e2a2a68b4a5.mp4'
+file 'file:/home/jielin/workspace/PythonRobotics/kids_lab/media/videos/kids_lab/480p15/partial_movie_files/AStarWhySkippedScene/c18820e3ce0ba1a44e3071f09dfd30621e2fbfb4b822be9f0ef87a6083f7e2b0.mp4'

@@ -1,0 +1,11 @@
+# This file records the segment order used by Manim.
+file 'file:/home/jielin/workspace/PythonRobotics/kids_lab/media/videos/kids_lab/480p15/partial_movie_files/AStar4DirChoiceScene/47824b11bd9cde4a5bae8d5d8f5f989cb4e6c81580650cb588082bba6897772a.mp4'
+file 'file:/home/jielin/workspace/PythonRobotics/kids_lab/media/videos/kids_lab/480p15/partial_movie_files/AStar4DirChoiceScene/c4345b09118fa1f5830651871a3e38904b83bc0ddfe77a1266f7cdde5c6b873d.mp4'
+file 'file:/home/jielin/workspace/PythonRobotics/kids_lab/media/videos/kids_lab/480p15/partial_movie_files/AStar4DirChoiceScene/7cc6344f5ec27386c00438435f00114ef460051d68258cadda6b7a887f53362a.mp4'
+file 'file:/home/jielin/workspace/PythonRobotics/kids_lab/media/videos/kids_lab/480p15/partial_movie_files/AStar4DirChoiceScene/ca6bd931c68ab65d1745ae1d337a2392737b5db124622f16a4851eb15255a8c6.mp4'
+file 'file:/home/jielin/workspace/PythonRobotics/kids_lab/media/videos/kids_lab/480p15/partial_movie_files/AStar4DirChoiceScene/ceaabb99eaafcb61e6797648fd947a83ce5babde834e9df7c2ac72e39cdcd8b7.mp4'
+file 'file:/home/jielin/workspace/PythonRobotics/kids_lab/media/videos/kids_lab/480p15/partial_movie_files/AStar4DirChoiceScene/7f564cb3ccae10e8513a67b52ba57f92aa5fac4fe75cdb021af95c7a01234aa9.mp4'
+file 'file:/home/jielin/workspace/PythonRobotics/kids_lab/media/videos/kids_lab/480p15/partial_movie_files/AStar4DirChoiceScene/b9c0ddc6c228e7245c0d10e5e7490a3d9c36bb3ab728e7255e249b35e228be8b.mp4'
+file 'file:/home/jielin/workspace/PythonRobotics/kids_lab/media/videos/kids_lab/480p15/partial_movie_files/AStar4DirChoiceScene/507fdb74b4eff6606891252cc63205d2cdcec1daa7ce19a548c128c41fa2a05c.mp4'
+file 'file:/home/jielin/workspace/PythonRobotics/kids_lab/media/videos/kids_lab/480p15/partial_movie_files/AStar4DirChoiceScene/0e563306a247f7af3d5a2dc70aaf05920a6d9bd59942365734f8a14e80956f4e.mp4'
+file 'file:/home/jielin/workspace/PythonRobotics/kids_lab/media/videos/kids_lab/480p15/partial_movie_files/AStar4DirChoiceScene/365aa7cf73dfc280082cdf74b160b2eca714a4b8c82d9ea9d65c12b8887f1a84.mp4'
