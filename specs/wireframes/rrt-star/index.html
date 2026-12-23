@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RRT* 渐近最优随机树 · 交互式算法导学线框</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#" data-action="go-overview" aria-label="返回概览">
+        <span class="brand-mark" aria-hidden="true">PR</span>
+        <span class="brand-text">
+          <strong>PythonRobotics</strong>
+          <small>交互式算法导学</small>
+        </span>
+      </a>
+
+      <nav class="mode-tabs" aria-label="页面模式">
+        <button class="mode-tab is-active" type="button" data-action="mode-overview">概览</button>
+        <button class="mode-tab" type="button" data-action="mode-lesson">导学</button>
+      </nav>
+
+      <div class="topbar-meta">
+        <span class="wire-badge">交互线框 v0.1</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="app-shell">
+    <section id="overview-view" class="overview-view" aria-labelledby="overview-title">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">第 6 课（v1 收官课）· 连续空间渐近最优规划</p>
+          <h1 id="overview-title"><span>RRT* 渐近最优随机树：</span><span>邻域选最省父节点，再让老树枝改道拉直</span></h1>
+          <p class="hero-question">“RRT 能快速找到一条通路但往往又弯又绕；怎样利用继续采样让路径越改越短？”</p>
+          <p class="hero-lead">
+            在随机采样树上给节点记下累计代价 <code>cost</code>，每次入树做两步局部改造：
+            <strong>选父节点（Choose Parent）</strong>挑总路程最省的安全邻居，<strong>重连（Rewire）</strong>让周围老节点借道抄近路并更新子树代价。
+          </p>
+          <div class="hero-actions">
+            <button class="button primary" type="button" data-action="start-lesson">开始导学</button>
+            <a class="button ghost" href="#roadmap">查看学习路线</a>
+          </div>
+          <p class="hero-note">不保存学习进度；可随时跳到任何一章，刷新后回到概览。</p>
+        </div>
+
+        <div class="hero-visual" aria-label="RRT 与 RRT* 同种子对比示意">
+          <div class="visual-card">
+            <div class="visual-head">
+              <span>同场景同种子 1188：首解 23.17 m → 继续采样拉直为 18.11 m</span>
+              <span>300 次采样精修</span>
+            </div>
+            <canvas id="hero-canvas" aria-label="RRT* 示例：辐射状直枝搜索树把首解 23.17m 虚线折弯收紧为 18.11m 顺直路径"></canvas>
+            <div class="visual-foot">
+              <span class="legend-dot first-path"></span> 首解路径 (23.17m)
+              <span class="legend-dot opt-path"></span> 300 拍优化路径 (18.11m)
+              <span class="legend-dot tree"></span> 辐射状搜索树
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="overview-grid">
+        <article class="info-card">
+          <p class="card-label">解决什么问题</p>
+          <h2>在保持连续空间探路能力的同时改善路径质量</h2>
+          <p>
+            基础 RRT 找到的第一条可行路常常带有大折角和无谓绕行；RRT* 在连续障碍空间中利用后续采样持续修剪、拉直树中路径，降低总行驶代价。
+          </p>
+        </article>
+
+        <article class="info-card">
+          <p class="card-label">算法目标</p>
+          <h2>随时可用、逐步改善（Anytime）与渐近最优</h2>
+          <p>
+            先尽快打通可行解，随后随着继续采样单调不增地压低最优路径代价。注意：有限次迭代只逼近最优，不保证瞬间达到绝对最短，且必须开启继续搜索模式。
+          </p>
+        </article>
+
+        <article class="info-card accent-card">
+          <p class="card-label">核心思想</p>
+          <h2>邻域选最便宜父节点 + 邻域老节点改道重连</h2>
+          <p>
+            新节点不再盲目认最近邻作父，而是在半径 <code>r</code> 内选使 <code>cost(父) + 新边长</code>
+            最小的安全父节点；随后检查附近老节点若改走新节点更便宜且无碰撞，就替它换掉旧父边并向下更新整棵子树代价。
+          </p>
+        </article>
+
+        <article class="info-card">
+          <p class="card-label">前提与边界</p>
+          <h2>碰撞检查开销显著增加；首解即停看不到优化</h2>
+          <p>
+            仓库默认 <code>search_until_max_iter = False</code> 会在首解处停止，需设为 <code>True</code> 才能持续优化；
+            邻域候选边检查使碰撞检测次数远多于 RRT，需用动态收缩半径 <code>√(ln n / n)</code> 控制算力。
+          </p>
+        </article>
+      </div>
+
+      <div class="overview-strip">
+        <div class="strip-item">
+          <span class="strip-label">先修</span>
+          <p>
+            强烈建议先完成 <a class="inline-link" href="../rrt/index.html" data-external="true">第 5 课：RRT</a>（本课沿用同一场景与种子 1188），并可结合
+            <a class="inline-link" href="../dijkstra/index.html" data-external="true">Dijkstra</a>、
+            <a class="inline-link" href="../a-star/index.html" data-external="true">A*</a>
+            的松弛思想理解重连（跟踪课
+            <a class="inline-link" href="../pure-pursuit/index.html" data-external="true">Pure Pursuit</a>、
+            <a class="inline-link" href="../stanley/index.html" data-external="true">Stanley</a>
+            亦已提供）。
+          </p>
+        </div>
+        <div class="strip-item">
+          <span class="strip-label">下一步</span>
+          <p>
+            本课完成首期 v1 六课闭环；下一阶段进入 M3 概率定位首课：<a class="inline-link" href="../ekf/index.html" data-external="true">第 7 课：EKF 扩展卡尔曼滤波定位</a>。
+          </p>
+        </div>
+      </div>
+
+      <section class="glossary-section" aria-label="术语速查">
+        <details class="overview-glossary">
+          <summary>术语速查：累计代价 cost、邻域选父 choose_parent、重连 rewire、子树代价传播、Anytime 随时可用</summary>
+          <dl class="glossary-grid">
+            <div>
+              <dt>累计路径代价 <code>cost</code></dt>
+              <dd>从起点 <code>S</code> 顺着当前树中父指针走到该节点的折线总长度（类似图搜索中的 <code>g</code>）。</dd>
+            </div>
+            <div>
+              <dt>邻域选父 <code>choose_parent</code></dt>
+              <dd>在新节点半径 <code>r</code> 圆内比较所有无碰撞候选父节点的 <code>cost + 新边长</code>，择最小者连接。</dd>
+            </div>
+            <div>
+              <dt>老节点重连 <code>rewire</code></dt>
+              <dd>测试邻域内已有老节点改把新节点当作父节点是否更便宜且无碰撞，若是则断开旧父边换上新边。</dd>
+            </div>
+            <div>
+              <dt>子树代价传播</dt>
+              <dd>某个老节点重连省下 <code>Δcost</code> 后，递归将其名下所有后代节点的累计 <code>cost</code> 同步调低。</dd>
+            </div>
+            <div>
+              <dt>动态邻域半径 <code>r(n)</code></dt>
+              <dd>仓库按 <code>min(connect_circle_dist · √(ln n / n), expand_dis)</code> 随节点加密收缩半径以限制计算量。</dd>
+            </div>
+            <div>
+              <dt>随时可用 <code>Anytime</code></dt>
+              <dd>找到首解后随时可取出合法路径使用；剩余时间继续采样会让当前最佳路径呈阶梯状单调变好。</dd>
+            </div>
+          </dl>
+        </details>
+      </section>
+
+      <section class="overview-section" aria-labelledby="outcomes-title">
+        <div class="section-heading">
+          <p class="eyebrow">完成后</p>
+          <h2 id="outcomes-title">你应该能够</h2>
+        </div>
+        <ul class="outcome-list">
+          <li>解释为什么“找到首解即停”看不到 RRT* 的优势，必须开启继续搜索才能逐步拉直路径。</li>
+          <li>区分“选父节点”与“重连”两步操作，算清候选父节点的 <code>父代价 + 新边长</code>，说明最近邻为何不一定最省。</li>
+          <li>在重连前后对照图上指出被替换的旧父边、新父边以及累计代价同步下降的整棵后代子树。</li>
+          <li>解释为什么路径代价曲线会有长段平坦期（含非主干重连），准确理解 Anytime 与渐近最优。</li>
+          <li>说明邻域半径参数对碰撞检查次数、重连机会与最终路径质量的权衡关系。</li>
+        </ul>
+      </section>
+
+      <section class="overview-section" id="roadmap" aria-labelledby="roadmap-title">
+        <div class="section-heading">
+          <p class="eyebrow">六章 · 由简单到复杂</p>
+          <h2 id="roadmap-title">学习路线</h2>
+        </div>
+        <ol id="overview-outline" class="roadmap-list"></ol>
+        <p class="section-note">认知顺序由低到高；点击任意一章可直接进入，不记录完成状态。</p>
+      </section>
+    </section>
+
+    <section id="lesson-view" class="lesson-view is-hidden" aria-label="RRT* 导学">
+      <aside class="chapter-rail" aria-label="课程章节">
+        <div class="rail-header">
+          <p class="eyebrow">RRT*</p>
+          <h2>六章导学</h2>
+          <p class="rail-subtitle">随时重看，也可以直接跳到后面。</p>
+        </div>
+        <ol id="chapter-list" class="chapter-list"></ol>
+        <div class="rail-note">
+          本线框不记录完成状态。共享第 5 课场景与种子 <code>1188</code>，严格对齐仓库 <code>PathPlanning/RRTStar/rrt_star.py</code>。
+        </div>
+      </aside>
+
+      <div class="lesson-main">
+        <header class="lesson-head">
+          <div>
+            <p class="eyebrow">RRT* · 选父优化与老节点重连</p>
+            <h1 id="lesson-title">—</h1>
+          </div>
+          <div class="lesson-meta">
+            <span id="chapter-position" class="chapter-position">—</span>
+            <button class="text-button" type="button" data-action="reset-chapter">重来本章</button>
+          </div>
+        </header>
+
+        <div id="rule-rail" class="rule-rail" aria-label="算法主循环位置"></div>
+
+        <div class="stage-grid">
+          <section class="canvas-card">
+            <div class="canvas-head">
+              <div>
+                <p id="canvas-kicker" class="eyebrow">场景</p>
+                <h2 id="canvas-title">—</h2>
+              </div>
+              <p id="canvas-caption" class="canvas-caption">—</p>
+            </div>
+            <div id="canvas-wrap" class="canvas-wrap">
+              <canvas id="scene-canvas" aria-label="RRT* 导学交互画布"></canvas>
+            </div>
+            <div id="legend" class="legend" aria-label="图例"></div>
+          </section>
+
+          <aside class="coach-card" aria-label="本章讲解和操作">
+            <div id="coach-content" class="coach-content"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>交互线框 · 数据按仓库 <code>PathPlanning/RRTStar/rrt_star.py</code> 真实运行并逐节点断言生成，生产实现将由 Python 后端实时提供教学事实。</span>
+    <span>本线框仅使用中文，不保存学习进度。</span>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="drawing.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

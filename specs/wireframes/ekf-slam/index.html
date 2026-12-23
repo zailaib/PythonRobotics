@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EKF-SLAM 同时定位与建图 · 交互式算法导学线框</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#" data-action="go-overview" aria-label="返回概览">
+        <span class="brand-mark" aria-hidden="true">PR</span>
+        <span class="brand-text">
+          <strong>PythonRobotics</strong>
+          <small>交互式算法导学</small>
+        </span>
+      </a>
+
+      <nav class="mode-tabs" aria-label="页面模式">
+        <button class="mode-tab is-active" type="button" data-action="mode-overview">概览</button>
+        <button class="mode-tab" type="button" data-action="mode-lesson">导学</button>
+      </nav>
+
+      <div class="topbar-meta">
+        <span class="wire-badge">交互线框 v0.1</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="app-shell">
+    <section id="overview-view" class="overview-view" aria-labelledby="overview-title">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">第 10 课（M4 里程碑首课）· 同时定位与建图 (SLAM)</p>
+          <h1 id="overview-title"><span>EKF-SLAM 同时定位与建图：</span><span>用联合协方差“弹簧网”打破无图无位死锁</span></h1>
+          <p class="hero-question">“把机器人扔进完全陌生的房间——既没有现成地图，也没有 GPS 定位，怎样靠边走边看同时算出‘我在哪’和‘路标在哪’？”</p>
+          <p class="hero-lead">
+            把机器人位姿 <code>[x, y, θ]^T</code> 与沿途发现的未知路标 <code>[m_0, ..., m_k]^T</code> 装进同一个<strong>动态扩维联合状态向量</strong>：用<strong>马氏距离</strong>认出重逢老路标，靠<strong>非对角互协方差</strong>记住误差相关性，在<strong>回环闭合</strong>瞬间一把拉回全图漂移。
+          </p>
+          <div class="hero-actions">
+            <button class="button primary" type="button" data-action="start-lesson">开始导学</button>
+            <a class="button ghost" href="#roadmap">查看学习路线</a>
+          </div>
+          <p class="hero-note">不保存学习进度；可随时跳到任何一章，刷新后回到概览。</p>
+        </div>
+
+        <div class="hero-visual" aria-label="EKF-SLAM 联合定位与建图示意">
+          <div class="visual-card">
+            <div class="visual-head">
+              <span>50 秒未知环境圆周探索：航迹推算 RMSE 3.98m → EKF-SLAM 0.20m</span>
+              <span>4 未知路标 · 种子 3</span>
+            </div>
+            <canvas id="hero-canvas" aria-label="EKF-SLAM 示例：在事先完全不知道路标坐标的情况下，在线建出 4 颗绿色路标并锁住红色估计轨迹紧贴蓝色真值"></canvas>
+            <div class="visual-foot">
+              <span class="legend-dot true-line"></span> 真实轨迹
+              <span class="legend-dot dr-line"></span> 纯航迹推算
+              <span class="legend-dot rfid-dot"></span> 未知真实路标
+              <span class="legend-dot slam-line"></span> SLAM 轨迹与建图
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="overview-grid">
+        <article class="info-card">
+          <p class="card-label">解决什么问题</p>
+          <h2>在无先验地图、无外部绝对定位下边走边建图</h2>
+          <p>
+            融合前两阶段：定位课需要已知路标表，建图课需要已知精确位姿。EKF-SLAM 仅凭带漂移的里程计 <code>u_d</code> 与局部测距—测角观测 <code>z = [d, φ]</code>，在线同时恢复轨迹与路标地图。
+          </p>
+        </article>
+
+        <article class="info-card">
+          <p class="card-label">算法目标</p>
+          <h2>以静止路标为相对锚点，实现轨迹与地图自洽收敛</h2>
+          <p>
+            利用机器人多次重看同一批静止路标产生的几何闭环约束，消除里程计长期漂移（本基线将位置 RMSE 从 <strong>3.978 m</strong> 压至 <strong>0.201 m</strong>，降幅 <strong>94.9%</strong>），并将 4 颗未知路标误差收敛至 <code>0.26 m</code> 内。
+          </p>
+        </article>
+
+        <article class="info-card accent-card">
+          <p class="card-label">核心思想</p>
+          <h2>动态状态扩维 + 马氏距离认亲 + 互协方差弹簧网</h2>
+          <p>
+            首见陌生路标时反投影扩充状态维数 <code>3 + 2n</code>；再次观测时用马氏距离与阈值 <code>M_DIST_TH</code> 匹配老路标；借助协方差矩阵非对角块在回环闭合时隔空联动拉正全图。
+          </p>
+        </article>
+
+        <article class="info-card">
+          <p class="card-label">前提与边界</p>
+          <h2>对错误数据关联零容忍，且面临 O(N²) 稠密矩阵瓶颈</h2>
+          <p>
+            假设点路标可分且局部近似线性。若阈值过严会分裂出满地重影拖垮算力，过宽把异地标错认成一颗则会瞬间毁图；路标达上万颗时需转向 <strong>FastSLAM</strong> 或稀疏<strong>图优化 SLAM</strong>。
+          </p>
+        </article>
+      </div>
+
+      <div class="overview-strip">
+        <div class="strip-item">
+          <span class="strip-label">先修与融合</span>
+          <p>
+            本课直接合流 <a class="inline-link" href="../ekf/index.html" data-external="true">第 7 课：EKF 定位</a> 与
+            <a class="inline-link" href="../lidar-to-grid-map/index.html" data-external="true">第 9 课：激光雷达占据栅格建图</a>；
+            全套前序课见
+            <a class="inline-link" href="../dijkstra/index.html" data-external="true">Dijkstra</a>、
+            <a class="inline-link" href="../a-star/index.html" data-external="true">A*</a>、
+            <a class="inline-link" href="../pure-pursuit/index.html" data-external="true">Pure Pursuit</a>、
+            <a class="inline-link" href="../stanley/index.html" data-external="true">Stanley</a>、
+            <a class="inline-link" href="../rrt/index.html" data-external="true">RRT</a>、
+            <a class="inline-link" href="../rrt-star/index.html" data-external="true">RRT*</a>、
+            <a class="inline-link" href="../particle-filter/index.html" data-external="true">粒子滤波</a>。
+          </p>
+        </div>
+        <div class="strip-item">
+          <span class="strip-label">下一步</span>
+          <p>
+            直接进入下一课 <a class="inline-link" href="../fastslam1/index.html" data-external="true">第 11 课：FastSLAM 1.0 粒子分解 SLAM</a>（拆解 <code>O(N²)</code> 大矩阵！）；后续还可延伸 FastSLAM 2.0 与现代后端稀疏优化 <strong>Graph-Based SLAM</strong>（本平台暂未提供）。
+          </p>
+        </div>
+      </div>
+
+      <section class="glossary-section" aria-label="术语速查">
+        <details class="overview-glossary">
+          <summary>术语速查：联合状态向量、状态扩维、数据关联、马氏距离、互协方差弹簧网、回环闭合</summary>
+          <dl class="glossary-grid">
+            <div>
+              <dt>联合状态向量 <code>X = [x, m]^T</code></dt>
+              <dd>将 3 维车体位姿 <code>[x, y, θ]</code> 与 <code>n</code> 颗路标的 <code>2n</code> 维坐标拼成 <code>(3+2n)×1</code> 向量同步更新。</dd>
+            </div>
+            <div>
+              <dt>状态扩维 <code>State Augmentation</code></dt>
+              <dd>发现新路标时用 <code>x + d·[cos(θ+φ), sin(θ+φ)]</code> 算出初值，动态追加到状态向量和协方差矩阵末尾。</dd>
+            </div>
+            <div>
+              <dt>数据关联 <code>Data Association</code></dt>
+              <dd>传感器读数不含身份证号，算法必须自主判断当拍测点属于哪颗已登记老路标，还是全新路标。</dd>
+            </div>
+            <div>
+              <dt>马氏距离 <code>d_M² = y^T S⁻¹ y</code></dt>
+              <dd>以新息协方差椭圆 <code>S</code> 为尺度的归一化距离平方，兼顾不确定度大小与主轴倾斜方向。</dd>
+            </div>
+            <div>
+              <dt>互协方差块 <code>Σ_xm, Σ_mm</code></dt>
+              <dd>协方差矩阵的非对角区块，记录车与各路标因共同继承历史漂移而结下的误差正相关性。</dd>
+            </div>
+            <div>
+              <dt>回环闭合 <code>Loop Closure</code></dt>
+              <dd>长距离盲走漂移后重新认出起点附近定得很准的老路标，使全图不确定度一拍断崖坍缩。</dd>
+            </div>
+          </dl>
+        </details>
+      </section>
+
+      <section class="overview-section" aria-labelledby="outcomes-title">
+        <div class="section-heading">
+          <p class="eyebrow">完成后</p>
+          <h2 id="outcomes-title">你应该能够</h2>
+        </div>
+        <ul class="outcome-list">
+          <li>说清纯定位、已知位姿建图与 SLAM 的前提差异，解释重复观测静止路标为何能锁住漂移。</li>
+          <li>写出新路标极坐标反投影算式，计算发现 <code>n</code> 颗路标后的联合状态与协方差矩阵维度。</li>
+          <li>在画布上运用马氏距离椭圆判断观测归属，说明哨兵阈值 <code>M_DIST_TH</code> 的守门机制。</li>
+          <li>借助协方差分块热力图解释为什么只看老锚点 <code>LM#0</code> 也能隔空拉正远端未观测的 <code>LM#1</code>。</li>
+          <li>解释回环闭合的不确定度坍缩过程，诊断关联阈值过严（重影爆炸）与过宽（错认崩溃）病症。</li>
+        </ul>
+      </section>
+
+      <section class="overview-section" id="roadmap" aria-labelledby="roadmap-title">
+        <div class="section-heading">
+          <p class="eyebrow">六章 · 由简单到复杂</p>
+          <h2 id="roadmap-title">学习路线</h2>
+        </div>
+        <ol id="overview-outline" class="roadmap-list"></ol>
+        <p class="section-note">认知顺序由低到高；点击任意一章可直接进入，不记录完成状态。</p>
+      </section>
+    </section>
+
+    <section id="lesson-view" class="lesson-view is-hidden" aria-label="EKF-SLAM 导学">
+      <aside class="chapter-rail" aria-label="课程章节">
+        <div class="rail-header">
+          <p class="eyebrow">EKF-SLAM</p>
+          <h2>六章导学</h2>
+          <p class="rail-subtitle">随时重看，也可以直接跳到后面。</p>
+        </div>
+        <ol id="chapter-list" class="chapter-list"></ol>
+        <div class="rail-note">
+          本线框不记录完成状态。500 拍 11×1 状态与 11×11 协方差全部与仓库 <code>ekf_slam.py</code> 校验一致（误差 &lt; 10⁻¹¹）。
+        </div>
+      </aside>
+
+      <div class="lesson-main">
+        <header class="lesson-head">
+          <div>
+            <p class="eyebrow">EKF-SLAM · 动态扩维—马氏关联—弹簧网回环</p>
+            <h1 id="lesson-title">—</h1>
+          </div>
+          <div class="lesson-meta">
+            <span id="chapter-position" class="chapter-position">—</span>
+            <button class="text-button" type="button" data-action="reset-chapter">重来本章</button>
+          </div>
+        </header>
+
+        <div id="rule-rail" class="rule-rail" aria-label="算法主循环位置"></div>
+
+        <div class="stage-grid">
+          <section class="canvas-card">
+            <div class="canvas-head">
+              <div>
+                <p id="canvas-kicker" class="eyebrow">场景</p>
+                <h2 id="canvas-title">—</h2>
+              </div>
+              <p id="canvas-caption" class="canvas-caption">—</p>
+            </div>
+            <div id="canvas-wrap" class="canvas-wrap">
+              <canvas id="scene-canvas" aria-label="EKF-SLAM 导学交互画布"></canvas>
+            </div>
+            <div id="legend" class="legend" aria-label="图例"></div>
+          </section>
+
+          <aside class="coach-card" aria-label="本章讲解和操作">
+            <div id="coach-content" class="coach-content"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>交互线框 · 数据按仓库 <code>SLAM/EKFSLAM/ekf_slam.py</code> 逐帧核对生成（矩阵逐项误差 &lt; 10⁻¹¹），生产实现将由 Python 后端实时提供教学事实。</span>
+    <span>本线框仅使用中文，不保存学习进度。</span>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="drawing.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

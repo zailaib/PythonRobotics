@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stanley 控制 · 交互式算法导学线框</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#" data-action="go-overview" aria-label="返回概览">
+        <span class="brand-mark" aria-hidden="true">PR</span>
+        <span class="brand-text">
+          <strong>PythonRobotics</strong>
+          <small>交互式算法导学</small>
+        </span>
+      </a>
+
+      <nav class="mode-tabs" aria-label="页面模式">
+        <button class="mode-tab is-active" type="button" data-action="mode-overview">概览</button>
+        <button class="mode-tab" type="button" data-action="mode-lesson">导学</button>
+      </nav>
+
+      <div class="topbar-meta">
+        <span class="wire-badge">交互线框 v0.1</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="app-shell">
+    <section id="overview-view" class="overview-view" aria-labelledby="overview-title">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">第 4 课 · 路径跟踪</p>
+          <h1 id="overview-title"><span>Stanley 控制：</span><span>先把车头摆平切线，再把前轴拉回路径</span></h1>
+          <p class="hero-question">“不靠远方前视圆弧，怎样直接让前轮既对准路径方向、又消除横向偏移？”</p>
+          <p class="hero-lead">
+            改以转向轮所在的<strong>前轴</strong>为参考点，把转向角拆成“朝向对齐项
+            <code>θ_e</code>”与“横向纠偏项 <code>atan2(k·e, v)</code>”两部分叠加，克服纯前视过弯切角。
+          </p>
+          <div class="hero-actions">
+            <button class="button primary" type="button" data-action="start-lesson">开始导学</button>
+            <a class="button ghost" href="#roadmap">查看学习路线</a>
+          </div>
+          <p class="hero-note">不保存学习进度；可随时跳到任何一章，刷新后回到概览。</p>
+        </div>
+
+        <div class="hero-visual" aria-label="Stanley 路径跟踪示意">
+          <div class="visual-card">
+            <div class="visual-head">
+              <span>基准跟踪场景（默认 k = 0.5，前轴跟踪）</span>
+              <span>56 m 连续路径</span>
+            </div>
+            <canvas id="hero-canvas" aria-label="Stanley 控制示例：偏离且外撇的车辆平稳对齐直道并紧贴后续 S 弯"></canvas>
+            <div class="visual-foot">
+              <span class="legend-dot ref"></span> 参考路径与切线
+              <span class="legend-dot traj"></span> 前轴跟踪轨迹
+              <span class="legend-dot front"></span> 前轴参考点 F
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="overview-grid">
+        <article class="info-card">
+          <p class="card-label">解决什么问题</p>
+          <h2>围绕车辆前轴测量偏差，连续输出前轮转向角</h2>
+          <p>
+            给定带切线方向 <code>cyaw</code> 的参考路径以及车辆位姿与车速，
+            Stanley 控制器在每个周期 <code>dt = 0.1 s</code> 计算前轮转角 <code>δ</code>
+            （配合比例速度控制），让偏离或歪斜的车辆回到并跟随参考路径。
+          </p>
+        </article>
+
+        <article class="info-card">
+          <p class="card-label">算法目标</p>
+          <h2>同时消除航向误差与前轴横向误差</h2>
+          <p>
+            不仅要求车辆位置贴上路径，还要求车身航向对准路径切线，避免 Pure Pursuit
+            长前视在弯道向内“切角”，同时遵守车辆最大前轮转角限制（<code>±30°</code>）。
+          </p>
+        </article>
+
+        <article class="info-card accent-card">
+          <p class="card-label">核心思想</p>
+          <h2><code>δ = (cyaw - yaw) + atan2(k·e, v)</code> 两项叠加</h2>
+          <p>
+            围绕<strong>前轴</strong>找最近路径点：第一项 <code>θ_e = cyaw - yaw</code> 把前轮摆到与路径切线平行；
+            第二项 <code>θ_d = atan2(k·e, v)</code> 根据横向误差 <code>e</code>、增益 <code>k</code> 和车速 <code>v</code>
+            追加拉回路径的偏角，合成后裁剪到允许范围。
+          </p>
+        </article>
+
+        <article class="info-card">
+          <p class="card-label">前提与边界</p>
+          <h2>需调增益 <code>k</code> 与车速匹配；过高增益会引发抖振</h2>
+          <p>
+            需要已知路径切线、轴距 <code>L</code> 和前轴位置。增益 <code>k</code> 太小收敛迟缓；
+            <code>k</code> 过大或车速极低时，<code>k/v</code> 过大会在离散步长与转角限幅下造成方向盘高频锯齿抖振。
+          </p>
+        </article>
+      </div>
+
+      <div class="overview-strip">
+        <div class="strip-item">
+          <span class="strip-label">先修</span>
+          <p>
+            向量点积、有符号角度与自行车运动学；推荐先学
+            <a class="inline-link" href="../pure-pursuit/index.html" data-external="true">第 3 课：Pure Pursuit</a>
+            对比取点差异（也可回看
+            <a class="inline-link" href="../dijkstra/index.html" data-external="true">Dijkstra</a>、
+            <a class="inline-link" href="../a-star/index.html" data-external="true">A*</a>）。
+          </p>
+        </div>
+        <div class="strip-item">
+          <span class="strip-label">下一步</span>
+          <p>
+            认知顺序第 5 课：<a class="inline-link" href="../rrt/index.html" data-external="true">RRT</a>（重回连续空间路径规划——引入随机采样快速生长搜索树）。
+          </p>
+        </div>
+      </div>
+
+      <section class="glossary-section" aria-label="术语速查">
+        <details class="overview-glossary">
+          <summary>术语速查：前轴参考点 F、路径切线 cyaw、航向误差 θ_e、横向误差 e、横向项 θ_d</summary>
+          <dl class="glossary-grid">
+            <div>
+              <dt>前轴参考点 <code>F(fx, fy)</code></dt>
+              <dd>后轴 <code>(x, y)</code> 沿车头方向前移一个轴距 <code>L = 2.9 m</code> 的位置，即转向轮轴心。</dd>
+            </div>
+            <div>
+              <dt>路径切线角 <code>cyaw</code></dt>
+              <dd>前轴最近路径点处参考路径的前进切线方向角。</dd>
+            </div>
+            <div>
+              <dt>航向误差 <code>θ_e</code></dt>
+              <dd><code>normalize_angle(cyaw - yaw)</code>；切线在车头左侧（需左打摆正）时为正，右侧为负。</dd>
+            </div>
+            <div>
+              <dt>前轴横向误差 <code>e</code></dt>
+              <dd>仓库定义为前轴偏在车身右侧（路径在车左侧，需左打靠近）时 <code>e &gt; 0</code>，反之为负。</dd>
+            </div>
+            <div>
+              <dt>横向纠正项 <code>θ_d</code></dt>
+              <dd><code>atan2(k·e, v)</code>，随误差与增益增大、随车速升高而自动减小。</dd>
+            </div>
+            <div>
+              <dt>转向限幅 <code>max_steer</code></dt>
+              <dd>本仓库默认最大前轮转角为 <code>±30°</code>，两项相加后裁剪至此区间。</dd>
+            </div>
+          </dl>
+        </details>
+      </section>
+
+      <section class="overview-section" aria-labelledby="outcomes-title">
+        <div class="section-heading">
+          <p class="eyebrow">完成后</p>
+          <h2 id="outcomes-title">你应该能够</h2>
+        </div>
+        <ul class="outcome-list">
+          <li>解释 Stanley 为什么以前轴而不是后轴作为参考点，对比它与 Pure Pursuit 的取点差异。</li>
+          <li>识别航向误差 <code>θ_e</code> 与前轴横向误差 <code>e</code> 的正负号，判断两转向分量何时同向叠加、何时反向阻尼。</li>
+          <li>说明单独使用朝向项或单独使用横向项各自为什么失效。</li>
+          <li>预测增益 <code>k</code> 和车速 <code>v</code> 对横向项 <code>atan2(k·e, v)</code> 的影响，理解 <code>v = 0</code> 时的数值处理。</li>
+          <li>通过受控对照实验识别增益过弱、适中与过高抖振的边界现象。</li>
+        </ul>
+      </section>
+
+      <section class="overview-section" id="roadmap" aria-labelledby="roadmap-title">
+        <div class="section-heading">
+          <p class="eyebrow">六章 · 由简单到复杂</p>
+          <h2 id="roadmap-title">学习路线</h2>
+        </div>
+        <ol id="overview-outline" class="roadmap-list"></ol>
+        <p class="section-note">认知顺序由低到高；点击任意一章可直接进入，不记录完成状态。</p>
+      </section>
+    </section>
+
+    <section id="lesson-view" class="lesson-view is-hidden" aria-label="Stanley 导学">
+      <aside class="chapter-rail" aria-label="课程章节">
+        <div class="rail-header">
+          <p class="eyebrow">Stanley</p>
+          <h2>六章导学</h2>
+          <p class="rail-subtitle">随时重看，也可以直接跳到后面。</p>
+        </div>
+        <ol id="chapter-list" class="chapter-list"></ol>
+        <div class="rail-note">
+          本线框不记录完成状态。误差正负号严格对齐仓库 <code>stanley_control.py</code>（左打方向为正）。
+        </div>
+      </aside>
+
+      <div class="lesson-main">
+        <header class="lesson-head">
+          <div>
+            <p class="eyebrow">Stanley · 前轴双误差控制</p>
+            <h1 id="lesson-title">—</h1>
+          </div>
+          <div class="lesson-meta">
+            <span id="chapter-position" class="chapter-position">—</span>
+            <button class="text-button" type="button" data-action="reset-chapter">重来本章</button>
+          </div>
+        </header>
+
+        <div id="rule-rail" class="rule-rail" aria-label="算法主循环位置"></div>
+
+        <div class="stage-grid">
+          <section class="canvas-card">
+            <div class="canvas-head">
+              <div>
+                <p id="canvas-kicker" class="eyebrow">场景</p>
+                <h2 id="canvas-title">—</h2>
+              </div>
+              <p id="canvas-caption" class="canvas-caption">—</p>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="scene-canvas" aria-label="Stanley 导学交互示意图"></canvas>
+            </div>
+            <div id="legend" class="legend" aria-label="图例"></div>
+          </section>
+
+          <aside class="coach-card" aria-label="本章讲解和操作">
+            <div id="coach-content" class="coach-content"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>交互线框 · 数据按仓库 <code>PathTracking/stanley_control/stanley_control.py</code> 逐帧核对生成，生产实现将由 Python 后端实时提供教学事实。</span>
+    <span>本线框仅使用中文，不保存学习进度。</span>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="drawing.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

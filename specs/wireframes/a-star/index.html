@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A* · 交互式算法导学线框</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#" data-action="go-overview" aria-label="返回概览">
+        <span class="brand-mark" aria-hidden="true">PR</span>
+        <span class="brand-text">
+          <strong>PythonRobotics</strong>
+          <small>交互式算法导学</small>
+        </span>
+      </a>
+
+      <nav class="mode-tabs" aria-label="页面模式">
+        <button class="mode-tab is-active" type="button" data-action="mode-overview">概览</button>
+        <button class="mode-tab" type="button" data-action="mode-lesson">导学</button>
+      </nav>
+
+      <div class="topbar-meta">
+        <span class="wire-badge">交互线框 v0.1</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="app-shell">
+    <section id="overview-view" class="overview-view" aria-labelledby="overview-title">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">第 2 课 · 图搜索</p>
+          <h1 id="overview-title"><span>A*：</span><span>既算已经走了多远，也看离终点还有多远</span></h1>
+          <p class="hero-question">“在已知栅格地图里，怎样找到总代价最小的路径？”</p>
+          <p class="hero-lead">
+            在 Dijkstra 的搜索骨架上，给每个候选节点补上一笔朝终点的距离估计 <code>h</code>，
+            用 <code>f = g + h</code> 决定先展开谁——大幅减少盲目扩展，又不丢掉最短路保证。
+          </p>
+          <div class="hero-actions">
+            <button class="button primary" type="button" data-action="start-lesson">开始导学</button>
+            <a class="button ghost" href="#roadmap">查看学习路线</a>
+          </div>
+          <p class="hero-note">不保存学习进度；可随时跳到任何一章，刷新后回到概览。</p>
+        </div>
+
+        <div class="hero-visual" aria-label="A* 示例地图">
+          <div class="visual-card">
+            <div class="visual-head">
+              <span>基础地图（默认权重 w = 1.0）</span>
+              <span>8 × 6 栅格</span>
+            </div>
+            <canvas id="hero-canvas" aria-label="A* 基础地图示例：起点在左下，终点在右上，中间有一堵竖墙，蓝色展开区域集中在通往终点的通道上"></canvas>
+            <div class="visual-foot">
+              <span class="legend-dot settled"></span> 已展开（关闭集）
+              <span class="legend-dot open"></span> 开放集
+              <span class="legend-dot path"></span> 最短路径
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="overview-grid">
+        <article class="info-card">
+          <p class="card-label">解决什么问题</p>
+          <h2>在已知二维栅格地图上绕开障碍，从起点走到终点</h2>
+          <p>
+            本课使用 8 × 6 的已知栅格地图，允许向周围 8 个方向移动：直走代价为 1，对角斜走代价为 √2。
+            给定起点与终点后，A* 输出一条无碰撞路径；若不存在可行路径则明确报告无解。
+          </p>
+        </article>
+
+        <article class="info-card">
+          <p class="card-label">算法目标</p>
+          <h2>让路径总移动代价最小，而不是“最快撞见终点”</h2>
+          <p>
+            路径的优劣由所有移动边的代价总和衡量，而不是步数。
+            默认 A* 的首要目标是保证找到总代价最小的最优路径，在此前提下尽量少展开无关节点。
+          </p>
+        </article>
+
+        <article class="info-card accent-card">
+          <p class="card-label">核心思想</p>
+          <h2>用 <code>f = g + h</code> 把“已走账”和“剩余估计”合起来比</h2>
+          <p>
+            开放集里的每个候选节点都有两本账：<code>g</code> 是从起点走到它的已知最便宜代价，
+            <code>h</code> 是从它到终点的剩余代价估计（默认用欧氏直线距离）。每次优先展开
+            <code>f = g + h</code> 最小的节点，兼顾已付出的代价与朝向终点的方向。
+          </p>
+        </article>
+
+        <article class="info-card">
+          <p class="card-label">前提与边界</p>
+          <h2>边权非负；要保最优，<code>h</code> 不能高估真实剩余代价</h2>
+          <p>
+            地图离散且已知，边代价必须非负。只有当 <code>h</code> 不高估真实剩余代价（可采纳）时，
+            终点被弹出才保证最优。<code>h</code> 太弱会退化成类似 Dijkstra 的大量扩展；
+            把 <code>h</code> 强行放大虽能减少扩展，却可能牺牲最优性。
+          </p>
+        </article>
+      </div>
+
+      <div class="overview-strip">
+        <div class="strip-item">
+          <span class="strip-label">先修</span>
+          <p>
+            坐标、勾股定理与路径边权求和；推荐先学
+            <a class="inline-link" href="../dijkstra/index.html" data-external="true">第 1 课：Dijkstra</a>，
+            A* 直接复用它的开放集与松弛骨架。
+          </p>
+        </div>
+        <div class="strip-item">
+          <span class="strip-label">下一步</span>
+          <p>
+            认知顺序下一课：<a class="inline-link" href="../pure-pursuit/index.html" data-external="true">第 3 课：Pure Pursuit</a>（已知参考路径后怎样控制转向跟踪）；
+            连续空间采样规划后续可学 <a class="inline-link" href="../rrt/index.html" data-external="true">第 5 课：RRT</a> 与 <a class="inline-link" href="../rrt-star/index.html" data-external="true">第 6 课：RRT*</a>。
+          </p>
+        </div>
+      </div>
+
+      <section class="glossary-section" aria-label="术语速查">
+        <details class="overview-glossary">
+          <summary>术语速查：已知代价 g、启发式 h、综合评分 f、开放集与关闭集、可采纳</summary>
+          <dl class="glossary-grid">
+            <div>
+              <dt>已知代价 <code>g</code></dt>
+              <dd>从起点沿当前已知最便宜路线走到该节点的真实累计代价；节点被弹出前仍可能被更便宜路线改小。</dd>
+            </div>
+            <div>
+              <dt>启发式估计 <code>h</code></dt>
+              <dd>从该节点到终点剩余代价的估计值；仓库默认使用无视障碍物的欧氏直线距离。</dd>
+            </div>
+            <div>
+              <dt>综合评分 <code>f</code></dt>
+              <dd><code>f = g + h</code>，估计“从起点经过该节点再到终点”的全程总代价，用来决定下一步先展开谁。</dd>
+            </div>
+            <div>
+              <dt>开放集与已展开（关闭集）</dt>
+              <dd>开放集存放已发现但尚未展开的候选节点；每次弹出 <code>f</code> 最小的节点展开邻居，并放入已展开集合。</dd>
+            </div>
+            <div>
+              <dt>可采纳（不高估）</dt>
+              <dd>对任意节点，<code>h</code> 都不超过绕开障碍到达终点的真实最小剩余代价；这是默认 A* 保证最优的关键条件。</dd>
+            </div>
+            <div>
+              <dt>父节点</dt>
+              <dd>当前已知最便宜到达路线上的前驱节点；终点被弹出后，沿父节点链回溯即可还原完整路径。</dd>
+            </div>
+          </dl>
+        </details>
+      </section>
+
+      <section class="overview-section" aria-labelledby="outcomes-title">
+        <div class="section-heading">
+          <p class="eyebrow">完成后</p>
+          <h2 id="outcomes-title">你应该能够</h2>
+        </div>
+        <ul class="outcome-list">
+          <li>清楚区分 <code>g</code>（已走真实代价）、<code>h</code>（剩余代价估计）与 <code>f = g + h</code>，不再把 <code>h</code> 误认为真实剩余距离。</li>
+          <li>看见开放集候选列表时，按 <code>f = g + h</code> 预测下一个展开节点，识别“只看 <code>h</code> 贪心”和“只看 <code>g</code> 铺开”的偏差。</li>
+          <li>解释展开与松弛时哪些邻居会新增、保留或改小记录，并说明为什么松弛只改 <code>g</code> 和 <code>f</code> 而不改 <code>h</code>。</li>
+          <li>说明为什么终点刚进入开放集还不能停，必须等终点作为最小 <code>f</code> 被弹出才能保证最优并回溯路径。</li>
+          <li>预测启发式权重设为 <code>0</code>、<code>1</code> 和大于 <code>1</code> 时，扩展节点数与路径最优性的取舍。</li>
+        </ul>
+      </section>
+
+      <section class="overview-section" id="roadmap" aria-labelledby="roadmap-title">
+        <div class="section-heading">
+          <p class="eyebrow">六章 · 由简单到复杂</p>
+          <h2 id="roadmap-title">学习路线</h2>
+        </div>
+        <ol id="overview-outline" class="roadmap-list"></ol>
+        <p class="section-note">认知顺序由低到高；点击任意一章可以直接开始。掌握的内容可随时跳过。</p>
+      </section>
+    </section>
+
+    <section id="lesson-view" class="lesson-view is-hidden" aria-label="A* 导学">
+      <aside class="chapter-rail" aria-label="课程章节">
+        <div class="rail-header">
+          <p class="eyebrow">A*</p>
+          <h2>六章导学</h2>
+          <p class="rail-subtitle">随时重看，也可以直接跳到后面。</p>
+        </div>
+        <ol id="chapter-list" class="chapter-list"></ol>
+        <div class="rail-note">
+          本线框不记录完成状态。熟悉图代价的同学可直接从第 2 章开始。
+        </div>
+      </aside>
+
+      <div class="lesson-main">
+        <header class="lesson-head">
+          <div>
+            <p class="eyebrow">A* · 启发式最短路径</p>
+            <h1 id="lesson-title">—</h1>
+          </div>
+          <div class="lesson-meta">
+            <span id="chapter-position" class="chapter-position">—</span>
+            <button class="text-button" type="button" data-action="reset-chapter">重来本章</button>
+          </div>
+        </header>
+
+        <div id="rule-rail" class="rule-rail" aria-label="算法主循环位置"></div>
+
+        <div class="stage-grid">
+          <section class="canvas-card">
+            <div class="canvas-head">
+              <div>
+                <p id="canvas-kicker" class="eyebrow">场景</p>
+                <h2 id="canvas-title">—</h2>
+              </div>
+              <p id="canvas-caption" class="canvas-caption">—</p>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="scene-canvas" aria-label="A* 导学交互示意图"></canvas>
+            </div>
+            <div id="legend" class="legend" aria-label="图例"></div>
+          </section>
+
+          <aside class="coach-card" aria-label="本章讲解和操作">
+            <div id="coach-content" class="coach-content"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>交互线框 · 数据按仓库 <code>PathPlanning/AStar/a_star.py</code> 预计算校验，生产实现将由 Python 后端实时提供教学事实。</span>
+    <span>本线框仅使用中文，不保存学习进度。</span>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="drawing.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

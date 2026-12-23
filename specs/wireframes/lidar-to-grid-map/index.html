@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>激光雷达占据栅格建图（LIDAR to Grid Map）· 交互式算法导学线框</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#" data-action="go-overview" aria-label="返回概览">
+        <span class="brand-mark" aria-hidden="true">PR</span>
+        <span class="brand-text">
+          <strong>PythonRobotics</strong>
+          <small>交互式算法导学</small>
+        </span>
+      </a>
+
+      <nav class="mode-tabs" aria-label="页面模式">
+        <button class="mode-tab is-active" type="button" data-action="mode-overview">概览</button>
+        <button class="mode-tab" type="button" data-action="mode-lesson">导学</button>
+      </nav>
+
+      <div class="topbar-meta">
+        <span class="wire-badge">交互线框 v0.1</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="app-shell">
+    <section id="overview-view" class="overview-view" aria-labelledby="overview-title">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">第 9 课（M3 概率与建图第 3 课）· 二维激光占据栅格建图</p>
+          <h1 id="overview-title"><span>激光雷达占据栅格建图：</span><span>把极坐标光束变成三态可寻路地图</span></h1>
+          <p class="hero-question">“激光雷达扫回一圈 154 个‘角度+距离’数字——怎样把它翻译成规划器能安全寻路的‘空闲 / 占据 / 未知’二维栅格地图？”</p>
+          <p class="hero-lead">
+            将极坐标测距点平移量化为二维网格索引 <code>(ix, iy)</code>：用 <strong>Bresenham 整数直线算法</strong>擦亮激光穿过的空闲格 <code>0.0</code>（或用<strong>轮廓围栏 + 队列泛洪</strong>消除远端射线条纹），将反射表面膨胀标为占据格 <code>1.0</code>，并把障碍背后的遮挡盲区严守为未知格 <code>0.5</code>。
+          </p>
+          <div class="hero-actions">
+            <button class="button primary" type="button" data-action="start-lesson">开始导学</button>
+            <a class="button ghost" href="#roadmap">查看学习路线</a>
+          </div>
+          <p class="hero-note">不保存学习进度；可随时跳到任何一章，刷新后回到概览。</p>
+        </div>
+
+        <div class="hero-visual" aria-label="激光雷达到占据栅格地图转换示意">
+          <div class="visual-card">
+            <div class="visual-head">
+              <span>实测 lidar01.csv（154 束激光）→ 150 × 100 三态占据栅格</span>
+              <span>分辨率 0.02m</span>
+            </div>
+            <canvas id="hero-canvas" aria-label="左图展示 154 束实测激光射线，右图展示生成的三态占据栅格地图，清晰呈现骰子与圆杯背后的未知遮挡扇区"></canvas>
+            <div class="visual-foot">
+              <span class="legend-dot sensor-dot"></span> 激光雷达原点
+              <span class="legend-dot free-box"></span> 空闲 0.0
+              <span class="legend-dot unk-box"></span> 未知盲区 0.5
+              <span class="legend-dot occ-box"></span> 占据障碍 1.0
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="overview-grid">
+        <article class="info-card">
+          <p class="card-label">解决什么问题</p>
+          <h2>把一圈离散激光测距读数转化为结构化空间网格</h2>
+          <p>
+            路径规划器（如 Dijkstra、A*）无法直接在原始激光角度和距离列表上寻路。占据栅格建图将连续二维平面切分为固定边长 <code>xy_resolution</code> 的小格，为每个格子赋予明确的可通行或占据状态。
+          </p>
+        </article>
+
+        <article class="info-card">
+          <p class="card-label">算法目标</p>
+          <h2>打通已知自由区、标出障碍墙，并守住未知遮挡阴影</h2>
+          <p>
+            不仅区分空地 <code>0.0</code> 与障碍 <code>1.0</code>，更关键的是把前景物体（如桌上的骰子与圆杯）挡住视线的阴影保留为<strong>未知 <code>0.5</code></strong>，防止机器人盲目撞入盲区，并为自主探索指明边界。
+          </p>
+        </article>
+
+        <article class="info-card accent-card">
+          <p class="card-label">核心思想</p>
+          <h2>极坐标量化 + Bresenham 整数追线 / 轮廓队列泛洪</h2>
+          <p>
+            源码提供两套互补方案：<code>breshen=True</code> 对每束激光跑纯整数 Bresenham 画线擦除沿途空闲格；<code>breshen=False</code> 先连相邻落点围成 <code>0.0</code> 堤坝，再从中心用 <code>deque</code> 广度优先灌水消除远端轮辐条纹。
+          </p>
+        </article>
+
+        <article class="info-card">
+          <p class="card-label">前提与边界</p>
+          <h2>依赖已知传感器位姿；分辨率需匹配激光角密度</h2>
+          <p>
+            本课基础算法针对单帧已知位姿做三态赋值（多帧带噪需引入对数几率概率累加，位姿未知需升级 SLAM）。网格过粗会粘连通道，过细会使内存平方级暴涨并引发射线撕裂或未闭合轮廓泛洪决堤。
+          </p>
+        </article>
+      </div>
+
+      <div class="overview-strip">
+        <div class="strip-item">
+          <span class="strip-label">先修与衔接</span>
+          <p>
+            上游位姿来源：<a class="inline-link" href="../ekf/index.html" data-external="true">第 7 课：EKF 定位</a>、
+            <a class="inline-link" href="../particle-filter/index.html" data-external="true">第 8 课：粒子滤波定位</a>；
+            下游栅格寻路：<a class="inline-link" href="../dijkstra/index.html" data-external="true">第 1 课：Dijkstra</a>、
+            <a class="inline-link" href="../a-star/index.html" data-external="true">第 2 课：A*</a>（连续规划与控制见
+            <a class="inline-link" href="../pure-pursuit/index.html" data-external="true">Pure Pursuit</a>、
+            <a class="inline-link" href="../stanley/index.html" data-external="true">Stanley</a>、
+            <a class="inline-link" href="../rrt/index.html" data-external="true">RRT</a>、
+            <a class="inline-link" href="../rrt-star/index.html" data-external="true">RRT*</a>）。
+          </p>
+        </div>
+        <div class="strip-item">
+          <span class="strip-label">全栈闭环与下一步</span>
+          <p>
+            完成本课即打通 M1–M3“<strong>定位 → 建图 → 规划 → 控制</strong>”闭环！下一步可进入 M4 同时定位与建图首课：<a class="inline-link" href="../ekf-slam/index.html" data-external="true">第 10 课：EKF-SLAM 同时定位与建图</a>。
+          </p>
+        </div>
+      </div>
+
+      <section class="glossary-section" aria-label="术语速查">
+        <details class="overview-glossary">
+          <summary>术语速查：三态占据栅格、遮挡盲区、Bresenham 直线算法、轮辐条纹空洞、轮廓泛洪填充</summary>
+          <dl class="glossary-grid">
+            <div>
+              <dt>三态占据栅格 <code>0.0 / 0.5 / 1.0</code></dt>
+              <dd>全图初始化为 <code>0.5</code>（未知）；激光穿过处改写为 <code>0.0</code>（空闲），反射终点标为 <code>1.0</code>（占据）。</dd>
+            </div>
+            <div>
+              <dt>遮挡盲区 <code>Occlusion Shadow</code></dt>
+              <dd>被近处前景物体挡住激光而无法观测的后方扇形区域，必须保持 <code>0.5</code> 直至换视角补扫。</dd>
+            </div>
+            <div>
+              <dt>Bresenham 整数画线 <code>bresenham</code></dt>
+              <dd>仅用整数误差加减判定斜线每次主轴步进时次轴是否跨格，零浮点除法开销。</dd>
+            </div>
+            <div>
+              <dt>轮辐条纹空洞 <code>Spoke Gaps</code></dt>
+              <dd>激光呈放射状散开，远处弧长间距 <code>r·Δθ</code> 大于格宽时，相邻两束间漏出的未更新 <code>0.5</code> 细条。</dd>
+            </div>
+            <div>
+              <dt>轮廓泛洪填充 <code>flood_fill</code></dt>
+              <dd>先连相邻终点画一圈 <code>0.0</code> 围栏，再从中心对 <code>==0.5</code> 的四邻域格子广度优先灌水补齐内部空洞。</dd>
+            </div>
+            <div>
+              <dt>占据块膨胀 <code>2×2 Inflation</code></dt>
+              <dd>源码将每个击中点扩展为右下 <code>2×2</code> 占据格，弥补离散采样间隙以防薄墙被规划器穿漏。</dd>
+            </div>
+          </dl>
+        </details>
+      </section>
+
+      <section class="overview-section" aria-labelledby="outcomes-title">
+        <div class="section-heading">
+          <p class="eyebrow">完成后</p>
+          <h2 id="outcomes-title">你应该能够</h2>
+        </div>
+        <ul class="outcome-list">
+          <li>解释占据栅格为何需要第三种状态“未知 <code>0.5</code>”，说明前景遮挡阴影对安全规划的意义。</li>
+          <li>根据激光束 <code>(angle, dist)</code>、边界留白与分辨率算出非负矩阵下标 <code>(ix, iy)</code>。</li>
+          <li>在网格上预测并解释 Bresenham 斜线算法的整数误差跨格条件及终点 <code>2×2</code> 膨胀作用。</li>
+          <li>说明远端“轮辐未知条纹”的成因，对比逐束射线投射与轮廓泛洪填充的工作机制。</li>
+          <li>权衡分辨率对内存与连通性的影响，并诊断极细网格下未闭合首尾轮廓引发的泛洪决堤故障。</li>
+        </ul>
+      </section>
+
+      <section class="overview-section" id="roadmap" aria-labelledby="roadmap-title">
+        <div class="section-heading">
+          <p class="eyebrow">六章 · 由简单到复杂</p>
+          <h2 id="roadmap-title">学习路线</h2>
+        </div>
+        <ol id="overview-outline" class="roadmap-list"></ol>
+        <p class="section-note">认知顺序由低到高；点击任意一章可直接进入，不记录完成状态。</p>
+      </section>
+    </section>
+
+    <section id="lesson-view" class="lesson-view is-hidden" aria-label="栅格建图导学">
+      <aside class="chapter-rail" aria-label="课程章节">
+        <div class="rail-header">
+          <p class="eyebrow">激光栅格建图</p>
+          <h2>六章导学</h2>
+          <p class="rail-subtitle">随时重看，也可以直接跳到后面。</p>
+        </div>
+        <ol id="chapter-list" class="chapter-list"></ol>
+        <div class="rail-note">
+          本线框不记录完成状态。156,000 个栅格单元全部与仓库 <code>lidar_to_grid_map.py</code> 实测逐格零误差对齐。
+        </div>
+      </aside>
+
+      <div class="lesson-main">
+        <header class="lesson-head">
+          <div>
+            <p class="eyebrow">LIDAR to Grid Map · 射线光栅化与三态空间表达</p>
+            <h1 id="lesson-title">—</h1>
+          </div>
+          <div class="lesson-meta">
+            <span id="chapter-position" class="chapter-position">—</span>
+            <button class="text-button" type="button" data-action="reset-chapter">重来本章</button>
+          </div>
+        </header>
+
+        <div id="rule-rail" class="rule-rail" aria-label="算法主流程位置"></div>
+
+        <div class="stage-grid">
+          <section class="canvas-card">
+            <div class="canvas-head">
+              <div>
+                <p id="canvas-kicker" class="eyebrow">场景</p>
+                <h2 id="canvas-title">—</h2>
+              </div>
+              <p id="canvas-caption" class="canvas-caption">—</p>
+            </div>
+            <div id="canvas-wrap" class="canvas-wrap">
+              <canvas id="scene-canvas" aria-label="激光雷达占据栅格建图导学画布"></canvas>
+            </div>
+            <div id="legend" class="legend" aria-label="图例"></div>
+          </section>
+
+          <aside class="coach-card" aria-label="本章讲解和操作">
+            <div id="coach-content" class="coach-content"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>交互线框 · 数据按仓库 <code>Mapping/lidar_to_grid_map/lidar_to_grid_map.py</code> 与 <code>lidar01.csv</code> 逐格核对生成，生产实现将由 Python 后端实时提供教学事实。</span>
+    <span>本线框仅使用中文，不保存学习进度。</span>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="drawing.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

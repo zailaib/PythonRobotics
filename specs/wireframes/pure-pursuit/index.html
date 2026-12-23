@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pure Pursuit · 交互式算法导学线框</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#" data-action="go-overview" aria-label="返回概览">
+        <span class="brand-mark" aria-hidden="true">PR</span>
+        <span class="brand-text">
+          <strong>PythonRobotics</strong>
+          <small>交互式算法导学</small>
+        </span>
+      </a>
+
+      <nav class="mode-tabs" aria-label="页面模式">
+        <button class="mode-tab is-active" type="button" data-action="mode-overview">概览</button>
+        <button class="mode-tab" type="button" data-action="mode-lesson">导学</button>
+      </nav>
+
+      <div class="topbar-meta">
+        <span class="wire-badge">交互线框 v0.1</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="app-shell">
+    <section id="overview-view" class="overview-view" aria-labelledby="overview-title">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">第 3 课 · 路径跟踪</p>
+          <h1 id="overview-title"><span>Pure Pursuit：</span><span>盯住前方路径上的一个点，沿圆弧追过去</span></h1>
+          <p class="hero-question">“已经有一条参考路径后，怎样让车沿着它行驶？”</p>
+          <p class="hero-lead">
+            从离散路径规划迈入连续闭环控制：以后轴为基准向前看一段距离 <code>Ld</code>，
+            用一条穿过前视点的相切圆弧算出此刻的前轮转角，并在运动中每步重算。
+          </p>
+          <div class="hero-actions">
+            <button class="button primary" type="button" data-action="start-lesson">开始导学</button>
+            <a class="button ghost" href="#roadmap">查看学习路线</a>
+          </div>
+          <p class="hero-note">不保存学习进度；可随时跳到任何一章，刷新后回到概览。</p>
+        </div>
+
+        <div class="hero-visual" aria-label="Pure Pursuit 路径跟踪示意">
+          <div class="visual-card">
+            <div class="visual-head">
+              <span>基准跟踪场景（Lfc = 2.0 m，v = 10 km/h）</span>
+              <span>40 m 连续路径</span>
+            </div>
+            <canvas id="hero-canvas" aria-label="Pure Pursuit 示例：车辆从直道下方偏离处平滑汇入参考路径，并继续跟随前方 S 弯"></canvas>
+            <div class="visual-foot">
+              <span class="legend-dot ref"></span> 参考路径
+              <span class="legend-dot traj"></span> 后轴跟踪轨迹
+              <span class="legend-dot lookahead"></span> 前视点与引导圆弧
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="overview-grid">
+        <article class="info-card">
+          <p class="card-label">解决什么问题</p>
+          <h2>已知参考路径与当前车姿，连续输出转向与控速</h2>
+          <p>
+            路径规划器已经给出参考路径点序列，但车辆初始可能偏在路旁，前方还有弯道。
+            Pure Pursuit 在每个控制周期 <code>dt = 0.1 s</code> 根据当前位姿与速度，
+            连续输出前轮转向角 <code>δ</code>（配合比例速度控制器输出加速度 <code>a</code>）。
+          </p>
+        </article>
+
+        <article class="info-card">
+          <p class="card-label">算法目标</p>
+          <h2>减小跟踪误差，同时保持方向盘平顺可行</h2>
+          <p>
+            它不负责避障寻路，而是让偏离路径的车辆平稳汇入并贴合参考路径行驶，
+            避免剧烈画龙摆动，同时严格遵守车辆最大前轮转角限制（<code>±45°</code>）。
+          </p>
+        </article>
+
+        <article class="info-card accent-card">
+          <p class="card-label">核心思想</p>
+          <h2>向前看距离 <code>Ld</code> 找前视点，用相切圆弧算转角</h2>
+          <p>
+            以后轴为基准，沿参考路径向前找距离为 <code>Ld = k·v + Lfc</code> 的<strong>前视点</strong>；
+            根据前视点相对车头朝向的方位角 <code>α</code>，求出经过后轴且穿过该点的相切圆弧曲率，
+            换算为前轮转角 <code>δ = atan2(2·WB·sin(α), Ld)</code>，并在每一步闭环重算。
+          </p>
+        </article>
+
+        <article class="info-card">
+          <p class="card-label">前提与边界</p>
+          <h2>依赖运动学假设；前视太短会振荡，太长会切弯</h2>
+          <p>
+            需要已知参考路径和低速无侧滑自行车运动学模型。前视距离过短会让转向过激、来回过冲；
+            前视过长会在弯道提前转向“切弯（切角）”。它不是全局最优控制器，也不保证任意车速下都稳定。
+          </p>
+        </article>
+      </div>
+
+      <div class="overview-strip">
+        <div class="strip-item">
+          <span class="strip-label">先修</span>
+          <p>
+            坐标、角度与圆弧几何基础；先理解“规划”与“跟踪”的分工——可点击回看
+            <a class="inline-link" href="../dijkstra/index.html" data-external="true">第 1 课：Dijkstra</a>、
+            <a class="inline-link" href="../a-star/index.html" data-external="true">第 2 课：A*</a>。
+          </p>
+        </div>
+        <div class="strip-item">
+          <span class="strip-label">下一步</span>
+          <p>
+            认知顺序第 4 课：<a class="inline-link" href="../stanley/index.html" data-external="true">第 4 课：Stanley 控制</a>（不再只追远方一个前视点，而是以前轴同时消除航向误差与横向误差）。
+          </p>
+        </div>
+      </div>
+
+      <section class="glossary-section" aria-label="术语速查">
+        <details class="overview-glossary">
+          <summary>术语速查：后轴参考点、最近路径点、前视距离 Ld、前视点、方位角 α、前轮转角 δ</summary>
+          <dl class="glossary-grid">
+            <div>
+              <dt>后轴参考点 <code>(rear_x, rear_y)</code></dt>
+              <dd>位于车体中心后方半个轴距（<code>WB / 2</code>）处，Pure Pursuit 用它测量路径距离与目标方位。</dd>
+            </div>
+            <div>
+              <dt>最近路径点</dt>
+              <dd>参考路径上离当前后轴最近的点，用来定位车辆当前行驶到路径的哪一段。</dd>
+            </div>
+            <div>
+              <dt>前视距离 <code>Ld</code>（源码记作 <code>Lf</code>）</dt>
+              <dd><code>Ld = k·v + Lfc</code>，由基础前视距离 <code>Lfc</code> 与随车速增长项 <code>k·v</code> 共同决定。</dd>
+            </div>
+            <div>
+              <dt>前视点 <code>(tx, ty)</code></dt>
+              <dd>从最近路径点沿路径向前搜索，第一个与后轴距离不小于 <code>Ld</code> 的目标路径点。</dd>
+            </div>
+            <div>
+              <dt>方位偏差角 <code>α</code></dt>
+              <dd>后轴指向前视点的连线角度减去当前车头航向角 <code>yaw</code>（<code>α &gt; 0</code> 表示目标在车头左侧）。</dd>
+            </div>
+            <div>
+              <dt>前轮转向角 <code>δ</code></dt>
+              <dd><code>δ = atan2(2·WB·sin(α), Ld)</code>，并裁剪在机械限幅 <code>[-45°, +45°]</code> 内。</dd>
+            </div>
+          </dl>
+        </details>
+      </section>
+
+      <section class="overview-section" aria-labelledby="outcomes-title">
+        <div class="section-heading">
+          <p class="eyebrow">完成后</p>
+          <h2 id="outcomes-title">你应该能够</h2>
+        </div>
+        <ul class="outcome-list">
+          <li>说清路径规划与路径跟踪的分工，指出闭环跟踪每一步的输入状态与输出控制量。</li>
+          <li>用自行车运动学解释“打方向先改航向角、再改横向位置”，理解轴距 <code>WB</code> 与车速的作用。</li>
+          <li>区分“最近路径点”与“前视点”，说明为什么直接朝最近点开会导致剧烈过冲。</li>
+          <li>对照后轴、方位角 <code>α</code>、前视距离 <code>Ld</code> 与相切圆弧，解释转向公式的几何来源。</li>
+          <li>说明闭环为什么要每 <code>0.1 s</code> 重算，并能预测前视距离过短、过长及提速时的轨迹变化。</li>
+        </ul>
+      </section>
+
+      <section class="overview-section" id="roadmap" aria-labelledby="roadmap-title">
+        <div class="section-heading">
+          <p class="eyebrow">六章 · 由简单到复杂</p>
+          <h2 id="roadmap-title">学习路线</h2>
+        </div>
+        <ol id="overview-outline" class="roadmap-list"></ol>
+        <p class="section-note">认知顺序由低到高；点击任意一章可直接进入，不记录完成状态。</p>
+      </section>
+    </section>
+
+    <section id="lesson-view" class="lesson-view is-hidden" aria-label="Pure Pursuit 导学">
+      <aside class="chapter-rail" aria-label="课程章节">
+        <div class="rail-header">
+          <p class="eyebrow">Pure Pursuit</p>
+          <h2>六章导学</h2>
+          <p class="rail-subtitle">随时重看，也可以直接跳到后面。</p>
+        </div>
+        <ol id="chapter-list" class="chapter-list"></ol>
+        <div class="rail-note">
+          本线框不记录完成状态。基础课程仅讨论正向行驶，不混入倒车模式。
+        </div>
+      </aside>
+
+      <div class="lesson-main">
+        <header class="lesson-head">
+          <div>
+            <p class="eyebrow">Pure Pursuit · 几何路径跟踪</p>
+            <h1 id="lesson-title">—</h1>
+          </div>
+          <div class="lesson-meta">
+            <span id="chapter-position" class="chapter-position">—</span>
+            <button class="text-button" type="button" data-action="reset-chapter">重来本章</button>
+          </div>
+        </header>
+
+        <div id="rule-rail" class="rule-rail" aria-label="算法主循环位置"></div>
+
+        <div class="stage-grid">
+          <section class="canvas-card">
+            <div class="canvas-head">
+              <div>
+                <p id="canvas-kicker" class="eyebrow">场景</p>
+                <h2 id="canvas-title">—</h2>
+              </div>
+              <p id="canvas-caption" class="canvas-caption">—</p>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="scene-canvas" aria-label="Pure Pursuit 导学交互示意图"></canvas>
+            </div>
+            <div id="legend" class="legend" aria-label="图例"></div>
+          </section>
+
+          <aside class="coach-card" aria-label="本章讲解和操作">
+            <div id="coach-content" class="coach-content"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>交互线框 · 数据按仓库 <code>PathTracking/pure_pursuit/pure_pursuit.py</code> 逐帧核对生成，生产实现将由 Python 后端实时提供教学事实。</span>
+    <span>本线框仅使用中文，不保存学习进度。</span>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="drawing.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

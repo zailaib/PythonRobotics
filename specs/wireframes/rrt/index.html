@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RRT 快速扩展随机树 · 交互式算法导学线框</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#" data-action="go-overview" aria-label="返回概览">
+        <span class="brand-mark" aria-hidden="true">PR</span>
+        <span class="brand-text">
+          <strong>PythonRobotics</strong>
+          <small>交互式算法导学</small>
+        </span>
+      </a>
+
+      <nav class="mode-tabs" aria-label="页面模式">
+        <button class="mode-tab is-active" type="button" data-action="mode-overview">概览</button>
+        <button class="mode-tab" type="button" data-action="mode-lesson">导学</button>
+      </nav>
+
+      <div class="topbar-meta">
+        <span class="wire-badge">交互线框 v0.1</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="app-shell">
+    <section id="overview-view" class="overview-view" aria-labelledby="overview-title">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">第 5 课 · 连续空间采样规划</p>
+          <h1 id="overview-title"><span>RRT 快速扩展随机树：</span><span>不铺满格子，靠随机采样快速探出通路</span></h1>
+          <p class="hero-question">“在连续空间中，如何快速找到一条能走通的路？”</p>
+          <p class="hero-lead">
+            从起点长出一棵树：每次随机采样一个点 <code>x_rand</code>，找树上离它最近的节点朝采样方向迈出有限步长
+            <code>expand_dis</code>，无碰撞就入树；进入终点连接圆后再试直连，快速打通可行路径。
+          </p>
+          <div class="hero-actions">
+            <button class="button primary" type="button" data-action="start-lesson">开始导学</button>
+            <a class="button ghost" href="#roadmap">查看学习路线</a>
+          </div>
+          <p class="hero-note">不保存学习进度；可随时跳到任何一章，刷新后回到概览。</p>
+        </div>
+
+        <div class="hero-visual" aria-label="RRT 随机采样树示意">
+          <div class="visual-card">
+            <div class="visual-head">
+              <span>基准连续场景（固定种子 1188 · 42 次采样打通）</span>
+              <span>15 m × 15 m 连续空间</span>
+            </div>
+            <canvas id="hero-canvas" aria-label="RRT 示例：从左下角起点绕过多颗圆形障碍长出搜索树并连接右上角终点"></canvas>
+            <div class="visual-foot">
+              <span class="legend-dot tree"></span> 探索树枝与节点
+              <span class="legend-dot path"></span> 提取可行路径
+              <span class="legend-dot goal-ring"></span> 终点连接圆
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="overview-grid">
+        <article class="info-card">
+          <p class="card-label">解决什么问题</p>
+          <h2>在连续或高维空间里绕开障碍找到通路</h2>
+          <p>
+            给定连续坐标范围、起点 <code>S</code>、终点 <code>G</code> 以及碰撞检测函数，
+            无需预先把整个空间切成高密栅格，输出一条从起点到终点的无碰撞折线路径；耗尽迭代仍未连通时报告未找到。
+          </p>
+        </article>
+
+        <article class="info-card">
+          <p class="card-label">算法目标</p>
+          <h2>追求“无碰撞可行”，不再追求“全局最短”</h2>
+          <p>
+            这是从栅格规划迈向采样规划的关键观念转变：基础 RRT 的首要目标是尽快连通起点与终点，
+            路径长度与平滑度不是优化目标，连上第一条可行路径后立即返回。
+          </p>
+        </article>
+
+        <article class="info-card accent-card">
+          <p class="card-label">核心思想</p>
+          <h2>随机采样牵引 + 最近节点有限步长生长</h2>
+          <p>
+            每轮抽取样本 <code>x_rand</code>（以小概率 <code>goal_sample_rate</code> 直接取终点），
+            找树上最近节点 <code>x_near</code> 迈出不超过 <code>expand_dis</code> 的新枝；通过离散碰撞检查就挂入树中，
+            踏入终点 <code>expand_dis</code> 范围即尝试直接连向终点。
+          </p>
+        </article>
+
+        <article class="info-card">
+          <p class="card-label">前提与边界</p>
+          <h2>概率完备但不保最短；参数失衡易撞墙或超时</h2>
+          <p>
+            依赖边碰撞检查；有限 <code>max_iter</code> 内未找到路径不等于空间真无解。
+            目标偏置过强会在障碍前反复撞墙，步长同时牵动单步跨度与终点连接半径；改进路径质量需后续学习 <strong>RRT*</strong>。
+          </p>
+        </article>
+      </div>
+
+      <div class="overview-strip">
+        <div class="strip-item">
+          <span class="strip-label">先修</span>
+          <p>
+            连续坐标、欧氏距离与碰撞检查直觉；推荐对照离散最优搜索
+            <a class="inline-link" href="../dijkstra/index.html" data-external="true">第 1 课：Dijkstra</a>、
+            <a class="inline-link" href="../a-star/index.html" data-external="true">第 2 课：A*</a>
+            （路径跟踪课
+            <a class="inline-link" href="../pure-pursuit/index.html" data-external="true">Pure Pursuit</a>、
+            <a class="inline-link" href="../stanley/index.html" data-external="true">Stanley</a>
+            亦已可回看）。
+          </p>
+        </div>
+        <div class="strip-item">
+          <span class="strip-label">下一步</span>
+          <p>
+            认知顺序第 6 课：<a class="inline-link" href="../rrt-star/index.html" data-external="true">RRT*</a>（在随机树上加入邻域选最便宜父节点与老节点重连，让路径随继续采样逐步变短）。
+          </p>
+        </div>
+      </div>
+
+      <section class="glossary-section" aria-label="术语速查">
+        <details class="overview-glossary">
+          <summary>术语速查：采样点 x_rand、最近树节点 x_near、扩展步长 expand_dis、目标偏置 goal_sample_rate、碰撞拒绝</summary>
+          <dl class="glossary-grid">
+            <div>
+              <dt>随机采样点 <code>x_rand</code></dt>
+              <dd>每轮在连续区域随机抽取的牵引点，指引树朝哪个方向试探延伸，不一定直接成为树节点。</dd>
+            </div>
+            <div>
+              <dt>最近树节点 <code>x_near</code></dt>
+              <dd>当前已生成的整棵树中，到样本点 <code>x_rand</code> 欧氏距离最小的节点。</dd>
+            </div>
+            <div>
+              <dt>扩展步长 <code>expand_dis</code></dt>
+              <dd>仓库默认 <code>3.0 m</code>：既限制每次新枝最长迈多远，也作为触发尝试直连终点的半径阈值。</dd>
+            </div>
+            <div>
+              <dt>离散检查分辨率 <code>path_resolution</code></dt>
+              <dd>仓库默认 <code>0.5 m</code>：沿新枝每隔 <code>0.5 m</code> 取点检查是否落入障碍物圆内。</dd>
+            </div>
+            <div>
+              <dt>目标偏置 <code>goal_sample_rate</code></dt>
+              <dd>仓库默认 <code>5</code>：每次以约 5%~6% 的小概率直接把终点当作样本，兼顾牵引与探索。</dd>
+            </div>
+            <div>
+              <dt>碰撞拒绝（弃枝）</dt>
+              <dd>新枝上任一离散检查点擦碰障碍圆时，整条候选新枝作废丢弃，树结构保持不变。</dd>
+            </div>
+          </dl>
+        </details>
+      </section>
+
+      <section class="overview-section" aria-labelledby="outcomes-title">
+        <div class="section-heading">
+          <p class="eyebrow">完成后</p>
+          <h2 id="outcomes-title">你应该能够</h2>
+        </div>
+        <ul class="outcome-list">
+          <li>解释为什么在连续或高维空间里用随机采样树代替高密栅格铺满。</li>
+          <li>对给定样本点选出树上最近节点（不与“离终点最近”混淆），走完有限步长迈步与离散碰撞检查。</li>
+          <li>区分“采样位置的随机性”与“给定样本后建树动作的确定性”，理解固定种子可复现性。</li>
+          <li>说明终点连接圆与目标偏置如何配合收尾，解释为什么进入连接圆仍需碰撞检查、偏置过强为何撞墙。</li>
+          <li>解释为什么基础 RRT 路径往往绕远，并预测修改步长、迭代上限或目标偏置后的搜索变化。</li>
+        </ul>
+      </section>
+
+      <section class="overview-section" id="roadmap" aria-labelledby="roadmap-title">
+        <div class="section-heading">
+          <p class="eyebrow">六章 · 由简单到复杂</p>
+          <h2 id="roadmap-title">学习路线</h2>
+        </div>
+        <ol id="overview-outline" class="roadmap-list"></ol>
+        <p class="section-note">认知顺序由低到高；点击任意一章可直接进入，不记录完成状态。</p>
+      </section>
+    </section>
+
+    <section id="lesson-view" class="lesson-view is-hidden" aria-label="RRT 导学">
+      <aside class="chapter-rail" aria-label="课程章节">
+        <div class="rail-header">
+          <p class="eyebrow">RRT</p>
+          <h2>六章导学</h2>
+          <p class="rail-subtitle">随时重看，也可以直接跳到后面。</p>
+        </div>
+        <ol id="chapter-list" class="chapter-list"></ol>
+        <div class="rail-note">
+          本线框不记录完成状态。固定基线随机种子 <code>seed = 1188</code>，严格对齐仓库 <code>PathPlanning/RRT/rrt.py</code>。
+        </div>
+      </aside>
+
+      <div class="lesson-main">
+        <header class="lesson-head">
+          <div>
+            <p class="eyebrow">RRT · 连续空间快速扩展随机树</p>
+            <h1 id="lesson-title">—</h1>
+          </div>
+          <div class="lesson-meta">
+            <span id="chapter-position" class="chapter-position">—</span>
+            <button class="text-button" type="button" data-action="reset-chapter">重来本章</button>
+          </div>
+        </header>
+
+        <div id="rule-rail" class="rule-rail" aria-label="算法主循环位置"></div>
+
+        <div class="stage-grid">
+          <section class="canvas-card">
+            <div class="canvas-head">
+              <div>
+                <p id="canvas-kicker" class="eyebrow">场景</p>
+                <h2 id="canvas-title">—</h2>
+              </div>
+              <p id="canvas-caption" class="canvas-caption">—</p>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="scene-canvas" aria-label="RRT 导学交互画布"></canvas>
+            </div>
+            <div id="legend" class="legend" aria-label="图例"></div>
+          </section>
+
+          <aside class="coach-card" aria-label="本章讲解和操作">
+            <div id="coach-content" class="coach-content"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>交互线框 · 数据按仓库 <code>PathPlanning/RRT/rrt.py</code> 固定种子真实运行生成，生产实现将由 Python 后端实时提供教学事实。</span>
+    <span>本线框仅使用中文，不保存学习进度。</span>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="drawing.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
