@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>图优化 SLAM (Graph-Based SLAM) · 交互式算法导学线框</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#" data-action="go-overview" aria-label="返回概览">
+        <span class="brand-mark" aria-hidden="true">PR</span>
+        <span class="brand-text">
+          <strong>PythonRobotics</strong>
+          <small>交互式算法导学</small>
+        </span>
+      </a>
+
+      <nav class="mode-tabs" aria-label="页面模式">
+        <button class="mode-tab is-active" type="button" data-action="mode-overview">概览</button>
+        <button class="mode-tab" type="button" data-action="mode-lesson">导学</button>
+      </nav>
+
+      <div class="topbar-meta">
+        <span class="wire-badge">交互线框 v0.1</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="app-shell">
+    <section id="overview-view" class="overview-view" aria-labelledby="overview-title">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">第 13 课（M4 里程碑第 4 课 · 现代 SLAM 收官）· 非线性最小二乘位姿图优化</p>
+          <h1 id="overview-title"><span>Graph-Based SLAM：</span><span>留住全部历史脚印，让回环橡皮筋绷直全图</span></h1>
+          <p class="hero-question">“滤波 SLAM 走一步就忘掉一步的旧位置，早期留下的弯路再也改不回来了——如果我们把从出发到现在的每一个脚印全留成图节点，让重逢观测像橡皮筋一样把整条历史轨迹一次性绷直呢？”</p>
+          <p class="hero-lead">
+            告别“边走边忘”的递推滤波，迈入现代激光与视觉 SLAM 标准后端范式：以全部历史位姿 <code>x_{0:T}</code> 为<strong>图顶点</strong>、共视几何约束为<strong>弹性边</strong>，锚定起点后通过 <strong>Gauss-Newton 迭代</strong>求解稀疏正规方程 <code>H · Δx = -b</code>——仅 6 轮迭代便将 100 秒全历史误差从 <strong>3.28 m</strong> 反向抚平至 <strong>0.11 m（降幅 96.8%）</strong>！
+          </p>
+          <div class="hero-actions">
+            <button class="button primary" type="button" data-action="start-lesson">开始导学</button>
+            <a class="button ghost" href="#roadmap">查看学习路线</a>
+          </div>
+          <p class="hero-note">不保存学习进度；可随时跳到任何一章，刷新后回到概览。</p>
+        </div>
+
+        <div class="hero-visual" aria-label="Graph-Based SLAM 51 节点全历史位姿图平差前后对照">
+          <div class="visual-card">
+            <div class="visual-head">
+              <span>51 个历史位姿节点全局平差：航迹推算 (3.28m) → 图优化 (0.11m)</span>
+              <span>RMSE 直降 96.8%</span>
+            </div>
+            <canvas id="hero-canvas" aria-label="图优化 SLAM 示例：橙色航迹推算轨迹在双圈行驶中严重向南漂移 4.36 米，经紫色跨圈回环边联合平差后，青色图优化轨迹紧贴蓝色真值圆"></canvas>
+            <div class="visual-foot">
+              <span class="legend-dot true-line"></span> 真实轨迹
+              <span class="legend-dot dr-line"></span> 航迹推算初值 hxDR
+              <span class="legend-dot opt-line"></span> 图优化解 x_opt
+              <span class="legend-dot loop-line"></span> 跨圈回环边
+              <span class="legend-dot rfid-dot"></span> 5 颗真实路标
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="overview-grid">
+        <article class="info-card">
+          <p class="card-label">解决什么问题</p>
+          <h2>彻底攻克在线滤波“无法回溯修改历史轨迹”与线性化误差固化</h2>
+          <p>
+            EKF-SLAM 与 FastSLAM 每迈出一步便边缘化丢弃旧位姿或因重采样发生历史祖先退化；图优化完整保留所有关键帧位姿变量，使后续回环能够顺藤摸瓜修正几十秒前走歪的全部早期历史节点。
+          </p>
+        </article>
+
+        <article class="info-card">
+          <p class="card-label">算法目标</p>
+          <h2>最小化全图所有观测约束边的加权马氏平方能量 χ² = Σ eᵀΩe</h2>
+          <p>
+            在 100 秒（51 个三维位姿节点、6,375 条共视约束边）双圈基线上，仅用 <strong>6 轮</strong> Gauss-Newton 迭代便将总弹簧势能从 <strong>2.98×10⁶</strong> 压至 <strong>599.4</strong>（削减 <strong>99.98%</strong>），全轨迹 RMSE 压至 <strong>0.106 m</strong>。
+          </p>
+        </article>
+
+        <article class="info-card accent-card">
+          <p class="card-label">核心思想</p>
+          <h2>虚拟测量边消路标 + 四宫格拼装 H 矩阵 + 原点落锁重线性化</h2>
+          <p>
+            两帧共视同一静止路标即导出反投影差残差 <code>e_ij = m̂_j - m̂_i</code>；每条边只向全局信息矩阵 <code>H</code> 写入四个 <code>3×3</code> 分块，通过 <code>H[0:3,0:3] += I_3</code> 消除刚体规范自由度后循环求解 <code>Δx = -H⁻¹b</code>。
+          </p>
+        </article>
+
+        <article class="info-card">
+          <p class="card-label">前提与边界</p>
+          <h2>工业界标准大规模后端，但硬前提是前端回环关联不能指鹿为马</h2>
+          <p>
+            局部视野下 <code>H</code> 天然高度稀疏，配合稀疏矩阵分解可轻松处理上万节点；但普通最小二乘平方项对异常假回环（Outlier）极敏感，工程部署需搭配 RANSAC 几何校验或 Huber/Cauchy 鲁棒核函数。
+          </p>
+        </article>
+      </div>
+
+      <div class="overview-strip">
+        <div class="strip-item">
+          <span class="strip-label">先修课程</span>
+          <p>
+            承接 M4 在线滤波三部曲
+            <a class="inline-link" href="../ekf-slam/index.html" data-external="true">第 10 课：EKF-SLAM</a>、
+            <a class="inline-link" href="../fastslam1/index.html" data-external="true">第 11 课：FastSLAM 1.0</a>、
+            <a class="inline-link" href="../fastslam2/index.html" data-external="true">第 12 课：FastSLAM 2.0</a>；
+            全平台前序基石见
+            <a class="inline-link" href="../dijkstra/index.html" data-external="true">Dijkstra</a>、
+            <a class="inline-link" href="../a-star/index.html" data-external="true">A*</a>、
+            <a class="inline-link" href="../pure-pursuit/index.html" data-external="true">Pure Pursuit</a>、
+            <a class="inline-link" href="../stanley/index.html" data-external="true">Stanley</a>、
+            <a class="inline-link" href="../rrt/index.html" data-external="true">RRT</a>、
+            <a class="inline-link" href="../rrt-star/index.html" data-external="true">RRT*</a>、
+            <a class="inline-link" href="../ekf/index.html" data-external="true">EKF</a>、
+            <a class="inline-link" href="../particle-filter/index.html" data-external="true">粒子滤波</a>、
+            <a class="inline-link" href="../lidar-to-grid-map/index.html" data-external="true">栅格建图</a>。
+          </p>
+        </div>
+        <div class="strip-item">
+          <span class="strip-label">下一步</span>
+          <p>
+            进入 SLAM 感知前端课 <a class="inline-link" href="../icp-matching/index.html" data-external="true">第 14 课：ICP 点云配准 (Iterative Closest Point)</a>——无需任何人工路标标签，直接用最近邻关联与 SVD 刚体配准对齐 2D/3D 激光点云，为位姿图生成扫描匹配边！
+          </p>
+        </div>
+      </div>
+
+      <section class="glossary-section" aria-label="术语速查">
+        <details class="overview-glossary">
+          <summary>术语速查：位姿图 Pose Graph、虚拟测量边、边信息矩阵 Ω_ij、全局海森矩阵 H、规范自由度、Gauss-Newton</summary>
+          <dl class="glossary-grid">
+            <div>
+              <dt>位姿图 <code>Pose Graph</code></dt>
+              <dd>以机器人各关键帧历史位姿 <code>x_0..x_T</code> 为顶点、以里程计或共视相对几何约束为边的因子图模型。</dd>
+            </div>
+            <div>
+              <dt>虚拟测量边 <code>Virtual Edge (calc_edge)</code></dt>
+              <dd>两时刻共视同一静止路标时，消去路标坐标直接导出的两帧位姿间反投影差约束 <code>e_ij = m̂_j - m̂_i</code>。</dd>
+            </div>
+            <div>
+              <dt>边信息矩阵 <code>Ω_ij</code></dt>
+              <dd>单条边合成观测协方差矩阵的逆，物理意义是连接两节点的橡皮筋刚度系数——观测越准，拉力越硬。</dd>
+            </div>
+            <div>
+              <dt>全局信息/海森矩阵 <code>H (3N×3N)</code></dt>
+              <dd>由所有边的四个 <code>3×3</code> 子块（<code>AᵀΩA, AᵀΩB, BᵀΩA, BᵀΩB</code>）按节点编号对号入座累加而成的对称半正定矩阵。</dd>
+            </div>
+            <div>
+              <dt>规范自由度 <code>Gauge Freedom</code></dt>
+              <dd>纯相对边约束下整张图任意刚体平移旋转均不改变残差能量，导致 <code>det(H)=0</code>，须通过 <code>H[0:3,0:3]+=I_3</code> 锚定起点。</dd>
+            </div>
+            <div>
+              <dt>高斯—牛顿法 <code>Gauss-Newton</code></dt>
+              <dd>每轮在当前轨迹处用一阶雅可比线性化求解正规方程 <code>H Δx = -b</code>，更新位姿后重新计算雅可比直至步长收敛。</dd>
+            </div>
+          </dl>
+        </details>
+      </section>
+
+      <section class="overview-section" aria-labelledby="outcomes-title">
+        <div class="section-heading">
+          <p class="eyebrow">完成后</p>
+          <h2 id="outcomes-title">你应该能够</h2>
+        </div>
+        <ul class="outcome-list">
+          <li>说清在线滤波 SLAM（只估当前态）与全轨迹图优化 Full SLAM（联立回溯修正全历史）的根本区别。</li>
+          <li>看懂 <code>calc_edge</code> 如何不存路标坐标，利用双帧反投影重合建立虚拟测量边与旋转信息矩阵 <code>Ω_ij</code>。</li>
+          <li>解释为什么一条二元边只写入全局矩阵 <code>H</code> 的四个 <code>3×3</code> 分块，以及大规模位姿图的稀疏性来源。</li>
+          <li>区分局部相邻边（保平滑、共漂移）与跨圈回环边（锁全局累积误差）在图平差中的互补分工。</li>
+          <li>解释 <code>H[0:3, 0:3] += I_3</code> 消除刚体漂浮奇异性的几何原因，以及非线性航向角为何必须多轮重线性化迭代。</li>
+        </ul>
+      </section>
+
+      <section class="overview-section" id="roadmap" aria-labelledby="roadmap-title">
+        <div class="section-heading">
+          <p class="eyebrow">六章 · 由简单到复杂</p>
+          <h2 id="roadmap-title">学习路线</h2>
+        </div>
+        <ol id="overview-outline" class="roadmap-list"></ol>
+        <p class="section-note">认知顺序由低到高；点击任意一章可直接进入，不记录完成状态。</p>
+      </section>
+    </section>
+
+    <section id="lesson-view" class="lesson-view is-hidden" aria-label="Graph-Based SLAM 导学">
+      <aside class="chapter-rail" aria-label="课程章节">
+        <div class="rail-header">
+          <p class="eyebrow">Graph-Based SLAM</p>
+          <h2>六章导学</h2>
+          <p class="rail-subtitle">随时重看，也可以直接跳到后面。</p>
+        </div>
+        <ol id="chapter-list" class="chapter-list"></ol>
+        <div class="rail-note">
+          本线框不记录完成状态。51 个历史节点、虚拟边残差与 Gauss-Newton 每轮迭代均与仓库 <code>graph_based_slam.py</code> 核对一致（误差 &lt; 10⁻¹⁰）。
+        </div>
+      </aside>
+
+      <div class="lesson-main">
+        <header class="lesson-head">
+          <div>
+            <p class="eyebrow">Graph-Based SLAM · 全史构图—四宫格拼装—原点锚定—迭代平差</p>
+            <h1 id="lesson-title">—</h1>
+          </div>
+          <div class="lesson-meta">
+            <span id="chapter-position" class="chapter-position">—</span>
+            <button class="text-button" type="button" data-action="reset-chapter">重来本章</button>
+          </div>
+        </header>
+
+        <div id="rule-rail" class="rule-rail" aria-label="算法主循环位置"></div>
+
+        <div class="stage-grid">
+          <section class="canvas-card">
+            <div class="canvas-head">
+              <div>
+                <p id="canvas-kicker" class="eyebrow">场景</p>
+                <h2 id="canvas-title">—</h2>
+              </div>
+              <p id="canvas-caption" class="canvas-caption">—</p>
+            </div>
+            <div id="canvas-wrap" class="canvas-wrap">
+              <canvas id="scene-canvas" aria-label="Graph-Based SLAM 导学交互画布"></canvas>
+            </div>
+            <div id="legend" class="legend" aria-label="图例"></div>
+          </section>
+
+          <aside class="coach-card" aria-label="本章讲解和操作">
+            <div id="coach-content" class="coach-content"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>交互线框 · 数据按仓库 <code>SLAM/GraphBasedSLAM/graph_based_slam.py</code> 实算核对生成（逐元素最大误差 2.04×10⁻¹¹），生产实现将由 Python 后端实时提供教学事实。</span>
+    <span>本线框仅使用中文，不保存学习进度。</span>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="drawing.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

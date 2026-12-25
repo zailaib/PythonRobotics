@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reeds-Shepp 前进+倒车最短路径规划 (Reeds-Shepp Path) · 交互式算法导学线框</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#" data-action="go-overview" aria-label="返回概览">
+        <span class="brand-mark" aria-hidden="true">PR</span>
+        <span class="brand-text">
+          <strong>PythonRobotics</strong>
+          <small>交互式算法导学</small>
+        </span>
+      </a>
+
+      <nav class="mode-tabs" aria-label="页面模式">
+        <button class="mode-tab is-active" type="button" data-action="mode-overview">概览</button>
+        <button class="mode-tab" type="button" data-action="mode-lesson">导学</button>
+      </nav>
+
+      <div class="topbar-meta">
+        <span class="wire-badge">交互线框 v0.1</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="app-shell">
+    <section id="overview-view" class="overview-view" aria-labelledby="overview-title">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">第 19 课 · 非完整运动学曲线规划三部曲中篇 (Reeds &amp; Shepp 1990)</p>
+          <h1 id="overview-title"><span>Reeds-Shepp 正倒挡曲线：</span><span>解锁换向尖点，48 词揉库调头一刀破局</span></h1>
+          <p class="hero-question">“上一课没有倒车挡的 Dubins 连退后 1 米都要傻绕 7.28 米大圈，窄巷掉头和侧方停车更是寸步难行——一旦给小车装上前进与倒车双挡位，最短可行驶路线会变成什么样？”</p>
+          <p class="hero-lead">
+            <strong>Reeds &amp; Shepp 1990 定理</strong>给出了自动泊车领域的黄金基石：放开正倒挡切换<strong>尖点（Cusp <code>|</code>）</strong>后，总滚动路程最短路径至多不超过 <strong>5 段</strong>，只需编写 <strong>12 个基础几何函数</strong>配合 <strong><code>timeflip</code>（时间反转）+ <code>reflect</code>（左右镜像）</strong>四元群展开（<code>12 &times; 4 = 48</code>），即可在 <code>O(1)</code> 常数时间内将 <code>71.51m</code> 大绕圈立砍至 <strong><code>19.65m</code></strong>！
+          </p>
+          <div class="hero-actions">
+            <button class="button primary" type="button" data-action="start-lesson">开始导学</button>
+            <a class="button ghost" href="#roadmap">查看学习路线</a>
+          </div>
+          <p class="hero-note">不保存学习进度；可随时跳到任何一章，刷新后回到概览。</p>
+        </div>
+
+        <div class="hero-visual" aria-label="Reeds-Shepp 正倒挡换向尖点与纯前向 Dubins 路径对比">
+          <div class="visual-card">
+            <div class="visual-head">
+              <span>仓库默认考题 (-1,-4,-20&deg;) &rarr; (5,5,+25&deg;), R=10m</span>
+              <span>RS 19.65m vs Dubins 71.51m</span>
+            </div>
+            <canvas id="hero-canvas" aria-label="Reeds-Shepp 路径示例：先右打死倒车 5.23 米至换向尖点，再左转前进 8.52 米接右转前进 5.90 米，以 19.65 米大幅击败纯前向 Dubins 的 71.51 米大圈"></canvas>
+            <div class="visual-foot">
+              <span class="legend-dot fwd-line"></span> 前进段 D (+)
+              <span class="legend-dot rev-line"></span> 倒车段 R (-)
+              <span class="legend-dot cusp-mark"></span> 换向尖点 |
+              <span class="legend-dot dubins-line"></span> 纯前向 Dubins
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="overview-grid">
+        <article class="info-card">
+          <p class="card-label">解决什么问题</p>
+          <h2>给定起止位姿 (x, y, yaw) 与最大曲率 &kappa;，求支持倒车换向的最短路径</h2>
+          <p>
+            真实乘用车与轮式移动机器人具备前进与倒车双挡位；利用短距离顺势倒车调整切入角，可彻底消除纯前向 Dubins 在近距移库、后退与窄路掉头时的巨幅绕圈。
+          </p>
+        </article>
+
+        <article class="info-card">
+          <p class="card-label">算法目标</p>
+          <h2>在含换向尖点的曲率有界曲线空间中以 O(1) 时间最小化总滚动轮距 L = &Sigma;|d_i|</h2>
+          <p>
+            无论车轮向前滚（<code>d &gt; 0</code>）还是向后滚（<code>d &lt; 0</code>）均按绝对弧长计入总路程，从最多 5 段构成的解析候选集中精确挑出最短解。
+          </p>
+        </article>
+
+        <article class="info-card accent-card">
+          <p class="card-label">核心思想</p>
+          <h2>[-&pi;, &pi;] 劣弧取模 + 六大家族 12 基函数 &times; 四元群对称展开 = 48 槽位</h2>
+          <p>
+            倒车让大于 <code>180&deg;</code> 的远弧全部缩短为反向劣弧，催生三点掉头 <code>L|R|L</code>、等弧侧移 <code>LR|LR</code> 与 <code>90&deg;</code> 直角过渡族；借 <code>timeflip</code> 与 <code>reflect</code> 以一当四全覆盖。
+          </p>
+        </article>
+
+        <article class="info-card">
+          <p class="card-label">前提与边界</p>
+          <h2>自动泊车的灵魂底层算子，但需结合换挡代价与避障搜索落地实车</h2>
+          <p>
+            原版未计停车挂挡耗时且无视障碍物墙体——在三维车姿栅格中加入倒车/换挡惩罚（<code>BACK_COST / SB_COST</code>）并用 Reeds-Shepp 做末端解析冲刺，即成终章 <strong>Hybrid A*</strong>！
+          </p>
+        </article>
+      </div>
+
+      <div class="overview-strip">
+        <div class="strip-item">
+          <span class="strip-label">先修与关联</span>
+          <p>
+            直接升级自 <a class="inline-link" href="../dubins-path/index.html" data-external="true">18. Dubins 最小转弯半径规划</a>，并与
+            <a class="inline-link" href="../mpc-speed-steer/index.html" data-external="true">17. MPC 速度与转向控制</a>
+            第 4 章的“尖点自动刹停过零挂倒挡”形成规划—控制上下游闭环。
+          </p>
+        </div>
+        <div class="strip-item">
+          <span class="strip-label">自动泊车三部曲</span>
+          <p>
+            <a class="inline-link" href="../dubins-path/index.html" data-external="true">18. Dubins 纯前向曲线</a> &rarr;
+            <strong>19. Reeds-Shepp 正倒挡曲线（本课）</strong> &rarr;
+            <a class="inline-link" href="../hybrid-a-star/index.html" data-external="true">20. Hybrid A* 有障碍自动泊车规划</a>。
+          </p>
+        </div>
+      </div>
+
+      <section class="glossary-section" aria-label="术语速查">
+        <details class="overview-glossary">
+          <summary>术语速查：有符号弧长 &plusmn;d、换向尖点 Cusp (|)、时间反转 timeflip、左右镜像 reflect、90&deg; 直角弧、五段封顶</summary>
+          <dl class="glossary-grid">
+            <div>
+              <dt>有符号段长 <code>lengths (&plusmn;d)</code></dt>
+              <dd><code>d &gt; 0</code> 表示挂前进挡行驶，<code>d &lt; 0</code> 表示挂倒车挡退行，总成本 <code>L = &Sigma;|d_i|</code>。</dd>
+            </div>
+            <div>
+              <dt>换向尖点 <code>Cusp (| / x)</code></dt>
+              <dd>正负号交替处的折返点：车辆瞬时停稳换挡，轨迹呈锐角但<strong>车头切线朝向角完全连续</strong>。</dd>
+            </div>
+            <div>
+              <dt>时间反转 <code>timeflip</code></dt>
+              <dd>查询 <code>(-x, y, -&phi;)</code> 并将全部返回段长取反 <code>[-d]</code>，一键互换整条路径的前进与倒车角色。</dd>
+            </div>
+            <div>
+              <dt>左右镜像 <code>reflect</code></dt>
+              <dd>查询 <code>(x, -y, -&phi;)</code> 并将字母 <code>L &harr; R</code> 互换，利用左右轴对称省去一半三角推导。</dd>
+            </div>
+            <div>
+              <dt>直角过渡弧 <code>R₉₀ / L₉₀ (&pm;&pi;/2)</code></dt>
+              <dd><code>CCSC / CSCC / CCSCC</code> 家族中夹在换向尖点与公切直线之间的固定 <code>90&deg;</code> 四分之一圆弧。</dd>
+            </div>
+            <div>
+              <dt>对称角度规整 <code>mod2pi &isin; [-&pi;, &pi;]</code></dt>
+              <dd>允许负转角退行后，任何单段圆弧转角绝对值均不超过 <code>180&deg;</code>，彻底告别绕远大圈。</dd>
+            </div>
+          </dl>
+        </details>
+      </section>
+
+      <section class="overview-section" aria-labelledby="outcomes-title">
+        <div class="section-heading">
+          <p class="eyebrow">完成后</p>
+          <h2 id="outcomes-title">你应该能够</h2>
+        </div>
+        <ul class="outcome-list">
+          <li>解释换向尖点处车速归零、车头朝向连续的物理本质，以及 <code>mod2pi &isin; [-&pi;, &pi;]</code> 消除优弧绕远的原理。</li>
+          <li>复述 <code>generate_path</code> 利用 12 个基础函数 &times; 4 重群对称（<code>timeflip + reflect</code>）生成 48 槽位的流程。</li>
+          <li>用圆弧偏航累加解释原地 <code>180&deg;</code> 三点掉头 <code>L⁺|R⁻|L⁺</code> 与侧方等弧揉库 <code>R⁺|L⁻R⁻|L⁺</code>。</li>
+          <li>说明 <code>CCSC / CCSCC</code> 家族中固定 <code>90&deg;</code> 直角圆弧的几何由来与“最多 5 段”完备结论。</li>
+          <li>在画布点选预测多候选最短正倒曲线，并阐明换挡惩罚与邻车避障如何引出 Hybrid A*。</li>
+        </ul>
+      </section>
+
+      <section class="overview-section" id="roadmap" aria-labelledby="roadmap-title">
+        <div class="section-heading">
+          <p class="eyebrow">六章 · 由简单到复杂</p>
+          <h2 id="roadmap-title">学习路线</h2>
+        </div>
+        <ol id="overview-outline" class="roadmap-list"></ol>
+        <p class="section-note">认知顺序由低到高；点击任意一章可直接进入，不记录完成状态。</p>
+      </section>
+    </section>
+
+    <section id="lesson-view" class="lesson-view is-hidden" aria-label="Reeds-Shepp 路径规划导学">
+      <aside class="chapter-rail" aria-label="课程章节">
+        <div class="rail-header">
+          <p class="eyebrow">Reeds-Shepp 曲线</p>
+          <h2>六章导学</h2>
+          <p class="rail-subtitle">随时重看，也可以直接跳到后面。</p>
+        </div>
+        <ol id="chapter-list" class="chapter-list"></ol>
+        <div class="rail-note">
+          本线框不记录完成状态。全部 12 类基函数、四重群对称及候选全集均与仓库 <code>reeds_shepp_path_planning.py</code> 核对零误差（<code>0.000e+00</code>）。
+        </div>
+      </aside>
+
+      <div class="lesson-main">
+        <header class="lesson-head">
+          <div>
+            <p class="eyebrow">Reeds-Shepp 路径规划 · 换向尖点—四元群对称—揉库掉头—五段封顶</p>
+            <h1 id="lesson-title">—</h1>
+          </div>
+          <div class="lesson-meta">
+            <span id="chapter-position" class="chapter-position">—</span>
+            <button class="text-button" type="button" data-action="reset-chapter">重来本章</button>
+          </div>
+        </header>
+
+        <div id="rule-rail" class="rule-rail" aria-label="算法主流程位置"></div>
+
+        <div class="stage-grid">
+          <section class="canvas-card">
+            <div class="canvas-head">
+              <div>
+                <p id="canvas-kicker" class="eyebrow">场景</p>
+                <h2 id="canvas-title">—</h2>
+              </div>
+              <p id="canvas-caption" class="canvas-caption">—</p>
+            </div>
+            <div id="canvas-wrap" class="canvas-wrap">
+              <canvas id="scene-canvas" aria-label="Reeds-Shepp 路径规划导学交互画布"></canvas>
+            </div>
+            <div id="legend" class="legend" aria-label="图例"></div>
+          </section>
+
+          <aside class="coach-card" aria-label="本章讲解和操作">
+            <div id="coach-content" class="coach-content"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>交互线框 · 数据按仓库 <code>PathPlanning/ReedsSheppPath/reeds_shepp_path_planning.py</code> 全 12 类基函数与 48 对称槽位核对生成（误差 0.000e+00），生产实现将由 Python 后端实时提供教学事实。</span>
+    <span>本线框仅使用中文，不保存学习进度。</span>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="drawing.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

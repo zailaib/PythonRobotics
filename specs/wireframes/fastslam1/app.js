@@ -859,11 +859,11 @@
           <li><strong>连人带图共进退：</strong><code>N_eff &lt; NTH</code> 重采样时独立深拷贝优胜粒子的位姿与整套私人地图，无需互协方差照样完成全局回环闭合。</li>
         </ol>
         <p class="next-lesson">
-          <strong>平台已上线 11 门交互课全地图：</strong><br>
+          <strong>平台已上线 12 门交互课全地图：</strong><br>
           • 路径规划：<a class="inline-link" href="../dijkstra/index.html" data-external="true">1. Dijkstra</a> → <a class="inline-link" href="../a-star/index.html" data-external="true">2. A*</a> · <a class="inline-link" href="../rrt/index.html" data-external="true">5. RRT</a> → <a class="inline-link" href="../rrt-star/index.html" data-external="true">6. RRT*</a><br>
           • 路径跟踪：<a class="inline-link" href="../pure-pursuit/index.html" data-external="true">3. Pure Pursuit</a> → <a class="inline-link" href="../stanley/index.html" data-external="true">4. Stanley</a><br>
           • 定位与建图：<a class="inline-link" href="../ekf/index.html" data-external="true">7. EKF 定位</a> → <a class="inline-link" href="../particle-filter/index.html" data-external="true">8. 粒子滤波</a> → <a class="inline-link" href="../lidar-to-grid-map/index.html" data-external="true">9. 激光雷达栅格建图</a><br>
-          • 同时定位与建图：<a class="inline-link" href="../ekf-slam/index.html" data-external="true">10. EKF-SLAM</a> → <strong>11. FastSLAM 1.0（本课）</strong>（后续可拓展 FastSLAM 2.0 / Graph-Based SLAM）
+          • 同时定位与建图：<a class="inline-link" href="../ekf-slam/index.html" data-external="true">10. EKF-SLAM</a> → <strong>11. FastSLAM 1.0（本课）</strong> → <a class="inline-link" href="../fastslam2/index.html" data-external="true">12. FastSLAM 2.0</a>（后续可拓展 Graph-Based SLAM）
         </p>
         <div class="action-row" style="margin-top: 12px;">
           <button class="button ghost small" type="button" data-action="go-overview">回到概览</button>

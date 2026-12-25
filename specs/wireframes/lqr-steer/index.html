@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LQR 最优转向控制 (Linear–Quadratic Regulator Steering) · 交互式算法导学线框</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#" data-action="go-overview" aria-label="返回概览">
+        <span class="brand-mark" aria-hidden="true">PR</span>
+        <span class="brand-text">
+          <strong>PythonRobotics</strong>
+          <small>交互式算法导学</small>
+        </span>
+      </a>
+
+      <nav class="mode-tabs" aria-label="页面模式">
+        <button class="mode-tab is-active" type="button" data-action="mode-overview">概览</button>
+        <button class="mode-tab" type="button" data-action="mode-lesson">导学</button>
+      </nav>
+
+      <div class="topbar-meta">
+        <span class="wire-badge">交互线框 v0.1</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="app-shell">
+    <section id="overview-view" class="overview-view" aria-labelledby="overview-title">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">第 16 课 · 四维误差状态空间与黎卡提最优路径跟踪控制</p>
+          <h1 id="overview-title"><span>LQR 最优转向控制：</span><span>用 Q / R 天平与曲率前馈算出全局最稳一盘舵</span></h1>
+          <p class="hero-question">“Pure Pursuit 靠人工试凑前视距离、Stanley 靠人工试凑单个增益 k；能不能直接告诉控制器‘我有多在乎压线准、又有多心疼猛打方向盘’，让数学自动解出全局最划算的转向律？”</p>
+          <p class="hero-lead">
+            把横向误差、横向速度、航向误差与航向角速度合成四维状态向量 <code>x = [e, ė, θ_e, θ̇_e]ᵀ</code>，通过反向迭代<strong>离散代数黎卡提方程（DARE）</strong>求出最小化 <code>J = &Sigma;(xᵀQx + uᵀRu)</code> 的最优反馈 <code>fb = -K·x</code>，再叠加上<strong>阿克曼曲率前馈 <code>ff = atan2(L·&kappa;, 1)</code></strong>，实现零稳态滞后的丝滑过弯！
+          </p>
+          <div class="hero-actions">
+            <button class="button primary" type="button" data-action="start-lesson">开始导学</button>
+            <a class="button ghost" href="#roadmap">查看学习路线</a>
+          </div>
+          <p class="hero-note">不保存学习进度；可随时跳到任何一章，刷新后回到概览。</p>
+        </div>
+
+        <div class="hero-visual" aria-label="LQR 三次样条多弯赛道跟踪与单位圆特征值演示">
+          <div class="visual-card">
+            <div class="visual-head">
+              <span>42.5m 七路点三次样条赛道：前馈 ff + 黎卡提反馈 -Kx 闭环实跑</span>
+              <span>RMSE = 11.1cm</span>
+            </div>
+            <canvas id="hero-canvas" aria-label="LQR 转向控制示例：车辆沿 7 个控制点生成的 42.5m 红色三次样条曲线紧密跟踪，急发卡弯处由曲率前馈承担主转角并保持闭环特征值位于单位圆内"></canvas>
+            <div class="visual-foot">
+              <span class="legend-dot ref-line"></span> 三次样条参考赛道
+              <span class="legend-dot trace-line"></span> LQR 闭环跟踪轨迹
+              <span class="legend-dot ff-dot"></span> 曲率前馈 ff
+              <span class="legend-dot fb-dot"></span> 最优反馈 -Kx
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="overview-grid">
+        <article class="info-card">
+          <p class="card-label">解决什么问题</p>
+          <h2>告别手工试凑单增益，系统权衡“压线精度”与“打舵能耗”</h2>
+          <p>
+            面对曲率连续变化的三次样条参考路径，仅靠位置偏差容易超调振荡，猛打方向盘又损耗执行器且影响乘坐舒适；LQR 基于线性化误差动力学自动求取多变量协同增益。
+          </p>
+        </article>
+
+        <article class="info-card">
+          <p class="card-label">算法目标</p>
+          <h2>最小化无穷时域二次型总账单 J = &Sigma;(x_tᵀ Q x_t + u_tᵀ R u_t)</h2>
+          <p>
+            用对角阵 <code>Q</code> 惩罚四维误差偏离与摆动，用 <code>R</code> 惩罚前轮打角幅度；保证闭环矩阵特征值全部严格收进单位圆 <code>|&lambda;(A - BK)| &lt; 1</code>，消除过弯稳态误差。
+          </p>
+        </article>
+
+        <article class="info-card accent-card">
+          <p class="card-label">核心思想</p>
+          <h2>四维阻尼状态空间 + 实时 DARE 增益调度 + 曲率前馈二自由度</h2>
+          <p>
+            每拍按实时车速 <code>v</code> 构造 <code>A(v), B(v)</code> 迭代求解黎卡提不动点得 <code>K = [k₁, k₂, k₃, k₄]</code>；由前馈 <code>ff = atan2(L·&kappa;, 1)</code> 主动扛下弯道几何，反馈 <code>-K·x</code> 专心修平残余扰动。
+          </p>
+        </article>
+
+        <article class="info-card">
+          <p class="card-label">前提与边界</p>
+          <h2>解析高效但无多步急弯预瞄与硬约束，高速极限衔接 MPC</h2>
+          <p>
+            标准 LQR 只读取脚下最近点曲率且在优化外事后裁剪 <code>&plusmn;45&deg;</code> 转向限幅；当高速冲入发卡急弯连续顶死限幅时会失稳脱轨——加入未来时域与不等式约束便升级为 <strong>MPC</strong>。
+          </p>
+        </article>
+      </div>
+
+      <div class="overview-strip">
+        <div class="strip-item">
+          <span class="strip-label">先修与关联</span>
+          <p>
+            直接升级几何路径跟踪
+            <a class="inline-link" href="../pure-pursuit/index.html" data-external="true">3. Pure Pursuit</a> 与
+            <a class="inline-link" href="../stanley/index.html" data-external="true">4. Stanley</a>，
+            并与速度空间代价择优
+            <a class="inline-link" href="../dwa/index.html" data-external="true">15. DWA 动态窗口</a>
+            互为印证（采样网格打分 vs 黎卡提矩阵解析求导）。
+          </p>
+        </div>
+        <div class="strip-item">
+          <span class="strip-label">下一步</span>
+          <p>
+            进入第 17 课
+            <a class="inline-link" href="../mpc-speed-steer/index.html" data-external="true">MPC 模型预测速度与转向控制</a>：引入未来 <code>T=5</code> 步预瞄窗口、油门转向双通道耦合与显式物理硬约束，正面攻克本课高速急弯饱和脱轨难题！
+          </p>
+        </div>
+      </div>
+
+      <section class="glossary-section" aria-label="术语速查">
+        <details class="overview-glossary">
+          <summary>术语速查：四维误差向量 x、状态/控制权重 Q 与 R、离散黎卡提方程 DARE、单位圆稳定圆、阿克曼曲率前馈 ff</summary>
+          <dl class="glossary-grid">
+            <div>
+              <dt>四维误差向量 <code>x = [e, ė, &theta;_e, &theta;&#775;_e]ᵀ</code></dt>
+              <dd>右手 Frenet 系下（车偏左 <code>e &gt; 0</code>，逆时针偏左 <code>&theta;_e &gt; 0</code>）的位置/航向误差及其一阶差分变化率。</dd>
+            </div>
+            <div>
+              <dt>权重矩阵 <code>Q (4&times;4)</code> 与 <code>R (1&times;1)</code></dt>
+              <dd><code>Q</code> 越大越严惩偏离赛道，<code>R</code> 越大越心疼打方向盘幅度；两者比值决定控制器激进或佛系。</dd>
+            </div>
+            <div>
+              <dt>离散代数黎卡提方程 <code>DARE</code></dt>
+              <dd>反向价值迭代不动点方程 <code>X = AᵀXA - AᵀXB(R+BᵀXB)⁻¹BᵀXA + Q</code>，收敛后一步算出最优增益 <code>K</code>。</dd>
+            </div>
+            <div>
+              <dt>离散单位圆极点 <code>|&lambda;(A - BK)| &lt; 1</code></dt>
+              <dd>离散系统 <code>x_{k+1} = (A-BK)x_k</code> 渐近稳定的充要判据：所有特征值模长严格小于 1，误差指数衰减。</dd>
+            </div>
+            <div>
+              <dt>曲率前馈 <code>ff = atan2(L·&kappa;, 1)</code></dt>
+              <dd>根据参考样条曲率 <code>&kappa;</code> 与轴距 <code>L</code> 直接给出的几何稳态转角，消除纯反馈过弯必先外漂的滞后。</dd>
+            </div>
+            <div>
+              <dt>车速增益调度 <code>Gain Scheduling</code></dt>
+              <dd>每拍将实时车速 <code>v</code> 代入 <code>A(v), B(v)</code> 重解 DARE，低速静止自动归零防除零，高速自动降增益防画龙。</dd>
+            </div>
+          </dl>
+        </details>
+      </section>
+
+      <section class="overview-section" aria-labelledby="outcomes-title">
+        <div class="section-heading">
+          <p class="eyebrow">完成后</p>
+          <h2 id="outcomes-title">你应该能够</h2>
+        </div>
+        <ul class="outcome-list">
+          <li>说明四维状态 <code>[e, ė, &theta;_e, &theta;&#775;_e]ᵀ</code> 的正负号约定，解释变化率项如何提供超前刹车阻尼。</li>
+          <li>写出小角度线性化矩阵 <code>A(v), B(v)</code>，说明控制量 <code>&delta;</code> 如何经三阶积分链影响横向位移。</li>
+          <li>根据二次型代价 <code>J = &Sigma;(xᵀQx + uᵀRu)</code> 预判最优纠偏轨迹，说明平方项的三大数学作用。</li>
+          <li>读懂 <code>solve_DARE</code> 收敛过程、零速安全退化与复平面单位圆 <code>|z| &lt; 1</code> 特征值稳定图像。</li>
+          <li>拆解二自由度控制律 <code>&delta; = ff - K·x</code> 在急弯中的分工，指出 LQR 通向 MPC 的两大能力边界。</li>
+        </ul>
+      </section>
+
+      <section class="overview-section" id="roadmap" aria-labelledby="roadmap-title">
+        <div class="section-heading">
+          <p class="eyebrow">六章 · 由简单到复杂</p>
+          <h2 id="roadmap-title">学习路线</h2>
+        </div>
+        <ol id="overview-outline" class="roadmap-list"></ol>
+        <p class="section-note">认知顺序由低到高；点击任意一章可直接进入，不记录完成状态。</p>
+      </section>
+    </section>
+
+    <section id="lesson-view" class="lesson-view is-hidden" aria-label="LQR 最优转向控制导学">
+      <aside class="chapter-rail" aria-label="课程章节">
+        <div class="rail-header">
+          <p class="eyebrow">LQR 最优转向</p>
+          <h2>六章导学</h2>
+          <p class="rail-subtitle">随时重看，也可以直接跳到后面。</p>
+        </div>
+        <ol id="chapter-list" class="chapter-list"></ol>
+        <div class="rail-note">
+          本线框不记录完成状态。三次样条赛道、DARE 迭代矩阵、特征值与 177 步闭环轨迹均与仓库 <code>lqr_steer_control.py</code> 实算核对一致（最大偏差 <code>3.55e-15</code>）。
+        </div>
+      </aside>
+
+      <div class="lesson-main">
+        <header class="lesson-head">
+          <div>
+            <p class="eyebrow">LQR 最优转向 · 四维状态建模—二次型天平—黎卡提求增益—前馈反馈闭环</p>
+            <h1 id="lesson-title">—</h1>
+          </div>
+          <div class="lesson-meta">
+            <span id="chapter-position" class="chapter-position">—</span>
+            <button class="text-button" type="button" data-action="reset-chapter">重来本章</button>
+          </div>
+        </header>
+
+        <div id="rule-rail" class="rule-rail" aria-label="算法主循环位置"></div>
+
+        <div class="stage-grid">
+          <section class="canvas-card">
+            <div class="canvas-head">
+              <div>
+                <p id="canvas-kicker" class="eyebrow">场景</p>
+                <h2 id="canvas-title">—</h2>
+              </div>
+              <p id="canvas-caption" class="canvas-caption">—</p>
+            </div>
+            <div id="canvas-wrap" class="canvas-wrap">
+              <canvas id="scene-canvas" aria-label="LQR 最优转向控制导学交互画布"></canvas>
+            </div>
+            <div id="legend" class="legend" aria-label="图例"></div>
+          </section>
+
+          <aside class="coach-card" aria-label="本章讲解和操作">
+            <div id="coach-content" class="coach-content"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>交互线框 · 数据按仓库 <code>PathTracking/lqr_steer_control/lqr_steer_control.py</code> 与 <code>CubicSpline2D</code> 实算核对生成（逐拍最大误差 3.553e-15），生产实现将由 Python 后端实时提供教学事实。</span>
+    <span>本线框仅使用中文，不保存学习进度。</span>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="drawing.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

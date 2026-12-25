@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ICP 迭代最近点配准 (Iterative Closest Point) · 交互式算法导学线框</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#" data-action="go-overview" aria-label="返回概览">
+        <span class="brand-mark" aria-hidden="true">PR</span>
+        <span class="brand-text">
+          <strong>PythonRobotics</strong>
+          <small>交互式算法导学</small>
+        </span>
+      </a>
+
+      <nav class="mode-tabs" aria-label="页面模式">
+        <button class="mode-tab is-active" type="button" data-action="mode-overview">概览</button>
+        <button class="mode-tab" type="button" data-action="mode-lesson">导学</button>
+      </nav>
+
+      <div class="topbar-meta">
+        <span class="wire-badge">交互线框 v0.1</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="app-shell">
+    <section id="overview-view" class="overview-view" aria-labelledby="overview-title">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">第 14 课（M4 里程碑第 5 课 · SLAM 感知前端收官）· 2D/3D 刚体点云配准</p>
+          <h1 id="overview-title"><span>ICP 点云配准：</span><span>无名激光点的“就近牵手 + SVD 搬移”双人舞</span></h1>
+          <p class="hero-question">“真实激光雷达扫回来的走廊墙壁只有几十个一模一样的无名坐标点，既不知道哪颗点对应哪颗点，也不知道车转了多少度——怎样把前后两帧点云严丝合缝拼在一起算出相对运动？”</p>
+          <p class="hero-lead">
+            打通激光 SLAM 感知前端最后一块拼图：用<strong>欧氏最近邻关联</strong>（<code>nearest_neighbor_association</code>）与<strong>去质心 SVD 闭式刚体求解</strong>（<code>svd_motion_estimation</code>）交替推进——即使第 1 轮有 <strong>66.7% 的点找错了搭档</strong>，仅经 <strong>9 轮迭代</strong>便实现 <strong>100% 精确点对点归位</strong>，且同一份代码无缝通吃 2D 与 3D 点云！
+          </p>
+          <div class="hero-actions">
+            <button class="button primary" type="button" data-action="start-lesson">开始导学</button>
+            <a class="button ghost" href="#roadmap">查看学习路线</a>
+          </div>
+          <p class="hero-note">不保存学习进度；可随时跳到任何一章，刷新后回到概览。</p>
+        </div>
+
+        <div class="hero-visual" aria-label="ICP 60 点室内走廊激光扫描配准前后对照">
+          <div class="visual-card">
+            <div class="visual-head">
+              <span>60 点无标签走廊点云：初偏 (-18°, +1.8m, +2.4m) → 9 轮归零</span>
+              <span>配准率 33% → 100%</span>
+            </div>
+            <canvas id="hero-canvas" aria-label="ICP 点云配准示例：蓝色错位走廊扫描经最近邻关联与 SVD 旋转平移交替迭代，严丝合缝贴合到红色参考走廊与立柱上"></canvas>
+            <div class="visual-foot">
+              <span class="legend-dot ref-dot"></span> 参考点云 previous
+              <span class="legend-dot init-dot"></span> 初始错位点云 current
+              <span class="legend-dot aligned-dot"></span> ICP 收敛贴合点云
+              <span class="legend-dot pair-line"></span> 首轮最近邻牵引线
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="overview-grid">
+        <article class="info-card">
+          <p class="card-label">解决什么问题</p>
+          <h2>无需人工射频路标或特征编号，直接从原始激光点云求帧间位移</h2>
+          <p>
+            真实室内走廊与城市街道没有事先贴好编号的 <code>RFID</code> 信标；ICP 直接对齐前后两帧无序 2D/3D 点云，输出刚体旋转矩阵 <code>R</code> 与平移向量 <code>T</code>，为图优化 SLAM 提供里程计边与回环边。
+          </p>
+        </article>
+
+        <article class="info-card">
+          <p class="card-label">算法目标</p>
+          <h2>迭代最小化对应点欧氏残差，直至相邻两轮下降量 dError &le; EPS</h2>
+          <p>
+            在本课 60 点室内走廊基线上，首轮总残差从 <strong>161.98 m</strong> 起步（配对正确率仅 <strong>33.3%</strong>），第 7 轮实现 <strong>100% 正确关联</strong>，第 9 轮残差归零停机；45 点 3D 立体扫描亦在 7 轮内归零。
+          </p>
+        </article>
+
+        <article class="info-card accent-card">
+          <p class="card-label">核心思想</p>
+          <h2>交替最小化：argmin 就近硬配对 + 去质心 SVD 一步求旋转 R</h2>
+          <p>
+            固定位姿时，每个点贪心选取欧氏最近点做临时搭档；固定配对时，减去双云质心 <code>pm, cm</code> 剥离平移，对互协方差矩阵 <code>W</code> 做奇异值分解 <code>R = (U Vᵀ)ᵀ</code> 一步直达旋转谷底并刷新配对。
+          </p>
+        </article>
+
+        <article class="info-card">
+          <p class="card-label">前提与边界</p>
+          <h2>局部精配利器且天然通吃 2D/3D，但怕大初偏局部极小与杂波外点</h2>
+          <p>
+            初始旋转过大（如 <code>+135°</code>）会导致墙面张冠李戴锁死局部极小值，局部遮挡或行人外点也会拉偏质心——工程部署需由轮式/IMU 里程计提供初值并结合距离门限过滤或鲁棒核。
+          </p>
+        </article>
+      </div>
+
+      <div class="overview-strip">
+        <div class="strip-item">
+          <span class="strip-label">先修与全栈串联</span>
+          <p>
+            直接衔接 <a class="inline-link" href="../lidar-to-grid-map/index.html" data-external="true">第 9 课：栅格建图</a> 与 <a class="inline-link" href="../graph-slam/index.html" data-external="true">第 13 课：图优化 SLAM</a>；
+            全平台前序课程见
+            <a class="inline-link" href="../dijkstra/index.html" data-external="true">Dijkstra</a>、
+            <a class="inline-link" href="../a-star/index.html" data-external="true">A*</a>、
+            <a class="inline-link" href="../pure-pursuit/index.html" data-external="true">Pure Pursuit</a>、
+            <a class="inline-link" href="../stanley/index.html" data-external="true">Stanley</a>、
+            <a class="inline-link" href="../rrt/index.html" data-external="true">RRT</a>、
+            <a class="inline-link" href="../rrt-star/index.html" data-external="true">RRT*</a>、
+            <a class="inline-link" href="../ekf/index.html" data-external="true">EKF</a>、
+            <a class="inline-link" href="../particle-filter/index.html" data-external="true">粒子滤波</a>、
+            <a class="inline-link" href="../ekf-slam/index.html" data-external="true">EKF-SLAM</a>、
+            <a class="inline-link" href="../fastslam1/index.html" data-external="true">FastSLAM 1.0</a>、
+            <a class="inline-link" href="../fastslam2/index.html" data-external="true">FastSLAM 2.0</a>。
+          </p>
+        </div>
+        <div class="strip-item">
+          <span class="strip-label">下一步</span>
+          <p>
+            仓库 <code>SLAM/</code> 全套五门算法已圆满闭环！下一站前往 <a class="inline-link" href="../dwa/index.html" data-external="true">第 15 课：DWA 动态窗口局部避障 (Dynamic Window Approach)</a>——在速度控制空间 <code>(v, ω)</code> 内兼顾电机加减速极限实时推演圆弧避障！
+          </p>
+        </div>
+      </div>
+
+      <section class="glossary-section" aria-label="术语速查">
+        <details class="overview-glossary">
+          <summary>术语速查：扫描匹配 Scan Matching、最近邻关联、点云质心 pm/cm、互协方差 W、SVD 闭式旋转、齐次变换矩阵 H</summary>
+          <dl class="glossary-grid">
+            <div>
+              <dt>扫描匹配 <code>Scan Matching</code></dt>
+              <dd>不提取人工编号路标，直接对齐连续两帧或重逢两帧原始激光点云来恢复相对位姿变换 <code>(R, T)</code>。</dd>
+            </div>
+            <div>
+              <dt>最近邻关联 <code>nearest_neighbor_association</code></dt>
+              <dd>对当前帧每个点 <code>c_i</code> 搜索欧氏距离最小的参考点 <code>p_{j*}</code>（允许多个源点连向同一目标点）。</dd>
+            </div>
+            <div>
+              <dt>点云质心 <code>Centroid (pm, cm)</code></dt>
+              <dd>配对点集的几何重心；先减去质心能把“旋转 + 平移”彻底解耦为绕重心的纯旋转问题。</dd>
+            </div>
+            <div>
+              <dt>互协方差矩阵 <code>W = c_shift @ p_shift.T</code></dt>
+              <dd>维度仅取决于空间维数（2D 为 <code>2×2</code>，3D 为 <code>3×3</code>），与点云点数 <code>N</code> 是 60 还是 100,000 无关！</dd>
+            </div>
+            <div>
+              <dt>奇异值分解求旋转 <code>R = (U Vᵀ)ᵀ</code></dt>
+              <dd>对 <code>W = U Σ Vᵀ</code> 分解后无需任何泰勒近似迭代，一步直接给出使平方距离最小的全局最优正交矩阵。</dd>
+            </div>
+            <div>
+              <dt>齐次变换矩阵 <code>H ((d+1)×(d+1))</code></dt>
+              <dd>将旋转矩阵 <code>R</code> 与平移列向量 <code>T</code> 封装进单一方阵，通过矩阵乘法累积多轮刚体变换增量。</dd>
+            </div>
+          </dl>
+        </details>
+      </section>
+
+      <section class="overview-section" aria-labelledby="outcomes-title">
+        <div class="section-heading">
+          <p class="eyebrow">完成后</p>
+          <h2 id="outcomes-title">你应该能够</h2>
+        </div>
+        <ul class="outcome-list">
+          <li>解释无标签点云配准中“未知对应关系 ↔ 未知刚体变换”的交替最小化破局逻辑。</li>
+          <li>在画布上模拟 <code>argmin</code> 欧氏最近邻关联，说清为什么首轮存在大量错配仍能逐步自我纠正。</li>
+          <li>解释为什么要先减去点云质心 <code>pm, cm</code>，并写出平移恢复式 <code>t = pm - R · cm</code>。</li>
+          <li>读懂 <code>W = c_shift @ p_shift.T</code> 与 <code>R = (U Vᵀ)ᵀ</code> 的一步求优机制及齐次矩阵 <code>H</code> 累乘。</li>
+          <li>诊断大初始转角局部极小值陷阱与杂波外点偏差，理解同一份代码为何原生兼容 2D 与 3D 点云。</li>
+        </ul>
+      </section>
+
+      <section class="overview-section" id="roadmap" aria-labelledby="roadmap-title">
+        <div class="section-heading">
+          <p class="eyebrow">六章 · 由简单到复杂</p>
+          <h2 id="roadmap-title">学习路线</h2>
+        </div>
+        <ol id="overview-outline" class="roadmap-list"></ol>
+        <p class="section-note">认知顺序由低到高；点击任意一章可直接进入，不记录完成状态。</p>
+      </section>
+    </section>
+
+    <section id="lesson-view" class="lesson-view is-hidden" aria-label="ICP 点云配准导学">
+      <aside class="chapter-rail" aria-label="课程章节">
+        <div class="rail-header">
+          <p class="eyebrow">ICP Matching</p>
+          <h2>六章导学</h2>
+          <p class="rail-subtitle">随时重看，也可以直接跳到后面。</p>
+        </div>
+        <ol id="chapter-list" class="chapter-list"></ol>
+        <div class="rail-note">
+          本线框不记录完成状态。2D 与 3D 点云关联、SVD 分解及齐次矩阵更新均与仓库 <code>icp_matching.py</code> 校验一致（误差 &lt; 10⁻¹⁴）。
+        </div>
+      </aside>
+
+      <div class="lesson-main">
+        <header class="lesson-head">
+          <div>
+            <p class="eyebrow">ICP 点云配准 · 最近邻关联—去质心解耦—SVD 旋转—迭代收敛</p>
+            <h1 id="lesson-title">—</h1>
+          </div>
+          <div class="lesson-meta">
+            <span id="chapter-position" class="chapter-position">—</span>
+            <button class="text-button" type="button" data-action="reset-chapter">重来本章</button>
+          </div>
+        </header>
+
+        <div id="rule-rail" class="rule-rail" aria-label="算法主循环位置"></div>
+
+        <div class="stage-grid">
+          <section class="canvas-card">
+            <div class="canvas-head">
+              <div>
+                <p id="canvas-kicker" class="eyebrow">场景</p>
+                <h2 id="canvas-title">—</h2>
+              </div>
+              <p id="canvas-caption" class="canvas-caption">—</p>
+            </div>
+            <div id="canvas-wrap" class="canvas-wrap">
+              <canvas id="scene-canvas" aria-label="ICP 点云配准导学交互画布"></canvas>
+            </div>
+            <div id="legend" class="legend" aria-label="图例"></div>
+          </section>
+
+          <aside class="coach-card" aria-label="本章讲解和操作">
+            <div id="coach-content" class="coach-content"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>交互线框 · 数据按仓库 <code>SLAM/ICPMatching/icp_matching.py</code> 2D/3D 实算核对生成（最大绝对误差 1.55×10⁻¹⁵），生产实现将由 Python 后端实时提供教学事实。</span>
+    <span>本线框仅使用中文，不保存学习进度。</span>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="drawing.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

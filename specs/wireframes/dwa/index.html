@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DWA 动态窗口局部避障 (Dynamic Window Approach) · 交互式算法导学线框</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#" data-action="go-overview" aria-label="返回概览">
+        <span class="brand-mark" aria-hidden="true">PR</span>
+        <span class="brand-text">
+          <strong>PythonRobotics</strong>
+          <small>交互式算法导学</small>
+        </span>
+      </a>
+
+      <nav class="mode-tabs" aria-label="页面模式">
+        <button class="mode-tab is-active" type="button" data-action="mode-overview">概览</button>
+        <button class="mode-tab" type="button" data-action="mode-lesson">导学</button>
+      </nav>
+
+      <div class="topbar-meta">
+        <span class="wire-badge">交互线框 v0.1</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="app-shell">
+    <section id="overview-view" class="overview-view" aria-labelledby="overview-title">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">第 15 课 · 移动机器人速度控制空间 (v, ω) 实时局部避障</p>
+          <h1 id="overview-title"><span>DWA 动态窗口法：</span><span>在电机可达小窗里挑出最稳最快那条圆弧</span></h1>
+          <p class="hero-question">“全局规划器画好了一条折线，可走廊里突然冒出几个障碍桶，而电机在 0.1 秒内根本来不及急刹或直角掉头——机器人怎样当场挑出下一拍既能由电机做到、又绝对撞不上的油门和转向速度 (v, ω)？”</p>
+          <p class="hero-lead">
+            跳出静态位置网格 <code>(x, y)</code>，直接在<strong>速度控制空间 <code>(v, ω)</code></strong> 思考：用硬件总框 <code>Vs</code> 与单拍加减速框 <code>Vd</code> 的交集裁剪出袖珍<strong>动态窗口 <code>dw</code></strong>（将 12 万格点浓缩至约 <strong>320</strong> 格），前向推演 <code>3.0 s</code> 圆弧簇并用<strong>朝向 + 速度 + 障碍距离</strong>三把标尺滚动择优！
+          </p>
+          <div class="hero-actions">
+            <button class="button primary" type="button" data-action="start-lesson">开始导学</button>
+            <a class="button ghost" href="#roadmap">查看学习路线</a>
+          </div>
+          <p class="hero-note">不保存学习进度；可随时跳到任何一章，刷新后回到概览。</p>
+        </div>
+
+        <div class="hero-visual" aria-label="DWA 动态窗口局部避障圆弧扇面与全轨迹演示">
+          <div class="visual-card">
+            <div class="visual-head">
+              <span>15 桩密集障碍场滚动推演：3.0s 预测圆弧簇 → 0.1s 实时闭环</span>
+              <span>23.3s 安全抵达</span>
+            </div>
+            <canvas id="hero-canvas" aria-label="DWA 动态窗口避障示例：矩形机器人在 15 颗障碍桩之间展开绿色 3 秒预测圆弧扇面，平顺穿梭抵达右上角目标 (10, 10)"></canvas>
+            <div class="visual-foot">
+              <span class="legend-dot trace-line"></span> DWA 实走光滑轨迹
+              <span class="legend-dot fan-line"></span> 3.0s 动态窗口圆弧扇
+              <span class="legend-dot ob-dot"></span> 15 颗障碍桩
+              <span class="legend-dot goal-dot"></span> 目标点 (10, 10)
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="overview-grid">
+        <article class="info-card">
+          <p class="card-label">解决什么问题</p>
+          <h2>弥合“静态几何折线规划”与“受限电机实时避障”之间的鸿沟</h2>
+          <p>
+            真实移动底盘受最大速度与最大线/角加速度硬约束，无法瞬时改变车速或沿折线尖角移动；DWA 在每个控制节拍（<code>dt = 0.1 s</code>）直接输出物理可执行且无碰撞的控制指令 <code>u = [v, ω]</code>。
+          </p>
+        </article>
+
+        <article class="info-card">
+          <p class="card-label">算法目标</p>
+          <h2>在动态可达窗 dw 内最小化 J = J_goal + J_speed + J_obs</h2>
+          <p>
+            对碰入车体包络（圆形半径或局部系矩形长宽）的候选轨迹赋予 <code>∞</code> 硬否决；在安全轨迹中兼顾末端对准目标、接近最高车速（<code>1.0 m/s</code>）并远离最近障碍物（<code>1 / min_r</code>）。
+          </p>
+        </article>
+
+        <article class="info-card accent-card">
+          <p class="card-label">核心思想</p>
+          <h2>双框交集裁剪 dw = Vs &cap; Vd + 3.0s 圆弧滚动推演</h2>
+          <p>
+            将全局 <code>120,000</code> 个速度格点裁剪为当前单拍惯性可达的约 <code>320</code> 个候选；每拍向前看 <code>3.0 s</code> 挑出最佳圆弧，但只执行头一个 <code>0.1 s</code> 步便重新采样感知。
+          </p>
+        </article>
+
+        <article class="info-card">
+          <p class="card-label">前提与边界</p>
+          <h2>局部反应敏捷但无全局记忆，面对 U 型凹墙需全局规划引路</h2>
+          <p>
+            DWA 仅具备 <code>3.0 s</code> 短视窗口，若目标隔着大尺度 <strong>U 型死胡同</strong>，朝向项会把车诱入凹兜卡死——工业标准架构始终是<strong>“全局规划（A*/RRT*）指大路 + 局部 DWA 实时避障”</strong>。
+          </p>
+        </article>
+      </div>
+
+      <div class="overview-strip">
+        <div class="strip-item">
+          <span class="strip-label">先修与关联</span>
+          <p>
+            承接全局规划
+            <a class="inline-link" href="../dijkstra/index.html" data-external="true">Dijkstra</a>、
+            <a class="inline-link" href="../a-star/index.html" data-external="true">A*</a>、
+            <a class="inline-link" href="../rrt/index.html" data-external="true">RRT</a>、
+            <a class="inline-link" href="../rrt-star/index.html" data-external="true">RRT*</a>
+            与跟踪控制
+            <a class="inline-link" href="../pure-pursuit/index.html" data-external="true">Pure Pursuit</a>、
+            <a class="inline-link" href="../stanley/index.html" data-external="true">Stanley</a>；
+            环境感知由
+            <a class="inline-link" href="../ekf/index.html" data-external="true">EKF</a>、
+            <a class="inline-link" href="../particle-filter/index.html" data-external="true">粒子滤波</a>、
+            <a class="inline-link" href="../lidar-to-grid-map/index.html" data-external="true">栅格建图</a>
+            及 SLAM 全栈（<a class="inline-link" href="../ekf-slam/index.html" data-external="true">EKF-SLAM</a>、<a class="inline-link" href="../fastslam1/index.html" data-external="true">FastSLAM 1.0</a>、<a class="inline-link" href="../fastslam2/index.html" data-external="true">2.0</a>、<a class="inline-link" href="../graph-slam/index.html" data-external="true">图优化</a>、<a class="inline-link" href="../icp-matching/index.html" data-external="true">ICP</a>）提供。
+          </p>
+        </div>
+        <div class="strip-item">
+          <span class="strip-label">下一步</span>
+          <p>
+            进入第 16 课
+            <a class="inline-link" href="../lqr-steer/index.html" data-external="true">LQR 最优转向控制</a>：从手工调参升级到四维误差状态空间 <code>Q / R</code> 二次型代价权衡与离散黎卡提方程（DARE），打通迈向 MPC 的最优控制主线。
+          </p>
+        </div>
+      </div>
+
+      <section class="glossary-section" aria-label="术语速查">
+        <details class="overview-glossary">
+          <summary>术语速查：速度控制空间 (v, ω)、静态规格窗 Vs、动力学可达窗 Vd、动态窗口 dw、车体局部系判碰、滚动时域</summary>
+          <dl class="glossary-grid">
+            <div>
+              <dt>速度控制空间 <code>(v, ω)</code></dt>
+              <dd>横轴为线速度 <code>v</code>、纵轴为角速度 <code>ω</code> 的控制平面；其上任意一点对应物理地面上一条曲率半径 <code>R = |v/ω|</code> 的圆弧。</dd>
+            </div>
+            <div>
+              <dt>静态规格窗口 <code>Vs</code></dt>
+              <dd>底盘电机设计允许的最大速度包络 <code>[-0.5, 1.0] m/s × [-40°, +40°]/s</code>。</dd>
+            </div>
+            <div>
+              <dt>动力学可达窗口 <code>Vd</code></dt>
+              <dd>以当前车速为中心，受最大加减速限制在单拍 <code>dt = 0.1 s</code> 内能到达的微邻域 <code>[v ± 0.02, ω ± 4°]</code>。</dd>
+            </div>
+            <div>
+              <dt>动态窗口 <code>dw = Vs &cap; Vd</code></dt>
+              <dd>每拍实际参与网格采样推演的速度子集，随实时车速移动并在触碰硬件极值时自动截断。</dd>
+            </div>
+            <div>
+              <dt>局部系矩形判碰 <code>local_ob</code></dt>
+              <dd>将世界障碍点平移旋转至车身坐标系，用 <code>|lx| &le; L/2, |ly| &le; W/2</code> 精准判定窄车身能否穿过窄门。</dd>
+            </div>
+            <div>
+              <dt>滚动时域 <code>Receding Horizon</code></dt>
+              <dd>每拍推演 <code>3.0 s</code> 长远轨迹评估优劣，但只执行第 1 个 <code>0.1 s</code> 步便刷新重算，兼顾前瞻性与动态应变。</dd>
+            </div>
+          </dl>
+        </details>
+      </section>
+
+      <section class="overview-section" aria-labelledby="outcomes-title">
+        <div class="section-heading">
+          <p class="eyebrow">完成后</p>
+          <h2 id="outcomes-title">你应该能够</h2>
+        </div>
+        <ul class="outcome-list">
+          <li>说清 <code>(v, ω)</code> 速度点如何映射为地面圆弧（含直线 <code>ω=0</code> 与原地旋转 <code>v=0</code> 特例）。</li>
+          <li>计算动态窗口 <code>dw = Vs &cap; Vd</code>，解释它如何同时保障动力学可行性与百倍算力压缩。</li>
+          <li>根据朝向代价、速度代价与障碍代价（<code>∞</code> 硬碰 + <code>1/min_r</code> 软斥）预判最优候选圆弧。</li>
+          <li>对比圆形与局部系矩形车体包络在窄通道中的通行差异，解释零速对称死锁的脱困规则。</li>
+          <li>诊断权重失衡与 U 型凹墙局部极小值陷阱，说清“全局规划 + 局部 DWA”双层协作机制。</li>
+        </ul>
+      </section>
+
+      <section class="overview-section" id="roadmap" aria-labelledby="roadmap-title">
+        <div class="section-heading">
+          <p class="eyebrow">六章 · 由简单到复杂</p>
+          <h2 id="roadmap-title">学习路线</h2>
+        </div>
+        <ol id="overview-outline" class="roadmap-list"></ol>
+        <p class="section-note">认知顺序由低到高；点击任意一章可直接进入，不记录完成状态。</p>
+      </section>
+    </section>
+
+    <section id="lesson-view" class="lesson-view is-hidden" aria-label="DWA 动态窗口导学">
+      <aside class="chapter-rail" aria-label="课程章节">
+        <div class="rail-header">
+          <p class="eyebrow">DWA 局部避障</p>
+          <h2>六章导学</h2>
+          <p class="rail-subtitle">随时重看，也可以直接跳到后面。</p>
+        </div>
+        <ol id="chapter-list" class="chapter-list"></ol>
+        <div class="rail-note">
+          本线框不记录完成状态。圆形与矩形包络下的动态窗口、预测圆弧及三项代价均与仓库 <code>dynamic_window_approach.py</code> 校验一致（误差 = 0）。
+        </div>
+      </aside>
+
+      <div class="lesson-main">
+        <header class="lesson-head">
+          <div>
+            <p class="eyebrow">DWA 动态窗口 · 速度空间映射—双框裁剪—圆弧打分—滚动闭环</p>
+            <h1 id="lesson-title">—</h1>
+          </div>
+          <div class="lesson-meta">
+            <span id="chapter-position" class="chapter-position">—</span>
+            <button class="text-button" type="button" data-action="reset-chapter">重来本章</button>
+          </div>
+        </header>
+
+        <div id="rule-rail" class="rule-rail" aria-label="算法主循环位置"></div>
+
+        <div class="stage-grid">
+          <section class="canvas-card">
+            <div class="canvas-head">
+              <div>
+                <p id="canvas-kicker" class="eyebrow">场景</p>
+                <h2 id="canvas-title">—</h2>
+              </div>
+              <p id="canvas-caption" class="canvas-caption">—</p>
+            </div>
+            <div id="canvas-wrap" class="canvas-wrap">
+              <canvas id="scene-canvas" aria-label="DWA 动态窗口导学交互画布"></canvas>
+            </div>
+            <div id="legend" class="legend" aria-label="图例"></div>
+          </section>
+
+          <aside class="coach-card" aria-label="本章讲解和操作">
+            <div id="coach-content" class="coach-content"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>交互线框 · 数据按仓库 <code>PathPlanning/DynamicWindowApproach/dynamic_window_approach.py</code> 双构型实算核对生成（逐项误差 0.000e+00），生产实现将由 Python 后端实时提供教学事实。</span>
+    <span>本线框仅使用中文，不保存学习进度。</span>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="drawing.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

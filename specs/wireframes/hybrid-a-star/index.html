@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hybrid A* 有障碍自动泊车路径规划 (Hybrid A*) · 交互式算法导学线框</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#" data-action="go-overview" aria-label="返回概览">
+        <span class="brand-mark" aria-hidden="true">PR</span>
+        <span class="brand-text">
+          <strong>PythonRobotics</strong>
+          <small>交互式算法导学</small>
+        </span>
+      </a>
+
+      <nav class="mode-tabs" aria-label="页面模式">
+        <button class="mode-tab is-active" type="button" data-action="mode-overview">概览</button>
+        <button class="mode-tab" type="button" data-action="mode-lesson">导学</button>
+      </nav>
+
+      <div class="topbar-meta">
+        <span class="wire-badge">交互线框 v0.1</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="app-shell">
+    <section id="overview-view" class="overview-view" aria-labelledby="overview-title">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">第 20 课 · 自动泊车三部曲终章 &amp; 20 课全栈收官 (Dolgov et al. 2008)</p>
+          <h1 id="overview-title"><span>Hybrid A* 自动泊车规划：</span><span>三维体素绕障寻路，Reeds-Shepp 解析一击入库</span></h1>
+          <p class="hero-question">“2D 栅格 A* 懂绕墙却走出无法拐弯的直角折线；Reeds-Shepp 懂揉库调头却看不见隔壁停着的车——怎样让实车在狭窄多障车库里安全绕过隔墙，再一把倒车精准泊入车位？”</p>
+          <p class="hero-lead">
+            DARPA 城市挑战赛催生的 <strong>Hybrid A*</strong> 给出了现代自动泊车（APA/AVP）的标准答案：用三维网格 <code>(ix, iy, iyaw)</code> 给状态分桶去重，桶内始终保留<strong>连续真实车姿 <code>(x, y, &phi;)</code></strong> 沿 <code>42</code> 条圆弧生长；借<strong>反向 2D Dijkstra 势场 <code>h_dp</code></strong> 将双挡板迷宫展开数从 <code>3,736</code> 砍到 <strong><code>32</code></strong>（提速 <strong><code>116.8 倍</code></strong>），并在视野打通瞬间调用 <strong>Reeds-Shepp 解析冲刺</strong>零误差倒车入库！
+          </p>
+          <div class="hero-actions">
+            <button class="button primary" type="button" data-action="start-lesson">开始导学</button>
+            <a class="button ghost" href="#roadmap">查看学习路线</a>
+          </div>
+          <p class="hero-note">不保存学习进度；可随时跳到任何一章，刷新后回到概览。</p>
+        </div>
+
+        <div class="hero-visual" aria-label="Hybrid A* 双车位隔墙自动泊车轨迹展示">
+          <div class="visual-card">
+            <div class="visual-head">
+              <span>双车位隔墙泊车 (6,4,+90&deg;) &rarr; (24,4,+90&deg;)</span>
+              <span>仅展开 15 节点 &middot; 37.54m 入库</span>
+            </div>
+            <canvas id="hero-canvas" aria-label="Hybrid A* 自动泊车示例：从 1 号车位驶出绕过中间停放隔墙，仅展开 15 个三维节点即触发 Reeds-Shepp 解析倒车精准泊入 2 号车位"></canvas>
+            <div class="visual-foot">
+              <span class="legend-dot fwd-line"></span> 前进绕障段 (+)
+              <span class="legend-dot rev-line"></span> 解析倒库段 (-)
+              <span class="legend-dot tree-line"></span> 3D 搜索圆弧树
+              <span class="legend-dot cusp-mark"></span> 换向尖点 |
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="overview-grid">
+        <article class="info-card">
+          <p class="card-label">解决什么问题</p>
+          <h2>在多障碍狭窄车库中为真实矩形车体与最小转弯半径车辆规划正倒泊车轨迹</h2>
+          <p>
+            同时满足整车几何轮廓防撞（<code>4.3m &times; 2.0m</code>）、前轮最大转角限幅（<code>R_min = 4.385m</code>）与入库终态朝向精确对齐（如车头朝外 <code>+90&deg;</code> 停放）。
+          </p>
+        </article>
+
+        <article class="info-card">
+          <p class="card-label">算法目标</p>
+          <h2>融合离散体素剪枝与连续运动学积分，高效求取少换挡、柔顺打舵的无碰撞路径</h2>
+          <p>
+            在弧长基础上显式惩罚半途换向（<code>SB_COST = 100</code>）、倒车里程（<code>BACK_COST = 5</code>）与方向盘猛打（<code>STEER_CHANGE_COST = 5</code>），确保底层控制器丝滑跟踪。
+          </p>
+        </article>
+
+        <article class="info-card accent-card">
+          <p class="card-label">核心思想</p>
+          <h2>离散体素存连续车姿 + 双级车体判碰 + 2D Dijkstra 势场 + RS 解析冲刺</h2>
+          <p>
+            <code>2m &times; 2m &times; 15&deg;</code> 体素防状态爆炸，<code>3.0m</code> 圆弧保跨格连续；气泡圆粗筛配局部矩形精筛提速十倍；<code>h_dp</code> 全局领路，末端 Reeds-Shepp 一击入库！
+          </p>
+        </article>
+
+        <article class="info-card">
+          <p class="card-label">前提与边界</p>
+          <h2>自动泊车工业基石（分辨率完备与工程次优），下游无缝交棒 MPC 闭环控车</h2>
+          <p>
+            同体素择优归并牺牲严格连续全局最优以换取毫秒级实时性；输出的带尖点正倒轨迹可直接送入第 17 课 <strong>MPC 速度与转向控制</strong>完成实车自动泊车闭环。
+          </p>
+        </article>
+      </div>
+
+      <div class="overview-strip">
+        <div class="strip-item">
+          <span class="strip-label">自动泊车三部曲终章</span>
+          <p>
+            <a class="inline-link" href="../dubins-path/index.html" data-external="true">18. Dubins 纯前向曲线</a> &rarr;
+            <a class="inline-link" href="../reeds-shepp/index.html" data-external="true">19. Reeds-Shepp 正倒挡曲线</a> &rarr;
+            <strong>20. Hybrid A* 有障碍自动泊车规划（本课收官）</strong>。
+          </p>
+        </div>
+        <div class="strip-item">
+          <span class="strip-label">全栈上下游闭环</span>
+          <p>
+            上游融合 <a class="inline-link" href="../lidar-to-grid-map/index.html" data-external="true">9. 栅格建图</a> /
+            <a class="inline-link" href="../graph-slam/index.html" data-external="true">13. 图优化 SLAM</a> 与
+            <a class="inline-link" href="../dijkstra/index.html" data-external="true">1. Dijkstra</a> 启发场；下游直连
+            <a class="inline-link" href="../mpc-speed-steer/index.html" data-external="true">17. MPC 闭环跟踪</a>！
+          </p>
+        </div>
+      </div>
+
+      <section class="glossary-section" aria-label="术语速查">
+        <details class="overview-glossary">
+          <summary>术语速查：混合体素节点 Node、42 运动基元、气泡粗筛 BUBBLE_R、局部矩形精筛、二维启发场 h_dp、解析扩展 Analytic Expansion</summary>
+          <dl class="glossary-grid">
+            <div>
+              <dt>混合状态节点 <code>Node (Continuous-in-Voxel)</code></dt>
+              <dd>离散三维索引 <code>(x_ind, y_ind, yaw_ind)</code> 仅作查重抽屉号，节点内部始终保存真实连续位姿 <code>(x, y, &phi;)</code>。</dd>
+            </div>
+            <div>
+              <dt>42 条圆弧基元 <code>Motion Primitives</code></dt>
+              <dd><code>21</code> 档前轮转角 &times; 正倒双挡构成的 <code>3.0m (&gt; 2&radic;2)</code> 定长圆弧，保证一步必跨入相邻体素。</dd>
+            </div>
+            <div>
+              <dt>外接气泡粗筛 <code>BUBBLE_R = 2.372m</code></dt>
+              <dd>以车体几何中心（后轴前 <code>1.15m</code>）为圆心用 <code>KDTree</code> 秒查近邻障碍点，宽敞过道 <code>O(1)</code> 放行。</dd>
+            </div>
+            <div>
+              <dt>车体系矩形精筛 <code>rectangle_check</code></dt>
+              <dd>仅当气泡内有点时，旋转至车体局部系检验是否落入 <code>[-1.0, 3.3] &times; [-1.0, 1.0]m</code> 车身框。</dd>
+            </div>
+            <div>
+              <dt>二维绕障启发场 <code>h_dp (Backward Dijkstra)</code></dt>
+              <dd>在膨胀后的 2D 网格上从终点反向跑一遍八邻域最短路，为三维搜索提供全局绕墙下坡导引。</dd>
+            </div>
+            <div>
+              <dt>解析扩展冲刺 <code>Analytic Expansion</code></dt>
+              <dd>弹出节点时尝试用无碰撞 <code>Reeds-Shepp</code> 曲线直连精确目标车姿，一举消灭末端栅格量化误差。</dd>
+            </div>
+          </dl>
+        </details>
+      </section>
+
+      <section class="overview-section" aria-labelledby="outcomes-title">
+        <div class="section-heading">
+          <p class="eyebrow">完成后</p>
+          <h2 id="outcomes-title">你应该能够</h2>
+        </div>
+        <ul class="outcome-list">
+          <li>阐明 Hybrid A* 用三维离散体素归并剪枝、同时传递连续浮点车姿杜绝网格折角的混合思想。</li>
+          <li>推导基元弧长 <code>3.0m &gt; 2&radic;2</code> 的防自锁条件，并演练气泡圆粗筛 + 局部矩形框精筛流水线。</li>
+          <li>解释反向 2D Dijkstra 启发场 <code>h_dp</code> 相比欧氏直线启发式将展开节点从 <code>3,736</code> 降至 <code>32</code> 的机理。</li>
+          <li>在画布点选预测多维代价账本 <code>f = g + H_COST&middot;h_dp</code>（含 <code>SB_COST = 100</code> 换挡重罚）的优胜节点。</li>
+          <li>说清末端 Reeds-Shepp 解析冲刺原理、<code>H_COST</code> 贪心度权衡，以及平台 20 门核心算法的全栈闭环关系。</li>
+        </ul>
+      </section>
+
+      <section class="overview-section" id="roadmap" aria-labelledby="roadmap-title">
+        <div class="section-heading">
+          <p class="eyebrow">六章 · 由简单到复杂</p>
+          <h2 id="roadmap-title">学习路线</h2>
+        </div>
+        <ol id="overview-outline" class="roadmap-list"></ol>
+        <p class="section-note">认知顺序由低到高；点击任意一章可直接进入，不记录完成状态。</p>
+      </section>
+    </section>
+
+    <section id="lesson-view" class="lesson-view is-hidden" aria-label="Hybrid A* 自动泊车路径规划导学">
+      <aside class="chapter-rail" aria-label="课程章节">
+        <div class="rail-header">
+          <p class="eyebrow">Hybrid A* 泊车</p>
+          <h2>六章导学</h2>
+          <p class="rail-subtitle">随时重看，也可以直接跳到后面。</p>
+        </div>
+        <ol id="chapter-list" class="chapter-list"></ol>
+        <div class="rail-note">
+          本线框不记录完成状态。双车位车库与 <code>60&times;60m</code> 迷宫均与仓库 <code>hybrid_a_star.py</code> 实跑核验一致（<code>max_diff = 1.42e-14</code>）。
+        </div>
+      </aside>
+
+      <div class="lesson-main">
+        <header class="lesson-head">
+          <div>
+            <p class="eyebrow">Hybrid A* 自动泊车 · 混合体素—双级判碰—2D 启发势场—RS 解析冲刺</p>
+            <h1 id="lesson-title">—</h1>
+          </div>
+          <div class="lesson-meta">
+            <span id="chapter-position" class="chapter-position">—</span>
+            <button class="text-button" type="button" data-action="reset-chapter">重来本章</button>
+          </div>
+        </header>
+
+        <div id="rule-rail" class="rule-rail" aria-label="算法主流程位置"></div>
+
+        <div class="stage-grid">
+          <section class="canvas-card">
+            <div class="canvas-head">
+              <div>
+                <p id="canvas-kicker" class="eyebrow">场景</p>
+                <h2 id="canvas-title">—</h2>
+              </div>
+              <p id="canvas-caption" class="canvas-caption">—</p>
+            </div>
+            <div id="canvas-wrap" class="canvas-wrap">
+              <canvas id="scene-canvas" aria-label="Hybrid A* 自动泊车导学交互画布"></canvas>
+            </div>
+            <div id="legend" class="legend" aria-label="图例"></div>
+          </section>
+
+          <aside class="coach-card" aria-label="本章讲解和操作">
+            <div id="coach-content" class="coach-content"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>交互线框 · 数据按仓库 <code>PathPlanning/HybridAStar/hybrid_a_star.py</code>、<code>car.py</code> 与 <code>dynamic_programming_heuristic.py</code> 实跑核验生成（误差 1.42e-14），生产实现将由 Python 后端实时提供教学事实。</span>
+    <span>本线框仅使用中文，不保存学习进度。</span>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="drawing.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

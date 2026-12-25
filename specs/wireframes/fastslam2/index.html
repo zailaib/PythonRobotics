@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FastSLAM 2.0 观测引导提议同时定位与建图 · 交互式算法导学线框</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#" data-action="go-overview" aria-label="返回概览">
+        <span class="brand-mark" aria-hidden="true">PR</span>
+        <span class="brand-text">
+          <strong>PythonRobotics</strong>
+          <small>交互式算法导学</small>
+        </span>
+      </a>
+
+      <nav class="mode-tabs" aria-label="页面模式">
+        <button class="mode-tab is-active" type="button" data-action="mode-overview">概览</button>
+        <button class="mode-tab" type="button" data-action="mode-lesson">导学</button>
+      </nav>
+
+      <div class="topbar-meta">
+        <span class="wire-badge">交互线框 v0.1</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="app-shell">
+    <section id="overview-view" class="overview-view" aria-labelledby="overview-title">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">第 12 课（M4 里程碑第 3 课）· 观测引导粒子分解 SLAM</p>
+          <h1 id="overview-title"><span>FastSLAM 2.0：</span><span>让观测主动拉回粒子位姿的“车图双修”</span></h1>
+          <p class="hero-question">“当轮子里程计很飘、而激光雷达很准时，FastSLAM 1.0 盲撒出去的粒子十有八九都脱靶浪费了——能不能让每颗粒子偷看一眼当拍激光读数，自己主动挪到靠谱位置上？”</p>
+          <p class="hero-lead">
+            在 FastSLAM 1.0 骨架上只添一记妙笔：为每颗粒子配一块 <code>3×3</code> 局部协方差 <code>self.P</code>，唤醒车体观测雅可比 <code>Hv = ∂z/∂x</code>，通过<strong>信息矩阵精度融合</strong>（<code>proposal_sampling</code>）把粒子位姿主动拽进观测高似然带——仅用 <code>5</code> 颗粒子即可将误差腰斩 <strong>60.4%</strong>！
+          </p>
+          <div class="hero-actions">
+            <button class="button primary" type="button" data-action="start-lesson">开始导学</button>
+            <a class="button ghost" href="#roadmap">查看学习路线</a>
+          </div>
+          <p class="hero-note">不保存学习进度；可随时跳到任何一章，刷新后回到概览。</p>
+        </div>
+
+        <div class="hero-visual" aria-label="FastSLAM 1.0 与 FastSLAM 2.0 少粒子极限对照">
+          <div class="visual-card">
+            <div class="visual-head">
+              <span>少粒子极限 NP = 5 同台：FastSLAM 1.0 (1.55m) → 2.0 (0.61m)</span>
+              <span>误差直降 60.4%</span>
+            </div>
+            <canvas id="hero-canvas" aria-label="FastSLAM 2.0 示例：仅使用 5 颗粒子时，FastSLAM 1.0 橙色虚线严重偏航锯齿，而 FastSLAM 2.0 红线依靠观测引导紧咬蓝色真值圆"></canvas>
+            <div class="visual-foot">
+              <span class="legend-dot true-line"></span> 真实轨迹
+              <span class="legend-dot fs1-line"></span> FastSLAM 1.0 (NP=5)
+              <span class="legend-dot slam-line"></span> FastSLAM 2.0 (NP=5)
+              <span class="legend-dot rfid-dot"></span> 8 颗真实路标
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="overview-grid">
+        <article class="info-card">
+          <p class="card-label">解决什么问题</p>
+          <h2>攻克“糙里程计 + 准传感器”或少粒子预算下的粒子脱靶贫化</h2>
+          <p>
+            FastSLAM 1.0 仅按里程计噪声 <code>R</code> 盲撒候选位姿；当传感器似然峰很窄或算力只够开几颗粒子时，绝大多数盲撒粒子落在零权废区，重采样迅速枯竭。
+          </p>
+        </article>
+
+        <article class="info-card">
+          <p class="card-label">算法目标</p>
+          <h2>大幅提升单颗粒子命中率，用极少粒子稳锁轨迹与地图</h2>
+          <p>
+            在同一 500 拍观测流下：<code>NP = 5</code> 时将 RMSE 从 1.0 的 <strong>1.551 m</strong> 压至 <strong>0.614 m</strong>（提升 <strong>60.4%</strong>）；<code>0.25×Q</code> 高精传感器下从 <strong>0.580 m</strong> 压至 <strong>0.201 m</strong>（提升 <strong>65.3%</strong>）。
+          </p>
+        </article>
+
+        <article class="info-card accent-card">
+          <p class="card-label">核心思想</p>
+          <h2>信息矩阵融合提议：P_new = (Hv^T Sf⁻¹ Hv + P⁻¹)⁻¹</h2>
+          <p>
+            唤醒 <code>2×3</code> 车体雅可比 <code>Hv</code>，将里程计先验精度 <code>P⁻¹</code> 与路标观测精度 <code>Hv^T Sf⁻¹ Hv</code> 直接相加，顺着残差 <code>dz</code> 同步收缩 <code>2×2</code> 路标并牵引 <code>3×1</code> 位姿。
+          </p>
+        </article>
+
+        <article class="info-card">
+          <p class="card-label">前提与边界</p>
+          <h2>保持 O(M·N) 线性规模，但全局历史平滑需图优化接棒</h2>
+          <p>
+            每粒子每次观测增加一次 <code>3×3</code> 矩阵求逆开销；作为在线滤波方法，长期多轮重采样仍受远古路标“历史祖先退化”制约——完整保留整条轨迹全局优化将迈向 <strong>Graph-Based SLAM</strong>。
+          </p>
+        </article>
+      </div>
+
+      <div class="overview-strip">
+        <div class="strip-item">
+          <span class="strip-label">先修与姊妹课</span>
+          <p>
+            紧接 <a class="inline-link" href="../fastslam1/index.html" data-external="true">第 11 课：FastSLAM 1.0</a> 形成姊妹进阶对课；
+            全套前序课程见
+            <a class="inline-link" href="../dijkstra/index.html" data-external="true">Dijkstra</a>、
+            <a class="inline-link" href="../a-star/index.html" data-external="true">A*</a>、
+            <a class="inline-link" href="../pure-pursuit/index.html" data-external="true">Pure Pursuit</a>、
+            <a class="inline-link" href="../stanley/index.html" data-external="true">Stanley</a>、
+            <a class="inline-link" href="../rrt/index.html" data-external="true">RRT</a>、
+            <a class="inline-link" href="../rrt-star/index.html" data-external="true">RRT*</a>、
+            <a class="inline-link" href="../ekf/index.html" data-external="true">EKF</a>、
+            <a class="inline-link" href="../particle-filter/index.html" data-external="true">粒子滤波</a>、
+            <a class="inline-link" href="../lidar-to-grid-map/index.html" data-external="true">栅格建图</a>、
+            <a class="inline-link" href="../ekf-slam/index.html" data-external="true">EKF-SLAM</a>。
+          </p>
+        </div>
+        <div class="strip-item">
+          <span class="strip-label">下一步</span>
+          <p>
+            直接进入现代 SLAM 后端收官课 <a class="inline-link" href="../graph-slam/index.html" data-external="true">第 13 课：图优化 SLAM (Graph-Based SLAM)</a>——保留全部历史位姿节点与观测约束边，用稀疏 Gauss-Newton 最小二乘一次性抚平全历史漂移！
+          </p>
+        </div>
+      </div>
+
+      <section class="glossary-section" aria-label="术语速查">
+        <details class="overview-glossary">
+          <summary>术语速查：提议分布失配、观测引导提议、车体雅可比 Hv、局部位姿协方差 self.P、信息矩阵融合</summary>
+          <dl class="glossary-grid">
+            <div>
+              <dt>提议分布失配 <code>Proposal Mismatch</code></dt>
+              <dd>里程计先验云很宽而高精度传感器高似然区很窄，导致盲撒粒子绝大部分落入零权重区白白浪费。</dd>
+            </div>
+            <div>
+              <dt>观测引导提议 <code>proposal_sampling</code></dt>
+              <dd>利用当拍最新路标观测 <code>z_t</code> 修正每颗粒子的候选位姿分布 <code>P(x_t | x_{1:t-1}, u_{1:t}, z_{1:t})</code>。</dd>
+            </div>
+            <div>
+              <dt>车体观测雅可比 <code>Hv = ∂z/∂x</code></dt>
+              <dd><code>2×3</code> 偏导矩阵，前两列等于 <code>-Hf</code>，第 3 列 <code>[0, -1]^T</code> 将角度残差直接映射为偏航角修正。</dd>
+            </div>
+            <div>
+              <dt>局部位姿协方差 <code>self.P (3×3)</code></dt>
+              <dd>FastSLAM 2.0 在每颗粒子内新增的 <code>3×3</code> 矩阵，用来平衡“信原位姿多少”与“信当前观测多少”。</dd>
+            </div>
+            <div>
+              <dt>信息（精度）矩阵 <code>P⁻¹</code></dt>
+              <dd>协方差矩阵的逆矩阵：不确定椭圆越窄，精度值越大；独立高斯证据融合时总精度等于各方精度直接相加。</dd>
+            </div>
+            <div>
+              <dt>车图双修 <code>Pose &amp; Map Co-Update</code></dt>
+              <dd>不同于 1.0 只修 <code>2×2</code> 路标不挪车，2.0 在重采样前已将每颗粒子主动拉向观测峰值，样本效率倍增。</dd>
+            </div>
+          </dl>
+        </details>
+      </section>
+
+      <section class="overview-section" aria-labelledby="outcomes-title">
+        <div class="section-heading">
+          <p class="eyebrow">完成后</p>
+          <h2 id="outcomes-title">你应该能够</h2>
+        </div>
+        <ul class="outcome-list">
+          <li>说清为什么“糙轮子 + 准激光”会让 FastSLAM 1.0 大批盲撒粒子脱靶失效。</li>
+          <li>对比 <code>fast_slam1.py</code> 与 <code>fast_slam2.py</code>，说出新增的 <code>self.P</code> 与 <code>Hv</code> 各自的几何含义。</li>
+          <li>读懂信息矩阵融合公式 <code>(Hv^T Sf⁻¹ Hv + P⁻¹)⁻¹</code>，解释它如何同时拉近位置并掰正航向。</li>
+          <li>根据先验方差 <code>P</code>、路标方差 <code>Pf</code> 与残差 <code>dz</code> 预判哪颗粒子获得的位姿牵引最强。</li>
+          <li>结合少粒子（<code>NP=5</code>）与高精传感器（<code>0.25×Q</code>）实测曲线给出 1.0 / 2.0 / 图优化选型依据。</li>
+        </ul>
+      </section>
+
+      <section class="overview-section" id="roadmap" aria-labelledby="roadmap-title">
+        <div class="section-heading">
+          <p class="eyebrow">六章 · 由简单到复杂</p>
+          <h2 id="roadmap-title">学习路线</h2>
+        </div>
+        <ol id="overview-outline" class="roadmap-list"></ol>
+        <p class="section-note">认知顺序由低到高；点击任意一章可直接进入，不记录完成状态。</p>
+      </section>
+    </section>
+
+    <section id="lesson-view" class="lesson-view is-hidden" aria-label="FastSLAM 2.0 导学">
+      <aside class="chapter-rail" aria-label="课程章节">
+        <div class="rail-header">
+          <p class="eyebrow">FastSLAM 2.0</p>
+          <h2>六章导学</h2>
+          <p class="rail-subtitle">随时重看，也可以直接跳到后面。</p>
+        </div>
+        <ol id="chapter-list" class="chapter-list"></ol>
+        <div class="rail-note">
+          本线框不记录完成状态。500 拍位姿、3×3 提议矩阵 P 与 2×2 路标滤波器全部与仓库 <code>fast_slam2.py</code> 校验一致（误差 &lt; 10⁻¹¹）。
+        </div>
+      </aside>
+
+      <div class="lesson-main">
+        <header class="lesson-head">
+          <div>
+            <p class="eyebrow">FastSLAM 2.0 · 唤醒 Hv—精度矩阵融合—车图双修</p>
+            <h1 id="lesson-title">—</h1>
+          </div>
+          <div class="lesson-meta">
+            <span id="chapter-position" class="chapter-position">—</span>
+            <button class="text-button" type="button" data-action="reset-chapter">重来本章</button>
+          </div>
+        </header>
+
+        <div id="rule-rail" class="rule-rail" aria-label="算法主循环位置"></div>
+
+        <div class="stage-grid">
+          <section class="canvas-card">
+            <div class="canvas-head">
+              <div>
+                <p id="canvas-kicker" class="eyebrow">场景</p>
+                <h2 id="canvas-title">—</h2>
+              </div>
+              <p id="canvas-caption" class="canvas-caption">—</p>
+            </div>
+            <div id="canvas-wrap" class="canvas-wrap">
+              <canvas id="scene-canvas" aria-label="FastSLAM 2.0 导学交互画布"></canvas>
+            </div>
+            <div id="legend" class="legend" aria-label="图例"></div>
+          </section>
+
+          <aside class="coach-card" aria-label="本章讲解和操作">
+            <div id="coach-content" class="coach-content"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>交互线框 · 数据按仓库 <code>SLAM/FastSLAM2/fast_slam2.py</code> 逐帧核对生成（逐项最大误差 2.84×10⁻¹⁴），生产实现将由 Python 后端实时提供教学事实。</span>
+    <span>本线框仅使用中文，不保存学习进度。</span>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="drawing.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

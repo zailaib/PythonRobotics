@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MPC 模型预测速度与转向控制 (Model Predictive Control) · 交互式算法导学线框</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#" data-action="go-overview" aria-label="返回概览">
+        <span class="brand-mark" aria-hidden="true">PR</span>
+        <span class="brand-text">
+          <strong>PythonRobotics</strong>
+          <small>交互式算法导学</small>
+        </span>
+      </a>
+
+      <nav class="mode-tabs" aria-label="页面模式">
+        <button class="mode-tab is-active" type="button" data-action="mode-overview">概览</button>
+        <button class="mode-tab" type="button" data-action="mode-lesson">导学</button>
+      </nav>
+
+      <div class="topbar-meta">
+        <span class="wire-badge">交互线框 v0.1</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="app-shell">
+    <section id="overview-view" class="overview-view" aria-labelledby="overview-title">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">第 17 课 · 路径跟踪四重奏收官 · 带硬约束滚动时域凸二次规划</p>
+          <h1 id="overview-title"><span>MPC 模型预测控制：</span><span>看远五步、锁死物理红线，油门方向盘联合寻优</span></h1>
+          <p class="hero-question">“上节课 25 km/h 冲向急发卡弯时，只看脚下且不管机械限幅的 LQR 狂甩出界 6.76 米——怎样给控制器装上‘未来几秒的预瞄视野’、让油门和方向盘联手提前减速，并把打舵极限写进数学硬规则里？”</p>
+          <p class="hero-lead">
+            每 <code>0.2 s</code> 向前提取经 <code>smooth_yaw</code> 解卷绕的 <code>T = 5</code> 步参考珠串 <code>xref</code>，围绕工作轨做仿射泰勒展开 <code>z_{t+1} = Az_t + Bu_t + C</code>（单拍迭代 <code>3</code> 轮精化），在严守车速、加减速、<code>&plusmn;45&deg;</code> 转角与<strong><code>&plusmn;6&deg;/拍</code> 转向转速</strong>六道硬红线的凸二次规划（QP）中同时解出最优 <code>[a, &delta;]</code>，连<strong>尖点刹停换倒挡</strong>都能一气呵成！
+          </p>
+          <div class="hero-actions">
+            <button class="button primary" type="button" data-action="start-lesson">开始导学</button>
+            <a class="button ghost" href="#roadmap">查看学习路线</a>
+          </div>
+          <p class="hero-note">不保存学习进度；可随时跳到任何一章，刷新后回到概览。</p>
+        </div>
+
+        <div class="hero-visual" aria-label="MPC 前进+折返倒车全赛道闭环跟踪演示">
+          <div class="visual-card">
+            <div class="visual-head">
+              <span>双段折返赛道 (Switchback)：前进 + (35,20) 尖点换倒挡 + 原点驻车</span>
+              <span>69.2s 完赛驻车</span>
+            </div>
+            <canvas id="hero-canvas" aria-label="MPC 速度与转向联合控制示例：整车沿红色前进样条驶至 (35,20) 折返尖点自动刹停切换倒挡，再沿紫色倒车样条精确退回原点 (0,0) 驻车"></canvas>
+            <div class="visual-foot">
+              <span class="legend-dot fwd-line"></span> 前进参考段 (+10km/h)
+              <span class="legend-dot rev-line"></span> 倒车参考段 (-10km/h)
+              <span class="legend-dot trace-line"></span> MPC 实走轨迹
+              <span class="legend-dot xref-dot"></span> T=5 预瞄珠串
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="overview-grid">
+        <article class="info-card">
+          <p class="card-label">解决什么问题</p>
+          <h2>攻克单点无约束控制的“入弯滞后、纵横割裂与限幅失稳”</h2>
+          <p>
+            真实汽车受最大油门刹车（<code>&plusmn;1 m/s&sup2;</code>）、最大转角（<code>&plusmn;45&deg;</code>）与转向电机最大转速（<code>&plusmn;30&deg;/s</code>）刚性制约；MPC 在同一优化器内协同调度速度与转向，轻松应对急弯预减速与泊车折返。
+          </p>
+        </article>
+
+        <article class="info-card">
+          <p class="card-label">算法目标</p>
+          <h2>在全部线性不等式可行域内最小化 Q + Qf + R + Rd 四项账单</h2>
+          <p>
+            既用 <code>Q, Qf</code> 紧咬未来参考位姿与目标车速，又用 <code>R</code> 节省控制能量、用差分矩阵 <code>Rd = diag(0.01, 1.0)</code> 严抑相邻两拍方向盘剧烈拉锯。
+          </p>
+        </article>
+
+        <article class="info-card accent-card">
+          <p class="card-label">核心思想</p>
+          <h2>未来 T 步参考窗 + 3 轮仿射泰勒展开 (+C) + 滚动凸 QP</h2>
+          <p>
+            围绕非线性预测轨 <code>xbar</code> 迭代构建 <code>z_{t+1} = A_t z_t + B_t u_t + C_t</code> 凸二次规划；每拍解出未来 5 步完整序列，仅执行首拍 <code>[a₀, &delta;₀]</code> 并留存全序列供下拍热启动。
+          </p>
+        </article>
+
+        <article class="info-card">
+          <p class="card-label">前提与边界</p>
+          <h2>现代量产自动驾驶横向/纵向控制的黄金工业标准</h2>
+          <p>
+            完美融合多步预瞄与物理硬约束；相比毫秒级闭式 LQR，MPC 每拍需在线求解凸二次规划（算力要求更高），极限漂移大滑移工况则可升级至非线性 NMPC。
+          </p>
+        </article>
+      </div>
+
+      <div class="overview-strip">
+        <div class="strip-item">
+          <span class="strip-label">先修与四代演进</span>
+          <p>
+            圆满收束路径跟踪控制四重奏：
+            <a class="inline-link" href="../pure-pursuit/index.html" data-external="true">3. Pure Pursuit</a>（圆弧前视）&rarr;
+            <a class="inline-link" href="../stanley/index.html" data-external="true">4. Stanley</a>（前轴双误差）&rarr;
+            <a class="inline-link" href="../lqr-steer/index.html" data-external="true">16. LQR</a>（状态空间无约束最优）&rarr;
+            <strong>17. MPC（本课：前瞻 + 硬约束纵横联合最优）</strong>；滚动思想亦与
+            <a class="inline-link" href="../dwa/index.html" data-external="true">15. DWA</a> 相通。
+          </p>
+        </div>
+        <div class="strip-item">
+          <span class="strip-label">下一步</span>
+          <p>
+            进入第 18 课
+            <a class="inline-link" href="../dubins-path/index.html" data-external="true">Dubins 最小转弯半径路径规划</a>：开启 <code>Dubins &rarr; Reeds-Shepp &rarr; Hybrid A*</code> 运动学曲线三部曲，用 <code>L/S/R</code> 六种几何词组解析求取带起止朝向约束的最短可行驶曲线！
+          </p>
+        </div>
+      </div>
+
+      <section class="glossary-section" aria-label="术语速查">
+        <details class="overview-glossary">
+          <summary>术语速查：预测时域 T、前瞻矩阵 xref、航向解卷绕 smooth_yaw、仿射余项 +C、差分权重 Rd、迭代线性 MPC</summary>
+          <dl class="glossary-grid">
+            <div>
+              <dt>预测时域 <code>Horizon T = 5</code></dt>
+              <dd>每次优化向前推演的离散步数（<code>5 &times; 0.2s = 1.0s</code>），赋予控制器提前预见急弯与换挡点的能力。</dd>
+            </div>
+            <div>
+              <dt>前瞻参考矩阵 <code>xref (4&times;6)</code></dt>
+              <dd>按实时车速沿样条提取未来各拍期望状态 <code>[x, y, v, &phi;]ᵀ</code>，含正负目标车速与停车零速。</dd>
+            </div>
+            <div>
+              <dt>航向解卷绕 <code>smooth_yaw</code></dt>
+              <dd>修补 <code>&plusmn;180&deg;</code> 周期交界处的 <code>360&deg;</code> 跳变，防止凸 QP 误判巨额航向误差而原地打转。</dd>
+            </div>
+            <div>
+              <dt>仿射泰勒截距 <code>+ C_t</code></dt>
+              <dd>非零工作点展开余项 <code>dt·(f(z̄,ū) - A'z̄ - B'ū)</code>，确保线性化切平面精确穿过非线性轨迹本身。</dd>
+            </div>
+            <div>
+              <dt>控制差分惩罚 <code>Rd = diag(0.01, 1.0)</code></dt>
+              <dd>对相邻两拍控制增量 <code>(u_{t+1} - u_t)</code> 施加平方惩罚，消除方向盘高频锯齿抖振。</dd>
+            </div>
+            <div>
+              <dt>迭代线性化精化 <code>MAX_ITER = 3</code></dt>
+              <dd>单拍内用新解重新前滚非线性模型更新工作轨 <code>xbar</code> 再解 QP，直至控制变化 <code>du &le; 0.1</code>。</dd>
+            </div>
+          </dl>
+        </details>
+      </section>
+
+      <section class="overview-section" aria-labelledby="outcomes-title">
+        <div class="section-heading">
+          <p class="eyebrow">完成后</p>
+          <h2 id="outcomes-title">你应该能够</h2>
+        </div>
+        <ul class="outcome-list">
+          <li>解释 <code>xref</code> 如何随车速向前采样，说明不加 <code>smooth_yaw</code> 为何会引发 360&deg; 假跳变灾难。</li>
+          <li>推导非零姿态一阶泰勒展开中的常数项 <code>+ C</code>，读懂单拍 3 轮迭代收敛过程。</li>
+          <li>区分四项代价（<code>Q, Qf, R, Rd</code>）与六类硬不等式（尤其 <code>|&Delta;&delta;| &le; 6&deg;/拍</code> 转向速率红线）。</li>
+          <li>阐明双输入 <code>[a, &delta;]</code> 如何自动完成尖点前满刹与负车速倒车转向极性翻转。</li>
+          <li>复盘 <code>25 km/h</code> 急弯 LQR vs MPC 终极对决，建立完整的路径跟踪四代算法选型体系。</li>
+        </ul>
+      </section>
+
+      <section class="overview-section" id="roadmap" aria-labelledby="roadmap-title">
+        <div class="section-heading">
+          <p class="eyebrow">六章 · 由简单到复杂</p>
+          <h2 id="roadmap-title">学习路线</h2>
+        </div>
+        <ol id="overview-outline" class="roadmap-list"></ol>
+        <p class="section-note">认知顺序由低到高；点击任意一章可直接进入，不记录完成状态。</p>
+      </section>
+    </section>
+
+    <section id="lesson-view" class="lesson-view is-hidden" aria-label="MPC 模型预测速度与转向控制导学">
+      <aside class="chapter-rail" aria-label="课程章节">
+        <div class="rail-header">
+          <p class="eyebrow">MPC 纵横预测控制</p>
+          <h2>六章导学</h2>
+          <p class="rail-subtitle">随时重看，也可以直接跳到后面。</p>
+        </div>
+        <ol id="chapter-list" class="chapter-list"></ol>
+        <div class="rail-note">
+          本线框不记录完成状态。全部凸二次规划均经精确对偶有效集求解（KKT 残差 <code>&lt; 10⁻¹⁴</code>），与仓库 <code>cvxpy</code> 模型逐拍核对偏差 <code>2.13e-14</code>。
+        </div>
+      </aside>
+
+      <div class="lesson-main">
+        <header class="lesson-head">
+          <div>
+            <p class="eyebrow">MPC 模型预测控制 · 前瞻珠串—仿射展开—硬约束凸 QP—滚动闭环</p>
+            <h1 id="lesson-title">—</h1>
+          </div>
+          <div class="lesson-meta">
+            <span id="chapter-position" class="chapter-position">—</span>
+            <button class="text-button" type="button" data-action="reset-chapter">重来本章</button>
+          </div>
+        </header>
+
+        <div id="rule-rail" class="rule-rail" aria-label="算法主循环位置"></div>
+
+        <div class="stage-grid">
+          <section class="canvas-card">
+            <div class="canvas-head">
+              <div>
+                <p id="canvas-kicker" class="eyebrow">场景</p>
+                <h2 id="canvas-title">—</h2>
+              </div>
+              <p id="canvas-caption" class="canvas-caption">—</p>
+            </div>
+            <div id="canvas-wrap" class="canvas-wrap">
+              <canvas id="scene-canvas" aria-label="MPC 模型预测速度与转向控制导学交互画布"></canvas>
+            </div>
+            <div id="legend" class="legend" aria-label="图例"></div>
+          </section>
+
+          <aside class="coach-card" aria-label="本章讲解和操作">
+            <div id="coach-content" class="coach-content"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>交互线框 · 数据按仓库 <code>PathTracking/model_predictive_speed_and_steer_control/model_predictive_speed_and_steer_control.py</code> 精确凸 QP 求解核对生成（KKT 残差 5.44e-15，轨迹偏差 2.13e-14），生产实现将由 Python 后端实时提供教学事实。</span>
+    <span>本线框仅使用中文，不保存学习进度。</span>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="drawing.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

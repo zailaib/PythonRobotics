@@ -128,7 +128,7 @@ FastSLAM 用一个堪称神来之笔的概率洞察同时破开了这两堵墙�
 ### 3.2 先修与下一步
 
 - **先修**：强烈推荐先完成 [第 10 课：EKF-SLAM](wireframes/ekf-slam/index.html)（理解联合协方差瓶颈）与 [第 8 课：粒子滤波](wireframes/particle-filter/index.html)（理解似然权重与低方差重采样）；并可随时回看 [第 7 课：EKF](wireframes/ekf/index.html) 及 [第 9 课：栅格建图](wireframes/lidar-to-grid-map/index.html)。
-- **下一步**：M4 SLAM 系列后续可进一步学习把最新观测融入提议分布的 **FastSLAM 2.0**，以及现代大规模激光/视觉 SLAM 标配后端 **图优化 SLAM（Graph-Based SLAM）**（本平台暂未提供）。
+- **下一步**：直接进入姊妹进阶课 [第 12 课：FastSLAM 2.0 观测引导提议 SLAM](wireframes/fastslam2/index.html)（看 `proposal_sampling` 如何把最新观测融入粒子位姿提议，仅用 5 颗粒子就压低 60% 误差！），后续可继续学习现代大规模 SLAM 标配后端 **图优化 SLAM（Graph-Based SLAM）**（本平台暂未提供）。
 
 ### 3.3 术语速查
 
@@ -317,7 +317,7 @@ FastSLAM 用一个堪称神来之笔的概率洞察同时破开了这两堵墙�
 
 ### 5.1 课程收尾
 
-- 展示“FastSLAM 1.0 的四句话”规则卡，完整串联平台已上线的全部 11 门导学课程；
+- 展示“FastSLAM 1.0 的四句话”规则卡，完整串联前序课程并直通下一课 [第 12 课：FastSLAM 2.0](wireframes/fastslam2/index.html)；
 - 不保存任何学习进度、完成状态或历史，刷新回到概览。
 
 ### 5.2 自由实验挑战（后续生产版接入，线框暂未包含）
