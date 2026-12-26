@@ -8,10 +8,10 @@
   const DRAW = window.RRTDraw;
 
   const RULE_STEPS = [
-    "随机采样 x_rand（含目标偏置）",
-    "找树上最近节点 x_near",
-    "迈有限步长并离散碰撞检查",
-    "安全入树并尝试直连终点",
+    "随机抽一个点（偶尔直接抽终点）",
+    "找树上离它最近的节点",
+    "朝它迈出有限一步并检查碰撞",
+    "不碰障碍就接进树，靠近终点时尝试直连",
   ];
 
   const CHAPTERS = [
@@ -56,8 +56,8 @@
       id: "tree_and_randomness",
       shortTitle: "树的形状与可复现随机",
       title: "树的形状和随机性",
-      question: "既然每次采样都是随机的，为什么算法行为仍然可复现解释、而且树会自动朝开阔区域迅速铺开？",
-      hint: "来回切换种子 1188 与种子 136 再切回 1188，观察第 k 拍的坐标是否改变；再看大片空白区周围谁最容易成为最近节点。",
+      question: "既然每次采样都是随机的，为什么树会自动朝开阔区域铺开？固定同一组抽样再跑一遍，又为什么会得到同一棵树？",
+      hint: "来回切换三组抽样再切回原组，观察第 k 拍的坐标是否改变；再看大片空白区周围谁最容易成为最近节点。",
       check: {
         prompt:
           "固定同一张地图、同一组参数和同一个随机种子 seed = 1188，重新运行第二遍 RRT，结果会怎样？",
@@ -460,7 +460,7 @@
           <dl class="inspect-grid">
             <div><dt>粗栅格 (2.5 m)</dt><dd>${ch1.coarse_grid.occupied_count}/${ch1.coarse_grid.total_cells} 格占用 · 无解</dd></div>
             <div><dt>细栅格 (0.25 m)</dt><dd>${ch1.fine_grid.total_cells} 格（6D 达 466.6 亿）</dd></div>
-            <div><dt>RRT 采样次数</dt><dd>${baseRun.iters_used} 次（种子 1188）</dd></div>
+            <div><dt>RRT 采样次数</dt><dd>${baseRun.iters_used} 次</dd></div>
             <div><dt>RRT 树节点数</dt><dd>${baseRun.node_count} 个（弃枝 ${baseRun.rejected_count} 条）</dd></div>
           </dl>
         </div>`;
@@ -519,8 +519,8 @@
     setScene({
       kicker:
         state.caseKey === "accepted"
-          ? "单步确定性生长 · 种子 1188 第 7 拍 (iter = 6)"
-          : "碰撞弃枝对照 · 紧接第 8 拍 (iter = 7)",
+          ? "单步确定性生长 · 第 7 拍"
+          : "碰撞弃枝对照 · 紧接第 8 拍",
       title:
         state.caseKey === "accepted"
           ? "预测最近树节点 x_near，分四拍看清有限步长生长"
@@ -654,9 +654,9 @@
     const rejectedSoFar = count - acceptedSoFar;
 
     setScene({
-      kicker: `随机树演化 · 确定性种子 ${seedEntry.seed}`,
+      kicker: `随机树演化 · 固定抽样序列 ${seedEntry.seed}`,
       title: "树向开阔区迅速铺开，碰撞枝被筛除",
-      caption: "切换种子可对比不同探索走向；切回原种子结果分毫不差。",
+      caption: "切换抽样可对比不同探索走向；切回同一组，结果分毫不差。",
       legend: [
         { swatch: "swatch-tree", label: "入树边与节点" },
         { swatch: "swatch-reject", label: "碰撞弃枝与碰撞点" },
@@ -666,7 +666,8 @@
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("按采样批次推进观察随机树如何向空白区域扩张，并在三个固定种子之间来回切换验证可复现性。");
+    html += purposeBlock("按采样批次推进，观察随机树如何向空白区域扩张；再切换几组固定抽样，看看换一组和切回原组分别发生什么。");
+    html += `<p class="muted-note">按钮上的“种子”是这轮随机抽点的编号：编号相同，就会按同一顺序抽出同一串点；换编号，抽点顺序就变了。先换一个再切回来，看看树是否完全一样。</p>`;
 
     html += `
       <div class="preset-tabs three">

@@ -396,10 +396,10 @@
     const costVal = state.modeKey === "mid" ? active.best_cost : active.final_cost;
     const banner =
       state.modeKey === "first"
-        ? `首解即停 (search_until_max_iter=False)：第 42 拍停止 · 路径 ${costVal.toFixed(2)} m`
+        ? `首解即停：第 42 拍停止 · 路径 ${costVal.toFixed(2)} m`
         : state.modeKey === "mid"
           ? `继续搜索至第 114 拍：北侧大弯已被切直 → 路径降至 ${costVal.toFixed(2)} m`
-          : `继续搜索至第 300 拍 (search_until_max_iter=True)：辐射树收紧至 ${costVal.toFixed(2)} m (省 5.06 m)`;
+          : `继续搜索至第 300 拍：辐射树收紧至 ${costVal.toFixed(2)} m（省 5.06 m）`;
 
     drawPill(ctx, view.left + view.width / 2, view.top + 18, banner, {
       color: state.modeKey === "first" ? C.firstPath : C.optPath,

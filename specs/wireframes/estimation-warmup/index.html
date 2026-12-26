@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 6.5 课 · 估计热身 · 不确定度、加权与椭圆</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html" aria-label="返回算法地图">
+        <span class="brand-mark" aria-hidden="true">PR</span>
+        <span class="brand-text">
+          <strong>PythonRobotics</strong>
+          <small>交互式算法导学</small>
+        </span>
+      </a>
+
+      <span class="topbar-context">第 6.5 课 · 先修热身</span>
+
+      <div class="topbar-meta">
+        <a class="topbar-link" href="../ekf/index.html">进入第 7 课 EKF →</a>
+        <span class="wire-badge">先修 · 不计入 20 门算法</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="warmup-shell">
+    <section class="warmup-hero" aria-labelledby="warmup-title">
+      <div class="hero-copy">
+        <p class="eyebrow">第 6.5 课（先修热身）· 在第 7 课之前</p>
+        <h1 id="warmup-title">先学会在“不确定”里做估计</h1>
+        <p class="hero-lead">
+          要估计的是机器人的位置、朝向和速度，但输入总会有误差。第 7 课的 EKF 会用一套方法处理它；
+          在进去之前，先用一条线做四个小实验，把范围、加权、预测更新和二维椭圆摸出来。不用先学过卡尔曼滤波。
+        </p>
+        <div class="hero-actions">
+          <a class="button primary" href="#step-1">从第一站开始</a>
+          <a class="button ghost" href="../ekf/index.html">直接进第 7 课 EKF</a>
+        </div>
+        <p class="hero-note">这页是概念热身，不计入 20 门算法课程；不保存学习进度。</p>
+      </div>
+
+      <aside class="hero-card" aria-label="四站目录">
+        <p class="eyebrow">四站</p>
+        <ol class="station-list">
+          <li>
+            <a href="#step-1">
+              <span class="station-number">01</span>
+              <span class="station-text"><strong>一个估计带范围</strong><small>先承认“我不确定”</small></span>
+            </a>
+          </li>
+          <li>
+            <a href="#step-2">
+              <span class="station-number">02</span>
+              <span class="station-text"><strong>两条线索按把握合成</strong><small>谁更确定，结果更靠近谁</small></span>
+            </a>
+          </li>
+          <li>
+            <a href="#step-3">
+              <span class="station-number">03</span>
+              <span class="station-text"><strong>走一步，再看一眼</strong><small>范围会胀大，也会收回来</small></span>
+            </a>
+          </li>
+          <li>
+            <a href="#step-4">
+              <span class="station-number">04</span>
+              <span class="station-text"><strong>二维范围就是椭圆</strong><small>从一条线看到一块区域</small></span>
+            </a>
+          </li>
+        </ol>
+      </aside>
+    </section>
+
+    <section class="warmup-step" id="step-1" aria-labelledby="step-1-title">
+      <header class="step-head">
+        <span class="step-index" aria-hidden="true">01</span>
+        <div>
+          <p class="eyebrow">第 1 站 · 一个数不够</p>
+          <h2 id="step-1-title">一个估计要带一个范围</h2>
+          <p class="step-question">只说“我在 10 米”，别人能知道你有多确定吗？</p>
+        </div>
+      </header>
+
+      <div class="step-body">
+        <div class="step-copy">
+          <p>
+            估计要给出一个中心值，还要说明它大概会在多大范围里。
+            只说“在 10 米”，听的人分不清这是“差不多就在 10 米”，还是“可能在 8 到 12 米之间”。
+          </p>
+          <p>
+            中心值负责回答“大概在哪”，范围负责回答“我有多确定”。
+            后面比较两条线索时，范围大小就是判断该多听谁的依据。
+          </p>
+        </div>
+
+        <div class="demo-card" aria-label="一维估计范围演示">
+          <div class="demo-top">
+            <span class="demo-label">在一条线上</span>
+            <span class="demo-hint">拖动滑杆改变范围</span>
+          </div>
+
+          <div class="range-chart">
+            <div class="range-scale" aria-hidden="true">
+              <span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span>
+            </div>
+            <div class="range-row is-large">
+              <span class="range-name">估计</span>
+              <div class="range-track">
+                <span class="range-band band-teal" id="s1-band"></span>
+                <span class="range-marker" id="s1-marker"></span>
+              </div>
+              <span class="range-value" id="s1-value">10.0 ± 0.8 m</span>
+            </div>
+          </div>
+
+          <label class="slider-row" for="s1-sigma">
+            <span>误差范围</span>
+            <input type="range" id="s1-sigma" min="0.1" max="1.4" step="0.05" value="0.8">
+            <output for="s1-sigma" id="s1-output">±0.8 m</output>
+          </label>
+          <p class="demo-caption">中心值还是 10 米；改变的是“我有多确定”。</p>
+        </div>
+      </div>
+
+      <p class="takeaway"><strong>带走：</strong>一个估计 = 一个中心值 + 一个范围；范围越小，把握越大。</p>
+    </section>
+
+    <section class="warmup-step" id="step-2" aria-labelledby="step-2-title">
+      <header class="step-head">
+        <span class="step-index" aria-hidden="true">02</span>
+        <div>
+          <p class="eyebrow">第 2 站 · 两条线索</p>
+          <h2 id="step-2-title">两条线索，按把握大小合成</h2>
+          <p class="step-question">A 说 10.0 ± 0.8 米，B 说 10.6 ± 0.3 米，结果该往哪边靠？</p>
+        </div>
+      </header>
+
+      <div class="step-body">
+        <div class="step-copy">
+          <p>
+            两条线索都有误差，不能全信，也不能把它们当成一样可信。
+            谁的范围更窄，谁的话语权就更大；合成后的中心会更靠近它。
+          </p>
+          <p>
+            合起来后，范围通常会比两条单独的线索都窄。
+            这不是把两个数简单平均，而是让两份独立的信息互相补足。
+            这里先假设 A 和 B 的误差互不相关。
+          </p>
+        </div>
+
+        <div class="demo-card" aria-label="一维加权融合演示">
+          <div class="demo-top">
+            <span class="demo-label">A 与 B 都可能有误差</span>
+            <span class="demo-hint">拖动两条线索的误差范围</span>
+          </div>
+
+          <div class="range-chart">
+            <div class="range-scale" aria-hidden="true">
+              <span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span>
+            </div>
+            <div class="range-row">
+              <span class="range-name">A</span>
+              <div class="range-track">
+                <span class="range-band band-amber" id="s2-a-band"></span>
+                <span class="range-marker" id="s2-a-marker"></span>
+              </div>
+              <span class="range-value" id="s2-a-value">10.0 ± 0.8 m</span>
+            </div>
+            <div class="range-row">
+              <span class="range-name">B</span>
+              <div class="range-track">
+                <span class="range-band band-green" id="s2-b-band"></span>
+                <span class="range-marker" id="s2-b-marker"></span>
+              </div>
+              <span class="range-value" id="s2-b-value">10.6 ± 0.3 m</span>
+            </div>
+            <div class="range-row result">
+              <span class="range-name">合起来</span>
+              <div class="range-track">
+                <span class="range-band band-teal" id="s2-r-band"></span>
+                <span class="range-marker" id="s2-r-marker"></span>
+              </div>
+              <span class="range-value" id="s2-r-value">10.5 ± 0.3 m</span>
+            </div>
+          </div>
+
+          <div class="slider-pair">
+            <label class="slider-row" for="s2-a-sigma">
+              <span>A 的误差</span>
+              <input type="range" id="s2-a-sigma" min="0.1" max="1.5" step="0.05" value="0.8">
+              <output for="s2-a-sigma" id="s2-a-out">±0.8 m</output>
+            </label>
+            <label class="slider-row" for="s2-b-sigma">
+              <span>B 的误差</span>
+              <input type="range" id="s2-b-sigma" min="0.1" max="1.5" step="0.05" value="0.3">
+              <output for="s2-b-sigma" id="s2-b-out">±0.3 m</output>
+            </label>
+          </div>
+          <p class="demo-caption" id="s2-weights" aria-live="polite">
+            A 更没把握时，合成结果会更靠近 B；合起来的范围比 A、B 都窄。
+          </p>
+        </div>
+      </div>
+
+      <p class="takeaway"><strong>带走：</strong>谁更有把握，结果就更靠近谁；两条独立线索合起来比单独一条更确定。</p>
+    </section>
+
+    <section class="warmup-step" id="step-3" aria-labelledby="step-3-title">
+      <header class="step-head">
+        <span class="step-index" aria-hidden="true">03</span>
+        <div>
+          <p class="eyebrow">第 3 站 · 时间往前走</p>
+          <h2 id="step-3-title">走一步，再看一眼</h2>
+          <p class="step-question">机器人往前走了 1 米，又收到 GPS，范围会怎么变？</p>
+        </div>
+      </header>
+
+      <div class="step-body">
+        <div class="step-copy">
+          <p>
+            运动会让估计的范围变大：上一拍的估计有误差，这一步的运动本身也会引入新误差。
+            假设这一拍往前走 1 米，运动新增约 ±0.4 米误差，范围就从 ±0.3 变成 ±0.5。
+            如果一直不更新，范围就只会越来越大。
+          </p>
+          <p>
+            GPS 来了以后，可以再把“预测的位置范围”和“观测的位置范围”按上一站的办法合成。
+            范围在运动时变大，在观测时收窄；这两步交替，就是滤波器的一拍。
+            第 7 课会把这两步正式叫作<strong>预测</strong>和<strong>更新</strong>。
+          </p>
+        </div>
+
+        <div class="demo-card" aria-label="一维预测与更新演示">
+          <div class="demo-top">
+            <span class="demo-label">先推一步，再看观测</span>
+            <span class="demo-hint">按顺序点按钮</span>
+          </div>
+
+          <div class="range-chart">
+            <div class="range-scale" aria-hidden="true">
+              <span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span>
+            </div>
+            <div class="range-row">
+              <span class="range-name">上一拍</span>
+              <div class="range-track">
+                <span class="range-band band-teal" id="s3-prior-band"></span>
+                <span class="range-marker" id="s3-prior-marker"></span>
+              </div>
+              <span class="range-value">10.0 ± 0.3 m</span>
+            </div>
+            <div class="range-row" id="s3-pred-row" hidden>
+              <span class="range-name">走一步后</span>
+              <div class="range-track">
+                <span class="range-band band-amber" id="s3-pred-band"></span>
+                <span class="range-marker" id="s3-pred-marker"></span>
+              </div>
+              <span class="range-value">11.0 ± 0.5 m</span>
+            </div>
+            <div class="range-row" id="s3-gps-row" hidden>
+              <span class="range-name">GPS 观测</span>
+              <div class="range-track">
+                <span class="range-band band-green" id="s3-gps-band"></span>
+                <span class="range-marker" id="s3-gps-marker"></span>
+              </div>
+              <span class="range-value">11.2 ± 0.3 m</span>
+            </div>
+            <div class="range-row result" id="s3-merged-row" hidden>
+              <span class="range-name">合起来</span>
+              <div class="range-track">
+                <span class="range-band band-purple" id="s3-merged-band"></span>
+                <span class="range-marker" id="s3-merged-marker"></span>
+              </div>
+              <span class="range-value" id="s3-merged-value">11.1 ± 0.3 m</span>
+            </div>
+          </div>
+
+          <div class="demo-actions">
+            <button class="button primary small" type="button" id="s3-predict">按运动往前走一步</button>
+            <button class="button ghost small" type="button" id="s3-update" hidden>GPS 来了</button>
+            <button class="text-button" type="button" id="s3-reset" hidden>重来</button>
+          </div>
+          <p class="demo-caption" id="s3-status" aria-live="polite">先按运动往前走一步。</p>
+        </div>
+      </div>
+
+      <p class="takeaway"><strong>带走：</strong>推一步，范围变大；看一眼，范围收窄。先预测、再更新，就是一拍。</p>
+    </section>
+
+    <section class="warmup-step" id="step-4" aria-labelledby="step-4-title">
+      <header class="step-head">
+        <span class="step-index" aria-hidden="true">04</span>
+        <div>
+          <p class="eyebrow">第 4 站 · 从线到面</p>
+          <h2 id="step-4-title">二维范围，就是椭圆</h2>
+          <p class="step-question">同时估计 x 和 y，范围会变成什么形状？</p>
+        </div>
+      </header>
+
+      <div class="step-body">
+        <div class="step-copy">
+          <p>
+            在一维里，范围是一条线；到二维，它变成一块“可能位置”的区域。
+            x 和 y 的误差往往不是各管各的：如果 x 偏大时 y 也容易偏大，这块区域就会倾斜，画出来就是椭圆。
+          </p>
+          <p>
+            要分清两种范围：<strong>机器人对自己位置的不确定椭圆</strong>，和<strong>一次 GPS 观测的误差圈</strong>。
+            它们不是同一个东西，但会在第 7 课的融合里相遇。
+          </p>
+        </div>
+
+        <div class="demo-card" aria-label="二维相关椭圆演示">
+          <div class="demo-top">
+            <span class="demo-label">二维的可能位置范围</span>
+            <span class="demo-hint">拖动滑杆改变 x、y 的相关</span>
+          </div>
+
+          <svg class="ellipse-svg" viewBox="0 0 420 320" role="img" aria-label="机器人自身位置的可能范围：一个随 x、y 相关性改变倾斜方向的椭圆">
+            <g class="ellipse-grid" aria-hidden="true">
+              <line x1="70" y1="20" x2="70" y2="300"></line>
+              <line x1="140" y1="20" x2="140" y2="300"></line>
+              <line x1="210" y1="20" x2="210" y2="300"></line>
+              <line x1="280" y1="20" x2="280" y2="300"></line>
+              <line x1="350" y1="20" x2="350" y2="300"></line>
+              <line x1="20" y1="70" x2="400" y2="70"></line>
+              <line x1="20" y1="140" x2="400" y2="140"></line>
+              <line x1="20" y1="210" x2="400" y2="210"></line>
+              <line x1="20" y1="280" x2="400" y2="280"></line>
+            </g>
+            <line class="ellipse-axis" x1="30" y1="160" x2="395" y2="160"></line>
+            <line class="ellipse-axis" x1="210" y1="20" x2="210" y2="300"></line>
+            <g id="s4-ellipse-group" transform="rotate(0 210 160)">
+              <ellipse id="s4-ellipse" cx="210" cy="160" rx="116" ry="70"></ellipse>
+            </g>
+            <text class="ellipse-label" x="400" y="180" text-anchor="end">x</text>
+            <text class="ellipse-label" x="218" y="28">y</text>
+            <text class="ellipse-note" x="30" y="302">二维范围示意</text>
+          </svg>
+
+          <label class="slider-row" for="s4-rho">
+            <span>x、y 的误差会一起偏吗？</span>
+            <input type="range" id="s4-rho" min="-0.85" max="0.85" step="0.05" value="0.6">
+            <output for="s4-rho" id="s4-output">一起偏</output>
+          </label>
+          <div class="measurement-key">
+            <span><i class="key-ellipse"></i>自己位置的不确定椭圆</span>
+            <span><i class="key-circle"></i>一次 GPS 的误差圈（示意）</span>
+          </div>
+          <p class="demo-caption" id="s4-status" aria-live="polite">x 偏大时，y 也容易偏大；椭圆随之倾斜。</p>
+        </div>
+      </div>
+
+      <p class="takeaway"><strong>带走：</strong>一维范围是区间，二维范围可以画成椭圆；倾斜表示两个方向的误差会一起偏。</p>
+    </section>
+
+    <section class="warmup-finish" aria-labelledby="finish-title">
+      <p class="eyebrow">四站之后</p>
+      <h2 id="finish-title">你已经做过一次“预测—更新”了</h2>
+      <p>
+        两个带误差的线索按把握合起来，范围会变窄；走一步让范围变大，看一眼观测再把它收回来。
+        第 7 课会给这些动作装上正式名字：按把握加权的权重叫<strong>卡尔曼增益 K</strong>，
+        二维的可能范围由<strong>协方差椭圆 P</strong> 描述；这一推一看的循环，叫<strong>卡尔曼滤波</strong>。
+      </p>
+      <p class="finish-note">
+        EKF 额外处理的，是车头会转、运动不完全线性的情况；那是第 7 课第 3 章的内容。
+        这页的数字只是示意，用来比较范围和权重；第 7 课的轨迹、误差和椭圆来自仓库 EKF 实验。
+      </p>
+      <div class="finish-actions">
+        <a class="button primary" href="../ekf/index.html">进入第 7 课 EKF</a>
+        <a class="button ghost" href="../index.html">回到算法地图</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>交互式算法导学 · 先修热身 · 不保存学习进度</span>
+    <span>第 6.5 课 · 不计入 20 门算法课程</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

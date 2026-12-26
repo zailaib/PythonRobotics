@@ -27,3 +27,9 @@ python3 -m http.server 8765 --directory specs/wireframes
 - 仅使用中文界面与讲解文案，无多语言切换。
 - 不读写 `localStorage` 或 `sessionStorage`，刷新回到概览。
 - 全部候选父节点代价、子树重连差额、代价阶梯曲线与碰撞检查次数均取自 `PathPlanning/RRTStar/rrt_star.py` 真实计算。
+
+## 首读顺序
+
+- 概览先用“新节点周围的一圈老节点”和“从起点出发的总路程”讲清两条改造，不提前使用 `cost`、`Choose Parent`、`Rewire` 等术语。
+- “邻域”到第 2 章开始比较候选时才命名；第 2 章先描述“周围半径 `r` 内的一圈老节点”，再把它叫作“邻域”。
+- 规则轨用日常语言描述；第 5 章标题先写作“比较半径、计算量与参数”，避免章节索引提前出现术语。

@@ -31,6 +31,7 @@ EKF（扩展卡尔曼滤波，Extended Kalman Filter）是平台路线图 **M3�
 
 - 平面三角函数（`cos`、`sin`）、移动机器人运动学基础（已在 [第 3 课：Pure Pursuit](wireframes/pure-pursuit/index.html) 与 [第 4 课：Stanley](wireframes/stanley/index.html) 中建立）；
 - 均值与方差（离散程度）的基本直觉；不需要事先背熟四维矩阵求逆与偏导公式。
+- 如果还没有“带误差的估计、按把握合成、二维范围”的直觉，先完成 [第 6.5 课：估计热身](estimation-warmup-lesson.md)（[线框](wireframes/estimation-warmup/index.html)）。它不计入 20 门算法课程，也不要求先学过卡尔曼滤波。
 
 ### 1.3 学完后应该能够
 
@@ -98,6 +99,10 @@ EKF（扩展卡尔曼滤波，Extended Kalman Filter）是平台路线图 **M3�
 
 ## 3. 概览页
 
+> **页面首读顺序（当前线框）**
+>
+> 概览首屏先说明“要估计机器人的位置、朝向和速度，但传感器输入有误差”，再对比里程计与 GPS 的误差特点，最后才讲“推一步、按把握拉回来”，不提前出现 `x`、`P`、`J_f`、`K`、`Q/R` 等符号；正式公式摘要放到页面底部的“第二遍”折叠区。规则轨也用日常语言描述循环。协方差矩阵 `P` 在第 2 章看完椭圆后才命名；雅可比矩阵 `J_f` 在第 3 章看完真实散开样本后才命名；卡尔曼增益 `K` 在第 4 章看完预测与 GPS 的折中落点后才命名。第 3、4 章标题先写现象，再在讲解中补正式名称。下面的正式摘要供教师核对，页面首屏采用它的日常语言版本；术语表与公式摘要保留为第二遍查阅层。
+
 ### 3.1 概要文案
 
 > **一句话问题**
@@ -123,7 +128,7 @@ EKF（扩展卡尔曼滤波，Extended Kalman Filter）是平台路线图 **M3�
 ### 3.2 先修与下一步
 
 - **先修**：平面运动学基础（可回看 [第 3 课：Pure Pursuit](wireframes/pure-pursuit/index.html)、[第 4 课：Stanley](wireframes/stanley/index.html)）及均值、方差直觉；前序规划课（[Dijkstra](wireframes/dijkstra/index.html)、[A*](wireframes/a-star/index.html)、[RRT](wireframes/rrt/index.html)、[RRT*](wireframes/rrt-star/index.html)）均已提供。
-- **下一步**：M3 概率与建图系列后续可进入 [第 8 课：粒子滤波定位（Particle Filter）](wireframes/particle-filter/index.html)，以及**栅格建图（Grid Mapping）**（本平台暂未提供）。
+- **下一步**：先经过 [第 7.5 课：概率概念桥](wireframes/probability-bridge/index.html)，把先验、似然、后验、分布形状、协方差矩阵与边缘分布这些词对上图；再进入 [第 8 课：粒子滤波定位（Particle Filter）](wireframes/particle-filter/index.html)。M3 后续还有**栅格建图（Grid Mapping）**（本平台暂未提供）。
 
 ### 3.3 术语速查
 

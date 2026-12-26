@@ -34,15 +34,16 @@
     <section id="overview-view" class="overview-view" aria-labelledby="overview-title">
       <div class="hero">
         <div class="hero-copy">
-          <p class="eyebrow">第 7 课（M3 概率定位首课）· 多传感器状态估计</p>
+          <p class="eyebrow">第 7 课（M3 概率定位首课）· 里程计与 GPS 融合</p>
           <h1 id="overview-title"><span>EKF 扩展卡尔曼滤波定位：</span><span>用不确定椭圆融合漂移里程计与跳变 GPS</span></h1>
           <p class="hero-question">“轮速计越走越飘、GPS 每秒乱跳——怎样把两份都有噪声的数据实时融合成既准又稳的位姿估计？”</p>
           <p class="hero-lead">
-            同时维护状态均值 <code>x = [x, y, yaw, v]^T</code> 与不确定度协方差 <code>P</code>：
-            <strong>预测步</strong>靠运动模型外推并用雅可比矩阵线性化传递椭圆，<strong>更新步</strong>按不确定度比例算出卡尔曼增益拉回观测并收窄椭圆。
+            定位要估计机器人的位置、朝向和速度，但输入并不完美：传感器本身有误差。<strong>轮速计和陀螺仪</strong>每 0.1 秒汇报一次，短时连贯，却会越走越飘；<strong>GPS</strong> 能给出绝对位置，却一帧帧乱跳。
+            EKF 的一拍只有两步：<strong>先照着运动把估计往前推</strong>，同时允许“没把握的范围”（椭圆）变大；<strong>GPS 来了</strong>，再比较预测和观测谁更可靠，在两者之间折中，并把椭圆收窄。位置、朝向和速度就这样一起更新。
           </p>
           <div class="hero-actions">
             <button class="button primary" type="button" data-action="start-lesson">开始导学</button>
+            <a class="button quiet" href="../estimation-warmup/index.html">先做 6.5 热身</a>
             <a class="button ghost" href="#roadmap">查看学习路线</a>
           </div>
           <p class="hero-note">不保存学习进度；可随时跳到任何一章，刷新后回到概览。</p>
@@ -51,13 +52,13 @@
         <div class="hero-visual" aria-label="EKF 传感器融合示意">
           <div class="visual-card">
             <div class="visual-head">
-              <span>25 秒圆弧融合：航迹推算 RMSE 1.99m / GPS 0.36m → EKF 0.21m</span>
-              <span>固定种子 42</span>
+              <span>25 秒圆弧：里程计末端偏 2.42m · 只看 GPS 平均误差 0.36m · 融合 0.21m</span>
+              <span>固定实验场景</span>
             </div>
-            <canvas id="hero-canvas" aria-label="EKF 定位示例：融合黑色漂移航迹与绿色离散 GPS 噪点，生成紧贴蓝色真值的平滑估计轨迹与置信椭圆"></canvas>
+            <canvas id="hero-canvas" aria-label="EKF 定位示例：只看里程计的黑色轨迹会漂移，绿色 GPS 点会跳动；融合后得到更稳的轨迹和范围椭圆"></canvas>
             <div class="visual-foot">
               <span class="legend-dot true-line"></span> 真实圆弧
-              <span class="legend-dot dr-line"></span> 纯航迹推算 (漂移)
+              <span class="legend-dot dr-line"></span> 只看里程计 (漂移)
               <span class="legend-dot gps-dot"></span> GPS 观测
               <span class="legend-dot ekf-line"></span> EKF 融合与椭圆
             </div>
@@ -68,37 +69,39 @@
       <div class="overview-grid">
         <article class="info-card">
           <p class="card-label">解决什么问题</p>
-          <h2>从带噪运动输入与带噪位置观测中实时恢复全状态</h2>
+          <h2>要估计状态，但输入不完美</h2>
           <p>
-            真实机器人拿不到上帝视角坐标：只有带噪声的速度/陀螺仪输入 <code>u_d</code> 和每隔 <code>0.1 s</code>
-            跳动的二维 GPS 位置观测 <code>z</code>。EKF 递推融合两者，实时输出位置、航向与速度估计。
+            要估计的是：机器人在哪、朝哪、速度多少。机器人读不到真实状态，只能依赖有误差的传感器输入：
+            轮速计和陀螺仪短时连贯，却会积累漂移；GPS 能给出绝对位置，却单帧跳动，也测不到朝向。
+            EKF 要做的，就是把这两类不完美的输入按时间结合起来，持续更新状态估计。
           </p>
         </article>
 
         <article class="info-card">
           <p class="card-label">算法目标</p>
-          <h2>既锁住长期累积漂移，又滤除单帧观测毛刺</h2>
+          <h2>把两种误差的短板互相补上</h2>
           <p>
-            使状态估计的均方误差最小（本基线中 EKF 误差比纯里程计低 <strong>89.6%</strong>，比单看原始 GPS 还低
-            <strong>43.1%</strong>），并利用状态相关性顺带估计出 GPS 测不到的隐藏航向角 <code>yaw</code>。
+            只信里程计，误差会一路累积，越漂越远；只信 GPS，位置会跟着每次跳点抖动，也缺少朝向。
+            EKF 的目标是让两者互补：用 GPS 拉住长期漂移，用运动连续性滤掉单帧跳动，并顺带恢复速度和朝向。
           </p>
         </article>
 
         <article class="info-card accent-card">
           <p class="card-label">核心思想</p>
-          <h2>预测膨胀（雅可比线性化）+ 更新收缩（卡尔曼增益拔河）</h2>
+          <h2>往前推一步，再按把握大小拉回来</h2>
           <p>
-            预测步外推状态并用一阶偏导雅可比矩阵 <code>J_f</code> 放大旋转协方差椭圆 <code>PPred</code>；
-            更新步计算卡尔曼增益 <code>K</code> 在预测点与观测点间按不确定度反比折中，同时将椭圆收窄为 <code>PEst</code>。
+            EKF 每一拍只做两件事：先按刚才的速度和转向把位置往前推，同时承认“没把握的范围”会变大；
+            GPS 来了，再比较预测和观测各有多可靠，在两者之间折中，并把范围收窄。里程计负责短时连续，GPS 负责长期不跑偏。
           </p>
         </article>
 
         <article class="info-card">
           <p class="card-label">前提与边界</p>
-          <h2>依赖单峰高斯假设与局部线性化；需调配 Q / R</h2>
+          <h2>一个椭圆近似不了相隔很远的两个位置</h2>
           <p>
-            假设不确定度可用单椭圆近似，一步内非线性温和；<code>Q</code> 与 <code>R</code> 失配会引发锯齿抖动或转弯滞后。
-            若遇对称走廊等“多峰分布”或极强非线性，需换用<strong>粒子滤波（Particle Filter）</strong>或 UKF。
+            EKF 用一个椭圆表示“最可能在哪”，前提是真实的不确定性大致能这样近似，而且一步内的转弯不要太猛。
+            若机器人有两个相隔很远的可能位置（例如对称走廊），一个椭圆罩住两头反而会错在中间，这时就要换用<strong>粒子滤波</strong>等办法。
+            另外，“运动推得有多准”“GPS 有多吵”也要调试者设得合适，否则会太信一边。
           </p>
         </article>
       </div>
@@ -107,7 +110,9 @@
         <div class="strip-item">
           <span class="strip-label">先修</span>
           <p>
-            平面三角函数与机器人运动学基础（可衔接
+            如果还没接触过“不确定度 + 按把握合成 + 椭圆”，先做
+            <a class="inline-link" href="../estimation-warmup/index.html">第 6.5 课 · 估计热身</a>。
+            此外还需要平面三角函数与机器人运动学基础（可衔接
             <a class="inline-link" href="../pure-pursuit/index.html" data-external="true">Pure Pursuit</a>、
             <a class="inline-link" href="../stanley/index.html" data-external="true">Stanley</a>），以及首期规划课
             <a class="inline-link" href="../dijkstra/index.html" data-external="true">Dijkstra</a>、
@@ -119,14 +124,16 @@
         <div class="strip-item">
           <span class="strip-label">下一步</span>
           <p>
-            M3 概率定位与建图系列后续课程：<a class="inline-link" href="../particle-filter/index.html" data-external="true">粒子滤波定位（Particle Filter）</a>，以及<strong>栅格建图（Grid Mapping）</strong>（本平台暂未提供）。
+            先过 <a class="inline-link" href="../probability-bridge/index.html">第 7.5 课 · 概率概念桥</a>，把先验、似然、后验和分布形状认一下；
+            然后进入 <a class="inline-link" href="../particle-filter/index.html" data-external="true">粒子滤波定位（Particle Filter）</a>。
+            M3 后续还有<strong>栅格建图（Grid Mapping）</strong>（本平台暂未提供）。
           </p>
         </div>
       </div>
 
       <section class="glossary-section" aria-label="术语速查">
         <details class="overview-glossary">
-          <summary>术语速查：航迹推算 Dead Reckoning、协方差椭圆 P、雅可比矩阵 J_f、新息 y、卡尔曼增益 K</summary>
+          <summary>术语速查：航迹推算、不确定椭圆、雅可比矩阵、新息、卡尔曼增益</summary>
           <dl class="glossary-grid">
             <div>
               <dt>航迹推算 <code>Dead Reckoning</code></dt>
@@ -162,7 +169,7 @@
           <h2 id="outcomes-title">你应该能够</h2>
         </div>
         <ul class="outcome-list">
-          <li>解释航迹推算与 GPS 各自的误差性格，说明为什么 EKF 融合结果比两者单独使用都更准。</li>
+          <li>解释航迹推算与 GPS 各自的误差特点，说明为什么 EKF 融合结果比两者单独使用都更准。</li>
           <li>从二维置信椭圆的大小、长短轴与倾斜方向读懂方差和状态相关性。</li>
           <li>借助粒子散点云解释预测步为何使椭圆膨胀，以及转弯运动为何必须用雅可比矩阵 <code>J_f</code>。</li>
           <li>预测观测噪声 <code>R</code> 变化时卡尔曼增益 <code>K</code> 与落点的移动方向，解释观测位置为何也能修正隐藏航向。</li>
@@ -178,6 +185,27 @@
         <ol id="overview-outline" class="roadmap-list"></ol>
         <p class="section-note">认知顺序由低到高；点击任意一章可直接进入，不记录完成状态。</p>
       </section>
+
+      <section class="overview-section" aria-labelledby="formal-summary-title">
+        <div class="section-heading">
+          <p class="eyebrow">第二遍</p>
+          <h2 id="formal-summary-title">用公式再看一遍</h2>
+        </div>
+        <details class="overview-glossary">
+          <summary>展开：状态均值 x、协方差 P、雅可比 J_f、卡尔曼增益 K 与 Q / R</summary>
+          <div class="formal-summary">
+            <p>
+              同时维护状态均值 <code>x = [x, y, yaw, v]^T</code> 与不确定度协方差 <code>P</code>：
+              预测步靠运动模型外推，并用雅可比矩阵在当前状态处做局部线性化，传递并放大椭圆；
+              更新步按不确定度比例算出卡尔曼增益，在预测与观测之间折中，并收窄椭圆。
+            </p>
+            <p>
+              第一遍可以先只带走两句话：<strong>推一步时，范围会变大；观测来了，按谁更靠谱折中，范围会收窄。</strong>
+              这里再补上状态、协方差、雅可比、新息和增益这些正式名字，方便回看和查阅。
+            </p>
+          </div>
+        </details>
+      </section>
     </section>
 
     <section id="lesson-view" class="lesson-view is-hidden" aria-label="EKF 导学">
@@ -189,14 +217,14 @@
         </div>
         <ol id="chapter-list" class="chapter-list"></ol>
         <div class="rail-note">
-          本线框不记录完成状态。严格对齐仓库 <code>extended_kalman_filter.py</code> 四维状态与 <code>χ²=3.0</code> 椭圆实现。
+          本线框不记录完成状态。状态、椭圆与误差数据按仓库 EKF 示例的真实运行结果绘制。
         </div>
       </aside>
 
       <div class="lesson-main">
         <header class="lesson-head">
           <div>
-            <p class="eyebrow">EKF · 预测膨胀与观测更新融合</p>
+            <p class="eyebrow">EKF · 推一步，再把估计拉回来</p>
             <h1 id="lesson-title">—</h1>
           </div>
           <div class="lesson-meta">

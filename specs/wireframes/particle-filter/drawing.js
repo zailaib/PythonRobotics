@@ -470,9 +470,9 @@
     }
 
     const bannerMap = {
-      one: "1 颗测距信标 L0：可能位置围成半径 7.81m 圆环（极度非高斯）",
-      two: "2 颗对称信标 L0+L1：两圆相交呈左右双峰分布（粒子云同时保留两团猜想）",
-      three: "3 颗信标 L0+L1+L2：第 3 道测距弧打破对称，粒子云唯一锁定 (4.0, 5.0)",
+      one: "1 颗测距信标 L0：可能位置围成半径 7.81m 的整圈，不是一团",
+      two: "2 颗对称信标 L0+L1：两圆相交，形成左右两团候选",
+      three: "3 颗信标 L0+L1+L2：第 3 道测距弧打破对称，分身群锁定 (4.0, 5.0)",
     };
     drawPill(ctx, view.left + view.width / 2, view.top + 18, bannerMap[state.beaconMode], {
       color: C.ink,
@@ -558,7 +558,7 @@
 
     const s0 = view.toPt(ch2.start_xy);
     const pn = view.toPt(snap.nom_xy);
-    drawPill(ctx, s0.x - 10, s0.y + 30, "初始紧凑粒子团 (3.0, 1.5)", {
+    drawPill(ctx, s0.x - 10, s0.y + 30, "初始分身团 (3.0, 1.5)", {
       color: C.teal,
       bg: "#e6f5f2",
     });
@@ -566,14 +566,14 @@
       ctx,
       pn.x + 28,
       pn.y - 68,
-      `盲走 ${snap.ticks} 拍 (${snap.dt_sec.toFixed(1)}s)：100 粒子直接跑非线性方程铺成弯月牙`,
+      `盲走 ${snap.ticks} 拍 (${snap.dt_sec.toFixed(1)}s)：100 个分身各自走一步，铺成弯月牙`,
       { color: C.purple, bg: "#f5f3ff", border: "rgba(109,40,217,0.45)" }
     );
     drawPill(
       ctx,
       view.left + view.width / 2,
       view.top + 18,
-      `零雅可比偏导！每个粒子独立叠加控制扰动 σ_v=${ch2.r_std_v.toFixed(1)}m/s, σ_ω=${ch2.r_std_yaw_deg.toFixed(0)}°/s`,
+      `不用求偏导：每个分身各自带速度/转角扰动 (±${ch2.r_std_v.toFixed(1)}m/s, ±${ch2.r_std_yaw_deg.toFixed(0)}°/s)`,
       { color: C.ink, bg: "rgba(255,255,255,0.95)" }
     );
   }
@@ -674,7 +674,7 @@
 
       const off = pillOffsets[idx];
       const lbl = revealed
-        ? `${cand.label}: dz=${cand.dz >= 0 ? "+" : ""}${cand.dz.toFixed(2)}m → w=${(cand.norm_w * 100).toFixed(1)}%`
+        ? `${cand.label}: 离读数差 ${cand.dz >= 0 ? "+" : ""}${cand.dz.toFixed(2)}m → 得分 ${(cand.norm_w * 100).toFixed(1)}%`
         : `${cand.label} (${cand.x.toFixed(2)}, ${cand.y.toFixed(2)}) [点我]`;
       drawPill(ctx, cp.x + off.dx, cp.y + off.dy, lbl, {
         color: revealed && isBest ? C.teal : isSelected && !isBest ? C.pf : C.ink,
@@ -708,7 +708,7 @@
         ctx,
         pW.x - 112,
         pW.y + 12,
-        `加权输出 xEst (${ch3.weighted_mean[0].toFixed(2)}, ${ch3.weighted_mean[1].toFixed(2)})`,
+        `按吻合度合成的估计 (${ch3.weighted_mean[0].toFixed(2)}, ${ch3.weighted_mean[1].toFixed(2)})`,
         { color: C.pf, bg: "#fff1f0", border: "rgba(180,35,24,0.45)" }
       );
     }
@@ -717,7 +717,7 @@
     const cornerX = view.left + view.width - 135;
     const cornerY = view.top + view.height - 32;
     drawArrowScreen(ctx, cornerX - 28, cornerY - 8, cornerX + 26, cornerY + 8, C.beacon, 2.3);
-    drawPill(ctx, cornerX - 38, cornerY - 22, "指向信标 L0(10.0, 0.0) · d_obs = 8.20m (±0.20m)", {
+    drawPill(ctx, cornerX - 38, cornerY - 22, "指向信标 L0(10.0, 0.0) · 读数 8.20m（±0.20m）", {
       color: "#15803d",
       bg: "#f0fdf4",
       border: "rgba(22,163,74,0.45)",
@@ -728,8 +728,8 @@
       view.left + view.width / 2,
       view.top + 18,
       revealed
-        ? "气泡面积对应归一化权重 pw：P_A 残差仅 -0.013m 独揽 91.8% 话语权！"
-        : "点击画布中的候选粒子 P_A ~ P_D：预测谁获得的归一化似然权重 w 最大？",
+        ? "气泡越大，越吻合读数：P_A 离读数只差 -0.013m，占了 91.8% 的得分！"
+        : "点击画布中的候选分身 P_A ~ P_D：谁离信标读数最近？",
       { color: C.ink, bg: "rgba(255,255,255,0.96)" }
     );
   }
@@ -937,7 +937,7 @@
       ctx,
       worldView.left + worldView.width / 2,
       worldView.top + 16,
-      `开启重采样 RMSE = ${ch4.rmse_with_resample.toFixed(3)}m vs 关闭重采样退化 RMSE = ${ch4.rmse_no_resample.toFixed(3)}m（误差暴涨 15.7 倍！）`,
+      `按需复制：平均误差 ${ch4.rmse_with_resample.toFixed(3)}m；只打分、不复制：${ch4.rmse_no_resample.toFixed(3)}m（误差暴涨 15.7 倍！）`,
       { color: C.ink, bg: "rgba(255,255,255,0.95)" }
     );
 
@@ -957,7 +957,7 @@
     ctx.font = `650 11px ${FONT}`;
     ctx.textAlign = "left";
     ctx.textBaseline = "bottom";
-    ctx.fillText("有效粒子数演化曲线 N_eff(t) = 1 / Σw_i²（对比开启重采样 vs 关闭重采样坍缩至 1）", botBox.x + 2, botBox.y - 6);
+    ctx.fillText("真正还在出力的分身数（越高越健康；只打分时跌到 1）", botBox.x + 2, botBox.y - 6);
 
     ctx.fillStyle = C.muted;
     ctx.font = `500 9.8px ${MONO}`;
@@ -1011,7 +1011,7 @@
     ctx.stroke();
     ctx.restore();
 
-    drawPill(ctx, toX(13.5), toY(14), "关闭重采样：2s 内 N_eff 坍缩为 1.0（99 个僵尸粒子权重归零！）", {
+    drawPill(ctx, toX(13.5), toY(14), "只打分、不复制：2s 内只剩 1 个有效分身", {
       color: C.pf,
       bg: "#fff1f0",
       border: "rgba(180,35,24,0.4)",

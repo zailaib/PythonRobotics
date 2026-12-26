@@ -34,11 +34,13 @@
     <section id="overview-view" class="overview-view" aria-labelledby="overview-title">
       <div class="hero">
         <div class="hero-copy">
-          <p class="eyebrow">第 8 课（M3 概率定位第 2 课）· 非高斯蒙特卡洛定位</p>
-          <h1 id="overview-title"><span>粒子滤波定位（Particle Filter）：</span><span>用一群带权“分身”突破单椭圆限制</span></h1>
+          <p class="eyebrow">第 8 课（M3 概率定位第 2 课）· 距离信标定位</p>
+          <h1 id="overview-title"><span>粒子滤波定位（Particle Filter）：</span><span>用一群“分身”突破单椭圆限制</span></h1>
           <p class="hero-question">“只知道离信标有多远、可能位置围成圆环甚至分成两团——单个椭圆装不下时，机器人怎样靠一群‘分身’锁定真身？”</p>
           <p class="hero-lead">
-            在空间撒出 <code>NP = 100</code> 个状态样本（粒子）：<strong>预测步</strong>让每个粒子独立带噪试走非线性方程（零雅可比推导），<strong>更新步</strong>按 RFID 测距似然给粒子打分加权，并在有效粒子数 <code>N_eff &lt; NTh</code> 时用<strong>低方差重采样</strong>优胜劣汰。
+            要估计的仍然是机器人的位置、朝向和速度，但这次能拿到的观测只有“离某颗信标多远”，没有方向。
+            一个信标会把可能位置圈成一整圈，两个对称信标会留下两团同样可能的候选点。上一课的单椭圆只能保留一个中心，
+            会把两团平均到中间的空地上；粒子滤波则让一群“分身”同时待在这些可能的位置，等下一次观测再淘汰错的那群。
           </p>
           <div class="hero-actions">
             <button class="button primary" type="button" data-action="start-lesson">开始导学</button>
@@ -47,18 +49,18 @@
           <p class="hero-note">不保存学习进度；可随时跳到任何一章，刷新后回到概览。</p>
         </div>
 
-        <div class="hero-visual" aria-label="粒子滤波 RFID 测距定位示意">
+        <div class="hero-visual" aria-label="粒子滤波距离信标定位示意">
           <div class="visual-card">
             <div class="visual-head">
-              <span>25 秒 RFID 测距融合：航迹推算 RMSE 4.93m → 粒子滤波 0.15m</span>
-              <span>NP = 100 · 种子 42</span>
+              <span>25 秒跟踪：只看里程计平均误差 4.93m · 加入距离信标后 0.15m</span>
+              <span>固定实验场景</span>
             </div>
-            <canvas id="hero-canvas" aria-label="粒子滤波定位示例：结合 4 颗 RFID 信标纯距离观测与 100 个带权粒子，将严重漂移的航迹推算拉回紧贴蓝色真实圆弧"></canvas>
+            <canvas id="hero-canvas" aria-label="粒子滤波定位示例：只看里程计时轨迹漂移；结合距离信标与一群分身，估计被拉回真实圆弧"></canvas>
             <div class="visual-foot">
               <span class="legend-dot true-line"></span> 真实圆弧
-              <span class="legend-dot dr-line"></span> 纯航迹推算 (漂移)
-              <span class="legend-dot beacon-dot"></span> RFID 测距信标
-              <span class="legend-dot pf-line"></span> 粒子云与 PF 估计
+              <span class="legend-dot dr-line"></span> 只看里程计 (漂移)
+              <span class="legend-dot beacon-dot"></span> 距离信标
+              <span class="legend-dot pf-line"></span> 一群分身与融合轨迹
             </div>
           </div>
         </div>
@@ -67,33 +69,41 @@
       <div class="overview-grid">
         <article class="info-card">
           <p class="card-label">解决什么问题</p>
-          <h2>在非高斯、多峰或强非线性测距观测下实时估计全状态</h2>
+          <h2>只有距离时，位置可能分成两团</h2>
           <p>
-            仓库场景中 RFID 信标只测量距离 <code>d</code>、不测方向角：单信标可能位置是圆环，双信标可能是对称双峰。粒子滤波在每个 <code>0.1 s</code> 周期融合里程计与测距，输出四维状态 <code>[x, y, yaw, v]^T</code>。
+            要估计的是机器人的位置、朝向和速度。可这次信标只给“离我多远”，不给方向：
+            一个信标时，可能位置是一整圈；两个对称信标时，可能出现两团同样合理的候选点。
+            一个椭圆只能保留一个中心，会把两团平均到中间的空地上；粒子滤波要做的，就是同时保留这些可能。
           </p>
         </article>
 
         <article class="info-card">
           <p class="card-label">算法目标</p>
-          <h2>免除单峰高斯与局部切线假设，锁定真实位姿</h2>
+          <h2>先保留所有可能，再用新观测淘汰错的</h2>
           <p>
-            自由表达圆环、弯月牙与多峰概率分布，消除大噪声航迹推算的累积发散（本基线将位置 RMSE 从 <strong>4.925 m</strong> 压缩至 <strong>0.153 m</strong>，降幅 <strong>96.9%</strong>），并在多信标消歧后迅速聚拢。
+            只靠里程计，位置会随着时间越漂越远；只看距离读数，又常常有多个位置同时符合。
+            粒子滤波不急着选一个中心：它让一群分身同时覆盖圆环或双峰，再用新的观测给每个分身按吻合程度打分，
+            让不符合的分身慢慢消失，最后收敛到真实位置。
           </p>
         </article>
 
         <article class="info-card accent-card">
           <p class="card-label">核心思想</p>
-          <h2>带噪试走（免偏导）→ 测距似然打分 → 低方差重采样</h2>
+          <h2>撒一群分身，各自试走，按吻合程度留下</h2>
           <p>
-            每个粒子独立抽样控制噪声通过精确 <code>motion_model</code>；用 <code>gauss_likelihood</code> 对多信标测距残差累乘打分求加权均值；当 <code>N_eff &lt; 50</code> 时用等距梳子克隆高权粒子、淘汰零权僵尸粒子。
+            先用一群分身表示“机器人可能在的所有位置”。每走一步，每个分身各自带一点运动噪声往前试走；
+            信标距离来了，就比较每个分身猜的距离和实际读数有多接近，接近的分身多留后代，不接近的被淘汰。
+            下一次观测会继续淘汰错误的分身。
           </p>
         </article>
 
         <article class="info-card">
           <p class="card-label">前提与边界</p>
-          <h2>算力随粒子数增长，需防高维灾难与“粒子贫化”</h2>
+          <h2>分身很贵，撒得太窄会跟丢</h2>
           <p>
-            适合低维（3~6 维）强非线性或多峰定位；高维状态所需粒子数呈指数爆炸（常退回 EKF/UKF）。此外预测采样噪声 <code>R</code> 不能设得过窄，否则会因<strong>粒子贫化</strong>彻底跟丢目标。
+            分身数量越多，运算越慢；要同时估计的东西越多，需要的分身数也增长得越快。
+            所以它更适合状态变量不多、可能有多个位置或运动变化很剧烈的场景；要同时估计很多量时，往往要回到上一课的 EKF 一类方法。
+            另外，预测时给分身的运动扰动不能太窄，否则分身团覆盖不到真实转弯位置，复制来复制去只在错误的小团里打转，最后跟丢。
           </p>
         </article>
       </div>
@@ -102,7 +112,11 @@
         <div class="strip-item">
           <span class="strip-label">先修</span>
           <p>
-            推荐先学 <a class="inline-link" href="../ekf/index.html" data-external="true">第 7 课：EKF 扩展卡尔曼滤波定位</a>（对比单椭圆与粒子云）；运动学与前序规划课见
+            推荐先学 <a class="inline-link" href="../ekf/index.html" data-external="true">第 7 课：EKF 扩展卡尔曼滤波定位</a>（对比单椭圆与粒子云）；
+            本课会大量用到先验、似然、后验和非高斯分布这些词，可以先过
+            <a class="inline-link" href="../probability-bridge/index.html">第 7.5 课 · 概率概念桥</a>；
+            如果还没有“不确定度、按把握合成、二维椭圆”的直觉，先做
+            <a class="inline-link" href="../estimation-warmup/index.html">第 6.5 课 · 估计热身</a>。运动学与前序规划课见
             <a class="inline-link" href="../dijkstra/index.html" data-external="true">Dijkstra</a>、
             <a class="inline-link" href="../a-star/index.html" data-external="true">A*</a>、
             <a class="inline-link" href="../pure-pursuit/index.html" data-external="true">Pure Pursuit</a>、
@@ -121,7 +135,7 @@
 
       <section class="glossary-section" aria-label="术语速查">
         <details class="overview-glossary">
-          <summary>术语速查：粒子 (x_i, w_i)、重要性权重、粒子退化、有效粒子数 N_eff、低方差重采样、粒子贫化</summary>
+          <summary>术语速查：粒子（分身）、权重、粒子退化、有效粒子数、低方差重采样、粒子贫化</summary>
           <dl class="glossary-grid">
             <div>
               <dt>粒子 <code>(x_i, w_i)</code></dt>
@@ -173,6 +187,27 @@
         <ol id="overview-outline" class="roadmap-list"></ol>
         <p class="section-note">认知顺序由低到高；点击任意一章可直接进入，不记录完成状态。</p>
       </section>
+
+      <section class="overview-section" aria-labelledby="formal-summary-title">
+        <div class="section-heading">
+          <p class="eyebrow">第二遍</p>
+          <h2 id="formal-summary-title">用公式再看一遍</h2>
+        </div>
+        <details class="overview-glossary">
+          <summary>展开：NP 个带权粒子、非线性预测、测距似然与 N_eff 重采样</summary>
+          <div class="formal-summary">
+            <p>
+              在空间撒出 <code>NP = 100</code> 个状态样本（粒子）：<strong>预测步</strong>让每个粒子独立带噪试走非线性方程
+              （零雅可比推导），<strong>更新步</strong>按 RFID 测距似然给粒子打分加权，并在有效粒子数
+              <code>N_eff &lt; NTh</code> 时用<strong>低方差重采样</strong>优胜劣汰。
+            </p>
+            <p>
+              第一遍可以先只带走三句话：<strong>分身各自试走；按距离吻合度留下更多；分身太单一时再按分数复制或淘汰。</strong>
+              这里再补上粒子、权重、有效粒子数与低方差重采样的正式表达，方便回看源码。
+            </p>
+          </div>
+        </details>
+      </section>
     </section>
 
     <section id="lesson-view" class="lesson-view is-hidden" aria-label="粒子滤波导学">
@@ -184,14 +219,14 @@
         </div>
         <ol id="chapter-list" class="chapter-list"></ol>
         <div class="rail-note">
-          本线框不记录完成状态。严格对齐仓库 <code>particle_filter.py</code>（<code>NP=100, NTh=50</code>）与低方差重采样实现。
+          本线框不记录完成状态。粒子云、权重和误差数据按仓库粒子滤波示例的真实运行结果绘制。
         </div>
       </aside>
 
       <div class="lesson-main">
         <header class="lesson-head">
           <div>
-            <p class="eyebrow">Particle Filter · 蒙特卡洛撒点—似然打分—按需重采样</p>
+            <p class="eyebrow">粒子滤波 · 撒点、试走、打分、按需复制</p>
             <h1 id="lesson-title">—</h1>
           </div>
           <div class="lesson-meta">

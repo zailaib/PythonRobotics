@@ -340,7 +340,7 @@
     if (state.showDr) {
       drawPolylineWorld(ctx, view, ch1.dr_trace, { color: C.drLine, width: 2.5 });
       const drEnd = view.toPt(ch1.dr_trace[ch1.dr_trace.length - 1]);
-      drawPill(ctx, drEnd.x - 42, drEnd.y - 16, `纯航迹推算终点漂移 ${ch1.metrics.dr_final_err.toFixed(2)} m`, {
+      drawPill(ctx, drEnd.x - 42, drEnd.y - 16, `只看里程计终点漂移 ${ch1.metrics.dr_final_err.toFixed(2)} m`, {
         color: C.drLine,
         bg: "#f8fafc",
       });
@@ -357,7 +357,7 @@
       ctx,
       view.left + view.width / 2,
       view.top + 18,
-      `25s 全程 RMSE：航迹推算 ${ch1.metrics.dr_rmse.toFixed(2)}m · 原始 GPS ${ch1.metrics.gps_rmse.toFixed(2)}m → EKF 融合 ${ch1.metrics.ekf_rmse.toFixed(2)}m`,
+      `25s 全程平均位置误差：只看里程计 ${ch1.metrics.dr_rmse.toFixed(2)}m · 只看 GPS ${ch1.metrics.gps_rmse.toFixed(2)}m → 融合 ${ch1.metrics.ekf_rmse.toFixed(2)}m`,
       { color: C.ekf, bg: "#fff1f0", border: "rgba(180,35,24,0.4)" }
     );
   }
@@ -398,7 +398,7 @@
       ctx,
       view.left + view.width / 2,
       view.top + 18,
-      `${item.label}（χ² = 3.0 约 95% 置信椭圆）`,
+      `${item.label}（圈出约 95% 的可能位置）`,
       { color: C.ink, bg: "rgba(255,255,255,0.95)" }
     );
   }
@@ -457,12 +457,12 @@
 
     const sp = view.toPt(ch3.start_xy);
     const pp = view.toPt(ch3.pred_xy);
-    drawPill(ctx, sp.x - 16, sp.y + 34, "上一拍状态 xEst & PEst", { color: C.postEll, bg: "#e6f5f2" });
+    drawPill(ctx, sp.x - 16, sp.y + 34, "上一拍的位置与范围", { color: C.postEll, bg: "#e6f5f2" });
     drawPill(
       ctx,
       pp.x + 22,
       pp.y - 68,
-      "航向角偏差 Δyaw 被前进运动放大为侧向扇形散布！",
+      "车头角只偏一点，前进后会向侧面散开",
       { color: C.particle, bg: "#f5f3ff", border: "rgba(109,40,217,0.45)" }
     );
     if (state.showJacobian) {
@@ -470,7 +470,7 @@
         ctx,
         pp.x + 42,
         pp.y + 58,
-        `雅可比预测椭圆 PPred (a=${ch3.ekf_ell.a.toFixed(2)}m)`,
+        `按当前车头朝向放大的预测椭圆 (a=${ch3.ekf_ell.a.toFixed(2)}m)`,
         { color: "#92400e", bg: "#fffbeb", border: "rgba(217,119,6,0.45)" }
       );
     }
@@ -543,11 +543,11 @@
     const pp = view.toPt(ch4.pred_xy);
     const ep = view.toPt(curCase.est_xy);
 
-    drawPill(ctx, pp.x - 56, pp.y + 30, `预测 xPred (${ch4.pred_xy[0].toFixed(2)}, ${ch4.pred_xy[1].toFixed(2)})`, {
+    drawPill(ctx, pp.x - 56, pp.y + 30, `预测位置 (${ch4.pred_xy[0].toFixed(2)}, ${ch4.pred_xy[1].toFixed(2)})`, {
       color: "#92400e",
       bg: "#fffbeb",
     });
-    drawPill(ctx, zp.x + 36, zp.y - 24, `GPS 观测 z (${ch4.z_xy[0].toFixed(2)}, ${ch4.z_xy[1].toFixed(2)})`, {
+    drawPill(ctx, zp.x + 36, zp.y - 24, `GPS 报的位置 (${ch4.z_xy[0].toFixed(2)}, ${ch4.z_xy[1].toFixed(2)})`, {
       color: "#15803d",
       bg: "#f0fdf4",
       border: "rgba(22,163,74,0.45)",
@@ -556,15 +556,18 @@
       ctx,
       ep.x + 54,
       ep.y + 34,
-      `更新后 xEst (${curCase.est_xy[0].toFixed(2)}, ${curCase.est_xy[1].toFixed(2)}) · K≈${curCase.k_xx.toFixed(2)}`,
+      `更新后的位置 (${curCase.est_xy[0].toFixed(2)}, ${curCase.est_xy[1].toFixed(2)})`,
       { color: C.postEll, bg: "#e6f5f2", border: "rgba(15,118,110,0.5)" }
     );
 
+    const summaryLabel = revealed
+      ? `${curCase.label}：椭圆长半轴从 ${ch4.pred_ell.a.toFixed(2)}m 收窄至 ${curCase.post_ell.a.toFixed(2)}m（航向同步修正 +${curCase.delta_yaw_deg.toFixed(2)}°）`
+      : "先看默认档：橙色是预测范围，绿色是 GPS 的范围；选一个预测后再揭示结果";
     drawPill(
       ctx,
       view.left + view.width / 2,
       view.top + 18,
-      `${curCase.label}：椭圆长半轴从 ${ch4.pred_ell.a.toFixed(2)}m 收窄至 ${curCase.post_ell.a.toFixed(2)}m（航向同步修正 +${curCase.delta_yaw_deg.toFixed(2)}°）`,
+      summaryLabel,
       { color: C.ink, bg: "rgba(255,255,255,0.95)" }
     );
   }

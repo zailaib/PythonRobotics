@@ -35,11 +35,11 @@
       <div class="hero">
         <div class="hero-copy">
           <p class="eyebrow">第 5 课 · 连续空间采样规划</p>
-          <h1 id="overview-title"><span>RRT 快速扩展随机树：</span><span>不铺满格子，靠随机采样快速探出通路</span></h1>
+          <h1 id="overview-title"><span>RRT 快速扩展随机树：</span><span>不铺满格子，随机撒点探出通路</span></h1>
           <p class="hero-question">“在连续空间中，如何快速找到一条能走通的路？”</p>
           <p class="hero-lead">
-            从起点长出一棵树：每次随机采样一个点 <code>x_rand</code>，找树上离它最近的节点朝采样方向迈出有限步长
-            <code>expand_dis</code>，无碰撞就入树；进入终点连接圆后再试直连，快速打通可行路径。
+            从起点开始，每次在地图里随机取一个点，让树上离它最近的节点朝这个点迈出一小步；
+            不碰障碍，就把新枝接进树里。这样反复，树会渐渐铺向空白区域，直到有枝条能安全地连到终点。
           </p>
           <div class="hero-actions">
             <button class="button primary" type="button" data-action="start-lesson">开始导学</button>
@@ -51,7 +51,7 @@
         <div class="hero-visual" aria-label="RRT 随机采样树示意">
           <div class="visual-card">
             <div class="visual-head">
-              <span>基准连续场景（固定种子 1188 · 42 次采样打通）</span>
+              <span>基准连续场景 · 42 次采样找到一条通路</span>
               <span>15 m × 15 m 连续空间</span>
             </div>
             <canvas id="hero-canvas" aria-label="RRT 示例：从左下角起点绕过多颗圆形障碍长出搜索树并连接右上角终点"></canvas>
@@ -69,8 +69,8 @@
           <p class="card-label">解决什么问题</p>
           <h2>在连续或高维空间里绕开障碍找到通路</h2>
           <p>
-            给定连续坐标范围、起点 <code>S</code>、终点 <code>G</code> 以及碰撞检测函数，
-            无需预先把整个空间切成高密栅格，输出一条从起点到终点的无碰撞折线路径；耗尽迭代仍未连通时报告未找到。
+            给定连续地图、起点 <code>S</code>、终点 <code>G</code> 和障碍物，不必先把整个空间切成密密麻麻的格子，
+            而是直接在地图里随机尝试连线，快速找到一条不碰障碍的路。
           </p>
         </article>
 
@@ -85,20 +85,20 @@
 
         <article class="info-card accent-card">
           <p class="card-label">核心思想</p>
-          <h2>随机采样牵引 + 最近节点有限步长生长</h2>
+          <h2>随机取点，让树朝它长一步</h2>
           <p>
-            每轮抽取样本 <code>x_rand</code>（以小概率 <code>goal_sample_rate</code> 直接取终点），
-            找树上最近节点 <code>x_near</code> 迈出不超过 <code>expand_dis</code> 的新枝；通过离散碰撞检查就挂入树中，
-            踏入终点 <code>expand_dis</code> 范围即尝试直接连向终点。
+            每轮在地图里随机取一个点，偶尔直接把终点当作这个点。树只找离它最近的一个节点，
+            朝它迈出有限的一步；新枝不碰障碍，就挂进树里。反复之后，树会向空白区域铺开，并逐渐靠近终点。
           </p>
         </article>
 
         <article class="info-card">
           <p class="card-label">前提与边界</p>
-          <h2>概率完备但不保最短；参数失衡易撞墙或超时</h2>
+          <h2>能快速找到一条路，但不保证最短；结果也受抽样和参数影响</h2>
           <p>
-            依赖边碰撞检查；有限 <code>max_iter</code> 内未找到路径不等于空间真无解。
-            目标偏置过强会在障碍前反复撞墙，步长同时牵动单步跨度与终点连接半径；改进路径质量需后续学习 <strong>RRT*</strong>。
+            树只在抽到的方向上生长，所以有限次尝试内没找到，不等于地图真的无解。
+            步长和“抽到终点的频率”都会影响成败；而且基础 RRT 找到第一条路就停，路径往往绕远。
+            要提高路径质量，下一课 <strong>RRT*</strong> 会继续优化同一棵随机树。
           </p>
         </article>
       </div>
@@ -119,7 +119,7 @@
         <div class="strip-item">
           <span class="strip-label">下一步</span>
           <p>
-            认知顺序第 6 课：<a class="inline-link" href="../rrt-star/index.html" data-external="true">RRT*</a>（在随机树上加入邻域选最便宜父节点与老节点重连，让路径随继续采样逐步变短）。
+            认知顺序第 6 课：<a class="inline-link" href="../rrt-star/index.html" data-external="true">RRT*</a>（在随机树上多比较几条接法、让附近老节点改道，并继续采样，让路径逐步变短）。
           </p>
         </div>
       </div>
@@ -152,6 +152,10 @@
               <dt>碰撞拒绝（弃枝）</dt>
               <dd>新枝上任一离散检查点擦碰障碍圆时，整条候选新枝作废丢弃，树结构保持不变。</dd>
             </div>
+            <div class="glossary-note-item">
+              <dt>实验设置 · 随机种子 <code>seed</code></dt>
+              <dd>伪随机数发生器的初值，不是树节点或几何参数。同一实现下，固定地图、参数和 seed 会抽出同一串 <code>x_rand</code>，因此树和路径可复现；换 seed 只改变抽样走向，后续找最近邻、迈步与碰撞检查仍完全确定。</dd>
+            </div>
           </dl>
         </details>
       </section>
@@ -164,7 +168,7 @@
         <ul class="outcome-list">
           <li>解释为什么在连续或高维空间里用随机采样树代替高密栅格铺满。</li>
           <li>对给定样本点选出树上最近节点（不与“离终点最近”混淆），走完有限步长迈步与离散碰撞检查。</li>
-          <li>区分“采样位置的随机性”与“给定样本后建树动作的确定性”，理解固定种子可复现性。</li>
+          <li>区分“采样位置的随机性”与“给定样本后建树动作的确定性”，理解固定同一组随机抽样后，为什么整棵树可以复现。</li>
           <li>说明终点连接圆与目标偏置如何配合收尾，解释为什么进入连接圆仍需碰撞检查、偏置过强为何撞墙。</li>
           <li>解释为什么基础 RRT 路径往往绕远，并预测修改步长、迭代上限或目标偏置后的搜索变化。</li>
         </ul>
@@ -189,7 +193,7 @@
         </div>
         <ol id="chapter-list" class="chapter-list"></ol>
         <div class="rail-note">
-          本线框不记录完成状态。固定基线随机种子 <code>seed = 1188</code>，严格对齐仓库 <code>PathPlanning/RRT/rrt.py</code>。
+          本线框不记录完成状态。固定基线抽样序列编号 <code>1188</code>（第 3 章可切换对照），严格对齐仓库 <code>PathPlanning/RRT/rrt.py</code>。
         </div>
       </aside>
 
@@ -231,7 +235,7 @@
   </main>
 
   <footer class="app-footer">
-    <span>交互线框 · 数据按仓库 <code>PathPlanning/RRT/rrt.py</code> 固定种子真实运行生成，生产实现将由 Python 后端实时提供教学事实。</span>
+    <span>交互线框 · 数据按仓库 <code>PathPlanning/RRT/rrt.py</code> 按固定抽样序列真实运行生成，生产实现将由 Python 后端实时提供教学事实。</span>
     <span>本线框仅使用中文，不保存学习进度。</span>
   </footer>
 

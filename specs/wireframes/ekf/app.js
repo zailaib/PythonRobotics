@@ -8,10 +8,10 @@
   const DRAW = window.EKFDraw;
 
   const RULE_STEPS = [
-    "读取带噪控制输入 u_d",
-    "预测步：外推 xPred 并用雅可比放大 PPred",
-    "计算新息 y 与卡尔曼增益 K",
-    "更新步：折中修正 xEst 并收窄 PEst",
+    "读取这一拍的运动",
+    "按运动往前推一步，允许范围变大",
+    "观测来了，比较预测与观测",
+    "按把握大小折中，更新并收窄范围",
   ];
 
   const CHAPTERS = [
@@ -20,13 +20,13 @@
       shortTitle: "为什么单源传感器不够",
       title: "为什么单靠里程计或单靠 GPS 都不够",
       question: "机器人既有高频里程计（速度+陀螺仪），又有全局 GPS 坐标，为什么不干脆只挑其中一个用？",
-      hint: "开关对比黑色“纯航迹推算”在 25 秒末尾偏出多远，以及绿色“原始 GPS”散点有没有航向角且跳动多大。",
+      hint: "开关对比黑色“只看里程计”的轨迹在 25 秒末尾偏出多远，以及绿色“原始 GPS”散点有没有朝向、跳动多大。",
       check: {
-        prompt: "关于航迹推算（里程计积分）与 GPS 位置观测的误差性格，下列哪项描述准确？",
+        prompt: "只靠里程计积分和只看 GPS，误差特点有什么不同？",
         options: [
-          "航迹推算短期乱跳但长期不漂移；GPS 短期平滑但长期无限漂移",
-          "航迹推算短期连续但误差随时间累积漂移；GPS 单帧噪声大但误差有界不随时间累积",
-          "只要提高采样率，纯航迹推算永远不会产生累积漂移",
+          "只靠里程计短期乱跳但长期不漂移；GPS 短期平滑但长期无限漂移",
+          "只靠里程计短期相对连续但误差随时间累积；GPS 单帧噪声大但误差有界不随时间累积",
+          "只要提高采样率，只靠里程计积分也永远不会漂",
         ],
         answer: 1,
         explanation:
@@ -38,53 +38,53 @@
       shortTitle: "用椭圆画不确定度",
       title: "用椭圆画“我有多不确定”",
       question: "只记一个坐标 (x, y) 分不清“十拿九稳”还是“心里没底”——EKF 用什么表达不确定度的大小与方向？",
-      hint: "切到“状态 C”，看当非对角协方差 P_xy 不为 0 时，置信椭圆的主轴发生了什么变化。",
+      hint: "切到“状态 C”，看当 x 与 y 的误差会一起偏时，椭圆的主轴发生了什么变化。",
       check: {
-        prompt: "二维位置协方差子矩阵 [[P_xx, P_xy], [P_xy, P_yy]] 中，P_xy ≠ 0 在置信椭圆上体现为什么几何特征？",
+        prompt: "如果 x 方向的误差和 y 方向的误差会一起偏，位置椭圆会有什么特征？",
         options: [
-          "椭圆缩成一个面积为 0 的点",
-          "椭圆主轴发生旋转倾斜，不再平行于坐标轴，表明 x 误差与 y 误差存在相关性",
-          "椭圆中心瞬间跳回坐标原点",
+          "椭圆缩成一个点",
+          "椭圆主轴倾斜，不再和坐标轴平行",
+          "椭圆中心瞬间跳回原点",
         ],
         answer: 1,
         explanation:
-          "对角项 P_xx、P_yy 决定沿各轴的离散幅度，非对角协方差 P_xy 刻画两个方向误差的同向或反向关联，表现为椭圆倾斜。",
+          "x 与 y 的误差会一起偏，说明两个方向相关；画出来就是椭圆主轴倾斜。协方差矩阵里的非对角项 P_xy 就是记录这种关联的数字。",
       },
     },
     {
       id: "predict_and_jacobian",
-      shortTitle: "预测步与雅可比线性化",
-      title: "预测步：闭眼走一步，为什么要用雅可比矩阵 J_f？",
-      question: "只凭里程计往前推算一步时，椭圆为什么会膨胀变形？为什么名字里比普通卡尔曼多了一个“Extended（扩展）”？",
-      hint: "打开紫色粒子云与若忽略偏导的红虚线小圆对比：看航向角偏差 Δyaw 怎样在前进中变成了侧向扇形散开。",
+      shortTitle: "预测步：椭圆为什么被拉歪",
+      title: "预测步：闭眼走一步，椭圆为什么会被拉歪？",
+      question: "只凭里程计往前推算一步时，为什么“可能的位置”会变大，还会被车头方向带歪？能不能一直用同一套固定的放大比例？",
+      hint: "打开紫色散开样本，对比那个忽略车头朝向的小圆：看车头角只偏了一点，为什么一步之后的落点会向侧面散开。",
       check: {
-        prompt: "机器人只执行了一次预测步 PPred = J_f · PEst · J_f^T + Q（尚未融合 GPS），位置置信椭圆通常会怎样变化？",
+        prompt: "机器人只执行了一次预测步、还没看 GPS，位置的可能范围通常会怎样？",
         options: [
-          "收缩到面积为 0",
-          "向外膨胀并随运动方向拉伸旋转（原有误差经运动传递放大，且叠加了新的过程噪声 Q）",
-          "无论怎么转弯都保持原来的大小和角度不变",
+          "缩成一个点",
+          "向外变大，并随运动方向拉长或转斜",
+          "无论怎么开都保持原来的圆",
         ],
         answer: 1,
         explanation:
-          "闭眼推算没有新外部信息注入，旧位置与航向不确定度经过运动几何传递后再加上过程噪声 Q，不确定椭圆必然扩大。",
+          "闭眼推算没有新的外部观测，旧的位置与车头朝向误差会沿着运动传下去，再加上这一步新增的运动误差，可能范围必然变大并变形。",
       },
     },
     {
       id: "update_kalman_gain",
-      shortTitle: "更新步：卡尔曼增益拔河",
-      title: "更新步：GPS 来了，卡尔曼增益 K 怎样折中拔河？",
-      question: "预测点说在 A，GPS 说在 B——更新后落点靠哪头？为什么只测 (x, y) 也能顺带修正隐藏航向角 yaw？",
-      hint: "分别切看 R = 0.3²（高精）与 R = 2.5²（高噪），对比增益 K 大小以及右下角“航向同步修正”数值。",
+      shortTitle: "更新步：该信谁",
+      title: "更新步：GPS 来了，该更信预测还是观测？",
+      question: "预测点说车在 A，GPS 说车在 B——更新后的落点更靠哪头？为什么只测位置，也能顺带修正车头朝向？",
+      hint: "切换“GPS 很准”和“GPS 很吵”，对比结果更靠近预测还是 GPS；再看右下角车头朝向有没有一起被改过来。",
       check: {
-        prompt: "完成一次有效 GPS 观测更新后，后验协方差椭圆 PEst = (I - K·H)·PPred 相比预测椭圆 PPred 会怎样变化？",
+        prompt: "完成一次 GPS 观测更新后，位置的可能范围通常会怎样变化？",
         options: [
-          "收缩变小（融入了独立的新观测信息，状态不确定度降低）",
-          "面积扩大一倍",
-          "只有当预测点与观测点完全重合时才缩小",
+          "收缩变小（融入了新的位置信息）",
+          "比原来的范围更大",
+          "只有当观测与预测完全重合时才缩小",
         ],
         answer: 0,
         explanation:
-          "独立观测相当于提供了额外的定位约束，两份高斯信息相乘融合后方差严格减小，椭圆随之收紧。",
+          "独立观测额外提供了一条位置约束；预测与观测两份信息合在一起，不确定范围会收窄。",
       },
     },
     {
@@ -393,40 +393,40 @@
 
     const m = DATA.chapter1_fusion.metrics;
     setScene({
-      kicker: "多源误差性格对照 · 25.0 s 圆弧行驶 (250 拍)",
-      title: "漂移的航迹推算 + 乱跳的 GPS → 既稳又准的 EKF 轨迹",
-      caption: "蓝色虚线为评测用上帝真值（机器人自身并不知道）。",
+      kicker: "多源误差特点对照 · 25.0 s 圆弧行驶 (250 拍)",
+      title: "只看里程计的漂移 + 乱跳的 GPS → 更稳的 EKF 轨迹",
+      caption: "蓝色虚线为评测用真实轨迹（机器人自己并不知道）。",
       legend: [
-        { swatch: "swatch-true", label: "真实圆弧 xTrue" },
-        { swatch: "swatch-dr", label: "纯航迹推算 xDR" },
-        { swatch: "swatch-gps", label: "原始 GPS 散点 z" },
-        { swatch: "swatch-ekf", label: "EKF 融合估计 xEst" },
+        { swatch: "swatch-true", label: "真实圆弧" },
+        { swatch: "swatch-dr", label: "只看里程计（漂移）" },
+        { swatch: "swatch-gps", label: "原始 GPS 散点" },
+        { swatch: "swatch-ekf", label: "EKF 融合估计" },
       ],
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("开关对比纯里程计积分、纯原始 GPS 与 EKF 融合轨迹，观察为什么融合误差比任一传感器单用都小。");
+    html += purposeBlock("开关对比只看里程计、只看原始 GPS 与 EKF 融合轨迹，观察为什么融合后的位置误差比任一传感器单用都小。");
 
     html += `
       <div class="toggle-row">
         <button class="toggle-pill ${state.showDr ? "is-active" : ""}" type="button" data-action="ch1-toggle" data-key="showDr">
-          ${state.showDr ? "✓ 纯航迹推算 xDR" : "纯航迹推算 xDR"}
+          ${state.showDr ? "✓ 只看里程计" : "只看里程计"}
         </button>
         <button class="toggle-pill ${state.showGps ? "is-active" : ""}" type="button" data-action="ch1-toggle" data-key="showGps">
-          ${state.showGps ? "✓ 原始 GPS 散点 z" : "原始 GPS 散点 z"}
+          ${state.showGps ? "✓ 只看原始 GPS" : "只看原始 GPS"}
         </button>
         <button class="toggle-pill ${state.showEkf ? "is-active" : ""}" type="button" data-action="ch1-toggle" data-key="showEkf">
-          ${state.showEkf ? "✓ EKF 融合估计 xEst" : "EKF 融合估计 xEst"}
+          ${state.showEkf ? "✓ EKF 融合估计" : "EKF 融合估计"}
         </button>
       </div>
 
       <div class="inspect-card">
-        <p class="inspect-title">250 拍定位精度实测对比（固定种子 42）</p>
+        <p class="inspect-title">250 拍定位精度实测对比（数值为平均位置误差 RMSE，越小越好）</p>
         <dl class="inspect-grid">
-          <div><dt>纯航迹推算 RMSE / 终点偏离</dt><dd>${m.dr_rmse.toFixed(3)} m / ${m.dr_final_err.toFixed(2)} m</dd></div>
-          <div><dt>纯原始 GPS 位置 RMSE</dt><dd>${m.gps_rmse.toFixed(3)} m（无航向角）</dd></div>
-          <div><dt>EKF 融合位置 RMSE</dt><dd>${m.ekf_rmse.toFixed(3)} m（全场最低）</dd></div>
-          <div><dt>相对单看 GPS 误差降幅</dt><dd>-43.1%（并恢复 yaw 与 v）</dd></div>
+          <div><dt>只看里程计的平均位置误差 / 终点偏离</dt><dd>${m.dr_rmse.toFixed(3)} m / ${m.dr_final_err.toFixed(2)} m</dd></div>
+          <div><dt>只看原始 GPS 的平均位置误差</dt><dd>${m.gps_rmse.toFixed(3)} m（无朝向）</dd></div>
+          <div><dt>EKF 融合的平均位置误差</dt><dd>${m.ekf_rmse.toFixed(3)} m（全场最低）</dd></div>
+          <div><dt>相对单看 GPS 误差降幅</dt><dd>-43.1%（并恢复朝向与速度）</dd></div>
         </dl>
       </div>`;
 
@@ -436,7 +436,7 @@
         <p class="panel-label">融合增益判断</p>
         <p class="prompt">为什么 EKF 融合后的位置误差（<code>0.207 m</code>）甚至比单看没有累积漂移的原始 GPS（<code>0.364 m</code>）还要显著更低？</p>
         <div class="choice-row stacked">
-          <button class="choice ${state.answer === "cheat" ? "is-wrong" : ""}" type="button" data-action="ch1-answer" data-value="cheat">因为 EKF 偷偷读取了蓝色真实坐标 xTrue</button>
+          <button class="choice ${state.answer === "cheat" ? "is-wrong" : ""}" type="button" data-action="ch1-answer" data-value="cheat">因为 EKF 偷偷读取了蓝色真实轨迹</button>
           <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch1-answer" data-value="smooth">运动模型把前后多帧 GPS 观测在时间上串联起来，用短时连续的物理运动规律滤掉了单帧乱跳噪声</button>
         </div>
       </section>`;
@@ -451,7 +451,7 @@
           ? callout("neutral", `<strong>时空互补降噪。</strong>${msg}`)
           : callout("correct", `<strong>对！</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>ekf_estimation 的输入里完全没有 xTrue！</strong>${msg}`);
+        html += callout("wrong", `<strong>EKF 的输入里完全没有真实轨迹！</strong>${msg}`);
       }
       html += whyBlock(
         "<p>这就是概率状态估计与前六门规划/控制课的分工：规划与跟踪负责“假设知道在哪之后怎么走”，而 EKF 负责从充满噪声的真实传感器流里实时算出“我现在究竟在哪、朝哪”。</p>"
@@ -476,16 +476,16 @@
     const ell = item.ellipse;
 
     setScene({
-      kicker: "状态均值 x 与协方差矩阵 P · 二维投影几何",
-      title: "置信椭圆的大小、扁长比与倾斜角分别代表什么",
-      caption: "对齐仓库 plot_covariance_ellipse 默认 χ² = 3.0（约 95% 置信范围）。",
+      kicker: "位置不确定度椭圆 · 二维几何",
+      title: "椭圆的大小、胖瘦与倾斜角分别代表什么",
+      caption: "图中椭圆圈出约 95% 的可能位置范围（与仓库绘图参数一致）。",
       legend: [
-        { swatch: "swatch-post-ell", label: "95% 位置置信椭圆与主轴" },
+        { swatch: "swatch-post-ell", label: "95% 可能位置范围与主轴" },
       ],
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("切换三种典型协方差矩阵 P，观察对角方差决定长短、非对角协方差 P_xy 决定旋转倾斜。");
+    html += purposeBlock("切换三种典型的不确定度形状，先看椭圆的长短和倾斜，再把它记成协方差矩阵 P。");
 
     html += `
       <div class="preset-tabs three">
@@ -553,34 +553,34 @@
 
     const jf = DATA.chapter3_jacobian.single_step_jf;
     setScene({
-      kicker: "预测步 Predict · 非线性运动局部线性化",
-      title: "紫色真实非线性散点云 vs 橙色雅可比预测椭圆 PPred",
-      caption: "红虚线小圆演示若忽略角度偏导 J_f 会严重漏估侧向不确定度。",
+      kicker: "预测步 Predict · 闭眼走一步，范围会怎样变",
+      title: "真实散开样本 vs 按当前车头朝向放大的预测椭圆",
+      caption: "红虚线小圆完全不考虑车头朝向的影响；看看它会漏掉多少侧向散开。",
       legend: [
-        { swatch: "swatch-particle", label: "90 个真实非线性推算粒子" },
-        { swatch: "swatch-pred-ell", label: "EKF 雅可比预测椭圆 PPred" },
-        { swatch: "swatch-ekf", label: "忽略偏导的错误小圆" },
+        { swatch: "swatch-particle", label: "90 个真实散开样本" },
+        { swatch: "swatch-pred-ell", label: "按车头朝向放大的椭圆" },
+        { swatch: "swatch-ekf", label: "忽略车头朝向的小圆" },
       ],
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("开关对比真实非线性粒子散点云、忽略角度偏导的小圆与雅可比矩阵 J_f 算出的预测椭圆。");
+    html += purposeBlock("开关对比真实散开样本、忽略车头朝向的小圆，以及按当前车头朝向放大的预测椭圆，看看车头角只偏一点会怎样变成侧向位置偏差。");
 
     html += `
       <div class="toggle-row">
         <button class="toggle-pill ${state.showParticles ? "is-active" : ""}" type="button" data-action="ch3-toggle" data-key="showParticles">
-          ${state.showParticles ? "✓ 真实非线性散点云" : "真实非线性散点云"}
+          ${state.showParticles ? "✓ 真实散开样本" : "真实散开样本"}
         </button>
         <button class="toggle-pill ${state.showJacobian ? "is-active" : ""}" type="button" data-action="ch3-toggle" data-key="showJacobian">
-          ${state.showJacobian ? "✓ 雅可比椭圆 PPred" : "雅可比椭圆 PPred"}
+          ${state.showJacobian ? "✓ 按车头朝向放大的椭圆" : "按车头朝向放大的椭圆"}
         </button>
         <button class="toggle-pill ${state.showNaive ? "is-active" : ""}" type="button" data-action="ch3-toggle" data-key="showNaive">
-          ${state.showNaive ? "✓ 忽略角度偏导对比" : "忽略角度偏导对比"}
+          ${state.showNaive ? "✓ 忽略车头朝向的小圆" : "忽略车头朝向的小圆"}
         </button>
       </div>
 
       <div class="inspect-card">
-        <p class="inspect-title">仓库 jacob_f(x, u) 在 yaw = 35° 处的偏导项（dt = 0.1 s）</p>
+        <p class="inspect-title">当前 yaw = 35° 时，车头角偏一点会怎样影响下一步位置（dt = 0.1 s）</p>
         <dl class="inspect-grid">
           <div><dt>∂x'/∂yaw = -dt·v·sin(yaw)</dt><dd>${jf.dx_dyaw.toFixed(4)} m/rad</dd></div>
           <div><dt>∂y'/∂yaw = +dt·v·cos(yaw)</dt><dd>+${jf.dy_dyaw.toFixed(4)} m/rad</dd></div>
@@ -593,10 +593,10 @@
     html += `
       <section class="panel-block">
         <p class="panel-label">核心机制判断</p>
-        <p class="prompt">为什么移动机器人的预测步不能直接套用固定矩阵的普通线性卡尔曼滤波，而必须每拍重算雅可比矩阵 <code>J_f</code>？</p>
+        <p class="prompt">换个车头朝向，预测椭圆还能沿用同一个固定形状吗？</p>
         <div class="choice-row stacked">
-          <button class="choice ${state.answer === "linear" ? "is-wrong" : ""}" type="button" data-action="ch3-answer" data-value="linear">因为时间步长 dt 每一拍都在随机改变</button>
-          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch3-answer" data-value="nonlinear">因为位移公式含 cos(yaw) 和 sin(yaw) 非线性三角函数，航向角误差向 x/y 传递的方向随当前车头朝向时刻改变</button>
+          <button class="choice ${state.answer === "linear" ? "is-wrong" : ""}" type="button" data-action="ch3-answer" data-value="linear">能，因为时间步长每一拍都固定</button>
+          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch3-answer" data-value="nonlinear">不能，因为车头朝向变了，同样的角度误差会朝不同方向变成位置偏差</button>
         </div>
       </section>`;
 
@@ -604,13 +604,13 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "严格说，高斯分布经过 <code>cos(yaw)/sin(yaw)</code> 后会变成微弯的紫色月牙（不再是严格高斯）；EKF 在当前估计角处用<strong>一阶切线偏导 J_f</strong> 把月牙近似包进橙色椭圆里，从而让后续卡尔曼更新得以闭合递推！";
+        "车头朝向是一个范围时，一步之后的落点会从椭圆变成微弯的“月牙”；EKF 在当前朝向处取一组局部斜率，把这片月牙近似成一个椭圆。这组“车头偏一点，下一步会横向偏多少”的斜率，就是<strong>雅可比矩阵 J_f</strong>。";
       if (state.answer === "nonlinear") {
         html += state.helpUsed
-          ? callout("neutral", `<strong>一阶切线近似非线性传递。</strong>${msg}`)
+          ? callout("neutral", `<strong>用当前车头朝向取局部斜率。</strong>${msg}`)
           : callout("correct", `<strong>太准了！</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>dt 固定为 0.1 s，真正非线性的是 cos(yaw)/sin(yaw)！</strong>${msg}`);
+        html += callout("wrong", `<strong>时间步长固定，但车头朝向会改变误差传递的方向！</strong>${msg}`);
       }
       html += whyBlock(
         "<p>看画布上的红虚线小圆：如果不用 <code>J_f</code> 把航向角不确定度投影过来，滤波器就会严重低估横向跑偏风险！<code>J_f</code> 不但撑大了侧向宽度，还在 <code>PPred</code> 里种下了“位置偏左 ↔ 航向角偏左”的非零相关性，为下一章埋下伏笔。</p>"
@@ -637,34 +637,34 @@
       : ch4.cases[1];
 
     setScene({
-      kicker: "更新步 Update · 不确定度加权拔河",
-      title: "预测点 xPred 与 GPS 观测 z 的折中融合及椭圆收缩",
-      caption: "橙色虚线为预测椭圆 PPred，青色实线为融合后收窄的后验椭圆 PEst。",
+      kicker: "更新步 Update · GPS 来了，该更信谁",
+      title: "预测说一个位置，GPS 说另一个位置：最后落在哪，范围怎么变",
+      caption: "橙色虚线是预测时的范围，青色实线是看过 GPS 后收窄的范围。",
       legend: [
-        { swatch: "swatch-pred-ell", label: "预测位置与 PPred" },
-        { swatch: "swatch-gps", label: "GPS 测点 z 与噪声圈 R" },
-        { swatch: "swatch-post-ell", label: "更新后 xEst 与收窄椭圆 PEst" },
+        { swatch: "swatch-pred-ell", label: "预测位置与范围" },
+        { swatch: "swatch-gps", label: "GPS 测点与噪声圈" },
+        { swatch: "swatch-post-ell", label: "更新后的位置与范围" },
       ],
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("先预测 GPS 噪声变大后卡尔曼增益 K 与更新落点的移动方向，再切换三档 R 核对位置与隐藏航向修正量。");
+    html += purposeBlock("先猜 GPS 变得更吵以后，估计会更靠预测还是更靠观测；再切换三档噪声，看位置和车头朝向怎么变。");
 
     if (!revealed) {
       html += `
         <section class="panel-block">
           <p class="panel-label">先预测再揭示</p>
-          <p class="prompt">当前预测在 <code>(4.20, 1.80)</code>，GPS 报在 <code>(5.15, 2.55)</code>。若驶入高楼区使 GPS 噪声方差 <code>R</code> 从默认 <code>1.0²</code> 恶化到 <code>2.5²</code>，卡尔曼增益 <code>K</code> 和更新落点 <code>xEst</code> 会怎样变化？</p>
+          <p class="prompt">当前预测在 <code>(4.20, 1.80)</code>，GPS 报在 <code>(5.15, 2.55)</code>。如果驶入高楼区后，GPS 从“比较准”变成“非常吵”，更新后的估计点会更靠近哪边？</p>
           <div class="choice-row stacked">
-            <button class="choice" type="button" data-action="ch4-predict" data-value="toward_gps">K 变得更大，xEst 直接跳到 GPS 测点 (5.15, 2.55) 上</button>
-            <button class="choice" type="button" data-action="ch4-predict" data-value="stay_pred">K 显著变小（降到约 0.06），xEst 几乎留在预测点附近，不被大噪声 GPS 带跑</button>
+            <button class="choice" type="button" data-action="ch4-predict" data-value="toward_gps">更靠近 GPS，甚至直接跳到 (5.15, 2.55)</button>
+            <button class="choice" type="button" data-action="ch4-predict" data-value="stay_pred">几乎留在预测点附近，不被大噪声 GPS 带跑</button>
           </div>
         </section>
         <div class="hint-row">
           <button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "在 <code>K = PPred·H^T·(H·PPred·H^T + R)^(-1)</code> 中，<code>R</code> 在分母位置！<code>R = 2.5²</code> 时 <code>K ≈ 0.06</code>（94% 信预测）；而换成高精 <code>R = 0.3²</code> 时 <code>K ≈ 0.81</code>（81% 信 GPS）！";
+        "这个在预测和观测之间决定“信谁多一点”的权重，叫<strong>卡尔曼增益 <code>K</code></strong>。在 <code>K = PPred·H^T·(H·PPred·H^T + R)^(-1)</code> 中，<code>R</code> 在分母位置：<code>R = 2.5²</code> 时 <code>K ≈ 0.06</code>（约 94% 信预测）；换成高精 <code>R = 0.3²</code> 时 <code>K ≈ 0.81</code>（约 81% 信 GPS）！";
       if (state.prediction === "stay_pred") {
         html += state.helpUsed
           ? callout("neutral", `<strong>谁不确定度小就听谁的。</strong>${msg}`)

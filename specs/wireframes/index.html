@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PythonRobotics 算法地图 · 20 门交互式算法课</title>
+  <link rel="stylesheet" href="home.css">
+</head>
+<body>
+  <a class="skip-link" href="#map">跳到算法地图</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html" aria-label="PythonRobotics 算法地图">
+        <span class="brand-mark" aria-hidden="true">PR</span>
+        <span class="brand-text">
+          <strong>PythonRobotics</strong>
+          <small>交互式算法导学</small>
+        </span>
+      </a>
+
+      <span class="topbar-title">算法地图</span>
+
+      <div class="topbar-meta">
+        <span class="wire-badge">20 门课 · 交互线框</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="home-shell">
+    <section class="home-hero" aria-labelledby="home-title">
+      <div class="hero-copy">
+        <p class="eyebrow">PythonRobotics · 20 门算法线框</p>
+        <h1 id="home-title"><span>20 门算法，</span><span>连成一张学习地图</span></h1>
+        <p class="hero-lead">
+          每个节点是一门课；节点上的编号是推荐学习顺序，带箭头的线是学习衔接，边权 1 / 2 / 3
+          表示两门课之间的认知跨度。点一个节点，看它的问题和前后关系。
+        </p>
+        <div class="hero-actions">
+          <a class="button primary" href="./dijkstra/index.html">从 01 · Dijkstra 开始</a>
+          <a class="button ghost" href="#map">先看地图</a>
+        </div>
+        <p class="hero-note">不保存学习进度；刷新回到这张地图。索引页本身不是生产后端，所有课程仍以各自线框为准。</p>
+      </div>
+
+      <aside class="key-card" aria-label="如何阅读算法地图">
+        <p class="eyebrow">怎么读</p>
+        <div class="key-list">
+          <div class="key-row">
+            <span class="key-mark">01</span>
+            <div>
+              <strong>节点</strong>
+              <span>一门课；节点上的 01–20 是推荐顺序。</span>
+            </div>
+          </div>
+          <div class="key-row">
+            <span class="key-mark">→</span>
+            <div>
+              <strong>箭头</strong>
+              <span>学习衔接方向；少数闭环关系用双向箭头。</span>
+            </div>
+          </div>
+          <div class="key-row">
+            <span class="key-mark key-weight-mark" aria-hidden="true">
+              <span class="mini-edge w1"></span>
+              <span class="mini-edge w2"></span>
+              <span class="mini-edge w3"></span>
+            </span>
+            <div>
+              <strong>边权</strong>
+              <span>1 直接下一步 · 2 强前置或融合 · 3 跨模块联系。</span>
+            </div>
+          </div>
+          <div class="key-row">
+            <span class="key-mark"><span class="key-color-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></span>
+            <div>
+              <strong>颜色</strong>
+              <span>五个模块：规划、跟踪控制、定位、SLAM、运动学路径。</span>
+            </div>
+          </div>
+        </div>
+        <div class="key-stats" aria-label="地图统计">
+          <div><strong id="stat-courses">20</strong><span>门课</span></div>
+          <div><strong id="stat-modules">5</strong><span>个模块</span></div>
+          <div><strong id="stat-edges">26</strong><span>条衔接</span></div>
+        </div>
+        <p class="key-note">边权是编辑标注的认知跨度，不是学时、难度或算法性能评分。</p>
+      </aside>
+    </section>
+
+    <section class="map-section" id="map" aria-labelledby="map-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">可探索的关系图</p>
+          <h2 id="map-title">算法学习地图</h2>
+        </div>
+        <p class="section-note">编号是推荐顺序，连接是学习关系；地图只保留主要衔接，避免变成一团毛线。</p>
+      </div>
+
+      <div class="map-workspace">
+        <section class="map-card" aria-label="20 门算法学习关系地图">
+          <div class="map-toolbar">
+            <p class="map-hint">点击节点看课程问题；悬停节点可预览与它相连的边。</p>
+            <label class="weight-toggle">
+              <input type="checkbox" id="show-all-weights">
+              <span>显示全部边权</span>
+            </label>
+          </div>
+
+          <div class="map-stage-wrap">
+            <div id="map-stage" class="map-stage">
+              <svg id="map-svg" role="group" aria-labelledby="map-title"></svg>
+            </div>
+          </div>
+
+          <div class="map-legend" aria-label="边权图例">
+            <span class="legend-caption">边权</span>
+            <span class="legend-item"><i class="mini-edge w1"></i>1 直接下一步</span>
+            <span class="legend-item"><i class="mini-edge w2"></i>2 强前置 / 融合</span>
+            <span class="legend-item"><i class="mini-edge w3"></i>3 跨模块联系</span>
+            <span class="legend-note">数字越小，学习衔接越紧。</span>
+          </div>
+        </section>
+
+        <aside id="node-detail" class="detail-card" aria-live="polite"></aside>
+      </div>
+    </section>
+
+    <section class="index-section" id="course-index" aria-labelledby="index-title">
+      <details class="course-details">
+        <summary>
+          <span class="index-kicker">课程索引</span>
+          <strong id="index-title">按推荐顺序看全部 20 门课</strong>
+          <span class="index-hint">点击展开</span>
+        </summary>
+        <div id="course-list" class="course-list"></div>
+      </details>
+      <p class="build-note">
+        另有 <code>frenet-optimal-trajectory</code> 的数据脚本正在制作，尚无导学线框，暂不进入这张地图。
+      </p>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>交互线框总览 · 20 门课程均可点击进入 · 不保存学习进度</span>
+    <span>节点与 20 个算法页面一一对应；详情面板显示核心问题与学习衔接。</span>
+  </footer>
+
+  <script src="home.js"></script>
+</body>
+</html>

@@ -530,6 +530,21 @@ code {
   font-weight: 650;
 }
 
+.formal-summary {
+  padding: 0 0 17px;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.85;
+}
+
+.formal-summary p {
+  margin: 0 0 12px;
+}
+
+.formal-summary p:last-child {
+  margin-bottom: 0;
+}
+
 .glossary-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

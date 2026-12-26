@@ -8,10 +8,10 @@
   const DRAW = window.PFDraw;
 
   const RULE_STEPS = [
-    "初始化 NP 个均权粒子 (w = 1/NP)",
-    "预测步：独立抽样控制扰动跑非线性方程",
-    "更新步：测距高斯似然连乘并求加权均值",
-    "按需重采样：若 N_eff < NTh 则等距克隆重置均权",
+    "撒出一群带分数的分身",
+    "每个分身各自带点运动噪声，往前走一步",
+    "按和距离读数的吻合程度打分",
+    "分身太单一时，按分数复制或淘汰",
   ];
 
   const CHAPTERS = [
@@ -19,108 +19,108 @@
       id: "beyond_single_ellipse",
       shortTitle: "当分布不再是一个椭圆",
       title: "当不确定性不再是一个椭圆",
-      question: "RFID 信标只返回距离 d、不返回方向角。此时机器人的可能位置长什么样？硬套单椭圆 EKF 会发生什么？",
+      question: "信标只返回“离我多远”，不返回方向角。此时机器人的可能位置长什么样？如果硬套上一课的单椭圆，会发生什么？",
       hint: "切到“2 颗对称信标”，打开橙色“显示强行拟合的单椭圆”：看两团真实候选正中间的 (10, 5) 到底有没有粒子。",
       check: {
-        prompt: "相比 EKF 用“均值向量 + 协方差矩阵”表示分布，粒子滤波用一簇离散带权样本表示概率分布的核心优势是什么？",
+        prompt: "和上一课用单个椭圆表示分布相比，粒子滤波用一群离散样本的核心好处是什么？",
         options: [
           "永远只需要 1 个样本点就能达到零误差",
-          "天然能表达圆环、弯曲月牙、对称双峰/多峰等任意非高斯分布，不会把分离的多个猜想错误平均到空心处",
+          "能自然表达圆环、弯月牙、两团对称候选等不同形状，不会把分离的多个猜想错误平均到中间空地",
           "完全不需要外部传感器观测就能消除里程计长期漂移",
         ],
         answer: 1,
         explanation:
-          "参数化的单个高斯椭圆只有一个中心峰值；而非参数化的粒子群可以把分身同时驻留在圆环或两处对称交点上，等新观测到来后再自然消歧。",
+          "单个椭圆只有一个中心；一群分身可以同时待在圆环或两处对称交点上，等新观测来再自然消歧。",
       },
     },
     {
       id: "predict_without_jacobian",
-      shortTitle: "预测步：带噪试走免偏导",
-      title: "预测步：不用雅可比，让粒子各自带噪试走",
-      question: "上一课 EKF 为了过 cos(yaw)/sin(yaw) 弯道专门求了雅可比矩阵 J_f。粒子滤波一行偏导都不写，怎么传递不确定性？",
-      hint: "切到“连续盲走 12 拍 (1.2s)”，打开“对比单椭圆近似”，观察紫色粒子群如何贴着真实圆弧自然弯成月牙。",
+      shortTitle: "预测步：各自带噪试走",
+      title: "预测步：让每个分身各自带噪走一步",
+      question: "上一课为了处理转弯，每一步都要用雅可比做局部近似。粒子滤波一行偏导都不写，怎么让“可能的位置”跟着弯过去？",
+      hint: "切到“连续盲走 12 拍”，打开“对比单椭圆近似”，观察紫色分身队伍如何贴着真实圆弧自然弯成月牙。",
       check: {
-        prompt: "在仓库 pf_localization 的预测步中，非线性运动方程 motion_model 是怎样被调用的？",
+        prompt: "一个紧凑的分身团各自带噪试走几步后，为什么会铺成一条弯曲的月牙，而不是保持一个圆点？",
         options: [
-          "必须在当前加权均值处求一阶偏导雅可比矩阵",
-          "无需任何线性化，给每个粒子独立抽样带噪控制量 ud 后，直接代入原始非线性 motion_model 逐个往前算一步",
-          "把所有三角函数近似成线性常数",
+          "每个分身的运动方向和距离稍有不同，越走差异越拉开",
+          "所有分身都照着同一条无噪声轨迹走",
+          "代码把没走对的分身当场删掉了",
         ],
-        answer: 1,
+        answer: 0,
         explanation:
-          "蒙特卡洛方法的魅力正在于“样本直推”：再复杂的非线性动力学，只要能对单个确定状态正向仿真一步，100 个带噪样本走完就自动拼出了非线性后验云！",
+          "每个粒子各自采样运动噪声，再直接代入原始非线性 motion_model 走一步，不需要求偏导。它们散开后，自然铺出弯曲的可能范围。",
       },
     },
     {
       id: "importance_weight",
-      shortTitle: "重要性权重：测距似然打分",
-      title: "重要性权重：谁猜的距离更准，谁的嗓门就更大",
-      question: "信标 L0(10, 0) 传来实测距离 d_obs = 8.20 m 时，怎样给远近不同的粒子打分并算出融合位置 xEst？",
-      hint: "绿色虚线弧代表距 L0 恰好 8.20 m 的等距线——直接点击画布上最贴近绿色虚线弧的那颗候选粒子！",
+      shortTitle: "谁更吻合，谁的话语权更大",
+      title: "谁猜的距离更准，谁的话语权更大",
+      question: "信标 L0 说“离我 8.20 米”。几个候选分身各自猜了不同位置，怎样判断谁离这个读数最近，再把位置合起来？",
+      hint: "绿色虚线弧标出离 L0 恰好 8.20 米的位置——点击画布上最贴近它的候选分身。",
       check: {
-        prompt: "同一拍同时观测到多颗独立 RFID 信标时，仓库代码 w = w * gauss_likelihood(dz, sigma) 为什么把各信标的似然相乘而非相加？",
+        prompt: "同一拍同时看到多颗信标的距离时，为什么一个分身必须同时接近所有信标的距离，而不能只看其中一颗？",
         options: [
-          "只有同时吻合所有信标距离约束（交集）的粒子才在真值附近；只要对任一信标残差很大，近零似然一乘就会将其一票否决",
-          "纯粹为了放大数字避免浮点数变小",
-          "相加和相乘归一化后的权重完全相同",
+          "只有同时吻合所有距离的候选才更可能在真值附近；只要对某颗信标对不上，就应该被淘汰",
+          "为了放大分数，避免分数太小",
+          "相加还是相乘，最后归一化后的分数完全一样",
         ],
         answer: 0,
         explanation:
-          "条件独立观测的联合似然等于各信标似然之积（逻辑“与”）：相乘能让多道测距圆环的交点脱颖而出，而仅吻合单道圆环的幻影点迅速被压零。",
+          "多颗信标的距离同时成立，才是真值附近的位置；所以要把各信标的吻合程度相乘，任一项对不上就会被压得很低。这种按观测吻合度算出的相对得分，就是重要性权重。",
       },
     },
     {
       id: "degeneracy_and_resampling",
-      shortTitle: "粒子退化与低方差重采样",
-      title: "粒子退化与低方差重采样",
-      question: "既然加权平均已经能算出准位置，为什么还要“重采样”？如果永远只改权重、不淘汰粒子会发生什么灾难？",
-      hint: "先看“退化灾难对照”底部红线 N_eff 跌到 1.0 的后果，再切到“8 粒子等距梳子放大镜”看高分粒子怎样被克隆。",
+      shortTitle: "分身退化与按分数复制",
+      title: "分身越来越单一时，为什么还要按分数复制？",
+      question: "既然按分数加权已经能算出位置，为什么还要按分数复制或淘汰分身？如果永远只打分、不淘汰，会发生什么？",
+      hint: "先看“退化灾难对照”里只打分、不复制会怎样；再切到“8 个分身的等距梳子”看高分分身如何被复制。",
       check: {
-        prompt: "相比“独立转 NP 次轮盘赌”的朴素随机抽样，仓库采用的等距梳子低方差重采样（Low-Variance Resampling）有何优势？",
+        prompt: "如果每个分身都按分数比例独立抽签，决定复制几份、淘汰几份，为什么还要用“一把固定间距的梳子”来抽？",
         options: [
-          "只需生成 1 个随机起点 u₀，复杂度 O(NP)，采样方差最小；尤其当所有粒子等权重时每齿必中一格，绝不无故误删粒子",
-          "每执行一次都会让粒子总数自动翻倍",
-          "不需要计算累积权重和 cumsum",
+          "固定间距只抽一个随机起点，采样更稳定；分数相同时每个分身都会被保留，不会因运气被误删",
+          "每用一次都会让分身总数自动翻倍",
+          "不需要累计分数",
         ],
         answer: 0,
         explanation:
-          "一把固定间距 1/NP 的梳子扫过累积权重条，既严格保证期望拷贝数正比于权重 w_i，又消除了独立轮盘赌因手气波动意外丢掉好粒子的抖动。",
+          "这把固定间距的梳子（低方差重采样）一次扫过累积分数条，既按比例复制高分者，又减少靠运气误删好分身的抖动。",
       },
     },
     {
       id: "closed_loop_neff",
-      shortTitle: "闭环呼吸与 N_eff 阈值",
-      title: "闭环呼吸：撒点—打分—按需重采样",
-      question: "把“带噪试走 → 似然打分 → 检查 N_eff < 50 按需重采样”串成闭环时，为什么有的拍重采样、有的拍跳过？",
-      hint: "分别点“跳到第 40 拍 (N_eff=35.5)”与“跳到第 43 拍 (N_eff=61.8)”，在微步 ② / ③ 对比粒子云与底部 N_eff 曲线。",
+      shortTitle: "闭环：什么时候复制",
+      title: "闭环：撒点、打分、什么时候复制",
+      question: "把“分身试走 → 打分 → 看要不要复制”串成闭环时，为什么有的拍复制、有的拍跳过？",
+      hint: "分别点“第 40 拍”与“第 43 拍”，对比有没有复制分身、下方曲线怎么变。",
       check: {
-        prompt: "在默认参数 NP = 100, NTh = 50.0 下，若某拍归一化后算得有效粒子数 N_eff = 64.2，pf_localization 会怎样处理？",
+        prompt: "默认 100 个分身、复制门槛设在 50 时，如果某一拍分数还比较均匀，大约 64 个分身仍在有效出力，应该怎样做？",
         options: [
-          "立即重采样并把权重全部重置为 0.01",
-          "不触发重采样，直接保留当前 100 个粒子的位置 px 和非均匀权重 pw 进入下一拍继续累乘",
-          "丢弃权重较小的 50 个粒子",
+          "立即按分数复制，并把所有分数重置为一样",
+          "不复制，保留当前 100 个分身的位置和分数，进入下一拍",
+          "直接丢掉分数较低的一半",
         ],
         answer: 1,
         explanation:
-          "N_eff = 64.2 ≥ NTh(50) 说明仍有超过六成粒子在有效分担概率质量；此时跳过重采样能避免过度克隆带来的样本同质化（多样性枯竭）。",
+          "有效分身数约 64，超过门槛 50，说明还有一半以上分身有效分担可能性；这时跳过复制，避免过快地让分身变得一模一样。",
       },
     },
     {
       id: "np_r_and_selection_guide",
-      shortTitle: "NP/R 调参与算法选型",
-      title: "粒子数 NP、运动噪声 R 与 EKF vs PF 选择指南",
-      question: "粒子越多越划算吗？如果把预测采样噪声 R 调得极小（让粒子紧抱成团），为什么反而会彻底跟丢机器人？",
-      hint: "揭示预测后，在实验二对比 0.08×R（粒子贫化跟丢 8.3m）与 1.0×R（仓库默认 0.15m）的轨迹分离过程。",
+      shortTitle: "分身数量与算法选型",
+      title: "分身数量、运动扰动与算法选型",
+      question: "分身越多越划算吗？如果把预测时的运动扰动调得极小（让分身紧抱成团），为什么反而会彻底跟丢机器人？",
+      hint: "揭示预测后，在实验二对比“运动扰动缩到 8%”与“默认扰动”时，哪条轨迹跟丢、哪条能贴合真值。",
       check: {
-        prompt: "综合第 7 课 EKF 与第 8 课粒子滤波（PF），下列工程选型原则哪项最准确？",
+        prompt: "综合第 7 课 EKF 与第 8 课粒子滤波，下列工程选型原则哪项最准确？",
         options: [
-          "状态维度越高（例如 30 维机械臂全身状态），粒子滤波越比 EKF 节省算力",
-          "低维定位（如平面 3~4 维）遇到多峰模糊、纯测距圆环或全局绑架恢复时优先选粒子滤波；状态维度较高且误差近似单峰高斯时优先选高效率的 EKF/UKF",
-          "粒子滤波中把预测运动噪声 R 设为 0 可以获得最高定位精度",
+          "要同时估计的状态变量很多（例如 30 维机械臂全身状态）时，粒子滤波会比 EKF 更省算力",
+          "状态变量不多、又出现多个可能位置或纯测距圆环时优先选粒子滤波；状态变量很多且误差近似单峰时，优先选更省算力的 EKF 一类方法",
+          "粒子滤波中把预测时的运动扰动设为 0，可以获得最高定位精度",
         ],
         answer: 1,
         explanation:
-          "粒子滤波以算力换表达自由度：在二维平面百余粒子即可轻松搞定多峰非高斯，但维数升高时填满空间所需粒子数呈指数爆炸，此时参数化高斯滤波（EKF/UKF）更具效率优势。",
+          "粒子滤波用分身数量换表达自由：平面定位用一百个分身就能处理多峰和非椭圆形状；状态变量越多，需要的分身数增长越快，高维时单椭圆方法更省算力。",
       },
     },
   ];
@@ -398,19 +398,19 @@
     const modeObj = ch1.modes[state.beaconMode] || ch1.modes.two;
 
     setScene({
-      kicker: "非高斯后验几何 · RFID 纯距离观测 (无方位角)",
+      kicker: "只用距离 · 信标不给方向（无方位角）",
       title: "1 信标圆环 → 2 信标对称双峰 → 3 信标唯一单峰",
-      caption: "对比紫色离散粒子云与橙色虚线单椭圆高斯近似。",
+      caption: "对比紫色分身群与橙色虚线单椭圆近似。",
       legend: [
-        { swatch: "swatch-beacon", label: "RFID 测距信标" },
-        { swatch: "swatch-range", label: "等距测距圆环 d" },
-        { swatch: "swatch-particle", label: "高似然粒子群" },
-        { swatch: "swatch-wrong-ell", label: "单椭圆高斯近似" },
+        { swatch: "swatch-beacon", label: "测距信标" },
+        { swatch: "swatch-range", label: "离信标同一距离的位置" },
+        { swatch: "swatch-particle", label: "一群分身" },
+        { swatch: "swatch-wrong-ell", label: "单椭圆近似" },
       ],
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("切换启用 1 / 2 / 3 颗 RFID 测距信标，观察粒子云如何自然表达圆环与双峰，对比单椭圆为何错位。");
+    html += purposeBlock("切换启用 1 / 2 / 3 颗测距信标，观察分身群如何自然表达圆环与双峰，对比单椭圆为何错位。");
 
     html += `
       <div class="preset-tabs three">
@@ -490,19 +490,19 @@
     const snap = ch2.snapshots[state.tickKey] || ch2.snapshots.tick_12;
 
     setScene({
-      kicker: "预测步 Predict · 蒙特卡洛正向传播",
-      title: "100 个粒子各自掷骰子走非线性 motion_model，自然弯成月牙",
-      caption: "无需推导任何偏导数矩阵 J_f。",
+      kicker: "预测步 Predict · 每个分身各自走一步",
+      title: "100 个分身各自带点噪声走一步，队伍自然弯成月牙",
+      caption: "不用求偏导，队伍也能跟着弯道散开。",
       legend: [
-        { swatch: "swatch-post-ell", label: "初始粒子团" },
-        { swatch: "swatch-particle", label: "带噪试走后的粒子与朝向" },
-        { swatch: "swatch-true", label: "无噪名义圆弧" },
+        { swatch: "swatch-post-ell", label: "初始分身团" },
+        { swatch: "swatch-particle", label: "带噪试走后的分身与朝向" },
+        { swatch: "swatch-true", label: "无噪声的名义圆弧" },
         { swatch: "swatch-wrong-ell", label: "对比单椭圆近似" },
       ],
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("切换连续盲走 1 / 5 / 12 拍，观察每个粒子抽样控制噪声 R 后直接通过精确运动方程形成的弯曲月牙云。");
+    html += purposeBlock("切换连续盲走 1 / 5 / 12 拍，观察每个分身各自加一点运动误差、直接走一步后，如何自然铺成弯曲的可能区域。");
 
     html += `
       <div class="preset-tabs three">
@@ -522,7 +522,7 @@
 
       <div class="toggle-row">
         <button class="toggle-pill ${state.showTracks ? "is-active" : ""}" type="button" data-action="ch2-toggle" data-key="showTracks">
-          ${state.showTracks ? "✓ 显示 8 条单粒子随机轨迹" : "显示 8 条单粒子随机轨迹"}
+          ${state.showTracks ? "✓ 显示 8 条分身随机轨迹" : "显示 8 条分身随机轨迹"}
         </button>
         <button class="toggle-pill ${state.showEllipse ? "is-active" : ""}" type="button" data-action="ch2-toggle" data-key="showEllipse">
           ${state.showEllipse ? "✓ 对比单椭圆近似" : "对比单椭圆近似"}
@@ -530,12 +530,12 @@
       </div>
 
       <div class="inspect-card">
-        <p class="inspect-title">仓库 pf_localization 随机输入采样（累计 ${snap.dt_sec.toFixed(1)} s）</p>
+        <p class="inspect-title">每个分身独立抽到的运动误差（累计 ${snap.dt_sec.toFixed(1)} s）</p>
         <dl class="inspect-grid">
-          <div><dt>速度抽样扰动 √R[0,0]</dt><dd>±${ch2.r_std_v.toFixed(1)} m/s 高斯白噪</dd></div>
-          <div><dt>角速度抽样扰动 √R[1,1]</dt><dd>±${ch2.r_std_yaw_deg.toFixed(0)}°/s 高斯白噪</dd></div>
-          <div><dt>粒子云均值坐标</dt><dd>(${snap.mean_xy[0].toFixed(2)}, ${snap.mean_xy[1].toFixed(2)}) m</dd></div>
-          <div><dt>1σ 散布主轴 (a / b)</dt><dd>${snap.ell_1sigma.a.toFixed(2)} m / ${snap.ell_1sigma.b.toFixed(2)} m</dd></div>
+          <div><dt>速度扰动</dt><dd>±${ch2.r_std_v.toFixed(1)} m/s 随机误差</dd></div>
+          <div><dt>角速度扰动</dt><dd>±${ch2.r_std_yaw_deg.toFixed(0)}°/s 随机误差</dd></div>
+          <div><dt>分身群中心</dt><dd>(${snap.mean_xy[0].toFixed(2)}, ${snap.mean_xy[1].toFixed(2)}) m</dd></div>
+          <div><dt>分布主轴 (a / b)</dt><dd>${snap.ell_1sigma.a.toFixed(2)} m / ${snap.ell_1sigma.b.toFixed(2)} m</dd></div>
         </dl>
       </div>`;
 
@@ -543,10 +543,10 @@
     html += `
       <section class="panel-block">
         <p class="panel-label">噪声注入机制判断</p>
-        <p class="prompt">为什么 <code>pf_localization</code> 在预测步必须给每个粒子加上<strong>各自独立抽取</strong>的随机扰动 <code>randn()</code>，而不能把同一个控制读数 <code>u_d</code> 原封不动赋给所有 100 个粒子？</p>
+        <p class="prompt">为什么每个分身要各自抽一份运动误差，而不是让所有分身都照同一份里程计读数走？</p>
         <div class="choice-row stacked">
-          <button class="choice ${state.answer === "same_u" ? "is-wrong" : ""}" type="button" data-action="ch2-answer" data-value="same_u">给一样的 u_d 更好，所有粒子整齐划一不会散开</button>
-          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch2-answer" data-value="indep_noise">若所有粒子用完全相同的输入，原本重合的克隆粒子会永远叠在同一个点上，无法探索真实车轮打滑与转向误差覆盖的可能区域</button>
+          <button class="choice ${state.answer === "same_u" ? "is-wrong" : ""}" type="button" data-action="ch2-answer" data-value="same_u">给一样的读数更好，所有分身整齐划一不会散开</button>
+          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch2-answer" data-value="indep_noise">独立抽误差，才能让暂时重合的分身重新散开，去覆盖真实打滑和转向误差可能落到的区域</button>
         </div>
       </section>`;
 
@@ -554,13 +554,13 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "尤其在重采样之后，许多粒子是复制自同一母体的“双胞胎”（初始坐标一模一样）！只有让每个分身在预测步各自掷骰子尝试略微不同的车速和转角，粒子群才能重新散开去捕捉真实机器人的落点。";
+        "同一位置上的分身如果都用完全相同的输入，就会永远叠在同一个点上，无法展开去探索可能落到的区域。让每个分身各自抽一份运动误差，它们才能分开，去覆盖真实打滑和转向误差的可能范围。";
       if (state.answer === "indep_noise") {
         html += state.helpUsed
-          ? callout("neutral", `<strong>独立扰动赋予样本探索力。</strong>${msg}`)
+          ? callout("neutral", `<strong>各自带噪，队伍才散得开。</strong>${msg}`)
           : callout("correct", `<strong>非常准确！</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>整齐划一就退化成 1 个航迹推算点了！</strong>${msg}`);
+        html += callout("wrong", `<strong>整齐划一就退化成 1 条轨迹了！</strong>${msg}`);
       }
       html += deepDiveHtml(
         "再深入一点：为什么仓库里滤波器的 R 比真实仿真噪声 R_sim 设得更大？",
@@ -587,18 +587,18 @@
     const best = ch3.candidates[ch3.best_id];
 
     setScene({
-      kicker: "更新步 Weight · 高斯似然打分与加权估计",
-      title: "画布点选预测：实测距离 d_obs = 8.20m 时谁拿最高权重？",
-      caption: "绿色虚线弧及柔光带标出距 L0(10.0, 0.0) 8.20±0.20m 区域。",
+      kicker: "更新步 · 按距离吻合度打分",
+      title: "信标说离它 8.20 米：哪个分身最可能？",
+      caption: "绿色虚线弧及柔光带标出离 L0 恰好 8.20±0.20 米的范围。",
       legend: [
-        { swatch: "swatch-range", label: "测距等距弧 d_obs = 8.20m" },
-        { swatch: "swatch-particle", label: "候选粒子（点击画布选择）" },
-        { swatch: "swatch-pf", label: "加权输出 xEst = px·pw^T" },
+        { swatch: "swatch-range", label: "离 L0 8.20m 的可能位置" },
+        { swatch: "swatch-particle", label: "候选分身（点击画布选择）" },
+        { swatch: "swatch-pf", label: "按吻合度合成的估计" },
       ],
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("直接点击左侧画布中的候选粒子 P_A ~ P_D（或下方按钮），预测谁的测距残差最小、归一化似然权重最高。");
+    html += purposeBlock("直接点击左侧画布中的候选分身（或下方按钮），预测谁离这颗信标的读数最近，再揭示它的得分。");
 
     html += `
       <div class="choice-row">
@@ -642,12 +642,12 @@
         </div>
 
         <div class="inspect-card">
-          <p class="inspect-title">gauss_likelihood(dz, σ=0.20m) 完整计分榜</p>
+          <p class="inspect-title">候选分身的得分榜</p>
           <dl class="inspect-grid">
-            <div><dt>P_A 残差 / 归一化权重</dt><dd>${best.dz.toFixed(3)} m → ${(best.norm_w * 100).toFixed(2)}%</dd></div>
-            <div><dt>P_B 与 P_D (±0.50m ≈ 2.5σ)</dt><dd>各占 4.12% 与 4.09%</dd></div>
-            <div><dt>P_C 残差 (-0.884m ≈ 4.4σ)</dt><dd>权重 0.00%（几乎静音）</dd></div>
-            <div><dt>加权 xEst vs 简单平均</dt><dd>(${ch3.weighted_mean[0].toFixed(2)}, ${ch3.weighted_mean[1].toFixed(2)}) vs (${ch3.unweighted_mean[0].toFixed(2)}, ${ch3.unweighted_mean[1].toFixed(2)})</dd></div>
+            <div><dt>P_A 离读数的差 / 得分占比</dt><dd>${best.dz.toFixed(3)} m → ${(best.norm_w * 100).toFixed(2)}%</dd></div>
+            <div><dt>P_B 与 P_D（各约 ±0.50m）</dt><dd>各占 4.12% 与 4.09%</dd></div>
+            <div><dt>P_C 离读数差（约 -0.884m）</dt><dd>得分 0.00%（几乎没声音）</dd></div>
+            <div><dt>按得分合成 vs 简单平均</dt><dd>(${ch3.weighted_mean[0].toFixed(2)}, ${ch3.weighted_mean[1].toFixed(2)}) vs (${ch3.unweighted_mean[0].toFixed(2)}, ${ch3.unweighted_mean[1].toFixed(2)})</dd></div>
           </dl>
         </div>`;
 
@@ -680,28 +680,28 @@
     setScene(
       state.viewMode === "comb"
         ? {
-            kicker: "低方差等距重采样 re_sampling · O(NP) 确定性比例克隆",
-            title: "一把齿距 1/NP 的等距梳子：克隆高权粒子、淘汰僵尸、重置均权",
-            caption: "高权段宽度大必中多齿；微权窄缝自然漏过归零。",
+            kicker: "按分数复制 · 等距梳子",
+            title: "8 个分身的等距梳子：按分数复制、淘汰、重新均分",
+            caption: "分数越高的分身，在累计分数条上占的宽度越大，被梳齿命中的次数越多。",
             legend: [
-              { swatch: "swatch-post-ell", label: "高权重粒子段 P3 / P5" },
+              { swatch: "swatch-post-ell", label: "高分分身段 P3 / P5" },
               { swatch: "swatch-pf", label: "等距抽样梳齿指针" },
             ],
           }
         : {
-            kicker: "粒子退化灾难对照 · 开启 vs 关闭 re_sampling",
-            title: "不重采样 2 秒内 99 个粒子权重归零，定位误差暴涨 15.7 倍",
-            caption: "下方同步对比有效粒子数 N_eff(t) = 1 / Σw_i²。",
+            kicker: "只打分、不复制 · 粒子退化对照",
+            title: "2 秒内 99 个分身失去话语权，定位误差暴涨 15.7 倍",
+            caption: "下方同步看真正还在出力的分身数怎样变化。",
             legend: [
               { swatch: "swatch-true", label: "真实圆弧" },
-              { swatch: "swatch-pf", label: "开启重采样 (RMSE 0.153m)" },
-              { swatch: "swatch-wrong-ell", label: "关闭重采样退化轨迹 (RMSE 2.409m)" },
+              { swatch: "swatch-pf", label: "按需复制 (RMSE 0.153m)" },
+              { swatch: "swatch-wrong-ell", label: "只打分的退化轨迹 (RMSE 2.409m)" },
             ],
           }
     );
 
     let html = questionHtml(index);
-    html += purposeBlock("先在退化对照图看清“99% 僵尸粒子”灾难，再切到 8 粒子等距梳子放大镜看清优胜劣汰与权重重置。");
+    html += purposeBlock("先在退化对照图看清“只打分、不复制”会发生什么，再切到 8 个分身的等距梳子看清复制和重新均分。");
 
     html += `
       <div class="preset-tabs">
@@ -716,20 +716,20 @@
       </div>
 
       <div class="inspect-card">
-        <p class="inspect-title">${state.viewMode === "comb" ? "8 粒子等距梳子抽样账本" : "250 拍开启 vs 关闭重采样实测账本"}</p>
+        <p class="inspect-title">${state.viewMode === "comb" ? "8 个分身的等距梳子账本" : "250 拍按需复制 vs 只打分实测账本"}</p>
         <dl class="inspect-grid">
           ${
             state.viewMode === "comb"
               ? `
-            <div><dt>重采样前有效粒子数 N_eff</dt><dd>${comb.n_eff_before.toFixed(2)} / 8</dd></div>
+            <div><dt>复制前真正出力的分身数</dt><dd>${comb.n_eff_before.toFixed(2)} / 8</dd></div>
             <div><dt>随机起点 u₀ / 固定齿距</dt><dd>${comb.u0.toFixed(3)} / ${comb.step.toFixed(3)}</dd></div>
             <div><dt>优胜克隆份数</dt><dd>P3×3, P5×3, P4×1, P7×1</dd></div>
-            <div><dt>重置权重后 N_eff</dt><dd>${comb.n_eff_after.toFixed(1)} / 8（全员 w'=0.125）</dd></div>`
+            <div><dt>复制后真正出力的分身数</dt><dd>${comb.n_eff_after.toFixed(1)} / 8（全员分数相同）</dd></div>`
               : `
-            <div><dt>开启重采样位置 RMSE</dt><dd>${ch4.rmse_with_resample.toFixed(3)} m（稳健锁住真值）</dd></div>
-            <div><dt>关闭重采样位置 RMSE</dt><dd>${ch4.rmse_no_resample.toFixed(3)} m（恶化 15.7 倍）</dd></div>
-            <div><dt>关闭重采样 t=2.0s 时 N_eff</dt><dd>1.14 → 随后彻底跌至 1.00</dd></div>
-            <div><dt>开启重采样全程 N_eff 范围</dt><dd>始终保持在 50 ~ 100 健康带</dd></div>`
+            <div><dt>按需复制的平均误差</dt><dd>${ch4.rmse_with_resample.toFixed(3)} m（稳健锁住真值）</dd></div>
+            <div><dt>只打分、不复制的位置误差</dt><dd>${ch4.rmse_no_resample.toFixed(3)} m（恶化 15.7 倍）</dd></div>
+            <div><dt>只打分、不复制 t=2.0s 时有效分身数</dt><dd>1.14 → 随后彻底跌至 1.00</dd></div>
+            <div><dt>按需复制全程有效分身数范围</dt><dd>始终保持在 50 ~ 100 健康带</dd></div>`
           }
         </dl>
       </div>`;
@@ -738,10 +738,10 @@
     html += `
       <section class="panel-block">
         <p class="panel-label">不重复记账判断</p>
-        <p class="prompt">等距梳子把高权粒子 <code>P5(w=0.41)</code> 复制成 3 份新分身后，为什么源码最后一行必须写 <code>pw = np.zeros((1, NP)) + 1.0 / NP</code> 把所有新粒子权重重置为相等的 <code>1 / NP</code>？</p>
+        <p class="prompt">等距梳子把高分分身复制成多份后，为什么最后要把所有分身的分数都重置成一样？</p>
         <div class="choice-row stacked">
-          <button class="choice ${state.answer === "keep_old" ? "is-wrong" : ""}" type="button" data-action="ch4-answer" data-value="keep_old">其实保留旧权重 0.41 更准，重置只是为了省内存</button>
-          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch4-answer" data-value="reset_equal">因为原来的高权重已经兑换成了“3 倍的克隆人数占比 (3/8 ≈ 0.375)”；若不重置回均权，就等于把同一份历史观测重复乘了两遍</button>
+          <button class="choice ${state.answer === "keep_old" ? "is-wrong" : ""}" type="button" data-action="ch4-answer" data-value="keep_old">其实保留原来的高分更准，重置只是为了省内存</button>
+          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch4-answer" data-value="reset_equal">原来的高分已经换成了“复制的份数”；若不重置回均分，就等于把同一轮历史观测重复算了两遍</button>
         </div>
       </section>`;
 
@@ -780,14 +780,14 @@
     setScene({
       kicker: `三拍闭环递推 · 第 ${cur.step} / ${steps.length} 拍 (t = ${cur.t.toFixed(1)} s)`,
       title: cur.did_resample
-        ? `本拍 N_eff = ${cur.n_eff.toFixed(2)} < 50：触发低方差重采样聚拢粒子`
-        : `本拍 N_eff = ${cur.n_eff.toFixed(2)} ≥ 50：跳过重采样以保留粒子多样性`,
-      caption: "下方橙色虚线为按需重采样门槛 NTh = NP / 2 = 50。",
+        ? "这拍分身太单一：按分数复制一批"
+        : "这拍分数还均匀：先跳过复制",
+      caption: "下方橙色虚线是“什么时候该复制”的门槛。",
       legend: [
-        { swatch: "swatch-particle", label: "预测/加权粒子云" },
-        { swatch: "swatch-post-ell", label: "重采样后粒子与 2σ 椭圆" },
-        { swatch: "swatch-pf", label: "粒子滤波轨迹 xEst" },
-        { swatch: "swatch-beacon", label: "RFID 测距信标" },
+        { swatch: "swatch-particle", label: "预测、打分后的分身" },
+        { swatch: "swatch-post-ell", label: "复制后的分身与范围" },
+        { swatch: "swatch-pf", label: "粒子滤波轨迹" },
+        { swatch: "swatch-beacon", label: "距离信标" },
       ],
     });
 
@@ -798,9 +798,9 @@
       <section class="panel-block">
         <p class="panel-label">当拍三微步拆解</p>
         <div class="micro-bar three">
-          <button class="micro-btn ${state.phase === 1 ? "is-active" : "is-done"}" type="button" data-action="ch5-phase" data-phase="1">① 带噪撒点</button>
-          <button class="micro-btn ${state.phase === 2 ? "is-active" : state.phase > 2 ? "is-done" : ""}" type="button" data-action="ch5-phase" data-phase="2">② 似然打分</button>
-          <button class="micro-btn ${state.phase === 3 ? "is-active" : ""}" type="button" data-action="ch5-phase" data-phase="3">③ 按需重采样</button>
+        <button class="micro-btn ${state.phase === 1 ? "is-active" : "is-done"}" type="button" data-action="ch5-phase" data-phase="1">① 带噪撒点</button>
+        <button class="micro-btn ${state.phase === 2 ? "is-active" : state.phase > 2 ? "is-done" : ""}" type="button" data-action="ch5-phase" data-phase="2">② 按距离打分</button>
+        <button class="micro-btn ${state.phase === 3 ? "is-active" : ""}" type="button" data-action="ch5-phase" data-phase="3">③ 按需复制</button>
         </div>
       </section>
 
@@ -836,10 +836,10 @@
     html += `
       <section class="panel-block">
         <p class="panel-label">按需重采样设计判断</p>
-        <p class="prompt">既然重采样能消灭僵尸粒子，为什么仓库代码不干脆<strong>每一拍都无条件执行重采样</strong>，而要加一道 <code>if N_eff &lt; NTh:</code> 门槛？</p>
+        <p class="prompt">既然复制分身能淘汰分数低的分身，为什么不在<strong>每一拍都复制</strong>，而要等到分身太单一时才做？</p>
         <div class="choice-row stacked">
-          <button class="choice ${state.answer === "cpu_only" ? "is-wrong" : ""}" type="button" data-action="ch5-answer" data-value="cpu_only">纯粹因为重采样需要算矩阵求逆，电脑算不动</button>
-          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch5-answer" data-value="diversity">当各粒子权重还很均衡时（N_eff ≥ 50），每拍强行重采样会过早淘汰暂时略偏的潜力粒子，加速“样本枯竭（丧失多样性）”</button>
+          <button class="choice ${state.answer === "cpu_only" ? "is-wrong" : ""}" type="button" data-action="ch5-answer" data-value="cpu_only">因为每拍复制太慢，算力开销太大</button>
+          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch5-answer" data-value="diversity">当各分身分数还均衡时，每拍都复制会过早淘汰暂时略偏的潜力分身，加速多样性枯竭</button>
         </div>
       </section>`;
 
@@ -847,13 +847,13 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "重采样是一把双刃剑：它在<strong>未来</strong>会通过预测噪声增加新多样性，但在<strong>当下那一瞬</strong>一定会减少不同粒子的种类数！设 <code>NTh = NP / 2</code> 正是经典的工程平衡点：只在退化真正抬头时才出手干预。";
+        "复制是一把双刃剑：它在<strong>下一刻</strong>会通过运动噪声带来新变化，但在<strong>当下</strong>一定会减少不同分身的种类。设一道门槛，正是在防退化和保多样性之间折中。";
       if (state.answer === "diversity") {
         html += state.helpUsed
           ? callout("neutral", `<strong>兼顾防退化与保多样性。</strong>${msg}`)
           : callout("correct", `<strong>回答到位！</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>重采样没有矩阵求逆（仅 O(NP)），真正怕的是损失粒子多样性！</strong>${msg}`);
+        html += callout("wrong", `<strong>复制不需要求矩阵逆，真正怕的是分身多样性丢失！</strong>${msg}`);
       }
       html += checkHtml(index, state);
     }
@@ -902,30 +902,30 @@
       : list[1];
 
     setScene({
-      kicker: "单变量受控调参 · 固定同一 RFID 观测与里程计序列",
+      kicker: "单变量受控调参 · 固定同一组距离观测与里程计序列",
       title:
         state.expGroup === "np"
-          ? "实验一 · 只改粒子数 NP（对比 12 稀疏抖动 vs 100 默认 vs 400 边际递减）"
-          : "实验二 · 只改预测噪声倍率 R（对比 0.08×R 粒子贫化跟丢 vs 1.0×R 默认）",
-      caption: "上方看全局轨迹跟踪，下方同步对比实时欧氏位置误差。",
+          ? "实验一 · 只改分身数量（对比 12 稀疏抖动 vs 100 默认 vs 400 边际递减）"
+          : "实验二 · 只改运动扰动大小（对比缩到 8% 跟丢 vs 默认）",
+      caption: "下方同步看实时位置误差。",
       legend: [
         { swatch: "swatch-true", label: "真实圆弧" },
         { swatch: "swatch-pf", label: "当前实验参数轨迹" },
-        { swatch: "swatch-post-ell", label: "默认基线对照 (NP=100, 1.0×R)" },
+        { swatch: "swatch-post-ell", label: "默认基线对照" },
       ],
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("先预测把运动抽样噪声 R 缩得极窄的后果，再切换 NP 与 R 两组单变量实验收束选型原则。");
+    html += purposeBlock("先预测把运动扰动缩到极小的后果，再切换分身数量与运动扰动两组单变量实验，收束选型原则。");
 
     if (!revealed) {
       html += `
         <section class="panel-block">
           <p class="panel-label">先预测再揭示</p>
-          <p class="prompt">真实里程计存在明显打滑噪声。如果工程师把滤波器预测抽样标准差缩到极小的 <code>0.08 × R</code>（让 100 个粒子每拍紧抱成米粒大小的一小团），25 秒跟踪会发生什么？</p>
+          <p class="prompt">真实里程计存在明显打滑。如果工程师把预测时的运动扰动缩到极小（让 100 个分身每拍紧抱成米粒大小的一小团），25 秒跟踪会发生什么？</p>
           <div class="choice-row stacked">
-            <button class="choice" type="button" data-action="ch6-predict" data-value="super_accurate">粒子更集中，定位误差会比默认参数还要小一半</button>
-            <button class="choice" type="button" data-action="ch6-predict" data-value="deprivation">发生“粒子贫化”：窄团漏掉了机器人真实拐弯位置，重采样在错误窄团内反复近亲繁殖，最终彻底跟丢目标</button>
+            <button class="choice" type="button" data-action="ch6-predict" data-value="super_accurate">分身更集中，定位误差会比默认参数还要小一半</button>
+            <button class="choice" type="button" data-action="ch6-predict" data-value="deprivation">发生“跟丢”：窄团漏掉了机器人真实拐弯位置，复制来复制去只在错误的小团里打转，最后彻底跟丢目标</button>
           </div>
         </section>
         <div class="hint-row">
@@ -933,7 +933,7 @@
         </div>`;
     } else {
       const msg =
-        "看左侧红线：<code>0.08 × R</code> 时粒子云张不开，一旦真车因打滑拐得急了一点，<strong>没有任何一颗粒子落在真车附近</strong>！重采样只能在错误的窄团里死循环复制，误差飙升至 <strong>8.319 m（RMSE 5.040 m）</strong>；而适度宽敞的默认 <code>1.0 × R</code> 全程 RMSE 仅 <strong>0.153 m</strong>！";
+        "看左侧红线：扰动缩到 8% 时，分身团张不开；一旦真车因打滑拐得急了一点，<strong>没有任何分身落在真车附近</strong>！复制来复制去也只能在错误的窄团里打转，误差飙升至 <strong>8.319 m（平均误差 5.040 m）</strong>；默认扰动的全程平均误差仅 <strong>0.153 m</strong>！";
       if (state.prediction === "deprivation") {
         html += state.helpUsed
           ? callout("neutral", `<strong>警惕粒子贫化（Particle Deprivation）。</strong>${msg}`)

@@ -8,10 +8,10 @@
   const DRAW = window.RRTStarDraw;
 
   const RULE_STEPS = [
-    "随机采样并按最近邻迈步初筛",
-    "邻域选最省父节点 choose_parent",
-    "邻域老节点改道重连 rewire",
-    "更新最佳终点路径并继续搜索",
+    "随机抽一个点，朝它迈出一步",
+    "新节点周围多比较几个老节点，挑更省的接法",
+    "让附近老节点改道，并更新它们后面的节点",
+    "更新当前最好的路径，再继续搜索",
   ];
 
   const CHAPTERS = [
@@ -22,7 +22,7 @@
       question: "第 42 拍已经找到了一条可行路；为什么我们还不满足？为什么默认设置下可能看不到路径变短？",
       hint: "切换“首解即停”与“继续搜索至 300 拍”，重点看右上角绕过守门障碍的那段大弯怎样被拉直。",
       check: {
-        prompt: "对比基础 RRT 与开启 search_until_max_iter = True 的 RRT*，找到首条可行路径后的行为有何不同？",
+        prompt: "把 RRT* 从默认的“找到首条路就停”切换为“继续搜索”后，找到首条可行路径后的行为有何不同？",
         options: [
           "基础 RRT 会继续采样改短路径，RRT* 会立即停止",
           "基础 RRT 立即停止返回首条路径；RRT* 保留当前可行解并继续采样改进树中的路径代价",
@@ -38,10 +38,10 @@
       shortTitle: "选父节点：最近未必最省",
       title: "选父节点：最近不等于最便宜",
       question: "新节点产生后，为什么不能像基础 RRT 那样直接认离它最近的树节点当父节点？",
-      hint: "把每个候选父节点的“已有累计代价 parent_cost”与“到 N14 的新边长 edge_cost”加起来比总和。",
+      hint: "把每个候选父节点的“已有累计代价”与“到 N14 的新边长”加起来比总和。",
       check: {
         prompt:
-          "新节点 X 邻域内有两个无碰撞候选：节点 A 累计代价 4.0 m、距 X 为 2.5 m；最近邻节点 B 累计代价 6.2 m、距 X 仅 1.0 m。choose_parent 会选谁？",
+          "新节点 X 邻域内有两个无碰撞候选：节点 A 累计代价 4.0 m、距 X 为 2.5 m；最近邻节点 B 累计代价 6.2 m、距 X 仅 1.0 m。RRT* 的选父规则会选谁？",
         options: [
           "选 B，因为新边 1.0 m < 2.5 m 最近，总代价 7.2 m",
           "选 A，因为从起点经 A 到 X 的总代价 4.0 + 2.5 = 6.5 m 小于经 B 的 7.2 m",
@@ -49,7 +49,7 @@
         ],
         answer: 1,
         explanation:
-          "choose_parent 比较的是从根节点 S 到新节点的总路程 cost(parent) + dist(parent, new_node)，而非只看最后一跳远近。",
+          "选父规则比较的是从根节点 S 到新节点的总路程代价与最后一段新边之和，而非只看最后一跳远近。",
       },
     },
     {
@@ -92,8 +92,8 @@
     },
     {
       id: "radius_and_compute",
-      shortTitle: "邻域半径与碰撞计算量",
-      title: "邻域半径、计算量与参数",
+      shortTitle: "比较半径与碰撞计算量",
+      title: "比较半径、计算量与参数",
       question: "邻域圆半径 r 越大重连机会越多，为什么不把邻域设成覆盖全图？仓库为什么让半径随节点数 n 收缩？",
       hint: "切换 connect_circle_dist = 4.0 / 10.0 / 50.0，同时对比“总碰撞检查次数”和“最终路径代价”两栏。",
       check: {
@@ -391,9 +391,9 @@
 
     const ch1 = DATA.chapter1_modes;
     setScene({
-      kicker: "承接第 5 课同一场景 · 种子 1188",
+      kicker: "承接第 5 课同一场景 · 同一组随机抽样",
       title: "首解即停 (23.17 m) vs 继续搜索精修 (18.11 m)",
-      caption: "仓库默认 search_until_max_iter=False；开启 True 才能看到持续拉直。",
+      caption: "仓库默认找到第一条路就停；继续搜索，才会看到路径持续被拉直。",
       legend: [
         { swatch: "swatch-first-path", label: "第 42 拍首解 (23.17m)" },
         { swatch: "swatch-opt-path", label: "继续搜索最佳路径" },
@@ -402,7 +402,7 @@
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("在与第 5 课相同的地图和种子上，对比“找到首条路就停”与“继续采样至 114 拍 / 300 拍”的路径与树形态差异。");
+    html += purposeBlock("在与第 5 课相同的地图和同一组随机抽样上，对比“找到首条路就停”与“继续采样至 114 拍 / 300 拍”的路径与树形态差异。");
 
     html += `
       <div class="preset-tabs three">
@@ -421,10 +421,10 @@
       </div>
 
       <div class="inspect-card">
-        <p class="inspect-title">两种运行模式真实指标对比（seed = 1188）</p>
+        <p class="inspect-title">两种运行模式真实指标对比</p>
         <dl class="inspect-grid">
-          <div><dt>首解即停 (False)</dt><dd>${ch1.first_stop.iters_used} 拍 · ${ch1.first_stop.final_cost.toFixed(2)} m</dd></div>
-          <div><dt>继续搜索 (True)</dt><dd>${ch1.continue_300.iters_used} 拍 · ${ch1.continue_300.final_cost.toFixed(2)} m</dd></div>
+          <div><dt>首解即停</dt><dd>${ch1.first_stop.iters_used} 拍 · ${ch1.first_stop.final_cost.toFixed(2)} m</dd></div>
+          <div><dt>继续搜索</dt><dd>${ch1.continue_300.iters_used} 拍 · ${ch1.continue_300.final_cost.toFixed(2)} m</dd></div>
           <div><dt>300 拍累计重连次数</dt><dd>${ch1.continue_300.rewire_count} 次</dd></div>
           <div><dt>距几何最短下界差距</dt><dd>从 +6.07 m 缩至 +1.01 m</dd></div>
         </dl>
@@ -433,11 +433,11 @@
     const answered = state.answer !== null;
     html += `
       <section class="panel-block">
-        <p class="panel-label">实现约定判断</p>
-        <p class="prompt">调用仓库 <code>RRTStar</code> 时，如果保持默认参数 <code>search_until_max_iter = False</code>，会出现什么现象？</p>
+        <p class="panel-label">默认行为判断</p>
+        <p class="prompt">如果保持仓库默认设置运行 RRT*，会出现什么现象？</p>
         <div class="choice-row stacked">
           <button class="choice ${state.answer === "still_short" ? "is-wrong" : ""}" type="button" data-action="ch1-answer" data-value="still_short">第 42 拍找到的第一条路就已经自动是全局最短路径 17.10 m</button>
-          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch1-answer" data-value="early_stop">第 42 拍一连上首条 23.17 m 的路就立即 return 结束，看不到后续继续采样拉直路径的过程</button>
+          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch1-answer" data-value="early_stop">第 42 拍一连上首条 23.17 m 的路就立即结束，看不到后续继续采样拉直路径的过程</button>
         </div>
       </section>`;
 
@@ -445,7 +445,7 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "在样本还很稀疏的第 42 拍，树上根本还没抽到右上角守门障上方的近道点！只有开启 <code>search_until_max_iter = True</code> 让树继续吸收新样本，RRT* 才能把绕远的首解一步步修直。";
+        "在样本还很稀疏的第 42 拍，树上根本还没抽到右上角守门障上方的近道点！只有让搜索继续下去、让树继续吸收新样本，RRT* 才能把绕远的首解一步步修直。";
       if (state.answer === "early_stop") {
         html += state.helpUsed
           ? callout("neutral", `<strong>继续采样才有优化空间。</strong>${msg}`)
@@ -456,6 +456,7 @@
       html += whyBlock(
         "<p>这正是 RRT* 的<strong>随时可用（Anytime）</strong>工作方式：赶时间时可以先拿首解出发；只要计算预算还够，继续撒点就能通过接下来两章要学的“选父”和“重连”不断削掉弯路。</p>"
       );
+      html += `<p class="muted-note">源码里这个开关叫 <code>search_until_max_iter</code>：默认 <code>False</code> 找到首解就返回；设为 <code>True</code> 才会继续跑后续采样。</p>`;
       html += checkHtml(index, state);
     }
 
@@ -479,21 +480,21 @@
 
     setScene({
       kicker: isPrimary
-        ? "第一处改造 · choose_parent（第 22 拍 N14 放大视图）"
+        ? "第一处改造 · 给新节点挑更省的父亲（第 22 拍 N14 放大视图）"
         : "碰撞一票否决对照 · 第 44 拍 N31 放大视图",
       title: isPrimary
-        ? "比较“父节点累计代价 + 新边长”，而非只看最近邻"
+        ? "比较“到候选已走的路程 + 新边”，不只连最近点"
         : "候选连线若撞上障碍物，代价记为 ∞ 取消资格",
-      caption: "紫色虚线圆为邻域半径 r = 3.00 m；可直接点击画布上的候选节点。",
+      caption: "紫色虚线圆划出新节点周围 3.0 米内的一圈老节点；可直接点击其中的候选节点。",
       legend: [
-        { swatch: "swatch-ball", label: "邻域圆与新节点" },
+        { swatch: "swatch-ball", label: "周围候选圈与新节点" },
         { swatch: "swatch-opt-path", label: "选中的最省父边" },
         { swatch: "swatch-old-edge", label: "更贵或撞障候选边" },
       ],
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("对同一个新节点，核对邻域内各候选父节点的“已有代价 + 新边长”，点击预测谁会被选为父节点。");
+    html += purposeBlock("先看新节点周围这一圈：把半径 3.0 米内的老节点都当作候选。这一圈老节点就是“邻域”；分别算清“从起点走到候选已经花了多少”再加“候选到新节点还要走多少”，预测哪条接法总路程最短。");
 
     if (isPrimary && !revealed) {
       html += `
@@ -585,7 +586,7 @@
         </div>`;
 
       html += whyBlock(
-        "<p>基础 RRT 只贪图“离新节点最近”，结果一节绕弯、节节跟着绕弯；RRT* 的 <code>choose_parent</code> 在邻域里比较<strong>累计总路程</strong>，让新节点直接挂在最顺直的前辈节点上。</p>"
+        "<p>基础 RRT 只贪图“离新节点最近”，结果一节绕弯、节节跟着绕弯；RRT* 的选父规则（源码 <code>choose_parent</code>）在邻域里比较<strong>累计总路程</strong>，让新节点直接挂在最顺直的前辈节点上。</p>"
       );
       html += checkHtml(index, state);
     }

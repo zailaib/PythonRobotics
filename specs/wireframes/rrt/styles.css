@@ -558,6 +558,25 @@ code {
   line-height: 1.65;
 }
 
+.glossary-grid .glossary-note-item {
+  grid-column: 1 / -1;
+  margin-top: 2px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.glossary-grid .glossary-note-item dt {
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.glossary-grid .glossary-note-item dd {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
 .section-heading {
   display: flex;
   align-items: baseline;

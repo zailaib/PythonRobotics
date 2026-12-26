@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 7.5 课 · 概念桥 · 先验、似然、后验与分布形状</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html" aria-label="返回算法地图">
+        <span class="brand-mark" aria-hidden="true">PR</span>
+        <span class="brand-text">
+          <strong>PythonRobotics</strong>
+          <small>交互式算法导学</small>
+        </span>
+      </a>
+
+      <span class="topbar-context">第 7.5 课 · 概念桥</span>
+
+      <div class="topbar-meta">
+        <a class="topbar-link" href="../ekf/index.html">回第 7 课 EKF</a>
+        <a class="topbar-link" href="../particle-filter/index.html">进第 8 课粒子滤波 →</a>
+        <span class="wire-badge">概念桥 · 不计入 20 门算法</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="warmup-shell">
+    <section class="warmup-hero" aria-labelledby="bridge-title">
+      <div class="hero-copy">
+        <p class="eyebrow">第 7.5 课（概念桥）· 在第 7 课与第 8 课之间</p>
+        <h1 id="bridge-title">把概率定位里的词，放回图里</h1>
+        <p class="hero-lead">
+          第 7 课看见预测后椭圆变大、融合后椭圆收窄；第 8 课会看到一圈、两团、打分和复制。
+          这里不推公式，只用三张图，把先验、似然、后验、单峰、多峰、非高斯、协方差和边缘分布放回它们本来在的地方。
+        </p>
+        <div class="hero-actions">
+          <a class="button primary" href="#step-1">从第一张图开始</a>
+          <a class="button ghost" href="../particle-filter/index.html">直接进第 8 课粒子滤波</a>
+        </div>
+        <p class="hero-note">概念桥，不保存学习进度；不计入 20 门算法课程。</p>
+      </div>
+
+      <aside class="hero-card" aria-label="三张图目录">
+        <p class="eyebrow">三张图</p>
+        <ol class="station-list">
+          <li>
+            <a href="#step-1">
+              <span class="station-number">01</span>
+              <span class="station-text"><strong>一次观测的前后</strong><small>先验、似然、后验</small></span>
+            </a>
+          </li>
+          <li>
+            <a href="#step-2">
+              <span class="station-number">02</span>
+              <span class="station-text"><strong>可能位置长什么样</strong><small>单峰、双峰、环状、非高斯</small></span>
+            </a>
+          </li>
+          <li>
+            <a href="#step-3">
+              <span class="station-number">03</span>
+              <span class="station-text"><strong>从四维状态到位置椭圆</strong><small>协方差矩阵、边缘分布</small></span>
+            </a>
+          </li>
+        </ol>
+      </aside>
+    </section>
+
+    <section class="warmup-step" id="step-1" aria-labelledby="step-1-title">
+      <header class="step-head">
+        <span class="step-index" aria-hidden="true">01</span>
+        <div>
+          <p class="eyebrow">第 1 张图 · 一次观测的前后</p>
+          <h2 id="step-1-title">先验、似然、后验</h2>
+          <p class="step-question">看数据之前、解释数据的时候、看完数据之后，机器人的可能位置分别是什么？</p>
+        </div>
+      </header>
+
+      <div class="step-body">
+        <div class="step-copy">
+          <p>
+            <strong>先验</strong>是看数据之前已有的猜测：它有中心和范围。
+            在预测之后、观测之前，滤波器手里的那块范围就是先验。
+          </p>
+          <p>
+            <strong>似然</strong>是“如果机器人真的在某个位置，这次读数有多像”。
+            它不是一个位置的概率，而是对每个候选位置的解释程度：越吻合，曲线越高。
+          </p>
+          <p>
+            <strong>后验</strong>是把先验和似然放在一起后，更新出的完整分布。
+            它通常更集中，中心会往数据支持的方向移动，但不会完全离开先验。后验不是某一个点，而是一整条新的可能范围。
+          </p>
+        </div>
+
+        <div class="demo-card" aria-label="先验、似然、后验曲线演示">
+          <div class="demo-top">
+            <span class="demo-label">沿一条线看一次观测</span>
+            <span class="demo-hint">拖动滑杆移动读数</span>
+          </div>
+
+          <div class="curve-legend" aria-hidden="true">
+            <span><i class="curve-key key-prior"></i>先验：看数据前</span>
+            <span><i class="curve-key key-likelihood"></i>似然：数据对每个位置的支持</span>
+            <span><i class="curve-key key-posterior"></i>后验：合起来后</span>
+          </div>
+
+          <svg id="bridge-curves" class="curve-svg" viewBox="0 0 620 330" role="img" aria-label="一条先验曲线、一条随观测移动的似然曲线，以及它们合成的后验曲线"></svg>
+
+          <label class="slider-row" for="obs-shift">
+            <span>这次读数偏向</span>
+            <input type="range" id="obs-shift" min="-2.2" max="2.2" step="0.1" value="1.2">
+            <output for="obs-shift" id="obs-shift-out">+1.2</output>
+          </label>
+          <p class="demo-caption" id="curve-caption" aria-live="polite">
+            数据把后验的中心往读数方向拉，但先验仍有分量；合起来的范围比先验更窄。
+          </p>
+        </div>
+      </div>
+
+      <p class="takeaway"><strong>带走：</strong>先验是起点，似然是这次读数的解释，后验是更新后的完整分布。</p>
+    </section>
+
+    <section class="warmup-step shape-step" id="step-2" aria-labelledby="step-2-title">
+      <header class="step-head">
+        <span class="step-index" aria-hidden="true">02</span>
+        <div>
+          <p class="eyebrow">第 2 张图 · 分布的形状</p>
+          <h2 id="step-2-title">单峰、双峰、环状：一个椭圆能罩住哪一种？</h2>
+          <p class="step-question">如果位置分布长这样，单椭圆还能表达吗？</p>
+        </div>
+      </header>
+
+      <div class="step-body">
+        <div class="step-copy">
+          <p>
+            <strong>单峰</strong>是可能性集中在一个中心，向四周递减；
+            <strong>双峰 / 多峰</strong>是有两团或更多彼此分开的候选；
+            <strong>环状</strong>是一圈上都有可能，正中间反而空。
+          </p>
+          <p>
+            <strong>非高斯</strong>不是另一种算法，它只是说分布不像单个钟形、一个中心。
+            双峰和环状都属于非高斯；它们不一定更“坏”，只是单椭圆装不下。
+          </p>
+          <p>
+            第 8 课第 1 章会把这三张图变成真实信标读数：一颗信标给出圆环，两颗对称信标给出双峰。
+          </p>
+        </div>
+
+        <div class="demo-card" aria-label="单峰、双峰、环状分布演示">
+          <div class="demo-top">
+            <span class="demo-label">三种可能位置形状</span>
+            <span class="demo-hint">橙色虚线 = 单个椭圆近似</span>
+          </div>
+
+          <div class="shape-toolbar">
+            <label class="shape-toggle" for="fit-toggle">
+              <input type="checkbox" id="fit-toggle" checked>
+              <span>显示单椭圆近似</span>
+            </label>
+            <span class="shape-toolbar-note">看椭圆会把哪里误认成“可能”</span>
+          </div>
+
+          <div class="shape-gallery" id="shape-gallery">
+            <article class="shape-card">
+              <div class="shape-svg-wrap">
+                <svg class="shape-svg" viewBox="0 0 280 160" role="img" aria-label="单峰分布，可以用一个椭圆近似">
+                  <defs>
+                    <radialGradient id="single-glow" cx="50%" cy="50%" r="55%">
+                      <stop offset="0%" stop-color="#6d28d9" stop-opacity="0.82"></stop>
+                      <stop offset="55%" stop-color="#8b5cf6" stop-opacity="0.4"></stop>
+                      <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0"></stop>
+                    </radialGradient>
+                    <filter id="soft-single" x="-30%" y="-30%" width="160%" height="160%">
+                      <feGaussianBlur stdDeviation="5"></feGaussianBlur>
+                    </filter>
+                  </defs>
+                  <rect width="280" height="160" rx="14" fill="#fbf9ff"></rect>
+                  <ellipse cx="140" cy="80" rx="66" ry="48" fill="url(#single-glow)" filter="url(#soft-single)"></ellipse>
+                  <ellipse cx="140" cy="80" rx="31" ry="23" fill="none" stroke="#6d28d9" stroke-opacity="0.32" stroke-width="2"></ellipse>
+                  <ellipse class="fit-ellipse" cx="140" cy="80" rx="79" ry="58"></ellipse>
+                </svg>
+              </div>
+              <div class="shape-meta">
+                <h3>单峰</h3>
+                <span class="shape-tag">椭圆可近似</span>
+              </div>
+              <p>一个中心，范围向四周递减。</p>
+            </article>
+
+            <article class="shape-card">
+              <div class="shape-svg-wrap">
+                <svg class="shape-svg" viewBox="0 0 280 160" role="img" aria-label="双峰分布，椭圆会把两峰之间的空地误认为可能位置">
+                  <defs>
+                    <radialGradient id="double-glow" cx="50%" cy="50%" r="55%">
+                      <stop offset="0%" stop-color="#6d28d9" stop-opacity="0.82"></stop>
+                      <stop offset="55%" stop-color="#8b5cf6" stop-opacity="0.4"></stop>
+                      <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0"></stop>
+                    </radialGradient>
+                    <filter id="soft-double" x="-30%" y="-30%" width="160%" height="160%">
+                      <feGaussianBlur stdDeviation="5"></feGaussianBlur>
+                    </filter>
+                  </defs>
+                  <rect width="280" height="160" rx="14" fill="#fbf9ff"></rect>
+                  <circle cx="98" cy="80" r="44" fill="url(#double-glow)" filter="url(#soft-double)"></circle>
+                  <circle cx="182" cy="80" r="44" fill="url(#double-glow)" filter="url(#soft-double)"></circle>
+                  <circle cx="98" cy="80" r="8" fill="#6d28d9" fill-opacity="0.7"></circle>
+                  <circle cx="182" cy="80" r="8" fill="#6d28d9" fill-opacity="0.7"></circle>
+                  <ellipse class="fit-ellipse" cx="140" cy="80" rx="104" ry="43"></ellipse>
+                </svg>
+              </div>
+              <div class="shape-meta">
+                <h3>双峰 / 多峰</h3>
+                <span class="shape-tag shape-tag-alert">非高斯</span>
+              </div>
+              <p>两团之间有空地，椭圆会把中间误算进去。</p>
+            </article>
+
+            <article class="shape-card">
+              <div class="shape-svg-wrap">
+                <svg class="shape-svg" viewBox="0 0 280 160" role="img" aria-label="环状分布，椭圆会把中间的空洞误认为可能位置">
+                  <defs>
+                    <filter id="soft-ring" x="-40%" y="-40%" width="180%" height="180%">
+                      <feGaussianBlur stdDeviation="9"></feGaussianBlur>
+                    </filter>
+                  </defs>
+                  <rect width="280" height="160" rx="14" fill="#fbf9ff"></rect>
+                  <circle cx="140" cy="80" r="48" fill="none" stroke="#6d28d9" stroke-opacity="0.6" stroke-width="22" filter="url(#soft-ring)"></circle>
+                  <circle cx="140" cy="80" r="48" fill="none" stroke="#7c3aed" stroke-opacity="0.5" stroke-width="8"></circle>
+                  <ellipse class="fit-ellipse" cx="140" cy="80" rx="82" ry="69"></ellipse>
+                </svg>
+              </div>
+              <div class="shape-meta">
+                <h3>环状</h3>
+                <span class="shape-tag shape-tag-alert">非高斯</span>
+              </div>
+              <p>一圈都有可能，中间反而最不可能。</p>
+            </article>
+          </div>
+
+          <p class="non-gaussian-note">
+            <strong>非高斯</strong>：不是“单个钟形、一个中心”的分布；双峰和环状都算。
+            它不表示分布“坏”，只表示单椭圆不够用。
+          </p>
+          <p class="demo-caption">第 8 课会用真实距离读数让你亲手切换：1 颗信标 → 环状，2 颗对称信标 → 双峰，3 颗 → 单峰。</p>
+        </div>
+      </div>
+
+      <p class="takeaway"><strong>带走：</strong>单峰可以用椭圆近似；双峰和环状不是单个中心，不能用单椭圆忠实表示。</p>
+    </section>
+
+    <section class="warmup-step" id="step-3" aria-labelledby="step-3-title">
+      <header class="step-head">
+        <span class="step-index" aria-hidden="true">03</span>
+        <div>
+          <p class="eyebrow">第 3 张图 · 从全状态到位置图</p>
+          <h2 id="step-3-title">协方差矩阵与边缘分布</h2>
+          <p class="step-question">为什么全状态有 4 个变量，第 7 课只画一个 x-y 椭圆？</p>
+        </div>
+      </header>
+
+      <div class="step-body">
+        <div class="step-copy">
+          <p>
+            全状态有 <strong>x、y、yaw、v</strong> 四个量。
+            <strong>协方差矩阵 P</strong> 是一张 4×4 的表：
+            对角线写每个量自己的不确定度，非对角线写两个量会不会一起偏。
+          </p>
+          <p>
+            <strong>边缘分布</strong>是只关注其中几个变量时的分布。
+            忽略 yaw、v 两行两列，只看 x、y，得到的是位置的边缘分布；
+            第 7 课画的二维椭圆，就是这张表左上角 2×2 子块的可视化。
+          </p>
+          <p>
+            边缘不是“丢掉不确定性”，而是“这次只关注其中两个变量”。
+            表里 P<sub>xy</sub> 不为零时，椭圆会倾斜：x 偏大时，y 也更容易一起偏大。表中 ψ 就是车头朝向 yaw。
+          </p>
+        </div>
+
+        <div class="demo-card" aria-label="协方差矩阵与边缘分布演示">
+          <div class="demo-top">
+            <span class="demo-label">P 表里只取一块位置子表</span>
+            <span class="demo-hint">点按钮只看 x、y</span>
+          </div>
+
+          <div class="cov-demo" id="cov-demo">
+            <div class="cov-panel">
+              <p class="cov-caption">状态协方差 P（4×4）</p>
+              <div class="cov-grid" aria-label="4x4 协方差矩阵，左上角 x、y 位置块被高亮">
+                <span class="cov-corner" aria-hidden="true"></span>
+                <span class="cov-axis">x</span>
+                <span class="cov-axis">y</span>
+                <span class="cov-axis cov-axis-dim">yaw</span>
+                <span class="cov-axis cov-axis-dim">v</span>
+
+                <span class="cov-axis">x</span>
+                <span class="cov-cell is-position">P<sub>xx</sub></span>
+                <span class="cov-cell is-position">P<sub>xy</sub></span>
+                <span class="cov-cell cov-cell-dim">P<sub>xψ</sub></span>
+                <span class="cov-cell cov-cell-dim">P<sub>xv</sub></span>
+
+                <span class="cov-axis">y</span>
+                <span class="cov-cell is-position">P<sub>yx</sub></span>
+                <span class="cov-cell is-position">P<sub>yy</sub></span>
+                <span class="cov-cell cov-cell-dim">P<sub>yψ</sub></span>
+                <span class="cov-cell cov-cell-dim">P<sub>yv</sub></span>
+
+                <span class="cov-axis cov-axis-dim">yaw</span>
+                <span class="cov-cell cov-cell-dim">P<sub>ψx</sub></span>
+                <span class="cov-cell cov-cell-dim">P<sub>ψy</sub></span>
+                <span class="cov-cell cov-cell-dim">P<sub>ψψ</sub></span>
+                <span class="cov-cell cov-cell-dim">P<sub>ψv</sub></span>
+
+                <span class="cov-axis cov-axis-dim">v</span>
+                <span class="cov-cell cov-cell-dim">P<sub>vx</sub></span>
+                <span class="cov-cell cov-cell-dim">P<sub>vy</sub></span>
+                <span class="cov-cell cov-cell-dim">P<sub>vψ</sub></span>
+                <span class="cov-cell cov-cell-dim">P<sub>vv</sub></span>
+              </div>
+              <p class="cov-legend"><i class="cov-key"></i>左上 2×2：位置块</p>
+            </div>
+
+            <div class="cov-panel">
+              <p class="cov-caption">只看 x、y：二维位置椭圆</p>
+              <svg class="cov-svg" viewBox="0 0 300 240" role="img" aria-label="只看 x、y 两个位置变量时得到的倾斜椭圆">
+                <g class="cov-gridlines" aria-hidden="true">
+                  <line x1="50" y1="20" x2="50" y2="220"></line>
+                  <line x1="100" y1="20" x2="100" y2="220"></line>
+                  <line x1="150" y1="20" x2="150" y2="220"></line>
+                  <line x1="200" y1="20" x2="200" y2="220"></line>
+                  <line x1="250" y1="20" x2="250" y2="220"></line>
+                  <line x1="30" y1="50" x2="280" y2="50"></line>
+                  <line x1="30" y1="100" x2="280" y2="100"></line>
+                  <line x1="30" y1="150" x2="280" y2="150"></line>
+                  <line x1="30" y1="200" x2="280" y2="200"></line>
+                </g>
+                <line class="cov-axis-line" x1="28" y1="120" x2="282" y2="120"></line>
+                <line class="cov-axis-line" x1="150" y1="18" x2="150" y2="222"></line>
+                <g transform="rotate(-24 150 120)">
+                  <ellipse cx="150" cy="120" rx="94" ry="58" fill="#e6f5f2" fill-opacity="0.85" stroke="#0f766e" stroke-width="2.5"></ellipse>
+                </g>
+                <circle cx="150" cy="120" r="5" fill="#0f766e"></circle>
+                <text class="cov-axis-label" x="282" y="140" text-anchor="end">x</text>
+                <text class="cov-axis-label" x="160" y="30">y</text>
+                <text class="cov-note-text" x="28" y="232">只看 x、y 的边缘范围</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="cov-actions">
+            <button class="button ghost small" type="button" id="cov-toggle" aria-pressed="false">只看 x、y</button>
+            <span class="demo-hint" id="cov-hint">当前：完整 4×4 表，位置块高亮</span>
+          </div>
+          <p class="demo-caption" id="cov-caption" aria-live="polite">
+            左上角 2×2 子块，就是第 7 课画二维位置椭圆时使用的信息。
+          </p>
+        </div>
+      </div>
+
+      <p class="takeaway"><strong>带走：</strong>P 把各变量的大小和彼此的关联写在一张表里；边缘分布就是只取其中一块来看。</p>
+    </section>
+
+    <section class="warmup-finish" aria-labelledby="finish-title">
+      <p class="eyebrow">词条回看</p>
+      <h2 id="finish-title">这些词，在第 7、8 课哪里出现？</h2>
+
+      <div class="bridge-map-grid">
+        <article class="bridge-map-card">
+          <p class="bridge-map-label">先验</p>
+          <p>第 7 课预测之后、还没看 GPS 的椭圆；第 8 课每个分身试走后形成的范围。</p>
+        </article>
+        <article class="bridge-map-card">
+          <p class="bridge-map-label">似然</p>
+          <p>第 8 课按“离信标读数差多少”给每个分身的解释程度打分。</p>
+        </article>
+        <article class="bridge-map-card">
+          <p class="bridge-map-label">后验</p>
+          <p>第 7 课融合 GPS 后的椭圆；第 8 课打分并复制后的分身群。</p>
+        </article>
+        <article class="bridge-map-card">
+          <p class="bridge-map-label">单峰、双峰、环状、非高斯</p>
+          <p>第 8 课第 1 章：1 颗信标是环状，2 颗对称信标是双峰，3 颗才收成单峰。</p>
+        </article>
+        <article class="bridge-map-card">
+          <p class="bridge-map-label">协方差矩阵与边缘分布</p>
+          <p>第 7 课第 2 章的 P 和二维位置椭圆；第 6.5 课第 4 站已经摸过椭圆。</p>
+        </article>
+      </div>
+
+      <p class="finish-note">
+        这页只是把第 7、8 课已经出现过的词放回图里。如果按下“预测—更新”“按把握合成”“二维椭圆”这些动作还不熟，先回到
+        <a class="bridge-inline-link" href="../estimation-warmup/index.html">第 6.5 课 · 估计热身</a>。
+        第 8 课的首章会把这些词变成真实的信标几何。
+      </p>
+      <div class="finish-actions">
+        <a class="button primary" href="../particle-filter/index.html">进入第 8 课粒子滤波</a>
+        <a class="button ghost" href="../ekf/index.html">回看第 7 课 EKF</a>
+        <a class="button ghost" href="../index.html">回到算法地图</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>交互式算法导学 · 概念桥 · 不保存学习进度</span>
+    <span>第 7.5 课 · 不计入 20 门算法课程</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
