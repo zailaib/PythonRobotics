@@ -1006,6 +1006,7 @@ code {
 /* ---------- Coach panel ---------- */
 
 .coach-card {
+  min-width: 0;
   padding: 22px 22px 18px;
 }
 
@@ -1501,17 +1502,18 @@ code {
 
 @media (max-width: 1220px) {
   .stage-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 1020px) {
   .lesson-view {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .chapter-rail {
     position: static;
+    min-width: 0;
     padding: 15px 12px;
   }
 
@@ -1524,6 +1526,8 @@ code {
     display: flex;
     overflow-x: auto;
     gap: 6px;
+    min-width: 0;
+    max-width: 100%;
   }
 
   .chapter-link {

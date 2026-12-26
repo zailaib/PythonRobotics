@@ -40,7 +40,7 @@
           <p class="hero-lead">
             要估计的仍然是机器人的位置、朝向和速度，但这次能拿到的观测只有“离某颗信标多远”，没有方向。
             一个信标会把可能位置圈成一整圈，两个对称信标会留下两团同样可能的候选点。上一课的单椭圆只能保留一个中心，
-            会把两团平均到中间的空地上；粒子滤波则让一群“分身”同时待在这些可能的位置，等下一次观测再淘汰错的那群。
+            会把两团平均到中间的空地上；粒子滤波则让一群“分身”同时待在这些可能的位置，等下一次观测再让错的那群失去分数。
           </p>
           <div class="hero-actions">
             <button class="button primary" type="button" data-action="start-lesson">开始导学</button>
@@ -79,7 +79,7 @@
 
         <article class="info-card">
           <p class="card-label">算法目标</p>
-          <h2>先保留所有可能，再用新观测淘汰错的</h2>
+          <h2>先保留所有可能，再用新观测让错的失去分数</h2>
           <p>
             只靠里程计，位置会随着时间越漂越远；只看距离读数，又常常有多个位置同时符合。
             粒子滤波不急着选一个中心：它让一群分身同时覆盖圆环或双峰，再用新的观测给每个分身按吻合程度打分，
@@ -92,8 +92,8 @@
           <h2>撒一群分身，各自试走，按吻合程度留下</h2>
           <p>
             先用一群分身表示“机器人可能在的所有位置”。每走一步，每个分身各自带一点运动噪声往前试走；
-            信标距离来了，就比较每个分身猜的距离和实际读数有多接近，接近的分身多留后代，不接近的被淘汰。
-            下一次观测会继续淘汰错误的分身。
+            信标距离来了，就比较每个分身猜的距离和实际读数有多接近，接近的分身多留后代，不接近的分数越来越低。
+            下一次观测会继续压低错误分身的分数。
           </p>
         </article>
 
@@ -135,7 +135,7 @@
 
       <section class="glossary-section" aria-label="术语速查">
         <details class="overview-glossary">
-          <summary>术语速查：粒子（分身）、权重、粒子退化、有效粒子数、低方差重采样、粒子贫化</summary>
+          <summary>术语速查：粒子（分身）、权重、粒子退化、复制（重采样）、有效粒子数、低方差重采样、粒子贫化</summary>
           <dl class="glossary-grid">
             <div>
               <dt>粒子 <code>(x_i, w_i)</code></dt>
@@ -148,6 +148,10 @@
             <div>
               <dt>粒子退化 <code>Degeneracy</code></dt>
               <dd>若只更新权重不重采样，几拍之内权重就会集中到 1 颗粒子上，其余 99% 粒子权重归零沦为无效“僵尸”。</dd>
+            </div>
+            <div>
+              <dt>复制 / 重采样 <code>Resampling</code></dt>
+              <dd>保持分身总数不变，把高分位置多复制几份、低分位置没有留下副本，并把所有新分身的分数重置为均分。复制的是候选位置的“名额”，不是把机器人复制成几个。</dd>
             </div>
             <div>
               <dt>有效粒子数 <code>N_eff = 1 / Σw_i²</code></dt>
@@ -181,7 +185,7 @@
 
       <section class="overview-section" id="roadmap" aria-labelledby="roadmap-title">
         <div class="section-heading">
-          <p class="eyebrow">六章 · 由简单到复杂</p>
+          <p class="eyebrow">七章 · 由简单到复杂</p>
           <h2 id="roadmap-title">学习路线</h2>
         </div>
         <ol id="overview-outline" class="roadmap-list"></ol>
@@ -202,7 +206,7 @@
               <code>N_eff &lt; NTh</code> 时用<strong>低方差重采样</strong>优胜劣汰。
             </p>
             <p>
-              第一遍可以先只带走三句话：<strong>分身各自试走；按距离吻合度留下更多；分身太单一时再按分数复制或淘汰。</strong>
+              第一遍可以先只带走三句话：<strong>分身各自试走；按距离吻合度留下更多；分身太单一时再按分数重新分配名额。</strong>
               这里再补上粒子、权重、有效粒子数与低方差重采样的正式表达，方便回看源码。
             </p>
           </div>
@@ -214,7 +218,7 @@
       <aside class="chapter-rail" aria-label="课程章节">
         <div class="rail-header">
           <p class="eyebrow">粒子滤波定位</p>
-          <h2>六章导学</h2>
+          <h2>七章导学</h2>
           <p class="rail-subtitle">随时重看，也可以直接跳到后面。</p>
         </div>
         <ol id="chapter-list" class="chapter-list"></ol>

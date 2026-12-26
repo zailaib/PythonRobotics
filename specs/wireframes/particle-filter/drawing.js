@@ -857,7 +857,7 @@
     ctx.textAlign = "left";
     ctx.textBaseline = "bottom";
     ctx.fillText(
-      "③ 重采样输出新粒子库：P3 与 P5 各克隆 3 份，4 个微权僵尸粒子被淘汰，全员权重重置为 1/8 = 0.125",
+      "③ 复制输出新粒子库：P3 与 P5 各克隆 3 份，4 个低分位置没有副本，全员权重重置为 1/8 = 0.125",
       left,
       outY - 14
     );
@@ -901,6 +901,150 @@
     ctx.restore();
   }
 
+  function drawChapter5Copy(ctx, region, state) {
+    const comb = DATA.chapter4_resampling.comb;
+    const copied = Boolean(state.copied);
+    const n = comb.n;
+    const padX = Math.max(22, region.w * 0.04);
+    const left = region.x + padX;
+    const width = region.w - padX * 2;
+    const slot = width / n;
+    const topCy = region.y + region.h * 0.29;
+    const bottomCy = region.y + region.h * 0.77;
+    const maxWeight = Math.max(...comb.segments.map((seg) => seg.w));
+    const maxR = Math.min(32, slot * 0.3);
+    const minR = Math.max(8, maxR * 0.38);
+    const small = region.w < 620;
+    const titleSize = small ? 11 : 12;
+    const scoreSize = small ? 8.5 : 9.5;
+    const segmentsByLabel = new Map(comb.segments.map((seg) => [seg.label, seg]));
+    const copies = comb.teeth.map((tooth) => tooth.picked_label);
+    const colorFor = (seg) => (seg.clones >= 3 ? C.teal : seg.clones === 1 ? C.amber : "#94a3b8");
+
+    ctx.save();
+    roundRectPath(ctx, region.x + 14, region.y + 10, region.w - 28, region.h - 20, 16);
+    ctx.fillStyle = "#fbfdff";
+    ctx.fill();
+    ctx.strokeStyle = "#dde5ef";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    ctx.fillStyle = C.ink;
+    ctx.font = `750 ${titleSize}px ${FONT}`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillText("复制前：8 个原始分身，各有分数", left, region.y + 28);
+
+    ctx.fillStyle = C.inkSoft;
+    ctx.font = `600 ${titleSize - 1}px ${FONT}`;
+    ctx.fillText(
+      copied ? "复制后：8 个新分身，分数全部一样" : "复制后：8 个新名额，等待分配",
+      left,
+      region.y + region.h * 0.56
+    );
+
+    // Original particles: bubble area and printed score both encode weight.
+    comb.segments.forEach((seg, idx) => {
+      const cx = left + (idx + 0.5) * slot;
+      const radius = minR + Math.sqrt(seg.w / maxWeight) * (maxR - minR);
+      const color = colorFor(seg);
+
+      ctx.beginPath();
+      ctx.arc(cx, topCy, radius, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.globalAlpha = seg.clones > 0 ? 0.18 : 0.1;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      ctx.fillStyle = C.ink;
+      ctx.font = `750 ${small ? 9 : 10}px ${FONT}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(seg.label, cx, topCy + 0.5);
+
+      ctx.fillStyle = C.inkSoft;
+      ctx.font = `600 ${scoreSize}px ${MONO}`;
+      ctx.textBaseline = "top";
+      ctx.fillText(`${Math.round(seg.w * 100)}%`, cx, topCy + maxR + (small ? 10 : 13));
+    });
+
+    // Score-to-slots arrow.
+    const midY1 = region.y + region.h * 0.435;
+    const midY2 = region.y + region.h * 0.515;
+    drawArrowScreen(
+      ctx,
+      region.x + region.w / 2,
+      midY1,
+      region.x + region.w / 2,
+      midY2,
+      C.inkSoft,
+      2
+    );
+    drawPill(
+      ctx,
+      region.x + region.w / 2,
+      (midY1 + midY2) / 2,
+      copied ? "按分数分配 8 个新名额" : "点按钮：按分数分配 8 个新名额",
+      {
+        color: C.ink,
+        font: `650 ${small ? 9.5 : 10.5}px ${FONT}`,
+        bg: "rgba(255,255,255,0.97)",
+      }
+    );
+
+    if (copied) {
+      copies.forEach((label, idx) => {
+        const seg = segmentsByLabel.get(label);
+        const color = colorFor(seg);
+        const cx = left + (idx + 0.5) * slot;
+        const radius = Math.min(maxR, 22);
+
+        ctx.beginPath();
+        ctx.arc(cx, bottomCy, radius, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.globalAlpha = 0.18;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        ctx.fillStyle = C.ink;
+        ctx.font = `750 ${small ? 9 : 10}px ${FONT}`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(label, cx, bottomCy + 0.5);
+
+        ctx.fillStyle = C.inkSoft;
+        ctx.font = `600 ${scoreSize}px ${MONO}`;
+        ctx.textBaseline = "top";
+        ctx.fillText("1/8", cx, bottomCy + radius + (small ? 10 : 13));
+      });
+    } else {
+      const radius = Math.min(maxR, 20);
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1.4;
+      for (let idx = 0; idx < n; idx += 1) {
+        const cx = left + (idx + 0.5) * slot;
+        ctx.beginPath();
+        ctx.arc(cx, bottomCy, radius, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+      ctx.fillStyle = C.muted;
+      ctx.font = `600 ${small ? 9 : 10}px ${FONT}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("点按钮，把分数换成份数", region.x + region.w / 2, bottomCy);
+    }
+    ctx.restore();
+  }
+
   function drawChapter4(ctx, region, state) {
     ch3HitTargets = [];
     if (state.viewMode === "comb") {
@@ -910,6 +1054,7 @@
 
     const ch4 = DATA.chapter4_resampling;
     const tr = DATA.trajectories;
+    const showResample = state.showResample !== false;
     const topH = Math.round(region.h * 0.56);
     const botBox = {
       x: region.x + 48,
@@ -930,14 +1075,18 @@
       width: 2.4,
       dash: [5, 3],
     });
-    drawPolylineWorld(ctx, worldView, tr.pf_trace, { color: C.pf, width: 3.0, halo: true });
+    if (showResample) {
+      drawPolylineWorld(ctx, worldView, tr.pf_trace, { color: C.pf, width: 3.0, halo: true });
+    }
     DATA.landmarks.forEach((lm) => drawBeacon(ctx, worldView, lm.x, lm.y, lm.id, true));
 
     drawPill(
       ctx,
       worldView.left + worldView.width / 2,
       worldView.top + 16,
-      `按需复制：平均误差 ${ch4.rmse_with_resample.toFixed(3)}m；只打分、不复制：${ch4.rmse_no_resample.toFixed(3)}m（误差暴涨 15.7 倍！）`,
+      showResample
+        ? `按需复制：平均误差 ${ch4.rmse_with_resample.toFixed(3)}m；只打分、不复制：${ch4.rmse_no_resample.toFixed(3)}m（误差暴涨 15.7 倍！）`
+        : `只打分、不复制：平均位置误差 ${ch4.rmse_no_resample.toFixed(3)}m（蓝色虚线为真实圆弧）`,
       { color: C.ink, bg: "rgba(255,255,255,0.95)" }
     );
 
@@ -957,7 +1106,13 @@
     ctx.font = `650 11px ${FONT}`;
     ctx.textAlign = "left";
     ctx.textBaseline = "bottom";
-    ctx.fillText("真正还在出力的分身数（越高越健康；只打分时跌到 1）", botBox.x + 2, botBox.y - 6);
+    ctx.fillText(
+      showResample
+        ? "真正还在出力的分身数（越高越健康；只打分时跌到 1）"
+        : "只打分、不复制：真正还在出力的分身数一路跌到 1",
+      botBox.x + 2,
+      botBox.y - 6
+    );
 
     ctx.fillStyle = C.muted;
     ctx.font = `500 9.8px ${MONO}`;
@@ -976,27 +1131,29 @@
     ctx.rect(botBox.x, botBox.y, botBox.w, botBox.h);
     ctx.clip();
 
-    // NTh = 50 threshold dashed line
-    ctx.beginPath();
-    ctx.setLineDash([5, 4]);
-    ctx.strokeStyle = C.beacon;
-    ctx.lineWidth = 1.5;
-    ctx.moveTo(botBox.x, toY(50));
-    ctx.lineTo(botBox.x + botBox.w, toY(50));
-    ctx.stroke();
-    ctx.setLineDash([]);
+    if (showResample) {
+      // NTh = 50 threshold dashed line
+      ctx.beginPath();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = C.beacon;
+      ctx.lineWidth = 1.5;
+      ctx.moveTo(botBox.x, toY(50));
+      ctx.lineTo(botBox.x + botBox.w, toY(50));
+      ctx.stroke();
+      ctx.setLineDash([]);
 
-    // With resampling (teal)
-    ctx.beginPath();
-    ch4.neff_with_resample.forEach(([tVal, nVal], i) => {
-      const px = toX(tVal);
-      const py = toY(nVal);
-      if (i === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    });
-    ctx.strokeStyle = C.teal;
-    ctx.lineWidth = 1.9;
-    ctx.stroke();
+      // With resampling (teal)
+      ctx.beginPath();
+      ch4.neff_with_resample.forEach(([tVal, nVal], i) => {
+        const px = toX(tVal);
+        const py = toY(nVal);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.strokeStyle = C.teal;
+      ctx.lineWidth = 1.9;
+      ctx.stroke();
+    }
 
     // Without resampling (crimson/orange collapse to 1.0!)
     ctx.beginPath();
@@ -1011,7 +1168,7 @@
     ctx.stroke();
     ctx.restore();
 
-    drawPill(ctx, toX(13.5), toY(14), "只打分、不复制：2s 内只剩 1 个有效分身", {
+    drawPill(ctx, toX(13.5), toY(14), "只打分、不复制：约 2s 后只剩 1 个有效分身", {
       color: C.pf,
       bg: "#fff1f0",
       border: "rgba(180,35,24,0.4)",
@@ -1370,6 +1527,7 @@
     drawChapter2,
     drawChapter3,
     drawChapter4,
+    drawChapter5Copy,
     drawChapter5,
     drawChapter6,
     hitTestChapter3,
