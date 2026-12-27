@@ -8,10 +8,10 @@
   const DRAW = window.EKFSlamDraw;
 
   const RULE_STEPS = [
-    "预测步：仅外推 3 维位姿并传递耦合协方差",
-    "数据关联：算马氏距离 d_M² 与阈值比对",
-    "状态扩维：若为新路标则反投影追加 2 维",
-    "联合更新：通过互协方差弹簧网同步修正全图",
+    "先预测：车按里程计往前挪，位置误差会变大",
+    "认路标：眼前这颗是老的还是新的？",
+    "新路标：先按当前视角写进同一张估计",
+    "看到老路标：车和地图一起修正",
   ];
 
   const CHAPTERS = [
@@ -22,7 +22,7 @@
       question: "没有第 7 课的已知信标表，也没有第 9 课的精准位姿——直接用里程计把沿途看到的路标画在纸上，50 秒后地图长什么样？",
       hint: "对比橙色散乱重影点云（用纯航迹推算直接画路标）与绿色十字（EKF-SLAM 联合收敛后的 4 颗路标）。",
       check: {
-        prompt: "对比第 7 课 EKF 定位与本课 EKF-SLAM，两者在状态向量 xEst 的定义上最本质的区别是什么？",
+        prompt: "对比第 7 课 EKF 定位与本课 EKF-SLAM，两者最本质的区别是什么？",
         options: [
           "EKF-SLAM 的状态向量更短，只保留机器人的线速度",
           "EKF 定位只估计机器人自身位姿（路标坐标作为已知常量输入）；EKF-SLAM 把机器人位姿与所有已发现的路标坐标拼进同一个联合向量同步估计",
@@ -35,12 +35,12 @@
     },
     {
       id: "state_augmentation",
-      shortTitle: "动态状态扩维 (3+2n)",
+      shortTitle: "状态为什么会越画越大",
       title: "会“长大”的状态向量：发现新地标时的状态扩维",
-      question: "出发第 0 秒状态向量只有 3 个数 [x, y, θ]^T；走到第 11.6 秒突然扫到西北角新路标时，向量和矩阵怎样动态扩容？",
+      question: "出发第 0 秒，估计里只有车的位置和朝向 3 个数；走到第 11.6 秒突然扫到西北角新路标时，为什么要多出 2 个数，矩阵也跟着变大？",
       hint: "依次点选第 0 → 1 → 115 → 116 拍，观察右侧协方差矩阵如何从 3×3 扩充为 9×9 再扩至 11×11。",
       check: {
-        prompt: "在二维点特征 EKF-SLAM 中，机器人位姿占 3 维，目前已累计登记了 10 颗路标（每颗占 2 维 [m_x, m_y]），此时联合协方差矩阵 PEst 的维度是多少？",
+        prompt: "在二维点特征 EKF-SLAM 中，机器人位姿占 3 维，目前已累计登记了 10 颗路标（每颗占 2 维 [m_x, m_y]），此时联合协方差矩阵的维度是多少？",
         options: [
           "10 × 10",
           "23 × 23（状态向量长 3 + 2×10 = 23，协方差矩阵含 529 个元素）",
@@ -53,20 +53,20 @@
     },
     {
       id: "mahalanobis_association",
-      shortTitle: "数据关联：马氏距离认亲",
+      shortTitle: "老路标还是新路标",
       title: "数据关联：眼前的观测是“老朋友重逢”还是“新地标登场”？",
-      question: "传感器只报回距离与夹角 z = [d, φ]，没有贴路标编号！为什么源码要用“马氏距离”而不是欧氏距离来认亲？",
+      question: "传感器只报回距离和夹角，没有贴路标编号！为什么不能只按直线距离找最近的那颗，而要看它自己的“不确定椭圆”？",
       hint: "看两颗候选路标的置信椭圆：谁的椭圆自然罩住了红色新测点 z？直接点击画布上的那颗路标！",
       check: {
-        prompt: "源码 search_correspond_landmark_id 算完所有已知路标的马氏距离列表后，末尾执行 min_dist.append(M_DIST_TH) 再取最小值下标，作用是什么？",
+        prompt: "给所有已知路标算完“置信度加权距离”后，算法在列表末尾再放一个门槛值 2.0，然后取最小。这个末尾门槛什么时候会被选中？",
         options: [
-          "充当“新地标守门员”：只有当全部已知路标的马氏距离平方都大于 M_DIST_TH(2.0) 时，最小值才会落在该末尾哨兵上，触发新建路标扩维",
+          "充当“新路标守门员”：只有当全部已知路标的置信度加权距离都大于 2.0 时，最小值才会落在该门槛上，触发新建路标",
           "纯粹为了避免对空列表求最小值报错，填任何正数效果一样",
           "把每颗路标的测量距离都强行增加 2 米",
         ],
         answer: 0,
         explanation:
-          "一行哨兵技巧优雅统一了“0 颗路标初始建图”“匹配最佳已知路标”与“超出所有老路标置信椭圆新建路标”三种分支。",
+          "这个门槛把“0 颗路标初始建图”“匹配最佳已知路标”与“超出所有老路标置信椭圆、新建路标”三种分支统一在一起。",
       },
     },
     {
@@ -76,10 +76,10 @@
       question: "机器人在漂移时画歪了远处的 LM#1；下一拍它只观测起点旁的 LM#0（完全没看 LM#1），为什么 10 米外的 LM#1 也会自动跳回真值？",
       hint: "来回切换“完整 EKF-SLAM 更新”与“反例：抹零非对角块”，对比右侧 7×7 矩阵里的紫色互协方差块与左图 LM#1 跳变。",
       check: {
-        prompt: "观测单颗路标时雅可比矩阵 H 只有 5 列非零，是什么机制让卡尔曼更新能同时修正全图所有未观测到的路标？",
+        prompt: "只观测一颗路标时，为什么车的位置修正会顺带改变远处根本未观测到的路标？",
         options: [
           "代码用循环把本次位置修正量硬性平摊给了每颗路标",
-          "计算增益 K = PEst · H^T · S⁻¹ 时，稠密协方差矩阵 PEst 中的非对角互协方差块把新息按历史相关程度广播到了状态向量的每一行",
+          "因为这些路标和车曾经一起漂移，联合协方差记录了这种误差相关性；修正车时，相关路标会按相关性一起被带动",
           "未被看到的路标自己有独立定位芯片",
         ],
         answer: 1,
@@ -107,20 +107,20 @@
     },
     {
       id: "mdist_threshold_and_on2",
-      shortTitle: "关联阈值双刃剑与 O(N²)",
-      title: "关联阈值 M_DIST_TH 的双刃剑与 O(N²) 算力边界",
-      question: "守门员阈值 M_DIST_TH 设得太严（0.45）或太宽（25.0）会引发什么灾难？路标上万颗时为什么 EKF-SLAM 算不动了？",
+      shortTitle: "关联门槛与算力边界",
+      title: "认错一次会怎样？路标越多为什么越算不动？",
+      question: "认领门槛设得太严（0.45）或太宽（25.0）会引发什么灾难？路标上万颗时为什么 EKF-SLAM 算不动了？",
       hint: "揭示预测后，依次对比 0.45（分裂 17 颗重影）、2.0（默认 4 颗精准）与 25.0（错认合并全图飞散）的绿十字和误差曲线。",
       check: {
-        prompt: "当环境路标数量增长到 N 颗（例如 N = 10,000）时，标准 EKF-SLAM 每步更新联合协方差矩阵 PEst 的复杂度量级是多少？",
+        prompt: "当环境路标数量增长到 N 颗（例如 N = 10,000）时，标准 EKF-SLAM 每步更新联合协方差矩阵的代价怎样增长？",
         options: [
-          "O(1)，耗时与路标数无关",
-          "O(N²)（稠密矩阵含约 4N² 个元素，每次观测更新都需读写全图互协方差），这正是促生粒子分解 FastSLAM 与稀疏图优化 Graph-SLAM 的原因",
+          "几乎不变，耗时与路标数无关",
+          "按路标数的平方增长（稠密矩阵含大量互协方差项，每次观测都要读写全图），这正是促生粒子分解 FastSLAM 与稀疏图优化 Graph-SLAM 的原因",
           "路标越多，协方差矩阵反而越小",
         ],
         answer: 1,
         explanation:
-          "成也稠密互协方差，困也稠密互协方差：O(N²) 存储与更新开销加上单高斯无法撤回错误数据关联，构成了经典 EKF-SLAM 的两大历史边界。",
+          "成也稠密互协方差，困也稠密互协方差：平方级的存储与更新开销，加上单高斯无法撤回错误数据关联，构成了经典 EKF-SLAM 的两大历史边界。",
       },
     },
   ];
@@ -425,7 +425,7 @@
         <p class="panel-label">自洽锚点判断</p>
         <p class="prompt">既没有外部 GPS 也没有现成地图，EKF-SLAM 凭什么能把里程计高达 <code>3.98 m</code> 的漂移压回到 <code>0.20 m</code>？</p>
         <div class="choice-row stacked">
-          <button class="choice ${state.answer === "magic_u" ? "is-wrong" : ""}" type="button" data-action="ch1-answer" data-value="magic_u">因为 ekf_slam 偷偷读取了无噪声的真实速度 u</button>
+          <button class="choice ${state.answer === "magic_u" ? "is-wrong" : ""}" type="button" data-action="ch1-answer" data-value="magic_u">因为程序偷偷读取了无噪声的真实速度</button>
           <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch1-answer" data-value="static_landmarks">因为环境路标静止不动！只要机器人在不同时刻反复观测同一批静止路标，相对距离与夹角的几何一致性就反过来锁住了车体漂移</button>
         </div>
       </section>`;
@@ -466,13 +466,13 @@
       DATA.chapter2_augmentation.snapshots.step_116;
 
     setScene({
-      kicker: "动态状态扩维 State Augmentation · 边走边长大的矩阵",
-      title: "左：极坐标反投影新路标 · 右：联合协方差矩阵 PEst 实时扩容",
-      caption: "青色虚线大圆表示传感器最大探测半径 MAX_RANGE = 20m。",
+      kicker: "动态状态扩维 · 边走边长大的矩阵",
+      title: "左：极坐标反投影新路标 · 右：联合协方差矩阵实时扩容",
+      caption: "青色虚线大圆表示传感器的最大探测半径 20m。",
       legend: [
         { swatch: "swatch-slam", label: "机器人位姿 [x, y, θ]" },
         { swatch: "swatch-lm-est", label: "已登记入库路标" },
-        { swatch: "swatch-spring", label: "矩阵紫区：车—图互协方差 Σ_xm" },
+        { swatch: "swatch-spring", label: "矩阵紫区：车—路标互协方差" },
       ],
     });
 
@@ -502,9 +502,9 @@
       <div class="inspect-card">
         <p class="inspect-title">t = ${snap.t.toFixed(1)} s 联合状态结构账本</p>
         <dl class="inspect-grid">
-          <div><dt>已入库路标数 nLM</dt><dd>${snap.n_lm} 颗</dd></div>
+          <div><dt>已入库路标数</dt><dd>${snap.n_lm} 颗</dd></div>
           <div><dt>状态向量 X 维度</dt><dd>(3 + 2×${snap.n_lm}) × 1 = ${snap.state_dim} × 1</dd></div>
-          <div><dt>协方差矩阵 PEst 规模</dt><dd>${snap.state_dim} × ${snap.state_dim} = ${snap.state_dim * snap.state_dim} 个元素</dd></div>
+          <div><dt>联合协方差矩阵规模</dt><dd>${snap.state_dim} × ${snap.state_dim} = ${snap.state_dim * snap.state_dim} 个元素</dd></div>
           <div><dt>新路标反投影公式</dt><dd>x + d·[cos(θ+φ), sin(θ+φ)]</dd></div>
         </dl>
       </div>`;
@@ -524,7 +524,7 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "看反投影公式 <code>m_x = x + d·cos(θ + φ)</code>：机器人自己的 <code>(x, y, θ)</code> 就在等号右边！源码先拼入 <code>initP = I_2</code>，紧接着当拍立刻跑一次卡尔曼更新 <code>(I - K·H)·PAug</code>，把车与新路标的误差耦合写进紫色非对角块。";
+        "看反投影公式 <code>m_x = x + d·cos(θ + φ)</code>：机器人自己的位置和朝向就在等号右边！新路标不是独立测量出来的，它刚加入时就继承了车当时的位置误差；这个相关性会被写进联合协方差，成为紫色非对角块。";
       if (state.answer === "robot_plus_sensor") {
         html += state.helpUsed
           ? callout("neutral", `<strong>反投影天然继承车体不确定度。</strong>${msg}`)
@@ -553,9 +553,9 @@
     const revealed = state.pickedId !== null;
 
     setScene({
-      kicker: "未知数据关联 Data Association · search_correspond_landmark_id",
+      kicker: "未知数据关联 · 眼前这颗是老的还是新的",
       title: "点击画布候选预测：为什么欧氏更远的 LM_B 反而在马氏距离下胜出？",
-      caption: "椭圆代表约 2.2σ 置信范围；关联门槛 M_DIST_TH = 2.0。",
+      caption: "椭圆代表约 2.2σ 置信范围；当前关联门槛为 2.0。",
       legend: [
         { swatch: "swatch-slam", label: "当前新观测投射点 z" },
         { swatch: "swatch-rfid", label: "高精度老锚点 LM_A" },
@@ -604,11 +604,11 @@
 
       html += `
         <div class="inspect-card">
-          <p class="inspect-title">min_dist 列表实算对比（取最小值索引）</p>
+          <p class="inspect-title">候选匹配实算对比（取最小值索引）</p>
           <dl class="inspect-grid">
             <div><dt>候选 0 (LM_A) 欧氏 / 马氏 d_M²</dt><dd>${cA.euclid_dist.toFixed(3)} m / ${cA.mahal_sq.toFixed(3)} (&gt;2.0 淘汰)</dd></div>
             <div><dt>候选 1 (LM_B) 欧氏 / 马氏 d_M²</dt><dd>${cB.euclid_dist.toFixed(3)} m / ${cB.mahal_sq.toFixed(3)} (最小命中!)</dd></div>
-            <div><dt>候选 2 (末尾新路标哨兵)</dt><dd>M_DIST_TH = ${ch3.m_dist_th.toFixed(3)}</dd></div>
+            <div><dt>候选 2 (末尾新路标门槛)</dt><dd>门槛值 = ${ch3.m_dist_th.toFixed(3)}</dd></div>
             <div><dt>最终返回 min_id</dt><dd>1（更新已知路标 LM_B）</dd></div>
           </dl>
         </div>`;
@@ -718,7 +718,7 @@
     const kf = kfs[state.kfIndex] || kfs[5];
 
     setScene({
-      kicker: `受控完整绕圈回环实验 (MAX_RANGE = 14.0m, 63.0s 走满 360°) · 第 ${kf.step} 拍`,
+      kicker: `受控完整绕圈回环实验（视野半径 14.0m，63.0s 走满 360°）· 第 ${kf.step} 拍`,
       title: "盲区连续膨胀 (σ=6.78m) → 59.1s 重逢起点 LM#0 一拍断崖坍缩 (2.79m)！",
       caption: "下方曲线实时跟踪机器人位置不确定度 σ_pos(t)。",
       legend: [
@@ -807,10 +807,10 @@
         <p class="eyebrow">规则卡 · M4 SLAM 首课收束</p>
         <h2 id="summary-title">EKF-SLAM 的四句话</h2>
         <ol class="summary-list">
-          <li><strong>同舟破死锁：</strong>把车体位姿 <code>x</code> 与未知路标 <code>m</code> 合装进动态扩维向量 <code>X</code>，靠重复观测静止路标锁死漂移。</li>
-          <li><strong>椭圆当尺认亲：</strong>用马氏距离 <code>y^T S⁻¹ y</code> 结合不确定椭圆大小与倾角认出老路标，超出 <code>M_DIST_TH</code> 则扩维建新标。</li>
+          <li><strong>同舟破死锁：</strong>把车的位置和朝向、未知路标的位置合装进同一个不断扩大的估计，靠重复观测静止路标锁死漂移。</li>
+          <li><strong>椭圆当尺认亲：</strong>用马氏距离结合不确定椭圆的大小与倾角认出老路标，超出关联门槛则扩维建新标。</li>
           <li><strong>弹簧网牵全图：</strong>非对角互协方差块记住车与路标的同源漂移，回环闭合认出老锚点即可一拍坍缩拉正全图。</li>
-          <li><strong>敬畏关联与 O(N²)：</strong>阈值过严生重影、过宽错认致崩溃，且稠密矩阵受限于二次方复杂度——大规模 SLAM 将由粒子分解与稀疏图优化接力。</li>
+          <li><strong>敬畏关联与复杂度：</strong>阈值过严生重影、过宽错认致崩溃，且稠密矩阵受限于平方级复杂度——大规模 SLAM 将由粒子分解与稀疏图优化接力。</li>
         </ol>
         <p class="next-lesson">
           <strong>平台已上线 11 门交互课全地图：</strong><br>
@@ -838,7 +838,7 @@
       : list[1];
 
     setScene({
-      kicker: "单变量受控实验 · 固定同一传感器噪声流只改 M_DIST_TH",
+      kicker: "单变量受控实验 · 固定同一传感器噪声流只改关联门槛",
       title: "过严克隆 17 颗重影 vs 默认 2.0 精准建图 vs 过宽张冠李戴全图崩溃",
       caption: "下方同步对比定位误差曲线（切换 0.45 / 2.0 自动放大纵轴刻度）。",
       legend: [
@@ -850,13 +850,13 @@
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("先预测把马氏距离门槛粗暴放宽到 25.0 的后果，再切换三档 M_DIST_TH 对比路标数、矩阵规模与崩溃机制。");
+    html += purposeBlock("先预测把关联门槛粗暴放宽到 25.0 的后果，再切换三档门槛值对比路标数、矩阵规模与崩溃机制。");
 
     if (!revealed) {
       html += `
         <section class="panel-block">
           <p class="panel-label">先预测再揭示</p>
-          <p class="prompt">如果为了“绝不多建重影路标”，把数据关联门槛从默认 <code>2.0</code> 大幅放宽到 <code>M_DIST_TH = 25.0</code>，50 秒运行会发生什么？</p>
+          <p class="prompt">如果为了“绝不多建重影路标”，把数据关联门槛从默认 <code>2.0</code> 大幅放宽到 <code>25.0</code>，50 秒运行会发生什么？</p>
           <div class="choice-row stacked">
             <button class="choice" type="button" data-action="ch6-predict" data-value="cleaner">路标数量更干净，定位精度比默认参数还要稳</button>
             <button class="choice" type="button" data-action="ch6-predict" data-value="false_merge">发生致命的“错误数据关联（指鹿为马）”：把相隔十多米的不同路标强行当成同一颗更新，整张地图与轨迹撕裂崩溃</button>
@@ -867,7 +867,7 @@
         </div>`;
     } else {
       const msg =
-        "看左侧惊心动魄的红线：<code>M_DIST_TH = 25.0</code> 把不同方位的异地标强行合并成同一颗，高达十多米的错误残差顺着互协方差弹簧网传遍全图，<strong>RMSE 暴涨 40 倍至 7.998 m（最大误差 11.88 m）</strong>！反之过严的 <code>0.45</code> 则把 4 颗真路标分裂成 <strong>17 颗重影</strong>（协方差矩阵膨胀 <strong>11.3 倍</strong>至 <code>1,369</code> 项）！";
+        "看左侧惊心动魄的红线：把关联门槛放宽到 <code>25.0</code> 后，不同方位的异地标被强行合并成同一颗，高达十多米的错误残差顺着互协方差弹簧网传遍全图，<strong>RMSE 暴涨 40 倍至 7.998 m（最大误差 11.88 m）</strong>！反之过严的 <code>0.45</code> 则把 4 颗真路标分裂成 <strong>17 颗重影</strong>（协方差矩阵膨胀 <strong>11.3 倍</strong>至 <code>1,369</code> 项）！";
       if (state.prediction === "false_merge") {
         html += state.helpUsed
           ? callout("neutral", `<strong>错误数据关联是单高斯 SLAM 的头号杀手。</strong>${msg}`)
@@ -900,7 +900,7 @@
         </div>`;
 
       html += whyBlock(
-        "<p><strong>通往现代 SLAM 的桥梁：</strong>为了解决“一次错认终身无法反悔”，<strong>FastSLAM</strong> 用多粒子并行保留多种关联假设；为了打破稠密协方差 <code>O(N²)</code> 算力墙，<strong>Graph-SLAM（图优化）</strong> 改用天然稀疏的信息矩阵/因子图并支持回环重线性化，支撑起今天城市级自动驾驶建图。</p>"
+        "<p><strong>通往现代 SLAM 的桥梁：</strong>为了解决“一次错认终身无法反悔”，<strong>FastSLAM</strong> 用多粒子并行保留多种关联假设；为了打破稠密协方差的平方级算力墙，<strong>Graph-SLAM（图优化）</strong> 改用天然稀疏的信息矩阵/因子图并支持回环重线性化，支撑起今天城市级自动驾驶建图。</p>"
       );
       html += checkHtml(index, state);
 
