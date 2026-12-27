@@ -558,7 +558,7 @@
 
     const s0 = view.toPt(ch2.start_xy);
     const pn = view.toPt(snap.nom_xy);
-    drawPill(ctx, s0.x - 10, s0.y + 30, "初始分身团 (3.0, 1.5)", {
+    drawPill(ctx, s0.x - 10, s0.y + 30, "教学示例初始团 (3.0, 1.5)", {
       color: C.teal,
       bg: "#e6f5f2",
     });

@@ -516,7 +516,7 @@
       title: "100 个分身各自带点噪声走一步，队伍自然弯成月牙",
       caption: "不用求偏导，队伍也能跟着弯道散开。",
       legend: [
-        { swatch: "swatch-post-ell", label: "初始分身团" },
+        { swatch: "swatch-post-ell", label: "教学示例初始团" },
         { swatch: "swatch-particle", label: "带噪试走后的分身与朝向" },
         { swatch: "swatch-true", label: "无噪声的名义圆弧" },
         { swatch: "swatch-wrong-ell", label: "对比单椭圆近似" },
@@ -525,6 +525,10 @@
 
     let html = questionHtml(index);
     html += purposeBlock("切换连续盲走 1 / 5 / 12 拍，观察每个分身各自加一点运动误差、直接走一步后，如何自然铺成弯曲的可能区域。");
+    html += callout(
+      "neutral",
+      "<strong>先交代初始 100 个分身。</strong>仓库主程序把它们全部初始化成同一个状态 (0,0,0,0)，权重都是 1/100；它们不是随机撒出来的。第一拍预测时，每个分身各自抽速度/转向噪声，队伍才散开。下面画布为了看清弯月牙，使用的是教学示例起点 (3.0,1.5,30°) 并加了很小的初始抖动；它不是仓库主程序的初始化。<br><br><strong>噪声是随机的吗？</strong>是：每一步、每个分身都独立抽高斯噪声；仓库本身不固定种子，线框为了复现实验固定了种子。100 个是仓库默认的工程取舍，第 7 章用 12 / 100 / 400 单变量实验说明。"
+    );
 
     html += `
       <div class="preset-tabs three">
@@ -678,7 +682,7 @@
       );
       html += callout(
         "neutral",
-        "<strong>先记住：</strong>加权平均只是这一拍对外的位置读数；下一拍要用的，还是这群带分数的分身。"
+        "<strong>带权分身群才是完整的后验。</strong>加权平均只是从它读出的一个位置；下一拍要用的，还是这群带分数的分身。"
       );
       html += deepDiveHtml(
         "再深入一点：仓库 calc_covariance 里的 1 / (1 - pw @ pw.T) 是什么？",
@@ -705,11 +709,11 @@
       setScene({
         kicker: "从分数到名额 · 复制是什么",
         title: state.copied
-          ? "复制后：8 个新分身，分数重新变成一样"
-          : "复制前：8 个原始分身，各有分数",
+          ? "缩略例（N=8）：复制后，8 个新分身分数相同"
+          : "缩略例（N=8）：复制前，8 个原始分身各有分数",
         caption: state.copied
-          ? "复制的是位置的名额，不是把机器人变成几个；原来 8 个分身，复制后还是 8 个名额。"
-          : "按右侧按钮，看分数怎样换成下一拍的分身名额。",
+          ? "复制的是位置的名额，不是把机器人变成几个；真实算法始终保持 100 个分身，这里缩成 8 个只是为了让副本看得清。"
+          : "真实算法始终保持 100 个分身；这里缩成 8 个只是为了把复制过程画清楚。",
         legend: [
           { swatch: "swatch-particle", label: "原始分身与分数" },
           { swatch: "swatch-post-ell", label: "复制出的同位置副本" },
@@ -739,12 +743,16 @@
         </button>
         <button class="preset-tab ${view === "copy" ? "is-active" : ""}" type="button" data-action="ch4-view" data-view="copy">
           <span class="preset-tab-title">② 复制是什么：分数换份数</span>
-          <span class="preset-tab-sub">按按钮把分数换成名额</span>
+          <span class="preset-tab-sub">N=8 缩略例 · 按按钮看名额</span>
         </button>
       </div>`;
 
     if (view === "copy") {
-      html += purposeBlock("把 8 个分身按分数复制成 8 份：看哪些位置多出副本、哪些位置没有副本、每个新分身的分数为什么重新变成一样。");
+      html += purposeBlock("用一个 8 分身的缩略例子（真实算法仍保持 100 个）把分数复制成 8 份：看哪些位置多出副本、哪些位置没有副本、每个新分身的分数为什么重新变成一样。");
+      html += callout(
+        "neutral",
+        "<strong>复制规则：</strong>分数高的区域自然多几个副本；分数低的区域少几个或没有副本。"
+      );
       html += `
         <div class="action-row">
           <button class="button primary small" type="button" data-action="copy-toggle">
@@ -752,10 +760,14 @@
           </button>
           <span class="demo-hint">复制的是“名额”，不是机器人本身</span>
         </div>`;
+      html += callout(
+        "neutral",
+        "<strong>带权分身群才是完整的后验。</strong>加权平均只是从它读出的一个位置。为什么不围绕这个点重新撒 100 个？双峰时，均值可能落在两团中间的空心；如果选最高峰，又会丢掉另一团。按权重从整个分身群复制，才能保留圆环、双峰和月牙；下一拍的运动噪声再让队伍重新散开。"
+      );
       if (state.copied) {
         html += `
           <div class="inspect-card">
-            <p class="inspect-title">这次复制的账本</p>
+            <p class="inspect-title">这次复制的账本（N=8 缩略例）</p>
             <dl class="inspect-grid">
               <div><dt>复制前真正出力的分身数</dt><dd>${comb.n_eff_before.toFixed(2)} / 8</dd></div>
               <div><dt>留下的位置</dt><dd>P3×3 · P5×3 · P4×1 · P7×1</dd></div>
@@ -805,8 +817,8 @@
     const comb = DATA.chapter4_resampling.comb;
     setScene({
       kicker: "复制更稳 · 等距梳子",
-      title: "怎么决定谁复制几份：8 个分身的等距梳子",
-      caption: "分数越高，累计分数条上的条带越宽，被梳齿命中的次数越多；等距梳子只抽一个随机起点。",
+      title: "缩略例（N=8）：谁复制几份的等距梳子",
+      caption: "真实算法始终保持 100 个分身；这里用 8 个把累计分数条和梳齿画清楚。分数越高，条带越宽，被命中越多。",
       legend: [
         { swatch: "swatch-post-ell", label: "高分分身段 P3 / P5" },
         { swatch: "swatch-pf", label: "等距梳齿指针" },
@@ -814,10 +826,10 @@
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("看累计分数条和等距梳齿：一次只抽一个随机起点，就能按分数比例复制，同时减少独立抽签的运气抖动。");
+    html += purposeBlock("看一个 8 分身的缩略例子（真实算法仍为 N=100）里的累计分数条和等距梳齿：一次只抽一个随机起点，就能按分数比例复制，同时减少独立抽签的运气抖动。");
     html += `
       <div class="inspect-card">
-        <p class="inspect-title">8 个分身的等距梳子账本</p>
+        <p class="inspect-title">8 个分身的等距梳子账本（N=8 缩略例）</p>
         <dl class="inspect-grid">
           <div><dt>复制前真正出力的分身数</dt><dd>${comb.n_eff_before.toFixed(2)} / 8</dd></div>
           <div><dt>随机起点 u₀ / 固定齿距</dt><dd>${comb.u0.toFixed(3)} / ${comb.step.toFixed(3)}</dd></div>
@@ -916,7 +928,7 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "复制是一把双刃剑：它在<strong>下一刻</strong>会通过运动噪声带来新变化，但在<strong>当下</strong>一定会减少不同分身的种类。设一道门槛，正是在防退化和保多样性之间折中。";
+        "复制是一把双刃剑：分数集中时，它会把高分位置复制成多份、低分位置没有副本，原本不同的位置先被压成重复副本。下一拍，只有每个副本各自抽到足够的运动噪声，它们才会重新<strong>分化出新的偏差</strong>；如果噪声太窄，副本仍挤在同一小团里，分化不足，就会锁死在错误区域。设一道门槛，就是给“运动噪声重新分化”留时间：分数还均衡时先不复制，真正只剩少数分身出力时再复制。它防的是退化，保的是多样性。";
       if (state.answer === "diversity") {
         html += state.helpUsed
           ? callout("neutral", `<strong>兼顾防退化与保多样性。</strong>${msg}`)
