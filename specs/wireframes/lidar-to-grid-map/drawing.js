@@ -431,7 +431,7 @@
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
     [
-      [0, "ix=0 (-1m)"],
+      [0, "第 0 行 (-1m)"],
       [50, "50 (0m)"],
       [100, "100 (+1m)"],
       [149, "149 (+2m)"],
@@ -441,7 +441,7 @@
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
     [
-      [0, "iy=0(-1m)"],
+      [0, "第 0 列 (-1m)"],
       [50, "50(0m)"],
       [99, "99(+1m)"],
     ].forEach(([ci, txt]) => {
@@ -466,23 +466,23 @@
     const rw = region.w - leftW - 24;
     const cards = [
       {
-        step: "① 传感器极坐标读数",
-        formula: `第 #${b.index + 1} 束: θ = ${b.angle_rad.toFixed(3)} rad (${b.angle_deg.toFixed(1)}°)`,
-        val: `测距 d = ${b.dist.toFixed(4)} m`,
+        step: "① 激光读数：方向和距离",
+        formula: `第 #${b.index + 1} 束：方向 ${b.angle_deg.toFixed(1)}°`,
+        val: `距离 ${b.dist.toFixed(4)} m`,
         col: C.sensor,
         bg: "#eff6ff",
       },
       {
-        step: "② 极坐标转米制 (ox 向下行, oy 向右列)",
-        formula: "ox = d·sin(θ),  oy = d·cos(θ)",
-        val: `ox = ${b.ox >= 0 ? "+" : ""}${b.ox.toFixed(3)} m,  oy = ${b.oy >= 0 ? "+" : ""}${b.oy.toFixed(3)} m`,
+        step: "② 沿方向走 d 米 → 横向和纵向米数",
+        formula: "横向 = d · sin(θ),  纵向 = d · cos(θ)",
+        val: `横向 ${b.ox >= 0 ? "+" : ""}${b.ox.toFixed(3)} m,  纵向 ${b.oy >= 0 ? "+" : ""}${b.oy.toFixed(3)} m`,
         col: C.teal,
         bg: "#e6f5f2",
       },
       {
-        step: "③ 平移非负并除以分辨率 0.02m 取整",
-        formula: "ix = round((ox - (-1)) / 0.02)",
-        val: `落点索引: (ix = ${b.ix}, iy = ${b.iy})`,
+        step: "③ 从地图左下角量起，再除以格子大小",
+        formula: "先减去左下角 (-1m)，再除以 2cm",
+        val: `落点：第 ${b.ix} 行，第 ${b.iy} 列`,
         col: C.purple,
         bg: "#f5f3ff",
       },
@@ -522,7 +522,7 @@
       ctx,
       region.x + region.w / 2,
       region.y + 16,
-      "原点 (0.0, 0.0) 经偏移 -min_x(+1.0m) / 0.02m 精确落在矩阵中心格 center = (50, 50)",
+      "机器人位于 (0,0)，落在 150 × 100 地图的正中心 (50,50) 格",
       { color: C.ink, bg: "rgba(255,255,255,0.96)" }
     );
   }
@@ -683,7 +683,7 @@
         cStart: 8,
         cEnd: 92,
         showCellLines: true,
-        title: `① 逐束射线投射 (空闲 ${dm.ray.meta.free_cells} 格 · 留条纹)`,
+        title: `① 一束一束画（空闲 ${dm.ray.meta.free_cells} 格 · 留细缝）`,
         margins: { left: 14, right: 10, top: 24, bottom: 18 },
       }
     );
@@ -698,7 +698,7 @@
         cStart: 8,
         cEnd: 92,
         showCellLines: true,
-        title: `② 轮廓泛洪填充 (空闲 ${dm.flood_fill.meta.free_cells} 格 · 无空洞)`,
+        title: `② 先围一圈再填里面（空闲 ${dm.flood_fill.meta.free_cells} 格 · 无细缝）`,
         margins: { left: 10, right: 14, top: 24, bottom: 18 },
       }
     );
@@ -860,6 +860,156 @@
     ctx.restore();
   }
 
+  function drawChapter55(ctx, region, state) {
+    ch3HitTargetsClear();
+    const byReso = DATA.chapter6_experiments.by_reso;
+    const selected =
+      byReso.find((item) => item.key === state.resoKey55) ||
+      byReso.find((item) => item.key === "res_002") ||
+      byReso[0];
+    const summary = selected.meta;
+    const left = {
+      x: region.x + region.w * 0.04,
+      y: region.y + 46,
+      w: region.w * 0.41,
+      h: region.h - 78,
+    };
+    const right = {
+      x: region.x + region.w * 0.49,
+      y: region.y + 46,
+      w: region.w * 0.47,
+      h: region.h - 78,
+    };
+    const cellCm = Math.round(summary.reso * 100);
+
+    ctx.save();
+    ctx.fillStyle = C.ink;
+    ctx.font = `750 14px ${FONT}`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillText("分辨率：一格多宽", left.x, region.y + 17);
+    ctx.fillStyle = C.muted;
+    ctx.font = `500 11px ${FONT}`;
+    ctx.fillText("不是网格数量；网格数量 = 横向格数 × 纵向格数", left.x, region.y + 37);
+
+    const view = layoutGridBox(
+      { x: left.x, y: left.y + 18, w: left.w, h: left.h - 28 },
+      summary.xw,
+      summary.yw,
+      { left: 8, right: 8, top: 8, bottom: 30 }
+    );
+    ctx.fillStyle = "#fffdf4";
+    ctx.fillRect(view.left, view.top, view.width, view.height);
+    ctx.strokeStyle = summary.reso <= 0.01 ? "rgba(22, 163, 74, 0.34)" : "rgba(31, 141, 130, 0.28)";
+    ctx.lineWidth = summary.reso <= 0.01 ? 0.55 : 0.7;
+    for (let r = 0; r <= summary.xw; r += 1) {
+      const y = view.top + r * view.cell;
+      ctx.beginPath();
+      ctx.moveTo(view.left, y);
+      ctx.lineTo(view.left + view.width, y);
+      ctx.stroke();
+    }
+    for (let c = 0; c <= summary.yw; c += 1) {
+      const x = view.left + c * view.cell;
+      ctx.beginPath();
+      ctx.moveTo(x, view.top);
+      ctx.lineTo(x, view.top + view.height);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = C.freeStroke;
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(view.left, view.top, view.width, view.height);
+    ctx.fillStyle = C.inkSoft;
+    ctx.font = `600 11px ${MONO}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    ctx.fillText(
+      `3m × 2m · 每格 ${cellCm}cm · ${summary.xw}×${summary.yw} = ${summary.total_cells.toLocaleString()} 格`,
+      left.x + left.w / 2,
+      left.y + left.h - 10
+    );
+
+    ctx.fillStyle = C.ink;
+    ctx.font = `750 14px ${FONT}`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillText("角密度：相邻两束的夹角", right.x, region.y + 17);
+    ctx.fillStyle = C.muted;
+    ctx.font = `500 11px ${FONT}`;
+    ctx.fillText("每束光有自己的方向角；角密度看 θ 与下一束 θ 的差", right.x, region.y + 37);
+
+    const cx = right.x + right.w / 2;
+    const cy = right.y + right.h / 2 + 2;
+    const scale = Math.min(right.w, right.h) * 0.4 / 1.15;
+    const beams = DATA.beams;
+    const pairA = beams[31];
+    const pairB = beams[32];
+    const rad = (deg) => (deg * Math.PI) / 180;
+
+    ctx.strokeStyle = "rgba(220, 38, 38, 0.16)";
+    ctx.lineWidth = 0.8;
+    beams.forEach((beam) => {
+      const angle = rad(beam.angle_deg);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(angle) * beam.dist * scale, cy + Math.sin(angle) * beam.dist * scale);
+      ctx.stroke();
+    });
+    ctx.strokeStyle = "rgba(100, 116, 139, 0.55)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(cx - 28, cy);
+    ctx.lineTo(cx + 28, cy);
+    ctx.moveTo(cx, cy - 28);
+    ctx.lineTo(cx, cy + 28);
+    ctx.stroke();
+
+    [pairA, pairB].forEach((beam, index) => {
+      const angle = rad(beam.angle_deg);
+      const x = cx + Math.cos(angle) * beam.dist * scale;
+      const y = cy + Math.sin(angle) * beam.dist * scale;
+      ctx.strokeStyle = C.purple;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+      ctx.fillStyle = C.purple;
+      ctx.beginPath();
+      ctx.arc(x, y, 4, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    [0.2, 1.0].forEach((range, index) => {
+      const radius = range * scale;
+      ctx.strokeStyle = C.amber;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, rad(pairA.angle_deg), rad(pairB.angle_deg));
+      ctx.stroke();
+      const mid = rad((pairA.angle_deg + pairB.angle_deg) / 2);
+      ctx.fillStyle = C.amber;
+      ctx.font = `650 10px ${MONO}`;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(
+        index === 0 ? "0.2m → 约0.8cm" : "1m → 约4cm",
+        cx + Math.cos(mid) * radius + 7,
+        cy + Math.sin(mid) * radius
+      );
+    });
+    ctx.fillStyle = C.sensor;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = C.inkSoft;
+    ctx.font = `600 10.5px ${FONT}`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillText("154 束平均相邻夹角 ≈ 2.34°", right.x + 2, right.y + right.h - 13);
+    ctx.restore();
+  }
+
   function drawChapter6(ctx, region, state) {
     ch3HitTargetsClear();
     const exps = DATA.chapter6_experiments;
@@ -934,7 +1084,7 @@
         ctx,
         region.x + region.w / 2,
         region.y + 16,
-        "0.01m 泛洪决堤真相：init_flood_fill 未连接首尾两束，洪水从 (99,153) 单格缺口涌出淹没全图 59,393 格！",
+        "0.01m 决堤真相：首尾两束没有接上，填充从一格宽的缺口漏出，淹没整张图！",
         { color: C.occFill, bg: "#fff1f0", border: "rgba(180,35,24,0.45)" }
       );
       return;
@@ -1068,6 +1218,7 @@
     drawChapter3,
     drawChapter4,
     drawChapter5,
+    drawChapter55,
     drawChapter6,
     hitTestChapter3,
   };

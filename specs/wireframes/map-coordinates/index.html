@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 8.5 课 · 地图坐标桥 · 从角度距离到第几行第几列</title>
+  <link rel="stylesheet" href="../map-bridges.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html" aria-label="返回算法地图">
+        <span class="brand-mark" aria-hidden="true">PR</span>
+        <span class="brand-text">
+          <strong>PythonRobotics</strong>
+          <small>交互式算法导学</small>
+        </span>
+      </a>
+
+      <span class="topbar-context">第 8.5 课 · 地图坐标桥</span>
+
+      <div class="topbar-meta">
+        <a class="topbar-link" href="../particle-filter/index.html">回第 8 课</a>
+        <a class="topbar-link" href="../flood-fill-bridge/index.html">进 8.6 桥 →</a>
+        <span class="wire-badge">先修概念桥 · 不计入 20 门算法</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="warmup-shell">
+    <section class="warmup-hero" aria-labelledby="bridge-title">
+      <div class="hero-copy">
+        <p class="eyebrow">第 8.5 课（先修概念桥）· 在第 8 课与第 9 课之间</p>
+        <h1 id="bridge-title">一圈“方向 + 距离”，怎样变成地图上的第几格？</h1>
+        <p class="hero-lead">
+          第 9 课会把激光点画进一张带格子的地图。这里先用五张可拖动的小图，把“方向 + 距离怎么落到平面”
+          和“有正有负的米数怎么搬进非负的行列”弄明白。先看现象，再看式子；不记住也能自己画出来。
+        </p>
+        <div class="hero-actions">
+          <a class="button primary" href="#step-1">从第一张图开始</a>
+        </div>
+        <p class="hero-note">先修概念桥，不保存学习进度；不计入 20 门算法课程。</p>
+      </div>
+
+      <aside class="hero-card" aria-label="五张图目录">
+        <p class="eyebrow">五张图</p>
+        <ol class="station-list">
+          <li>
+            <a href="#step-1">
+              <span class="station-number">01</span>
+              <span class="station-text"><strong>方向和距离，先落到一个点</strong><small>先不急着进地图</small></span>
+            </a>
+          </li>
+          <li>
+            <a href="#step-2">
+              <span class="station-number">02</span>
+              <span class="station-text"><strong>负坐标为什么会出现</strong><small>机器人的零点和地图的框</small></span>
+            </a>
+          </li>
+          <li>
+            <a href="#step-3">
+              <span class="station-number">03</span>
+              <span class="station-text"><strong>平移，不是取绝对值</strong><small>把负号搬走而不镜像</small></span>
+            </a>
+          </li>
+          <li>
+            <a href="#step-4">
+              <span class="station-number">04</span>
+              <span class="station-text"><strong>连续米数到第几行第几列</strong><small>格子大小与行列</small></span>
+            </a>
+          </li>
+          <li>
+            <a href="#step-5">
+              <span class="station-number">05</span>
+              <span class="station-text"><strong>把方向和格子串起来</strong><small>最后一题</small></span>
+            </a>
+          </li>
+        </ol>
+      </aside>
+    </section>
+
+    <section class="warmup-step" id="step-1" aria-labelledby="step-1-title">
+      <header class="step-head">
+        <span class="step-index" aria-hidden="true">01</span>
+        <div>
+          <p class="eyebrow">第 1 张图 · 方向 + 距离</p>
+          <h2 id="step-1-title">先不用地图：这条光指向哪里，走了多远？</h2>
+          <p class="step-question">机器人只知道自己朝哪、看到多远。这个点在平面上到底是什么位置？</p>
+        </div>
+      </header>
+
+      <div class="step-body">
+        <div class="step-copy">
+          <p>
+            一支激光从机器人出发。它给出两个数：<strong>方向</strong>和<strong>距离</strong>。
+            方向决定射线朝哪边偏，距离决定沿着这条射线走多少米；两者合起来，才定住平面上的一个点。
+          </p>
+          <p>
+            本课这组扫描数据里，<strong>0° 大致指向右侧，角度增加时向右下方扫</strong>；
+            所以“向右走了多少”由距离乘余弦得到，“向下走了多少”由距离乘正弦得到。
+            不同的传感器可能有不同的零点和旋转方向，实际使用前先确认约定。
+          </p>
+          <div class="step-rule">
+            这类“用方向和距离表示平面上的点”的写法，叫<strong>极坐标</strong>。
+            课本通常从 x 轴逆时针量角；这组数据不是那个约定，所以先看图，别直接套课本方向。
+          </div>
+        </div>
+
+        <div class="demo-card" aria-label="方向和距离确定一个平面点的演示">
+          <div class="demo-top">
+            <span class="demo-label">拖动方向与距离</span>
+            <span class="demo-hint">角度增加时向右下方扫</span>
+          </div>
+          <svg id="polar-svg" class="bridge-svg" viewBox="0 0 620 380" role="img" aria-label="从机器人中心出发，按方向和距离画出一条激光并标出终点"></svg>
+
+          <div class="slider-pair">
+            <label class="slider-row" for="polar-angle">
+              <span>方向角</span>
+              <input id="polar-angle" type="range" min="0" max="359" step="1" value="30">
+              <output id="polar-angle-out" for="polar-angle">30°</output>
+            </label>
+            <label class="slider-row" for="polar-distance">
+              <span>距离</span>
+              <input id="polar-distance" type="range" min="0.3" max="1.2" step="0.05" value="0.65">
+              <output id="polar-distance-out" for="polar-distance">0.65 m</output>
+            </label>
+          </div>
+
+          <div class="readout-grid" aria-live="polite">
+            <div class="readout-item"><span>向右走</span><strong id="polar-right">—</strong></div>
+            <div class="readout-item"><span>向下走</span><strong id="polar-down">—</strong></div>
+          </div>
+          <p class="demo-caption" id="polar-caption" aria-live="polite">—</p>
+        </div>
+      </div>
+
+      <p class="takeaway"><strong>带走：</strong>方向 + 距离先定出一个点；向右和向下的米数由它换算出来，可以有正有负。</p>
+    </section>
+
+    <section class="warmup-step" id="step-2" aria-labelledby="step-2-title">
+      <header class="step-head">
+        <span class="step-index" aria-hidden="true">02</span>
+        <div>
+          <p class="eyebrow">第 2 张图 · 负坐标</p>
+          <h2 id="step-2-title">为什么扫描点会有负数？</h2>
+          <p class="step-question">机器人在 (0,0)，可地图不是无限大的；把地图框放上去后，点和地图的关系是什么？</p>
+        </div>
+      </header>
+
+      <div class="step-body">
+        <div class="step-copy">
+          <p>
+            机器人只把自己当原点，所以左上方的点写出来就是“向下负几米、向右负几米”。这不是错误，
+            只说明地图的零点和机器人的零点还没有对齐。
+          </p>
+          <p>
+            地图要装进一个有限的矩形框：向下从 <strong>-1m 到 +2m</strong>，向右从 <strong>-1m 到 +1m</strong>。
+            机器人还在 (0,0)，但地图框的最小角点在它左上方。于是有些扫描点的米数仍然是负的。
+          </p>
+          <p>
+            所以真正的问题不是“怎样把负数改成正数”，而是“怎样把整个地图框的零点挪过去”。
+          </p>
+        </div>
+
+        <div class="demo-card" aria-label="地图框和机器人坐标系的演示">
+          <div class="demo-top">
+            <span class="demo-label">点相对机器人的位置</span>
+            <span class="demo-hint">负号表示在机器人左边或上边</span>
+          </div>
+          <svg id="s2-svg" class="bridge-svg" viewBox="0 0 620 420" role="img" aria-label="机器人位于地图中心，地图框向下从负一到正二米、向右从负一到正一米，一个扫描点带有负坐标"></svg>
+
+          <div class="slider-pair">
+            <label class="slider-row" for="s2-down">
+              <span>相对机器人向下</span>
+              <input id="s2-down" type="range" min="-0.9" max="1.8" step="0.1" value="-0.4">
+              <output id="s2-down-out" for="s2-down">-0.40 m</output>
+            </label>
+            <label class="slider-row" for="s2-right">
+              <span>相对机器人向右</span>
+              <input id="s2-right" type="range" min="-0.9" max="0.8" step="0.1" value="-0.3">
+              <output id="s2-right-out" for="s2-right">-0.30 m</output>
+            </label>
+          </div>
+
+          <div class="readout-grid" aria-live="polite">
+            <div class="readout-item"><span>点相对机器人</span><strong id="s2-relative">—</strong></div>
+            <div class="readout-item"><span>地图框范围</span><strong>向下 -1~2m · 向右 -1~1m</strong></div>
+          </div>
+          <p class="demo-caption" id="s2-caption" aria-live="polite">—</p>
+        </div>
+      </div>
+
+      <p class="takeaway"><strong>带走：</strong>负号来自“以机器人为零点”的写法；地图框有一个不同的最小角点，下一步是把这两套零点对齐。</p>
+    </section>
+
+    <section class="warmup-step" id="step-3" aria-labelledby="step-3-title">
+      <header class="step-head">
+        <span class="step-index" aria-hidden="true">03</span>
+        <div>
+          <p class="eyebrow">第 3 张图 · 平移与镜像</p>
+          <h2 id="step-3-title">把负号搬走：要平移地图，不能把数取绝对值</h2>
+          <p class="step-question">左边一个点，怎样变成地图里的非负格子，又不让它跑到右边去？</p>
+        </div>
+      </header>
+
+      <div class="step-body">
+        <div class="step-copy">
+          <p>
+            正确做法是<strong>整张地图一起平移</strong>：每个坐标都减去地图框的最小角点。
+            地图框原来从 -1m 开始，减掉 -1m 后，-1m 就变成了 0。点的相对位置没有变。
+          </p>
+          <p>
+            <strong>取绝对值是另一种动作</strong>：它把左边的点镜像到右边。这样虽然数字变正了，
+            左右关系却被翻了过去；墙、通道、障碍都会换边。
+          </p>
+          <div class="step-rule">
+            要点：坐标变正不是“把每个负数改成正数”，而是“换地图的原点”。
+          </div>
+        </div>
+
+        <div class="demo-card" aria-label="整体平移和取绝对值的对比">
+          <div class="demo-top">
+            <span class="demo-label">同一张地图的两种做法</span>
+            <span class="demo-hint">格子边长 0.1m</span>
+          </div>
+          <svg id="s3-svg" class="bridge-svg" viewBox="0 0 620 340" role="img" aria-label="上方是整体平移的正确位置，下方是把负数取绝对值后的镜像错误位置"></svg>
+
+          <label class="slider-row" for="s3-x">
+            <span>点在机器人坐标系里的位置</span>
+            <input id="s3-x" type="range" min="-0.9" max="0.9" step="0.05" value="-0.8">
+            <output id="s3-x-out" for="s3-x">-0.80 m</output>
+          </label>
+
+          <div class="readout-grid" aria-live="polite">
+            <div class="readout-item"><span>正确：先减最小角点</span><strong id="s3-shift">—</strong></div>
+            <div class="readout-item"><span>错误：先取绝对值</span><strong id="s3-abs">—</strong></div>
+          </div>
+          <p class="demo-caption" id="s3-caption" aria-live="polite">—</p>
+        </div>
+      </div>
+
+      <p class="takeaway"><strong>带走：</strong>平移保留相对位置；取绝对值会把左右镜像。地图左边和右边不能互换。</p>
+    </section>
+
+    <section class="warmup-step" id="step-4" aria-labelledby="step-4-title">
+      <header class="step-head">
+        <span class="step-index" aria-hidden="true">04</span>
+        <div>
+          <p class="eyebrow">第 4 张图 · 从米数到格子</p>
+          <h2 id="step-4-title">连续米数怎样变成第几行、第几列？</h2>
+          <p class="step-question">地图不是无限细的；每个点落在哪一格，行和列分别怎么数？</p>
+        </div>
+      </header>
+
+      <div class="step-body">
+        <div class="step-copy">
+          <p>
+            地图先把平面切成固定边长的小格。先找到点离地图最小角点多远，再除以格子边长，
+            就知道它落在第几个格子上；如果米数落在两个格之间，这里按最近的格中心来取整。
+          </p>
+          <p>
+            这组地图约定里，<strong>行向下增加、列向右增加</strong>：向下对应行，向右对应列。
+            不要把它和数学课本里“x 向右、y 向上”的习惯混在一起。
+          </p>
+          <div class="step-rule">
+            第 9 课实际默认每格 2cm；这里为了看清，把格子放大到 20cm。所以同一个原点在演示里落在 (5,5)，在第 9 课里落在 (50,50)。
+          </div>
+        </div>
+
+        <div class="demo-card" aria-label="从连续米数落到行列的演示">
+          <div class="demo-top">
+            <span class="demo-label">把点移到地图上的任意位置</span>
+            <span class="demo-hint">格子边长 0.2m（放大演示）</span>
+          </div>
+          <svg id="s4-svg" class="bridge-svg" viewBox="0 0 620 420" role="img" aria-label="一张有十五行十列的网格，点落在其中一格，并标出机器人在第五行第五列"></svg>
+
+          <div class="slider-pair">
+            <label class="slider-row" for="s4-down">
+              <span>向下位置</span>
+              <input id="s4-down" type="range" min="-0.8" max="1.8" step="0.1" value="0.6">
+              <output id="s4-down-out" for="s4-down">0.60 m</output>
+            </label>
+            <label class="slider-row" for="s4-right">
+              <span>向右位置</span>
+              <input id="s4-right" type="range" min="-0.8" max="0.8" step="0.1" value="0.4">
+              <output id="s4-right-out" for="s4-right">0.40 m</output>
+            </label>
+          </div>
+
+          <div class="readout-grid" aria-live="polite">
+            <div class="readout-item"><span>落点</span><strong id="s4-cell">—</strong></div>
+            <div class="readout-item"><span>机器人所在格</span><strong>第 5 行，第 5 列</strong></div>
+          </div>
+          <p class="demo-caption" id="s4-caption" aria-live="polite">—</p>
+        </div>
+      </div>
+
+      <p class="takeaway"><strong>带走：</strong>先减地图最小角点，再除以格子大小；得到的是行和列，且这组地图的行向下、列向右。</p>
+    </section>
+
+    <section class="warmup-step" id="step-5" aria-labelledby="step-5-title">
+      <header class="step-head">
+        <span class="step-index" aria-hidden="true">05</span>
+        <div>
+          <p class="eyebrow">第 5 张图 · 最后一题</p>
+          <h2 id="step-5-title">把方向、距离、地图框和格子串起来</h2>
+          <p class="step-question">一束激光指向正右方，距离 0.5m；地图向下 -1m 到 +2m、向右 -1m 到 +1m；每格 0.02m。</p>
+        </div>
+      </header>
+
+      <div class="step-body">
+        <div class="step-copy">
+          <p>
+            用一组简单的练习数字：方向 0° 指向右方，所以向右 0.5m、向下 0；再把地图框平移到从 0 开始；
+            最后除以 2cm 得到行和列。
+          </p>
+          <p>
+            不用背公式。按这个顺序，自己就能把“极坐标”落到一张格子地图上。
+          </p>
+          <details class="overview-glossary" style="margin-top: 12px;">
+            <summary>展开：一步一步算是怎么得到 50 和 75 的</summary>
+            <div class="formal-summary">
+              <p><strong>① 向右与向下：</strong> 方向 0° 指向右方：向右 = 0.5m；向下 = 0。</p>
+              <p><strong>② 平移地图：</strong> 行方向：0 − (−1) = 1.0m；列方向：0.5 − (−1) = 1.5m。</p>
+              <p><strong>③ 除以格子边长：</strong> 行 = round(1.0 / 0.02) = 50；列 = round(1.5 / 0.02) = 75。</p>
+            </div>
+          </details>
+        </div>
+
+        <div class="demo-card" aria-label="方向、距离、平移和格子的小练习">
+          <div class="demo-top">
+            <span class="demo-label">选一个落点</span>
+            <span class="demo-hint">先平移，再除以 2cm</span>
+          </div>
+          <div class="quiz-row" role="group" aria-label="选择落点行列">
+            <button class="quiz-option" type="button" data-answer="50-75">第 50 行，第 75 列</button>
+            <button class="quiz-option" type="button" data-answer="75-50">第 75 行，第 50 列</button>
+            <button class="quiz-option" type="button" data-answer="50-25">第 50 行，第 25 列</button>
+          </div>
+          <p class="bridge-feedback" id="s5-feedback" aria-live="polite">选一个答案，看看你算的是哪一步。</p>
+          <p class="demo-caption">
+            这是一组练习数字；它只把方向、平移和格子三步串起来，不依赖任何特定数据集。
+          </p>
+        </div>
+      </div>
+
+      <p class="takeaway"><strong>带走：</strong>方向上乘距离，地图上先平移，格子上再除以边长；这就是第 9 课坐标卡的完整思路。</p>
+    </section>
+
+    <section class="warmup-finish" aria-labelledby="finish-title">
+      <p class="eyebrow">先修桥 · 下一步</p>
+      <h2 id="finish-title">坐标已经落地，下一件事是“怎样把漏掉的区域补满”</h2>
+      <p>
+        第 9 课在远处两束激光之间会漏出细缝。补缝时会用到“先围一圈，再把里面填满”的方法。
+        下一座先修桥先把处理的顺序、待办队列和围栏缺口弄明白，再回到第 9 课看实验。
+      </p>
+      <p class="finish-note">
+        这座桥不保存学习进度，不依赖页面记录；任何人可以直接跳到任何一节。它不是第 9 课的替代，只是坐标语言的垫脚石。
+      </p>
+      <div class="finish-actions">
+        <a class="button primary" href="../flood-fill-bridge/index.html">进 8.6 围栏与区域填充 →</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>先修概念桥 · 不计入 20 门算法课程；仅使用中文。</span>
+    <span>所有图都是教学示意；不保存学习进度。</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

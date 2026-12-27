@@ -534,6 +534,21 @@ code {
   font-weight: 650;
 }
 
+.formal-summary {
+  padding: 0 0 17px;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.85;
+}
+
+.formal-summary p {
+  margin: 0 0 12px;
+}
+
+.formal-summary p:last-child {
+  margin-bottom: 0;
+}
+
 .glossary-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1059,6 +1074,35 @@ code {
   color: var(--ink-2);
 }
 
+.inference-card {
+  margin: 12px 0 0;
+  padding: 12px 14px 11px;
+  border: 1px solid #e2ecf5;
+  border-radius: 14px;
+  background: #fbfdff;
+}
+
+.inference-card figcaption {
+  margin-bottom: 7px;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.inference-card svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.inference-card p {
+  margin: 8px 0 0;
+  color: var(--ink-3);
+  font-size: 11px;
+  line-height: 1.65;
+}
+
 .why-block {
   padding: 14px 15px;
   border: 1px solid var(--teal-line);
@@ -1424,17 +1468,18 @@ code {
 
 @media (max-width: 1220px) {
   .stage-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 1020px) {
   .lesson-view {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .chapter-rail {
     position: static;
+    min-width: 0;
     padding: 15px 12px;
   }
 
@@ -1445,6 +1490,7 @@ code {
 
   .chapter-list {
     display: flex;
+    min-width: 0;
     overflow-x: auto;
     gap: 6px;
   }

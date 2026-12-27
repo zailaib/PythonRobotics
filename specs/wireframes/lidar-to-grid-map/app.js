@@ -1,4 +1,4 @@
-/* Interactive state & six-chapter guided flow for the LIDAR to Grid Map wireframe.
+/* Interactive state & seven-chapter guided flow for the LIDAR to Grid Map wireframe.
  * Zero persistence: no localStorage/sessionStorage writes; reload returns to Overview.
  */
 (() => {
@@ -8,97 +8,104 @@
   const DRAW = window.GridMapDraw;
 
   const RULE_STEPS = [
-    "读取激光束 (angle, dist)",
-    "极坐标平移量化为网格 (ix, iy)",
-    "Bresenham 追线或轮廓泛洪标空闲 0.0",
-    "击中终点膨胀标占据 1.0（余留未知 0.5）",
+    "先假设已知位置，读一圈激光",
+    "每条射线：沿途标空闲，尽头标障碍",
+    "被挡住的背后继续留未知",
+    "远处漏掉的细缝再补起来",
   ];
+
+  const CHAPTER_NUMBERS = ["1", "2", "3", "4", "5", "5.5", "6"];
+  const chapterNumber = (index) => CHAPTER_NUMBERS[index] || String(index + 1);
+  const chapterBadge = (index) => {
+    const number = chapterNumber(index);
+    return number.includes(".") ? number : `0${number}`;
+  };
 
   const CHAPTERS = [
     {
       id: "three_state_semantics",
-      shortTitle: "为什么需要未知态 0.5",
-      title: "为什么栅格地图不能只有“有障碍 / 无障碍”两种状态？",
-      question: "在 Dijkstra 和 A* 课里地图非白即黑。当激光雷达扫出一圈 154 束光时，右侧骰子和圆杯背后的阴影区应该标什么？",
-      hint: "点一下“反例：把未知误当空闲 0.0”，看红色箭头路线会撞进哪片原本没被激光照到的阴影区。",
+      shortTitle: "为什么需要未知",
+      title: "为什么地图不能只有“有障碍 / 无障碍”两种状态？",
+      question: "在 Dijkstra 和 A* 里地图非白即黑。当激光雷达扫出一圈光时，右侧骰子和圆杯背后的阴影区应该标什么？",
+      hint: "点一下“反例：把未知误当空闲”，看红色箭头路线会撞进哪片原本没被激光照到的阴影区。",
       check: {
-        prompt: "在自主机器人导航中，把前景障碍物背后的遮挡阴影保留为 0.5（未知），而非默认标为 0.0（空闲），核心价值是什么？",
+        prompt: "在自主机器人导航中，把前景障碍物背后的遮挡阴影保留为“未知”，而不是默认当成“空闲”，核心价值是什么？",
         options: [
-          "只是为了让地图多一种米黄色好看",
-          "防止规划器把视线盲区当成安全空地盲目闯入，同时标出已知空地与盲区的交界（Frontier）引导机器人换视角补扫",
+          "只是为了让地图多一种颜色好看",
+          "防止规划器把视线盲区当成安全空地；同时标出已知空地与未知区的交界，告诉探索算法哪里值得换视角补看",
           "把栅格数组的存储体积缩小一半",
         ],
         answer: 1,
         explanation:
-          "“没看到障碍”绝不等于“确认没有障碍”！三态语义让规划器严格只在 0.0 已知安全区通行，并让探索算法知道去哪里消除 0.5 盲区。",
+          "“没看到障碍”绝不等于“确认没有障碍”！把已知安全区、未知区和障碍分开，规划器才只会走确认安全的格子，探索算法也才知道该去哪里补看。",
       },
     },
     {
       id: "polar_to_grid_index",
-      shortTitle: "从极坐标到网格下标",
-      title: "从极坐标 (θ, d) 到离散栅格索引 (ix, iy)",
-      question: "激光雷达硬件输出的是角度和米数 (angle, dist)，而二维数组只认非负整数下标——中间经历了哪三步换算？",
-      hint: "依次点选 4 束不同方向的激光，核对右侧蓝/绿/紫三张算式卡如何把负米数平移成正下标。",
+      shortTitle: "激光怎么落到格子里",
+      title: "激光的角度和距离，怎样落到地图格子？",
+      question: "激光给的是方向和距离；地图只认格子。中间要经过哪几步换算？",
+      hint: "依次点选 4 束不同方向的激光，看它们怎样从机器人中心落到地图格子；特别注意负坐标怎么被搬进地图。",
       check: {
-        prompt: "已知地图边界 min_x = -1.0 m, min_y = -1.0 m，分辨率 xy_resolution = 0.02 m。位于物理原点 (0.0, 0.0) 的激光雷达落在数组的哪个格子？",
+        prompt: "地图左下角在 -1m，每格 2cm。机器人位于 (0,0)，它会落在 150×100 网格的哪个格子？",
         options: [
-          "(0, 0)",
-          "(50, 50)，因为 round((0.0 - (-1.0)) / 0.02) = 50",
-          "(150, 100)",
+          "(0, 0) 左上角",
+          "(50, 50)：从 -1m 到 0m 横向、纵向各偏移 1m，正好是 50 格",
+          "(150, 100) 右下角",
         ],
         answer: 1,
         explanation:
-          "数组下标 (0, 0) 对应左下/左上最小物理角点 (-1.0m, -1.0m)；传感器原点向正方向偏移了 1.0m，除以 0.02m 恰好是第 (50, 50) 格。",
+          "地图下标 (0, 0) 对应最小物理角点 (-1m, -1m)；从 -1m 到 0m 平移了 1m，等于 50 格。这个步骤就是把负坐标搬进非负数组，也能避免负索引绕到数组末尾。",
       },
     },
     {
       id: "bresenham_ray_line",
-      shortTitle: "Bresenham 整数画线",
-      title: "Bresenham 整数画线：一束激光怎样“擦亮”沿途空闲格？",
-      question: "从 (4, 4) 到 (6, 10) 连一条斜线，不用缓慢的浮点除法和取整，算法怎样挑出射线穿过的每一个整数格子？",
+      shortTitle: "一束激光经过哪些格子",
+      title: "一束激光沿途经过哪些格子？",
+      question: "从 (4, 4) 到 (6, 10) 连一条斜线，怎样判断它穿过哪些格子？每一步要在两个候选方向里选。",
       hint: "看蓝色虚线穿过 (4, 5) 后已经偏向第 5 列——直接点击画布上的右上对角候选格 (5, 6)！",
       check: {
-        prompt: "仓库代码把终点标为 1.0 后，紧接着把右、下、右下三个邻格 [ix+1][iy]、[ix][iy+1]、[ix+1][iy+1] 也标为 1.0（2×2 膨胀），目的是什么？",
+        prompt: "一束激光从机器人中心射到终点。为什么沿途经过的格子要标成空闲，而不是只标终点？",
         options: [
-          "弥补离散激光束打在墙面上的单格间隙，防止薄墙出现针孔被下游寻路算法斜向穿模",
-          "因为真实激光束光斑直径有 2 米宽",
-          "为了把空闲格全部覆盖掉",
+          "只标终点就够了，沿途格子会被规划器自动忽略",
+          "沿途被激光穿过，说明这些格子确认没有障碍；标成空闲，规划器才敢走这一段通道",
+          "沿途格子都应该标成障碍",
         ],
-        answer: 0,
+        answer: 1,
         explanation:
-          "相邻两束激光落点可能相隔 1 格对角缝；若只标单格 1.0，8 邻域 A* 搜索就可能从墙缝钻过去，2×2 加粗提供了稳健的闭合墙体。",
+          "一条射线不仅说明终点有表面，也说明从机器人到终点之间是空的。只标终点会留下中间未知，通道仍不能通行。",
       },
     },
     {
       id: "ray_spokes_vs_flood_fill",
-      shortTitle: "轮辐条纹与轮廓泛洪",
-      title: "射线投射的“轮辐条纹” vs 轮廓泛洪填充（Flood-Fill）",
-      question: "为什么逐束做完 Bresenham 射线投射后远端空地会残留 796 个未知细条？源码的 flood_fill 是怎样补齐它们的？",
+      shortTitle: "远处的未知细缝",
+      title: "远处的未知细缝从哪来？怎样补齐？",
+      question: "一圈射线都画完后，远处两束之间为什么还会漏出未知细条？怎样把细缝补起来？",
       hint: "打开“紫色高亮 796 处差异格”，观察紫色条纹是不是全都分布在离中心 (50, 50) 超过 0.5m 的外圈区域。",
       check: {
         prompt: "为什么放射状“轮辐未知条纹”只在离激光雷达较远的区域出现，而在中心 (50, 50) 附近从不出现？",
         options: [
           "因为激光飞到远处能量衰减变慢了",
-          "激光按固定角间距 Δθ 呈扇形发散：近处弧长 r·Δθ 小于格宽彼此重叠，远处弧长超过格宽 xy_resolution 导致两束之间漏过整列格子",
-          "Bresenham 算法超过 20 格后会自动停止画线",
+          "激光按固定角间距呈扇形发散：近处弧长小于格子宽度、彼此重叠，远处弧长超过格子宽度、两束之间漏过整列格子",
+          "程序画到一定距离后会自动停止",
         ],
         answer: 1,
         explanation:
-          "154 束平均角间距 Δθ ≈ 0.041 rad：在 r = 0.2m 处间距仅 0.8cm (< 2cm)，而在 r = 1.0m 处间距达 4.1cm (> 2cm)，必然漏出未命中的 0.5 细条。",
+          "154 束激光按固定角间距散开：在离机器人近的地方，相邻两束之间的距离还不到一格；到了远处，这个距离超过一格，就会漏出未命中的未知细条。",
       },
     },
     {
       id: "progressive_scan_and_shadow",
-      shortTitle: "逐束扫描与遮挡细节",
-      title: "逐束扫描闭环与“窄缝穿透 + 绘制顺序”细节",
+      shortTitle: "扫一圈如何长成地图",
+      title: "扫一圈，地图怎样一点点长出来？",
       question: "当激光从第 1 束转到第 154 束扫完一圈时，前景障碍遮挡、窄缝穿透和墙体膨胀是怎样一步步互相作用的？",
       hint: "点“第 18 束（窄缝穿透！）”，看右侧放大镜里青色虚线怎样恰好从骰子和圆杯之间钻过去照亮后墙。",
       check: {
-        prompt: "扫完一圈 154 束后，圆杯后方仍留有一片 0.5 扇形盲区。在实际移动机器人系统中应如何安全消除这片盲区？",
+        prompt: "扫完一圈激光后，圆杯后方仍留有一片未知扇形盲区。在实际移动机器人系统中应如何安全消除这片盲区？",
         options: [
-          "写一行代码把全图所有 0.5 强行替换成 0.0",
+          "写一行代码把全图所有未知格强行替换成空闲格",
           "驱动机器人安全移动到圆杯侧后方的新视点再采集激光帧，通过多视角观测融合消除单视角遮挡",
-          "把网格分辨率改细 10 倍就能透视圆杯背后",
+          "把格子改细 10 倍就能透视圆杯背后",
         ],
         answer: 1,
         explanation:
@@ -106,17 +113,35 @@
       },
     },
     {
-      id: "resolution_and_flood_leak",
-      shortTitle: "分辨率权衡与泛洪决堤",
-      title: "栅格分辨率 xy_resolution 的代价与 0.01m 泛洪决堤陷阱",
-      question: "把格子切得越细（如 0.01 m）地图就越好用吗？为什么在 0.01 m 下轮廓泛洪会突然“决堤”把整张图淹成空地？",
-      hint: "揭示预测后，切到“实验二：0.01m 泛洪决堤诊断”，观察右侧像素放大镜里的 (99, 153) 单格裂缝！",
+      id: "resolution_and_angle_density",
+      shortTitle: "分辨率 vs 角密度",
+      title: "分辨率是一格多宽，角密度是相邻两束的夹角",
+      question: "“分辨率”和“雷达角密度”分别指什么？格子大小、空间范围和相邻两束光的夹角，怎样一起决定会不会漏格？",
+      hint: "看左边：同一块 3m×2m 区域，格子变小后网格数量怎么变；看右边：只比较相邻两束，不把某一束自己的方向角当成角密度。",
       check: {
-        prompt: "在工程中设定二维占据栅格分辨率 xy_resolution 时，下列哪项原则最准确？",
+        prompt: "同一块 3m×2m 地图，把格子边长从 0.02m 改成 0.01m，激光仍是 154 束。下面哪一项最准确？",
+        options: [
+          "分辨率就是网格数量；网格数量翻 4 倍，角密度也一起翻 4 倍",
+          "分辨率是每格边长；网格从 150×100 变成 300×200；相邻两束的夹角仍约平均 2.34°（角密度关系没变）；远处相邻光束的弧距约 4cm，大于 1cm 格宽，所以更容易漏格",
+          "角密度等于一束光自己的方向角；把格子改小会让 154 束光变少",
+        ],
+        answer: 1,
+        explanation:
+          "同一物理区域中，边长减半会让行列各翻倍，总格数 ×4；但 154 束光、平均 2.34° 的角间隔没有变。角间隔在远处张开的弧距更大，细格子反而更容易露出射线之间的空隙。",
+      },
+    },
+    {
+      id: "resolution_and_flood_leak",
+      shortTitle: "格子越细越好吗",
+      title: "格子越细越好吗？0.01m 为什么会决堤？",
+      question: "把格子切得越细（如 0.01 m）地图就越好用吗？为什么先围后填在更细的格子上会突然“决堤”？",
+      hint: "揭示预测后，切到“实验二：0.01m 决堤诊断”，观察右侧像素放大镜里的一条单格裂缝！",
+      check: {
+        prompt: "在工程中设定二维占据栅格的格子大小时，下列哪项原则最准确？",
         options: [
           "分辨率越小永远越好，哪怕细到 0.1 毫米也没有任何代价",
-          "分辨率需匹配传感器角密度、通道宽度与算力预算：过粗会粘连狭窄障碍，过细会使内存与搜索量平方级暴涨并撕裂射线空隙",
-          "分辨率数值越大（格子越粗），占用的内存反而越多",
+          "格子大小要匹配激光角密度、通道宽度与算力预算：过粗会粘连窄通道，过细会让内存和搜索量成倍增长，并撕裂射线空隙",
+          "格子数值越大（格子越粗），占用的内存反而越多",
         ],
         answer: 1,
         explanation:
@@ -166,6 +191,12 @@
         beamCount: 25,
         answer: null,
         helpUsed: false,
+        hintOpen: false,
+        checkChoice: null,
+        checkRevealed: false,
+      },
+      {
+        resoKey55: "res_002",
         hintOpen: false,
         checkChoice: null,
         checkRevealed: false,
@@ -228,6 +259,54 @@
         <p class="panel-kicker">本章问题</p>
         <h2>${CHAPTERS[index].question}</h2>
       </div>`;
+  }
+
+  function inferenceFigureHtml() {
+    const rows = 7;
+    const cols = 9;
+    const cell = 24;
+    const panelTop = 48;
+    const panelLeft = 38;
+    const panelRight = 338;
+    const seed = { r: 3, c: 4 };
+    const isRing = (r, c) =>
+      (r === 1 || r === 5) && c >= 2 && c <= 6 ||
+      (c === 2 || c === 6) && r >= 1 && r <= 5;
+    const isInterior = (r, c) => r >= 2 && r <= 4 && c >= 3 && c <= 5;
+
+    const panel = (x, filled, label) => {
+      let cells = "";
+      for (let r = 0; r < rows; r += 1) {
+        for (let c = 0; c < cols; c += 1) {
+          let fill = "#fffdf4";
+          if (isRing(r, c)) fill = "#bfe8e2";
+          else if (isInterior(r, c) && filled) fill = "#99e3da";
+          const cx = x + c * cell;
+          const cy = panelTop + r * cell;
+          cells += `<rect x="${cx}" y="${cy}" width="${cell}" height="${cell}" fill="${fill}" stroke="#dde9f2" stroke-width="0.9" />`;
+          if (r === seed.r && c === seed.c) {
+            cells += `<circle cx="${cx + cell / 2}" cy="${cy + cell / 2}" r="4" fill="#6d28d9" stroke="#fff" stroke-width="1.5" />`;
+          }
+        }
+      }
+      return `
+        <text x="${x}" y="29" fill="#39465e" font-size="16" font-weight="700">${label}</text>
+        ${cells}
+      `;
+    };
+
+    return `
+      <figure class="inference-card">
+        <figcaption>执行规则：从种子能连到的内部 0.5 会被改判</figcaption>
+        <svg viewBox="0 0 620 232" role="img" aria-label="左边填之前，围栏内是未知格；右边填之后，从种子能连通到的内部未知格改判为空闲，围栏外仍保持未知">
+          <rect x="0" y="0" width="620" height="232" fill="#fbfdff" />
+          ${panel(panelLeft, false, "填之前")}
+          ${panel(panelRight, true, "填之后")}
+          <path d="M 288 128 L 326 128" stroke="#0f766e" stroke-width="2" />
+          <path d="M 326 128 L 318 121 L 318 135 Z" fill="#0f766e" />
+        </svg>
+        <p>绿色是 0.0 空闲格围栏（不是 1.0 障碍墙），米色是 0.5 未知，紫点是种子。这张图只说明算法怎样改判，不说明它凭什么知道这些格是空闲：0.5 并没有被直接测到为空旷。“先围后填”模式预设了“围栏闭合、内部为空闲”，再把这个假设当作结果写进地图。若内部有未扫到的障碍，它也会被错判成空旷；围栏缺一格则会漏到外面。</p>
+      </figure>`;
   }
 
   function whyBlock(innerHtml) {
@@ -331,9 +410,11 @@
   }
 
   function activeRuleStep(index) {
-    if (index === 0) return 0;
-    if (index === 1) return 1;
-    if (index === 2 || index === 3) return 2;
+    if (index === 0) return 2;
+    if (index === 1) return 0;
+    if (index === 2) return 1;
+    if (index === 3) return 3;
+    if (index === 4) return 2;
     return 3;
   }
 
@@ -354,7 +435,7 @@
       (ch, idx) => `
       <li>
         <button class="roadmap-link" type="button" data-action="open-chapter" data-chapter="${idx}">
-          <span class="roadmap-number">0${idx + 1}</span>
+          <span class="roadmap-number">${chapterBadge(idx)}</span>
           <span class="roadmap-text">
             <span class="roadmap-title">${ch.title}</span>
             <span class="roadmap-question">${ch.question}</span>
@@ -367,7 +448,7 @@
       (ch, idx) => `
       <li>
         <button class="chapter-link" type="button" data-action="open-chapter" data-chapter="${idx}">
-          <span class="chapter-index">0${idx + 1}</span>
+          <span class="chapter-index">${chapterBadge(idx)}</span>
           <span>${ch.shortTitle}</span>
         </button>
       </li>`
@@ -450,7 +531,7 @@
         html += callout("wrong", `<strong>圆杯背后完全可能藏着另一只杯子或桌沿悬崖！</strong>${msg}`);
       }
       html += whyBlock(
-        "<p>衔接前两课：把本课生成的三态栅格交给 <strong>Dijkstra / A*</strong> 时，保守导航会把 <code>1.0</code> 和 <code>0.5</code> 都禁止通行；而自主探索机器人则会专门以 <code>0.0</code> 与 <code>0.5</code> 的交界线（Frontier）作为下一个前往观察的目标点。</p>"
+        "<p>衔接前两课：把本课生成的三态栅格交给 <strong>Dijkstra / A*</strong> 时，保守导航会把已知障碍和未知区都禁止通行；而自主探索机器人则会专门以已知空地与未知区的交界作为下一个前往观察的目标点。</p>"
       );
       html += checkHtml(index, state);
     }
@@ -469,24 +550,24 @@
     DRAW.drawChapter2(ctx, { x: 0, y: 0, w: width, h: height }, state);
 
     const beamLabels = [
-      { title: "第 6 束 (近处骰子)", sub: "θ=14.8°, d=0.265m" },
-      { title: "第 18 束 (穿过窄缝)", sub: "θ=44.5°, d=0.746m" },
-      { title: "第 35 束 (下方远墙)", sub: "θ=88.9°, d=1.001m" },
-      { title: "第 99 束 (左上负向)", sub: "θ=233.9°, d=1.021m" },
+      { title: "第 6 束 (近处骰子)", sub: "方向 14.8°, 距离 0.265m" },
+      { title: "第 18 束 (穿过窄缝)", sub: "方向 44.5°, 距离 0.746m" },
+      { title: "第 35 束 (下方远墙)", sub: "方向 88.9°, 距离 1.001m" },
+      { title: "第 99 束 (左上负向)", sub: "方向 233.9°, 距离 1.021m" },
     ];
 
     setScene({
-      kicker: "坐标离散化流水线 · calc_grid_map_config",
-      title: "极坐标 (θ, d) → 米制 (ox, oy) → 非负矩阵索引 (ix, iy)",
-      caption: "源码约定 ox 对应行号 ix（向下），oy 对应列号 iy（向右）。",
+      kicker: "把激光读数落到地图上",
+      title: "激光的方向和距离，怎样变成地图上的行和列？",
+      caption: "先把地图左下角对齐到 0，再看横向、纵向各走多少格。",
       legend: [
-        { swatch: "swatch-sensor", label: "原点 (0,0) ↔ center(50,50)" },
-        { swatch: "swatch-diff", label: "当前选中激光终点格 (ix, iy)" },
+        { swatch: "swatch-sensor", label: "机器人位置 ↔ 地图中心" },
+        { swatch: "swatch-diff", label: "当前选中激光的落点格" },
       ],
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("切换 4 束不同方位的实测激光，逐步核对负米制坐标如何通过减去 min_x/min_y 安全映射为非负矩阵索引。");
+    html += purposeBlock("切换 4 束不同方向的实测激光，看一个方向加距离怎样落到地图格子；特别注意坐标变成负数时怎么搬进地图。没看清平移，可以先走 <a class=\"inline-link\" href=\"../map-coordinates/index.html\">8.5 地图坐标桥</a>。");
 
     html += `
       <div class="preset-tabs four">
@@ -502,12 +583,12 @@
       </div>
 
       <div class="inspect-card">
-        <p class="inspect-title">全局网格边界配置（EXTEND_AREA = 1.0 m, 分辨率 0.02 m）</p>
+        <p class="inspect-title">这张地图的范围和格子大小</p>
         <dl class="inspect-grid">
-          <div><dt>行方向物理范围 [min_x, max_x]</dt><dd>[-1.0, +2.0] m → xw = 150 行</dd></div>
-          <div><dt>列方向物理范围 [min_y, max_y]</dt><dd>[-1.0, +1.0] m → yw = 100 列</dd></div>
-          <div><dt>雷达中心格 (center_x, center_y)</dt><dd>round(1.0 / 0.02) = (50, 50)</dd></div>
-          <div><dt>单格物理面积</dt><dd>2 cm × 2 cm (0.0004 m²)</dd></div>
+          <div><dt>上下方向范围</dt><dd>-1.0m 到 +2.0m → 150 行</dd></div>
+          <div><dt>左右方向范围</dt><dd>-1.0m 到 +1.0m → 100 列</dd></div>
+          <div><dt>机器人所在的格子</dt><dd>(0,0) 落在 (50, 50) 格</dd></div>
+          <div><dt>每格大小</dt><dd>2cm × 2cm</dd></div>
         </dl>
       </div>`;
 
@@ -515,10 +596,10 @@
     html += `
       <section class="panel-block">
         <p class="panel-label">负坐标平移判断</p>
-        <p class="prompt">切到“第 99 束（左上负向）”可见 <code>ox = -0.825 m, oy = -0.602 m</code>。为什么源码必须写 <code>int(round((x - min_x) / xy_resolution))</code> 减去 <code>min_x = -1.0</code>，而不能直接用 <code>round(x / 0.02)</code>？</p>
+        <p class="prompt">切到“第 99 束（左上方向）”时，激光落点在机器人左上方，横向和纵向的米数都是负的。为什么不能把负数直接当地图下标？</p>
         <div class="choice-row stacked">
-          <button class="choice ${state.answer === "python_neg" ? "is-wrong" : ""}" type="button" data-action="ch2-answer" data-value="python_neg">直接用负下标更好，Python 负下标会自动拼在地图正中间</button>
-          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch2-answer" data-value="shift_origin">激光向四周扫描必有负坐标；减去全局下界 min_x 把最小角点对齐到 0，避免 Python 负索引绕回数组末尾把左上墙画到右下角</button>
+          <button class="choice ${state.answer === "python_neg" ? "is-wrong" : ""}" type="button" data-action="ch2-answer" data-value="python_neg">直接用负下标更好，程序会自动把它放在地图正中间</button>
+          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch2-answer" data-value="shift_origin">激光向四周扫描一定会有负坐标；先把地图最小角点搬到 0，才能得到合法的非负行列号，否则负下标会绕到数组末尾，把左上墙画到右下角</button>
         </div>
       </section>`;
 
@@ -526,7 +607,7 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "在 Python 里负索引 <code>grid[-41]</code> 不会报错，而是静默跳到数组倒数第 41 行，造成极难排查的地图折返错乱！此外外扩 <code>EXTEND_AREA = 1.0 m</code> 还保证了终点执行 <code>ix + 1</code> 膨胀时绝不会触发 <code>IndexError</code>。";
+        "如果直接让负数当下标，程序不会报错，而会把它当成从数组末尾倒着数，结果地图折返错乱。把地图最小边界先搬到 0 才安全；另外外扩一圈边界，也保证终点往右下多标一格时不会越界。";
       if (state.answer === "shift_origin") {
         html += state.helpUsed
           ? callout("neutral", `<strong>坐标平移防环绕越界。</strong>${msg}`)
@@ -556,24 +637,24 @@
     const curStep = tr.steps[shownIdx];
 
     setScene({
-      kicker: "Bresenham 整数光栅化 · 零浮点除法追线",
-      title: "直接点击画布候选格：预测整数误差跌破 0 后光线跨向哪格",
-      caption: "格内 e 显示当步减去次轴跨度后的整数误差值。",
+      kicker: "一束斜线经过哪些格子",
+      title: "直接点击候选格：预测这条斜线下一步跨向哪格",
+      caption: "已经走过的格子里会显示当前整数误差；误差越过半格，斜线就往次轴跨一格。",
       legend: [
         { swatch: "swatch-sensor", label: "激光起点与理想几何斜线" },
-        { swatch: "swatch-free", label: "Bresenham 擦亮的空闲格 0.0" },
-        { swatch: "swatch-occ", label: "终点与 2×2 膨胀占据块 1.0" },
+        { swatch: "swatch-free", label: "沿途经过的空闲格" },
+        { swatch: "swatch-occ", label: "终点与 2×2 膨胀占据块" },
       ],
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("先在 13×13 网格画布上点击预测第 3 步点亮的格子，再单步检视整数误差累加器与终点 2×2 膨胀。");
+    html += purposeBlock("先在 13×13 网格画布上点击预测第 3 步点亮的格子，再单步看整数误差怎样决定跨格；终点 2×2 膨胀放在再深入里。");
 
     html += `
       <div class="preset-tabs">
         <button class="preset-tab ${state.caseKey === "steep" ? "is-active" : ""}" type="button" data-action="ch3-case" data-case="steep">
           <span class="preset-tab-title">案例 A：陡斜束 (4,4)→(6,10)</span>
-          <span class="preset-tab-sub">源码注释算例 · 纵向主步进</span>
+          <span class="preset-tab-sub">射线算例 · 纵向主步进</span>
         </button>
         <button class="preset-tab ${state.caseKey === "gentle" ? "is-active" : ""}" type="button" data-action="ch3-case" data-case="gentle">
           <span class="preset-tab-title">案例 B：缓斜束 (2,3)→(10,6)</span>
@@ -641,6 +722,10 @@
         "再深入一点：为什么 Bresenham 连一个小数点都不用算？",
         "把浮点斜率累加 <code>m = |dy| / dx</code>（每次加 <code>m</code>，超过 <code>0.5</code> 就进位减 <code>1</code>）两边同乘以 <code>dx</code>，再把原点平移 <code>int(dx / 2)</code>，所有判断就等价变成了纯整数减法 <code>error -= |dy|</code> 与 <code>error &lt; 0</code>！一帧 154 束激光擦除数千格只需微秒级时间。"
       );
+      html += deepDiveHtml(
+        "再深入一点：终点为什么还要向右下多标一个 2×2 块？",
+        "相邻两束激光的落点可能只隔一个斜对角；如果只把单颗终点标成障碍，8 邻域寻路就可能从墙缝的对角空隙钻过去。源码把终点、右邻、下邻和右下邻都标成占据，形成更稳妥的闭合墙体。"
+      );
       html += checkHtml(index, state);
     }
 
@@ -659,19 +744,24 @@
 
     const dm = DATA.default_maps;
     setScene({
-      kicker: "两种内置建图模式同屏对照 · generate_ray_casting_grid_map",
-      title: "左：逐束射线投射 (breshen=True) vs 右：轮廓泛洪填充 (breshen=False)",
-      caption: "可开关紫色图层定位全部 796 个放射状条纹空洞。",
+      kicker: "两种画法同屏对照",
+      title: "左：一束一束画 / 右：先围一圈，再填里面",
+      caption: "可开关紫色图层，定位全部 796 个放射状条纹空洞。",
       legend: [
-        { swatch: "swatch-free", label: "空闲 0.0" },
-        { swatch: "swatch-unk", label: "未知 0.5" },
-        { swatch: "swatch-occ", label: "占据 1.0" },
+        { swatch: "swatch-free", label: "空闲" },
+        { swatch: "swatch-unk", label: "未知" },
+        { swatch: "swatch-occ", label: "占据" },
         { swatch: "swatch-diff", label: "796 处远端轮辐条纹空洞" },
       ],
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("在默认 0.02m 分辨率下同屏对比源码两种建图模式，开关紫色差异层查明 796 个条纹空洞的成因与泛洪围栏机制。");
+    html += purposeBlock("在 0.02m 分辨率下对比一束一束画和先围后填两种画法，开关紫色差异层，查明 796 个细缝空洞的成因。先围后填还不熟的话，先走 <a class=\"inline-link\" href=\"../flood-fill-bridge/index.html\">8.6 围栏与区域填充</a>。");
+    html += callout(
+      "neutral",
+      "<strong>先分清测量、假设和执行：</strong>远处的细缝是上一轮激光采样没有命中的格子，所以在初始地图里仍是未知。先围后填不会再发射激光，邻域扩散只是执行方式；这个模式真正的依据是一个前提——0.0 围栏闭合，且围栏内部为空闲。这里的围栏不是 1.0 障碍墙，而是相邻激光终点之间的 0.0 空闲格连成的临时轮廓；真正的 1.0 障碍最后才画。若内部有未扫到的障碍，或围栏有缺口，这个前提就会出错。"
+    );
+    html += inferenceFigureHtml();
 
     html += `
       <div class="toggle-row">
@@ -683,21 +773,21 @@
       <div class="inspect-card">
         <p class="inspect-title">0.02 m 默认分辨率下两模式逐格比对（共 15,000 格）</p>
         <dl class="inspect-grid">
-          <div><dt>射线投射 (breshen=True)</dt><dd>空闲 ${dm.ray.meta.free_cells} · 占据 ${dm.ray.meta.occupied_cells}</dd></div>
-          <div><dt>轮廓泛洪 (breshen=False)</dt><dd>空闲 ${dm.flood_fill.meta.free_cells} · 占据 ${dm.flood_fill.meta.occupied_cells}</dd></div>
-          <div><dt>泛洪补齐的条纹未知格</dt><dd>+${dm.sliver_hole_count} 格（全在 r &gt; 0.5m 外圈）</dd></div>
-          <div><dt>墙外边界泄漏格数</dt><dd>0 格（轮廓完整闭合）</dd></div>
+          <div><dt>一束一束画</dt><dd>空闲 ${dm.ray.meta.free_cells} · 占据 ${dm.ray.meta.occupied_cells}</dd></div>
+          <div><dt>先围后填</dt><dd>空闲 ${dm.flood_fill.meta.free_cells} · 占据 ${dm.flood_fill.meta.occupied_cells}</dd></div>
+          <div><dt>先围后填补齐的细缝</dt><dd>+${dm.sliver_hole_count} 格（全在 r &gt; 0.5m 外圈）</dd></div>
+          <div><dt>有没有漏到围栏外</dt><dd>没有（围栏完整闭合）</dd></div>
         </dl>
       </div>`;
 
     const answered = state.answer !== null;
     html += `
       <section class="panel-block">
-        <p class="panel-label">泛洪堤坝机制判断</p>
-        <p class="prompt">看源码 <code>flood_fill</code>：队列搜索四邻域时只判断 <code>if occupancy_map[nx, ny] == 0.5:</code> 才改写为 <code>0.0</code> 并继续扩展（此时障碍物 <code>1.0</code> 甚至还没画上去！）。为什么洪水不会冲出房间边界？</p>
+        <p class="panel-label">先围后填的判断</p>
+        <p class="prompt">先把相邻激光终点用空闲格围一圈，再从里面把未知格填成空闲。为什么填充不会冲出这圈边界？</p>
         <div class="choice-row stacked">
-          <button class="choice ${state.answer === "max_dist" ? "is-wrong" : ""}" type="button" data-action="ch4-answer" data-value="max_dist">因为代码硬编码了最多只往外扩散 30 步</button>
-          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch4-answer" data-value="zero_fence">因为前一步 init_flood_fill 已经把相邻激光终点用 0.0 连成了一圈封闭围栏；队列遇到已经是 0.0 的格子（不等于 0.5）就会停步，绝不越过围栏</button>
+          <button class="choice ${state.answer === "max_dist" ? "is-wrong" : ""}" type="button" data-action="ch4-answer" data-value="max_dist">因为程序最多只允许往外扩散 30 步</button>
+          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch4-answer" data-value="zero_fence">先围的那圈格子已经是空闲格；填充只进入仍然未知的格子，碰到空闲或障碍就停下，所以不会越界</button>
         </div>
       </section>`;
 
@@ -705,13 +795,13 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "这是一个极其精巧的技巧：全图初始为 <code>0.5</code>，先用 <code>0.0</code> 画一道闭合轮廓圈，再从圆心对 <code>== 0.5</code> 灌水——<code>0.0</code> 自己就成了挡住 <code>0.5</code> 队列扩散的防水堤坝！但也正因如此，一旦轮廓出现 1 格缺口就会引发第 6 章的决堤奇观。";
+        "填充时全图先设为未知，接着把相邻落点连成一圈空闲格；然后只从‘仍然未知’的格子往外填，已经标成空闲或障碍的格子会挡住扩散。也正因如此，一旦那圈围栏出现 1 格缺口，就会引发第 6 章的决堤事故。";
       if (state.answer === "zero_fence") {
         html += state.helpUsed
-          ? callout("neutral", `<strong>已访问态 0.0 兼作防水围栏。</strong>${msg}`)
+          ? callout("neutral", `<strong>已访问态 0.0 兼作边界。</strong>${msg}`)
           : callout("correct", `<strong>洞察入微！</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>源码没有任何步数限制，靠的是 0.0 轮廓围栏！</strong>${msg}`);
+        html += callout("wrong", `<strong>没有任何步数限制，靠的是 0.0 轮廓围栏！</strong>${msg}`);
       }
       html += checkHtml(index, state);
     }
@@ -745,7 +835,7 @@
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("分阶段推进 154 束扫描，在右侧放大镜中观察第 18 束窄缝穿透、前景遮挡成型与绘制顺序细节。");
+    html += purposeBlock("分阶段推进 154 束扫描，在右侧放大镜中观察第 18 束窄缝穿透、前景遮挡成型和地图怎样一点点扩大。");
 
     const stageSubs = {
       8: "扫过近处骰子",
@@ -778,41 +868,21 @@
         <p class="inspect-title">前 ${snap.beam_count} 束扫描快照统计</p>
         <dl class="inspect-grid">
           <div><dt>当前最新激光束角度 / 测距</dt><dd>${DATA.beams[snap.beam_count - 1].angle_deg.toFixed(1)}° / ${DATA.beams[snap.beam_count - 1].dist.toFixed(3)} m</dd></div>
-          <div><dt>已探明空闲格 (0.0)</dt><dd>${snap.free_cells.toLocaleString()} 格</dd></div>
-          <div><dt>已标记占据格 (1.0)</dt><dd>${snap.occupied_cells.toLocaleString()} 格</dd></div>
-          <div><dt>未探测盲区格 (0.5)</dt><dd>${snap.unknown_cells.toLocaleString()} 格</dd></div>
+          <div><dt>已确认空闲格</dt><dd>${snap.free_cells.toLocaleString()} 格</dd></div>
+          <div><dt>已标记占据格</dt><dd>${snap.occupied_cells.toLocaleString()} 格</dd></div>
+          <div><dt>未探测盲区格</dt><dd>${snap.unknown_cells.toLocaleString()} 格</dd></div>
         </dl>
       </div>`;
 
-    const answered = state.answer !== null;
-    html += `
-      <section class="panel-block">
-        <p class="panel-label">源码绘制顺序细节判断</p>
-        <p class="prompt">回看上一章统计表：泛洪模式的最终占据格是 <code>478</code> 格，而逐束射线投射模式只有 <code>469</code> 格（少了 <code>9</code> 格）。同一批激光终点，为什么逐束模式少了 9 个红格？</p>
-        <div class="choice-row stacked">
-          <button class="choice ${state.answer === "lost_beam" ? "is-wrong" : ""}" type="button" data-action="ch5-answer" data-value="lost_beam">因为逐束模式少读了最后 9 行 CSV 数据</button>
-          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch5-answer" data-value="grazed_overwrite">逐束模式每画一束就立刻膨胀右下 2×2 红格；当下一束紧擦前景边缘射向远墙（如第 18 束）时，它的 0.0 空闲射线把前一束膨胀出来的边角红格又擦回了 0.0</button>
-        </div>
-      </section>`;
-
-    if (!answered) {
-      html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
-    } else {
-      const msg =
-        "在确定性覆盖写地图时，<strong>先画全部空闲、最后统一画全部障碍</strong>（如泛洪模式第 196 行）与<strong>每束交替画空闲和障碍</strong>会在障碍物切向边缘产生这 9 格微差；而在工业级多帧建图中，则会改用<strong>对数几率（Log-Odds）加减累加</strong>彻底消除先后顺序依赖。";
-      if (state.answer === "grazed_overwrite") {
-        html += state.helpUsed
-          ? callout("neutral", `<strong>交替覆盖写引发擦边改写。</strong>${msg}`)
-          : callout("correct", `<strong>观察力满分！</strong>${msg}`);
-      } else {
-        html += callout("wrong", `<strong>154 束全部参与了计算，根源在于交替覆盖顺序！</strong>${msg}`);
-      }
-      html += deepDiveHtml(
-        "再深入一点：多帧移动建图怎样用对数几率 Log-Odds 融合噪声？",
-        "当机器人边走边扫时，单束偶发噪点若直接硬写 <code>1.0</code> 或 <code>0.0</code> 会把地图弄花。标准 Moravec-Elfes 概率栅格为每格存对数几率 <code>L = ln(p / (1 - p))</code>（未知 <code>p=0.5 ↔ L=0</code>）：每次激光穿过就 <code>L -= l_free</code>，每次击中就 <code>L += l_occ</code>，多次观测自然投票滤除偶发飞点！"
-      );
-      html += checkHtml(index, state);
-    }
+    html += deepDiveHtml(
+      "再深入一点：为什么逐束画会比先围后填少 9 个红格？",
+      "回看上一章统计：先围后填的最终占据格是 478，逐束画只有 469，少了 9 格。原因不是少读数据，而是逐束模式每画一束就立刻膨胀右下 2×2 红格；当下一束紧擦前景边缘射向远墙时，它的空闲射线把前一束膨胀出来的边角红格又擦回了空闲。"
+    );
+    html += deepDiveHtml(
+      "再深入一点：多帧移动建图怎样用对数几率 Log-Odds 融合噪声？",
+      "当机器人边走边扫时，单束偶发噪点若直接硬写 <code>1.0</code> 或 <code>0.0</code> 会把地图弄花。标准 Moravec-Elfes 概率栅格为每格存对数几率 <code>L = ln(p / (1 - p))</code>（未知 <code>p=0.5 ↔ L=0</code>）：每次激光穿过就 <code>L -= l_free</code>，每次击中就 <code>L += l_occ</code>，多次观测自然投票滤除偶发飞点！"
+    );
+    html += checkHtml(index, state);
 
     html += hintHtml(index, state);
     html += footerHtml(index);
@@ -845,6 +915,75 @@
       </section>`;
   }
 
+  function renderChapter55(index, state) {
+    dom.canvasWrap.classList.remove("is-tall");
+    dom.sceneCanvas.style.cursor = "default";
+    const { ctx, width, height } = DRAW.prepareCanvas(dom.sceneCanvas);
+    DRAW.drawChapter55(ctx, { x: 0, y: 0, w: width, h: height }, state);
+
+    const exps = DATA.chapter6_experiments.by_reso;
+    const selected = exps.find((item) => item.key === state.resoKey55) || exps.find((item) => item.key === "res_002") || exps[0];
+    const meta = selected.meta;
+    const cellCm = Math.round(meta.reso * 100);
+    const avgGap = 360 / DATA.beams.length;
+
+    setScene({
+      kicker: "5.5 · 先分清两个名词",
+      title: "格子大小是一回事，光束之间的夹角是另一回事",
+      caption: "左边只看同一个 3m×2m 区域的格子；右边只看相邻两束光之间的夹角。",
+      legend: [
+        { swatch: "swatch-free", label: "格子边长 = 分辨率" },
+        { swatch: "swatch-sensor", label: "每束光自己的方向角" },
+        { swatch: "swatch-diff", label: "相邻两束的夹角 Δθ" },
+      ],
+    });
+
+    let html = questionHtml(index);
+    html += purposeBlock("先把两个词分清：分辨率是每格多宽；角密度看相邻两束光的方向差。再观察同一块空间里，格子大小、空间范围和角间距怎样一起影响会不会漏格。");
+
+    html += `
+      <div class="preset-tabs four">
+        ${exps
+          .map(
+            (item) => `
+          <button class="preset-tab ${state.resoKey55 === item.key ? "is-active" : ""}" type="button" data-action="ch55-reso" data-key="${item.key}">
+            <span class="preset-tab-title">${item.label.split("（")[0]}</span>
+            <span class="preset-tab-sub">${item.meta.xw}×${item.meta.yw} = ${item.meta.total_cells.toLocaleString()} 格</span>
+          </button>`
+          )
+          .join("")}
+      </div>
+
+      <div class="inspect-card">
+        <p class="inspect-title">当前这一组数字</p>
+        <dl class="inspect-grid">
+          <div><dt>分辨率（每格边长）</dt><dd>${cellCm}cm</dd></div>
+          <div><dt>地图物理范围</dt><dd>向下 3m × 向右 2m</dd></div>
+          <div><dt>网格数量 = 横向格数 × 纵向格数</dt><dd>${meta.xw}×${meta.yw} = ${meta.total_cells.toLocaleString()} 格</dd></div>
+          <div><dt>相邻光束平均夹角</dt><dd>${DATA.beams.length} 束绕一圈 ≈ ${avgGap.toFixed(2)}°</dd></div>
+        </dl>
+      </div>`;
+
+    html += whyBlock(
+      `<p><strong>分辨率不是“网格数量”。</strong>分辨率说的是每格多宽（本课把格子更小称为分辨率更高）；网格数量是横向长度、纵向长度分别除以格子大小，再相乘得到的。</p>
+       <p>同一块 3m×2m 区域：0.02m 时是 150×100 = 15,000 格；0.01m 时是 300×200 = 60,000 格。若空间更小，比如只有 1m×1m，0.02m 就只有 50×50 = 2,500 格。只看“格子细不细”不能知道网格多少，还要看空间有多大；横向长度 ÷ 格宽、纵向长度 ÷ 格宽，再相乘才是网格数量。</p>`
+    );
+    html += whyBlock(
+      `<p><strong>角密度不是“一束光自己的方向角”。</strong>每束光有自己的方向角；这里说的角密度，具体看相邻两束的方向差 Δθ。154 束绕一圈，平均 Δθ ≈ 2.34°。</p>
+       <p>在距离 r 处，相邻两束张开的弧距约 r × Δθ：0.2m 处约 0.8cm，1m 处约 4.1cm。距离越远，同样角间距对应的弧距越大，越容易漏格；空间/最远距离越小，越容易覆盖。</p>
+       <p>所以要让细格在远处也不漏，需要更高的角密度（光束更密、Δθ 更小）；如果只是把相邻夹角变大，反而会漏得更多。</p>`
+    );
+    html += callout(
+      "neutral",
+      "<strong>一句话：</strong>格子细不细看分辨率；网格多不多还要看空间大小；光束密不密看相邻夹角，而不是某一束自己的方向角。"
+    );
+
+    html += checkHtml(index, state);
+    html += hintHtml(index, state);
+    html += footerHtml(index);
+    dom.coachContent.innerHTML = html;
+  }
+
   function renderChapter6(index, state) {
     dom.canvasWrap.classList.add("is-tall");
     dom.sceneCanvas.style.cursor = "default";
@@ -859,9 +998,9 @@
     setScene(
       state.expGroup === "leak" && revealed
         ? {
-            kicker: "真实源码边界故障诊断 · 0.01m 轮廓泛洪决堤实验",
-            title: "首尾激光终点裂开 1cm 单格缝隙 (99,153)，洪水涌出墙外淹没 99% 地图！",
-            caption: "右侧放大镜精准定位未闭合的 1 格裂缝。",
+            kicker: "0.01m 时的一场事故",
+            title: "围栏只裂开一格，整张图被淹成空地！",
+            caption: "右侧放大镜只定位到一格宽的裂缝。",
             legend: [
               { swatch: "swatch-free", label: "决堤泄漏的空闲绿区 (59,393 格!)" },
               { swatch: "swatch-occ", label: "首尾激光占据终点" },
@@ -869,8 +1008,8 @@
             ],
           }
         : {
-            kicker: "单变量受控实验 · 固定 154 束激光改变 xy_resolution",
-            title: "从 0.10m 方块粘连到 0.01m 平方级内存暴涨与射线轮辐碎裂",
+            kicker: "只改格子大小 · 同一圈激光",
+            title: "格子越细越好吗？0.10m 的粘连 vs 0.01m 的撕裂",
             caption: "下方柱状图对比四档分辨率的总栅格规模。",
             legend: [
               { swatch: "swatch-free", label: "空闲 0.0" },
@@ -881,7 +1020,7 @@
     );
 
     let html = questionHtml(index);
-    html += purposeBlock("先预测分辨率从 0.02m 加密到 0.01m 时的网格规模与空地形态，再对照四档分辨率与泛洪决堤奇观。");
+    html += purposeBlock("先预测格子从 2cm 加密到 1cm 时的规模和空地形态，再对照四档格子大小与决堤事故。");
 
     if (!revealed) {
       html += `
@@ -898,7 +1037,7 @@
         </div>`;
     } else {
       const msg =
-        "二维平面行列同时翻倍，总格数从 <code>15,000</code> 暴涨 <strong>4 倍</strong>至 <code>60,000</code> 格！更糟的是：若改开泛洪模式试图补洞，切到<strong>“实验二：0.01m 泛洪决堤诊断”</strong>看看发生了什么惊人一幕！";
+        "二维平面行列同时翻倍，总格数从 <code>15,000</code> 暴涨 <strong>4 倍</strong>至 <code>60,000</code> 格！更糟的是：若改用先围后填试图补洞，切到<strong>“实验二：0.01m 决堤诊断”</strong>看看发生了什么！";
       if (state.prediction === "quad_spokes") {
         html += state.helpUsed
           ? callout("neutral", `<strong>平方律代价与射线稀疏撕裂。</strong>${msg}`)
@@ -911,11 +1050,11 @@
         <div class="preset-tabs">
           <button class="preset-tab ${state.expGroup === "reso" ? "is-active" : ""}" type="button" data-action="ch6-group" data-group="reso">
             <span class="preset-tab-title">实验一：四档分辨率梯度</span>
-            <span class="preset-tab-sub">射线投射 breshen=True</span>
+            <span class="preset-tab-sub">一束一束画</span>
           </button>
           <button class="preset-tab is-warn ${state.expGroup === "leak" ? "is-active" : ""}" type="button" data-action="ch6-group" data-group="leak">
-            <span class="preset-tab-title">实验二：0.01m 泛洪决堤诊断</span>
-            <span class="preset-tab-sub">真实源码 1cm 裂缝泄漏！</span>
+            <span class="preset-tab-title">实验二：0.01m 决堤诊断</span>
+            <span class="preset-tab-sub">真实数据 1cm 裂缝泄漏！</span>
           </button>
         </div>`;
 
@@ -961,14 +1100,14 @@
             <dl class="inspect-grid">
               <div><dt>首尾激光终点坐标</dt><dd>${curLeak.is_default ? "(49,77) 与 (50,77) 相邻" : "(98,153) 与 (100,153) 隔1格"}</dd></div>
               <div><dt>围栏缺口位置</dt><dd>${curLeak.is_default ? "无缺口" : "单格裂缝 (99, 153)"}</dd></div>
-              <div><dt>泛洪后空闲格 0.0 数量</dt><dd>${curLeak.meta.free_cells.toLocaleString()} / ${curLeak.meta.total_cells.toLocaleString()} 格</dd></div>
+              <div><dt>先围后填后的空闲格数量</dt><dd>${curLeak.meta.free_cells.toLocaleString()} / ${curLeak.meta.total_cells.toLocaleString()} 格</dd></div>
               <div><dt>工程修复方案</dt><dd>补连末束→首束闭合边</dd></div>
             </dl>
           </div>`;
       }
 
       html += whyBlock(
-        "<p><strong>真实源码带来的工程启示：</strong><code>init_flood_fill</code> 在默认 <code>0.02 m</code> 下碰巧因为首尾相距 <code>2.0 cm</code> 挨成了邻格而正常工作；一旦调细到 <code>0.01 m</code>，未显式闭合多边形首尾的隐患立刻暴露为灾难性全图决堤！理解算法前提比死背参数重要百倍。</p>"
+        "<p><strong>真实数据带来的工程启示：</strong>先围后填在默认 2cm 下能正常工作，是因为首尾两个终点还挨着、围栏是闭合的；格子缩到 1cm 后，它们之间出现了一个 1 格宽的缝，填充从缝里漏出去，淹没了整张图。有没有真正闭合，比死背参数重要。</p>"
       );
       html += checkHtml(index, state);
 
@@ -992,7 +1131,7 @@
     const state = appState.chapters[idx];
 
     dom.lessonTitle.textContent = ch.title;
-    dom.chapterPosition.textContent = `第 ${idx + 1} 章 / 共 ${CHAPTERS.length} 章`;
+    dom.chapterPosition.textContent = `第 ${chapterNumber(idx)} 章 / 共 ${CHAPTERS.length} 章`;
 
     dom.chapterList.querySelectorAll(".chapter-link").forEach((btn, bIdx) => {
       btn.classList.toggle("is-active", bIdx === idx);
@@ -1005,6 +1144,7 @@
     else if (idx === 2) renderChapter3(idx, state);
     else if (idx === 3) renderChapter4(idx, state);
     else if (idx === 4) renderChapter5(idx, state);
+    else if (idx === 5) renderChapter55(idx, state);
     else renderChapter6(idx, state);
   }
 
@@ -1127,7 +1267,7 @@
         state.stepShown = cObj.trace.steps.length;
       } else if (idx === 3) state.answer = "zero_fence";
       else if (idx === 4) state.answer = "grazed_overwrite";
-      else if (idx === 5) {
+      else if (idx === 6) {
         state.prediction = "quad_spokes";
         state.expGroup = "reso";
         state.resoKey = "res_001";
@@ -1225,6 +1365,12 @@
     if (action === "ch5-answer") {
       state.helpUsed = false;
       state.answer = target.dataset.value;
+      renderLesson();
+      return;
+    }
+
+    if (action === "ch55-reso") {
+      state.resoKey55 = target.dataset.key;
       renderLesson();
       return;
     }

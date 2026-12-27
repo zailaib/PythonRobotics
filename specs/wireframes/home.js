@@ -146,6 +146,20 @@
       x: 610,
       y: 590,
       question: "激光雷达扫回一圈 154 个“角度+距离”数字——怎样把它翻译成规划器能安全寻路的“空闲 / 占据 / 未知”二维栅格地图？",
+      preps: [
+        {
+          label: "先修桥 · 第 8.5 课",
+          title: "地图坐标与格子：从角度距离到第几行第几列",
+          href: "./map-coordinates/index.html",
+          note: "先补极坐标、负坐标平移、分辨率和行列方向。",
+        },
+        {
+          label: "先修桥 · 第 8.6 课",
+          title: "围栏与区域填充：队列、边界和缺口",
+          href: "./flood-fill-bridge/index.html",
+          note: "先看懂处理怎样被围栏挡住，再回第 9 课看先围后填。",
+        },
+      ],
     },
     {
       id: "ekf-slam",
@@ -738,6 +752,7 @@
       { title: "指向这里", items: sortedRelations(incoming), arrow: "←" },
       { title: "双向关联", items: sortedRelations(mutual), arrow: "↔" },
     ].filter((group) => group.items.length > 0);
+    const preps = node.preps || (node.prep ? [node.prep] : []);
 
     detailEl.innerHTML = `
       <p class="eyebrow">第 ${pad2(node.order)} 课 · ${escapeXml(category.label)}</p>
@@ -746,17 +761,19 @@
       <p class="detail-question">${escapeXml(node.question)}</p>
       <a class="button primary detail-cta" href="${node.href}">进入第 ${node.order} 课 · 线框 →</a>
       ${
-        node.prep
-          ? `
-        <a class="detail-prep" href="${node.prep.href}">
+        preps
+          .map(
+            (prep) => `
+        <a class="detail-prep" href="${prep.href}">
           <span class="detail-prep-copy">
-            <span class="detail-prep-label">${escapeXml(node.prep.label)}</span>
-            <strong>${escapeXml(node.prep.title)}</strong>
-            <span class="detail-prep-note">${escapeXml(node.prep.note)}</span>
+            <span class="detail-prep-label">${escapeXml(prep.label)}</span>
+            <strong>${escapeXml(prep.title)}</strong>
+            <span class="detail-prep-note">${escapeXml(prep.note)}</span>
           </span>
           <span class="detail-prep-arrow" aria-hidden="true">→</span>
         </a>`
-          : ""
+          )
+          .join("")
       }
       <div class="detail-relations">
         ${groups

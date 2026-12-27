@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 8.6 课 · 围栏与区域填充 · 从待办队列到围栏与缺口</title>
+  <link rel="stylesheet" href="../map-bridges.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html" aria-label="返回算法地图">
+        <span class="brand-mark" aria-hidden="true">PR</span>
+        <span class="brand-text">
+          <strong>PythonRobotics</strong>
+          <small>交互式算法导学</small>
+        </span>
+      </a>
+
+      <span class="topbar-context">第 8.6 课 · 围栏与区域填充</span>
+
+      <div class="topbar-meta">
+        <a class="topbar-link" href="../map-coordinates/index.html">回 8.5 桥</a>
+        <a class="topbar-link" href="../lidar-to-grid-map/index.html">进第 9 课 →</a>
+        <span class="wire-badge">先修概念桥 · 不计入 20 门算法</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="warmup-shell">
+    <section class="warmup-hero" aria-labelledby="bridge-title">
+      <div class="hero-copy">
+        <p class="eyebrow">第 8.6 课（先修概念桥）· 在第 8.5 课与第 9 课之间</p>
+        <h1 id="bridge-title">一片被围住的区域，怎样自动填满？</h1>
+        <p class="hero-lead">
+          先在格子上选一个起点格，看处理过的格子怎样一格一格铺开；再看围栏闭合和缺一格的区别。
+          最后把围栏放回激光地图：它由相邻激光终点之间的 0.0 空闲格连成，不是 1.0 障碍墙。
+        </p>
+        <div class="hero-actions">
+          <a class="button primary" href="#step-1">先看怎样填满</a>
+        </div>
+        <p class="hero-note">先修概念桥，不保存学习进度；不计入 20 门算法课程。</p>
+      </div>
+
+      <aside class="hero-card" aria-label="三张图目录">
+        <p class="eyebrow">三张图</p>
+        <ol class="station-list">
+          <li>
+            <a href="#step-1">
+              <span class="station-number">01</span>
+              <span class="station-text"><strong>从起点格开始，一格一格处理</strong><small>待办队列与四邻域</small></span>
+            </a>
+          </li>
+          <li>
+            <a href="#step-2">
+              <span class="station-number">02</span>
+              <span class="station-text"><strong>围栏完好 vs 缺一格</strong><small>为什么处理会停、会漏</small></span>
+            </a>
+          </li>
+          <li>
+            <a href="#step-3">
+              <span class="station-number">03</span>
+              <span class="station-text"><strong>围栏不是墙</strong><small>0.0 空闲格 vs 1.0 障碍</small></span>
+            </a>
+          </li>
+        </ol>
+      </aside>
+    </section>
+
+    <section class="warmup-step" id="step-1" aria-labelledby="step-1-title">
+      <header class="step-head">
+        <span class="step-index" aria-hidden="true">01</span>
+        <div>
+          <p class="eyebrow">第 1 张图 · 从起点格开始</p>
+          <h2 id="step-1-title">从一格开始，怎样把整片区域处理完？</h2>
+          <p class="step-question">没有地图，只有一张格子纸、一圈墙和一个起点。为什么最后能填满整片空地？</p>
+        </div>
+      </header>
+
+      <div class="step-body">
+        <div class="step-copy">
+          <p>
+            先把一圈墙围成房间，在房间里选一个起点格。把起点放进待办清单；<strong>每次取出一个格子，读取上下左右四个邻居</strong>；
+            还没处理、也不是墙的邻居，就排到清单后面。
+          </p>
+          <p>
+            算法不会“一眼看完整片区域”。它把还没处理、但已经接触到的格子放进一张<strong>待办清单</strong>：
+            每次取出一个，读取它的四个邻居；还没处理、也不是墙的邻居，就排到清单后面。
+            清单取空时，所有能到达的格子就都处理完了。
+          </p>
+          <p>
+            这里的“读取”只是查看格子表格：这四个邻居当前被标成什么。它不是重新测量环境，也不会产生新的观测；
+            填满空白这一步只使用已经写好的状态。
+          </p>
+          <p>
+            这张待办清单就是一个<strong>队列</strong>。下面这间房有一个缺口开关：先关着它，看处理停在哪里；再打开，看处理从哪里跑到外面。
+          </p>
+        </div>
+
+        <div class="demo-card" aria-label="从起点格开始逐格填满房间的演示">
+          <div class="demo-top">
+            <span class="demo-label">房间里的处理过程</span>
+            <span class="demo-hint">每次只处理一个格子</span>
+          </div>
+          <svg id="flood-svg" class="bridge-svg" viewBox="0 0 620 380" role="img" aria-label="一间由墙围成的房间，从起点格开始按上下左右四邻域逐格处理"></svg>
+
+          <div class="legend-inline" aria-label="图例">
+            <span><i class="swatch swatch-empty"></i>空格</span>
+            <span><i class="swatch swatch-queue"></i>待办</span>
+            <span><i class="swatch swatch-water"></i>已处理</span>
+            <span><i class="swatch swatch-wall"></i>墙</span>
+            <span><i class="swatch swatch-seed"></i>起点格</span>
+          </div>
+
+          <div class="stat-row" aria-live="polite">
+            <span class="stat-chip">待办队列 <strong id="flood-queue">0</strong></span>
+            <span class="stat-chip">已处理 <strong id="flood-done">0</strong></span>
+            <span class="stat-chip">状态 <strong id="flood-status">准备</strong></span>
+          </div>
+
+          <div class="demo-actions">
+            <button class="button primary small" id="flood-start" type="button">开始处理</button>
+            <button class="button ghost small" id="flood-reset" type="button">重置</button>
+            <label class="text-button" for="flood-gap">
+              <input id="flood-gap" type="checkbox"> 留一个缺口
+            </label>
+          </div>
+          <p class="demo-caption" id="flood-caption" aria-live="polite">
+            先按“开始处理”。看在待办队列出现的格子，围栏闭合时处理会停在房间里面。
+          </p>
+        </div>
+      </div>
+
+      <p class="takeaway"><strong>带走：</strong>处理从起点格开始，只向上下左右扩散；待办队列保证每个能到达的格子都被处理，墙和围栏决定它在哪里停。</p>
+    </section>
+
+    <section class="warmup-step" id="step-2" aria-labelledby="step-2-title">
+      <header class="step-head">
+        <span class="step-index" aria-hidden="true">02</span>
+        <div>
+          <p class="eyebrow">第 2 张图 · 围栏与缺口</p>
+          <h2 id="step-2-title">为什么处理会停在围栏里，缺一格又会怎样？</h2>
+          <p class="step-question">待办队列并不“认识”墙；它只是遇到已经处理过的格子就停下。那围栏到底是什么？</p>
+        </div>
+      </header>
+
+      <div class="step-body">
+        <div class="step-copy">
+          <p>
+            在上一张图里把“留一个缺口”打开，再开始处理。处理不会停在缺口，它会从缺口继续到外面；
+            如果缺口关着，外面的格子始终不会被碰到。
+          </p>
+          <p>
+            这里说的围栏，不一定是障碍物；它也可以是一圈<strong>已经被处理的格子</strong>。
+            程序处理一个格子时，真正判断的是“这个邻居能不能进入”。在本演示里，条件是“还没处理，并且不是墙”；
+            已经处理过的格子不会再回到待办队列，所以处理会自然停在已处理区域的边缘。
+          </p>
+          <p>
+            这里的墙只是演示里预设的固定障碍。换成别的任务，“能不能进入”的条件可以不同；
+            还没处理的格子本身并不是墙，它恰恰是队列接下来要检查的对象。
+          </p>
+          <div class="mini-gap-note">
+            在更细的格子上，一格宽的缺口会更难察觉；但判断没有变：围栏只要没闭合，队列就会从缺口跑到外面。
+          </div>
+        </div>
+
+        <div class="demo-card" aria-label="区域填充的三个动作">
+          <div class="demo-top">
+            <span class="demo-label">程序每次只做三件事</span>
+            <span class="demo-hint">三个动作反复进行</span>
+          </div>
+          <div class="flow-steps">
+            <div class="flow-step"><b>① 取出</b><span>从待办队列里拿出一个格子。</span></div>
+            <div class="flow-step"><b>② 看四邻</b><span>读取上、下、左、右四个邻居的状态。</span></div>
+            <div class="flow-step"><b>③ 排队</b><span>邻居没处理、也不是墙，就标记并放进队列。</span></div>
+          </div>
+          <div class="legend-inline" aria-label="状态说明">
+            <span><i class="swatch swatch-queue"></i>还没轮到</span>
+            <span><i class="swatch swatch-water"></i>已经处理</span>
+            <span><i class="swatch swatch-wall"></i>不能进入</span>
+          </div>
+          <p class="demo-caption">
+            这就是区域填充的基本动作：起点格、待办队列、四邻域、已处理标记。
+            把这三步反复做到待办队列为空，就处理完了整片能到达的区域。
+          </p>
+        </div>
+      </div>
+
+      <p class="takeaway"><strong>带走：</strong>围栏不是必须写成障碍；一组已经处理过、不会再排队的格子，也能挡住处理。缺一格，待办队列就能从缺口跑到外面。</p>
+    </section>
+
+    <section class="warmup-step" id="step-3" aria-labelledby="step-3-title">
+      <header class="step-head">
+        <span class="step-index" aria-hidden="true">03</span>
+        <div>
+          <p class="eyebrow">第 3 张图 · 围栏不是墙</p>
+          <h2 id="step-3-title">激光地图里的围栏，为什么不是 1.0 障碍墙？</h2>
+          <p class="step-question">它沿着墙走，看起来像围墙；可它的格子状态到底是什么？</p>
+        </div>
+      </header>
+
+      <div class="step-body">
+        <div class="step-copy">
+          <p>
+            激光打到墙上的位置是<strong>激光终点</strong>。程序先把相邻终点之间用线连起来，把线上的格子标成
+            <strong>0.0 空闲格</strong>；这一圈 0.0 就是区域填充时的临时围栏。
+          </p>
+          <p>
+            它不是 1.0 障碍墙：此时真正的障碍还没有画。填充只进入 0.5，所以这圈 0.0 会挡住它；
+            填完之后，程序才把终点处画成 1.0 障碍。
+          </p>
+          <p>
+            注意，围栏不是“所有被激光扫过的空闲点自动围成”的；它是相邻激光终点之间的 0.0 连线，
+            其中有些格子不是激光直接穿过的，而是程序补上的连接线。
+          </p>
+          <p>
+            先围后填还有一个前提：<strong>围栏要闭合，而且围栏内部默认为空闲</strong>。
+            如果内部有未扫到的障碍，它也会被当作空闲；围栏缺一格，待办队列就会漏到外面。
+          </p>
+        </div>
+
+        <div class="demo-card" aria-label="激光终点和0.0围栏的示意">
+          <div class="demo-top">
+            <span class="demo-label">激光终点与 0.0 轮廓</span>
+            <span class="demo-hint">示意，不是实测地图</span>
+          </div>
+          <svg id="fence-source-svg" class="bridge-svg" viewBox="0 0 520 292" role="img" aria-label="机器人向四个激光终点发出射线，终点之间由绿色0.0空闲格连成一圈；这只是临时围栏，不是1.0障碍墙"></svg>
+          <p class="demo-caption">
+            绿色是 0.0 空闲格围栏，橙线和橙点是激光射线与终点。填完之前，终点所在位置也属于这圈 0.0；真正的 1.0 障碍最后才画。
+          </p>
+        </div>
+      </div>
+
+      <p class="takeaway"><strong>带走：</strong>激光地图里的围栏是相邻终点之间的 0.0 空闲格轮廓，不是 1.0 障碍墙。填充只进 0.5，所以它挡住了内部；真正的障碍最后才画。</p>
+    </section>
+
+    <section class="warmup-finish" aria-labelledby="finish-title">
+      <p class="eyebrow">先修桥 · 下一步</p>
+      <h2 id="finish-title">机制已经看懂，下一步再把它带回地图</h2>
+      <p>
+        你已经知道处理怎样扩散、围栏为什么能停、缺一格为什么会漏。下一步回第 9 课，会看到真实激光地图里怎样用一圈空闲格做围栏，
+        再把圈内的未知格填满。
+      </p>
+      <p class="finish-note">
+        这座桥不保存学习进度，不依赖页面记录；它只负责把“区域怎样被处理完”的心智模型先搭起来。
+      </p>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>先修概念桥 · 不计入 20 门算法课程；仅使用中文。</span>
+    <span>区域填充动画是教学示意；不保存学习进度。</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
