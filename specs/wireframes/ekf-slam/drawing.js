@@ -20,6 +20,7 @@
     rfid: "#d97706",
     lmEst: "#047857",
     teal: "#0f766e",
+    amber: "#d97706",
     purple: "#6d28d9",
   };
 
@@ -588,6 +589,68 @@
     );
   }
 
+  function ch3SeededRandom(seed) {
+    let a = seed >>> 0;
+    return function random() {
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function ch3GaussianPair(random) {
+    const u = Math.max(random(), 1e-9);
+    const v = random();
+    const r = Math.sqrt(-2 * Math.log(u));
+    return [r * Math.cos(2 * Math.PI * v), r * Math.sin(2 * Math.PI * v)];
+  }
+
+  function drawCh3CandidateCloud(ctx, view, cand, color, seed) {
+    const random = ch3SeededRandom(seed);
+    const angle = cand.ell.angle_rad;
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    const sigmaMajor = cand.ell.a / 2.2;
+    const sigmaMinor = cand.ell.b / 2.2;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(view.left, view.top, view.width, view.height);
+    ctx.clip();
+    ctx.fillStyle = color;
+    ctx.globalAlpha = 0.24;
+    for (let i = 0; i < 110; i += 1) {
+      const [u, v] = ch3GaussianPair(random);
+      const major = u * sigmaMajor;
+      const minor = v * sigmaMinor;
+      const x = cand.xy[0] + major * cos - minor * sin;
+      const y = cand.xy[1] + major * sin + minor * cos;
+      const p = view.toPt([x, y]);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 1.7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawCh3EuclidCircle(ctx, view, cand, color) {
+    const c = view.toPt(cand.xy);
+    const radius = cand.euclid_dist * view.scale;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(view.left, view.top, view.width, view.height);
+    ctx.clip();
+    ctx.setLineDash([5, 4]);
+    ctx.globalAlpha = 0.58;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, radius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function drawChapter3(ctx, region, state) {
     const ch3 = DATA.chapter3_association;
     const revealed = state.pickedId !== null;
@@ -601,6 +664,18 @@
     drawArrowScreen(ctx, pRob.x, pRob.y, pZ.x, pZ.y, C.slam, 2.3, [5, 4]);
     drawRobotMarker(ctx, view, ch3.robot_xy, ch3.robot_yaw_deg, C.ink, 6.5);
     drawPill(ctx, pRob.x + 28, pRob.y + 24, "机器人当前估计位姿", { color: C.inkSoft });
+
+    if (state.showCloud !== false || state.showEuclid !== false) {
+      ch3.candidates.forEach((cand, idx) => {
+        const color = cand.id === ch3.correct_id ? C.teal : C.amber;
+        if (state.showCloud !== false) {
+          drawCh3CandidateCloud(ctx, view, cand, color, 13 + idx * 17);
+        }
+        if (state.showEuclid !== false) {
+          drawCh3EuclidCircle(ctx, view, cand, color);
+        }
+      });
+    }
 
     ch3HitTargets = [];
     const candStyles = [
@@ -635,9 +710,7 @@
       ch3HitTargets.push({ id: cand.id, x: cp.x, y: cp.y, r: 30 });
 
       const st = candStyles[idx];
-      const lbl = revealed
-        ? `${cand.label.split("（")[0]}: 欧氏 ${cand.euclid_dist.toFixed(2)}m | 马氏 d_M²=${cand.mahal_sq.toFixed(2)}`
-        : `${cand.label} [点我选择]`;
+      const lbl = `${cand.label.split("（")[0]}: 欧氏 ${cand.euclid_dist.toFixed(2)}m | 马氏 d_M²=${cand.mahal_sq.toFixed(2)}`;
       drawPill(ctx, cp.x + st.pillDx, cp.y + st.pillDy, lbl, {
         color: revealed && isCorrect ? C.teal : isPicked && !isCorrect ? C.slam : C.ink,
         bg: revealed && isCorrect ? "#e6f5f2" : isPicked && !isCorrect ? "#fff1f0" : "rgba(255,255,255,0.96)",
@@ -655,7 +728,7 @@
     ctx.strokeStyle = "#fff";
     ctx.stroke();
     ctx.restore();
-    drawPill(ctx, pZ.x - 84, pZ.y - 24, "当前新观测反投影点 z", {
+    drawPill(ctx, pZ.x - 84, pZ.y - 24, "观测反投影点 z", {
       color: C.slam,
       bg: "#fff1f0",
       border: "rgba(180,35,24,0.45)",
@@ -685,7 +758,7 @@
       view.top + 18,
       revealed
         ? "马氏距离以置信椭圆为尺：LM_B 虽欧氏更远 (1.16m)，但落在倾斜长轴内 d_M² = 0.77 < 2.0 胜出！"
-        : "点击画布候选路标预测：新观测 z 会被关联给欧氏更近的小圆 LM_A，还是倾斜大椭圆 LM_B？",
+        : "点击画布核对：这一拍的马氏读数，会把观测 z 关联给欧氏更近的小圆 LM_A，还是倾斜大椭圆 LM_B？",
       { color: C.ink, bg: "rgba(255,255,255,0.96)" }
     );
   }

@@ -35,6 +35,7 @@ EKF-SLAM 给出的破局之道简洁而深刻：**把机器人位姿 `[x, y, θ]
 
 - 均值、协方差椭圆、雅可比线性化与卡尔曼增益（强烈推荐先学 [第 7 课：EKF 定位](wireframes/ekf/index.html)）；
 - 极坐标测距与方位角换算（已在 [第 9 课：栅格建图](wireframes/lidar-to-grid-map/index.html) 中建立）。
+- 数据关联要用“相对不确定椭圆”的距离；如果对欧氏距离的局限、协方差椭圆和白化还不熟，先过 [第 9.5 课：马氏距离](mahalanobis-distance-bridge-lesson.md)。
 
 ### 1.3 学完后应该能够
 
@@ -128,7 +129,7 @@ EKF-SLAM 给出的破局之道简洁而深刻：**把机器人位姿 `[x, y, θ]
 
 ### 3.2 先修与下一步
 
-- **先修**：强烈建议先学 [第 7 课：EKF 扩展卡尔曼滤波定位](wireframes/ekf/index.html)（掌握预测/更新与协方差椭圆）及 [第 9 课：激光雷达占据栅格建图](wireframes/lidar-to-grid-map/index.html)；前序规划与控制课（[Dijkstra](wireframes/dijkstra/index.html)、[A*](wireframes/a-star/index.html)、[Pure Pursuit](wireframes/pure-pursuit/index.html)、[Stanley](wireframes/stanley/index.html)、[RRT](wireframes/rrt/index.html)、[RRT*](wireframes/rrt-star/index.html)、[粒子滤波](wireframes/particle-filter/index.html)）均已上线。
+- **先修**：强烈建议先学 [第 7 课：EKF 扩展卡尔曼滤波定位](wireframes/ekf/index.html)（掌握预测/更新与协方差椭圆）、[第 9 课：激光雷达占据栅格建图](wireframes/lidar-to-grid-map/index.html) 以及 [第 9.5 课：马氏距离](mahalanobis-distance-bridge-lesson.md)；前序规划与控制课（[Dijkstra](wireframes/dijkstra/index.html)、[A*](wireframes/a-star/index.html)、[Pure Pursuit](wireframes/pure-pursuit/index.html)、[Stanley](wireframes/stanley/index.html)、[RRT](wireframes/rrt/index.html)、[RRT*](wireframes/rrt-star/index.html)、[粒子滤波](wireframes/particle-filter/index.html)）均已上线。
 - **下一步**：直接进入 [第 11 课：FastSLAM 1.0 粒子分解同时定位与建图](wireframes/fastslam1/index.html)（看 Rao-Blackwell 粒子分解如何把 `O(N²)` 稠密大矩阵拆成 `N` 个独立 `2×2` 小账本！）；后续还可拓展 **FastSLAM 2.0** 与现代后端主流的 **图优化 SLAM（Graph-Based SLAM）**（本平台暂未提供）。
 
 ### 3.3 术语速查
@@ -209,12 +210,20 @@ EKF-SLAM 给出的破局之道简洁而深刻：**把机器人位姿 `[x, y, θ]
 
 > 直接在画布上点击候选地标预测关联结果，看清不确定度椭圆的大小和朝向如何决定“谁才是最合理的匹配”。
 
+**直接回答**
+
+> 不能只按直线距离找最近的候选：每个候选路标不是精确点，而是带着自己的不确定椭圆。LM_A 的椭圆很小，观测离它 `0.891 m` 已经落在椭圆外；LM_B 的椭圆又长又斜，`1.159 m` 仍可能在它的可接受范围内。直线近，不代表统计上更合理。
+>
+> 马氏距离拿每颗候选自己的不确定椭圆作尺子，把偏差换算成“这颗观测对这颗候选有多离谱”，相关性也一并计入。对所有已知路标取最小的 `d_M²`：低于门槛就归给这颗老路标；若所有候选都高于门槛，才判定为谁都不像的新路标。
+
 **画面与操作**
 
-- 画布展示新观测的反投影点 `z_proj(11.78, 4.82)`，周围有两颗已登记地标与“新建地标”选项：
+- 页面先公开这一拍的读数：机器人位姿、观测、反投影点，以及两颗候选各自的欧氏距离、马氏距离平方 `d_M²` 和马氏距离 `d_M = √d_M²`；关联门槛 `2.0` 比较的是平方值。
+- 画布可开关两层图解：`概率撒点`显示候选椭圆里的概率样本；`欧氏等距圈`显示以该候选为圆心、经过观测的欧氏距离圆。两个候选的椭圆尺寸差别和欧氏圈半径差别可以同屏对照。
+- 画布展示观测的反投影点 `z_proj(11.78, 4.82)`，周围有两颗已登记地标与“新建地标”选项：
   - `候选 LM_A(11.05, 4.31)`：尺子量的**欧氏距离更近（`0.891 m`）**，但它已被反复观测定得很死（绿圆极小 `a = 0.22 m`），新测点远远落在它置信圆外（**马氏距离平方 `d_M² = 2.229 > M_DIST_TH(2.0)`**）；
   - `候选 LM_B(12.68, 5.55)`：**欧氏距离远了 30%（`1.159 m`）**，但它刚从远处斜着扫到一眼，不确定椭圆狭长倾斜（`a = 2.583 m`）恰好罩住新测点（**马氏距离平方仅 `d_M² = 0.770 < 2.0`**）！
-- **画布点选预测**：学习者直接点击画布上的 `LM_A` 或 `LM_B`（或右侧按钮）预测代码 `search_correspond_landmark_id` 会把这笔观测归给谁：
+- **画布点选核对**：学习者直接点击画布上的 `LM_A` 或 `LM_B`（或右侧按钮）核对代码 `search_correspond_landmark_id` 会把这笔观测归给谁：
   - 点击 **`LM_B`**（正确）：`min([2.229, 0.770, 2.0]) = 0.770`，成功认出是 `LM_B`！若误按欧氏距离选了 `LM_A`，就会把 `LM_B` 的观测硬塞给早已定准的 `LM_A` 造成错乱。
 
 **理解检查**

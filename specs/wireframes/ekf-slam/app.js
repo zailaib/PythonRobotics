@@ -146,6 +146,8 @@
       },
       {
         pickedId: null,
+        showCloud: true,
+        showEuclid: true,
         helpUsed: false,
         hintOpen: false,
         checkChoice: null,
@@ -554,17 +556,47 @@
 
     setScene({
       kicker: "未知数据关联 · 眼前这颗是老的还是新的",
-      title: "点击画布候选预测：为什么欧氏更远的 LM_B 反而在马氏距离下胜出？",
-      caption: "椭圆代表约 2.2σ 置信范围；当前关联门槛为 2.0。",
+      title: "对照这一拍读数：为什么欧氏更远的 LM_B 反而在马氏距离下胜出？",
+      caption: "椭圆代表约 2.2σ 置信范围；关联门槛为 2.0。",
       legend: [
-        { swatch: "swatch-slam", label: "当前新观测投射点 z" },
+        { swatch: "swatch-slam", label: "观测反投影点 z" },
         { swatch: "swatch-rfid", label: "高精度老锚点 LM_A" },
         { swatch: "swatch-ell", label: "倾斜大椭圆路标 LM_B" },
       ],
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("直接在画布上点击候选路标 LM_A、LM_B 或右下角新建按钮，体验马氏距离如何利用椭圆形状认亲。");
+    html += purposeBlock("先把这一拍的马氏读数摆出来，再点击候选路标核对：图中撒点是候选椭圆里的概率样本，虚线圈是以候选为圆心、经过观测的欧氏等距圈。");
+
+    html += `
+      <div class="toggle-row" aria-label="第 3 章图层">
+        <button class="toggle-pill ${state.showCloud ? "is-active" : ""}" type="button" data-action="ch3-layer" data-layer="showCloud">${state.showCloud ? "✓ " : ""}概率撒点</button>
+        <button class="toggle-pill ${state.showEuclid ? "is-active" : ""}" type="button" data-action="ch3-layer" data-layer="showEuclid">${state.showEuclid ? "✓ " : ""}欧氏等距圈</button>
+      </div>`;
+
+    const bearingDeg = (ch3.z_obs[1] * 180 / Math.PI).toFixed(2);
+    const dMa = Math.sqrt(cA.mahal_sq);
+    const dMb = Math.sqrt(cB.mahal_sq);
+    html += `
+      <div class="inspect-card">
+        <p class="inspect-title">这一刻的马氏读数</p>
+        <dl class="inspect-grid">
+          <div><dt>机器人位姿</dt><dd>(${ch3.robot_xy[0].toFixed(1)}, ${ch3.robot_xy[1].toFixed(1)}) · 航向 ${ch3.robot_yaw_deg}°</dd></div>
+          <div><dt>观测</dt><dd>距离 ${ch3.z_obs[0].toFixed(2)}m · 相对机头 ${bearingDeg}°</dd></div>
+          <div><dt>反投影点</dt><dd>(${ch3.z_proj_xy[0].toFixed(2)}, ${ch3.z_proj_xy[1].toFixed(2)})</dd></div>
+          <div><dt>LM_A：欧氏 / d_M² / d_M</dt><dd>${cA.euclid_dist.toFixed(3)}m / ${cA.mahal_sq.toFixed(3)} / ${dMa.toFixed(3)}</dd></div>
+          <div><dt>LM_B：欧氏 / d_M² / d_M</dt><dd>${cB.euclid_dist.toFixed(3)}m / ${cB.mahal_sq.toFixed(3)} / ${dMb.toFixed(3)}</dd></div>
+          <div><dt>关联门槛</dt><dd>2.0（和 d_M² 比较）</dd></div>
+        </dl>
+      </div>`;
+    html += callout(
+      "neutral",
+      "<strong>马氏距离是什么：</strong>它先用候选路标自己的不确定椭圆量这颗观测的偏差，再平方；所以同一颗观测对每颗候选各有一个 d_M²。关联门槛 2.0 比较的是平方值；开平方后才是通常说的马氏距离。"
+    );
+    html += whyBlock(
+      `<p><strong>直接回答：不能只按直线距离找最近的候选。</strong>因为每个候选路标不是一个精确点，而是带着自己的不确定椭圆。LM_A 的不确定圆很小，观测离它 0.891m 已经落在圆外；LM_B 的椭圆又长又斜，1.159m 的观测仍在它的可接受范围里。直线更近，不一定解释得通。</p>
+       <p><strong>为什么用马氏距离：</strong>它拿每颗候选自己的不确定椭圆当尺子，把观测偏差换算成“这颗观测对这颗候选来说有多离谱”的 <code>d_M²</code>；相关性也一起算进去了。对所有已知路标取最小：若最小值低于门槛 2.0，就归给这颗老路标；若所有候选都高于门槛，才判定为谁都不像的新路标。</p>`
+    );
 
     const options = [
       { id: "lm_0", label: `归给 LM_A (欧氏较近 ${cA.euclid_dist.toFixed(2)}m)` },
@@ -1090,6 +1122,15 @@
     if (action === "ch3-pick") {
       state.helpUsed = false;
       state.pickedId = target.dataset.id;
+      renderLesson();
+      return;
+    }
+
+    if (action === "ch3-layer") {
+      const layer = target.dataset.layer;
+      if (layer === "showCloud" || layer === "showEuclid") {
+        state[layer] = !state[layer];
+      }
       renderLesson();
       return;
     }

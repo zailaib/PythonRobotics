@@ -130,7 +130,7 @@
 ### 3.2 先修与下一步
 
 - **先修**：平面三角函数与数组索引；下游规划应用见 [第 1 课：Dijkstra](wireframes/dijkstra/index.html)、[第 2 课：A*](wireframes/a-star/index.html)，上游位姿估计见 [第 7 课：EKF 定位](wireframes/ekf/index.html)、[第 8 课：粒子滤波定位](wireframes/particle-filter/index.html)。
-- **下一步**：至此你已打通“**状态估计定位（EKF / PF）→ 环境栅格建图（本课）→ 路径规划（Dijkstra / A* / RRT / RRT*）→ 轨迹跟踪控制（Pure Pursuit / Stanley）**”完整四层链路！M4 里程碑可继续进入同时定位与建图首课——[第 10 课：EKF-SLAM 同时定位与建图](wireframes/ekf-slam/index.html)。
+- **下一步**：至此你已打通“**状态估计定位（EKF / PF）→ 环境栅格建图（本课）→ 路径规划（Dijkstra / A* / RRT / RRT*）→ 轨迹跟踪控制（Pure Pursuit / Stanley）**”完整四层链路！M4 里程碑可继续进入同时定位与建图首课——[第 10 课：EKF-SLAM 同时定位与建图](wireframes/ekf-slam/index.html)；如果对数据关联里的马氏距离还没有直觉，先过 [第 9.5 课：马氏距离](mahalanobis-distance-bridge-lesson.md)。
 
 ### 3.3 术语速查
 

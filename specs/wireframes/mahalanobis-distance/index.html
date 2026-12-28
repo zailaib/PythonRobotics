@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 9.5 课 · 马氏距离 · 同样远，为什么一个正常、一个离谱？</title>
+  <link rel="stylesheet" href="../map-bridges.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html" aria-label="返回算法地图">
+        <span class="brand-mark" aria-hidden="true">PR</span>
+        <span class="brand-text">
+          <strong>PythonRobotics</strong>
+          <small>交互式算法导学</small>
+        </span>
+      </a>
+
+      <span class="topbar-context">第 9.5 课 · 马氏距离</span>
+
+      <div class="topbar-meta">
+        <a class="topbar-link" href="../lidar-to-grid-map/index.html">回第 9 课</a>
+        <a class="topbar-link" href="../ekf-slam/index.html">进第 10 课 →</a>
+        <span class="wire-badge">概念桥 · 不计入 20 门算法</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="warmup-shell">
+    <section class="warmup-hero" aria-labelledby="bridge-title">
+      <div class="hero-copy">
+        <p class="eyebrow">第 9.5 课（概念桥）· 在第 9 课与第 10 课之间</p>
+        <h1 id="bridge-title">同样离中心那么远，<br>为什么一个正常、一个离谱？</h1>
+        <p class="hero-lead">
+          欧氏距离只拿一把直尺：横着量、竖着量、加减平方。真实数据却有单位、有相关性、有椭圆的形状。
+          马氏距离换成数据分布自己的尺子，量的是“在数据里偏离了多远”，而不是“几何上隔了多远”。
+        </p>
+        <div class="hero-actions">
+          <a class="button primary" href="#step-1">先看直尺为什么失效</a>
+        </div>
+        <p class="hero-note">概念桥，不保存学习进度；不计入 20 门算法课程。</p>
+      </div>
+
+      <aside class="hero-card" aria-label="四组图目录">
+        <p class="eyebrow">四组图</p>
+        <ol class="station-list">
+          <li>
+            <a href="#step-1">
+              <span class="station-number">01</span>
+              <span class="station-text"><strong>直尺为什么会失效</strong><small>量纲、相关、椭圆分布</small></span>
+            </a>
+          </li>
+          <li>
+            <a href="#step-2">
+              <span class="station-number">02</span>
+              <span class="station-text"><strong>换成数据自己的尺子</strong><small>协方差椭圆与白化</small></span>
+            </a>
+          </li>
+          <li>
+            <a href="#step-3">
+              <span class="station-number">03</span>
+              <span class="station-text"><strong>为什么算“统计距离”</strong><small>联合标准差、卡方与高斯</small></span>
+            </a>
+          </li>
+          <li>
+            <a href="#step-4">
+              <span class="station-number">04</span>
+              <span class="station-text"><strong>它什么时候会失效</strong><small>协方差估计、维度与多峰</small></span>
+            </a>
+          </li>
+        </ol>
+      </aside>
+    </section>
+
+    <section class="warmup-step" id="step-1" aria-labelledby="step-1-title">
+      <header class="step-head">
+        <span class="step-index" aria-hidden="true">01</span>
+        <div>
+          <p class="eyebrow">第 1 组图 · 直尺为什么会失效</p>
+          <h2 id="step-1-title">三种真实数据，欧氏距离为什么会量错？</h2>
+          <p class="step-question">单位不同、变量相关、分布像椭圆时，欧氏距离到底漏掉了什么？</p>
+        </div>
+      </header>
+
+      <div class="step-copy scene-lead">
+        <p>
+          欧氏距离把所有维度当成同一种数：把坐标差平方、相加、再开根。它默认每个方向同样重要、彼此互不相关、数据分布像圆。
+          真实数据往往恰好相反。
+        </p>
+        <p>
+          下面三张图不是说欧氏距离“永远错”，而是说它有一个常被忽略的前提：<strong>各方向的尺子和分布形状一样</strong>。
+        </p>
+      </div>
+
+      <div class="scene-grid">
+        <article class="scene-card">
+          <p class="scene-kicker">场景 1 · 量纲不同</p>
+          <h3>厘米和千克，不能直接当同一种数</h3>
+          <svg id="scene-scale-svg" class="scene-svg" viewBox="0 0 360 260" role="img" aria-label="身高与体重点：P 到 A 的身高差是 10cm，P 到 B 的体重差是 5kg；原始数值直接算欧氏距离，会由数字更大的身高主导"></svg>
+          <p class="scene-caption">
+            假设我们直接拿原始数字算距离：P→A 的身高差写 10，P→B 的体重差写 5。欧氏距离会说 B 更近；
+            可 10cm 和 5kg 根本不是同一种单位，体重差被压下去了。按各自波动先归一化后，两者可能都只偏“1 个典型波动”。
+          </p>
+        </article>
+
+        <article class="scene-card">
+          <p class="scene-kicker">场景 2 · 变量相关</p>
+          <h3>同向变化不稀奇，反向变化才稀奇</h3>
+          <svg id="scene-correlation-svg" class="scene-svg" viewBox="0 0 360 260" role="img" aria-label="身高与臂展呈正相关：A 点同时偏高 10cm，沿着相关方向；B 点身高偏高、臂展偏低，逆着相关方向；两者欧氏距离相同，但 B 更异常"></svg>
+          <p class="scene-caption">
+            身高和臂展常常一起变大。A 在身高、臂展上同时偏高；B 身高偏高、臂展却偏低。两人的欧氏距离可以一样大，
+            但 A 顺着数据的相关方向，B 逆着它——马氏距离会把 B 判得更远。
+          </p>
+        </article>
+
+        <article class="scene-card">
+          <p class="scene-kicker">场景 3 · 分布不是球形</p>
+          <h3>圆形等高线，会错判长轴与短轴</h3>
+          <svg id="scene-ellipse-svg" class="scene-svg" viewBox="0 0 360 260" role="img" aria-label="数据呈椭圆分布；欧氏圆形等高线把长轴方向的正常点 A 圈在外面，却把短轴方向更异常的 B 圈在里面；马氏椭圆等高线正好与数据形状匹配"></svg>
+          <p class="scene-caption">
+            数据整体像一枚斜着的椭圆。欧氏距离用圆形等高线：长轴方向离中心远一点很正常，却被说成“远远在外”；
+            短轴方向已经偏出分布，却因为离中心近被说成“没问题”。
+          </p>
+        </article>
+      </div>
+
+      <p class="takeaway">
+        <strong>先记住：</strong>欧氏距离回答“几何上隔多远”；它默认所有方向同样宽。真实数据有单位、有相关方向、有椭圆形状，所以需要一把会跟着分布形状改变的尺子。
+      </p>
+    </section>
+
+    <section class="warmup-step" id="step-2" aria-labelledby="step-2-title">
+      <header class="step-head">
+        <span class="step-index" aria-hidden="true">02</span>
+        <div>
+          <p class="eyebrow">第 2 组图 · 换成数据自己的尺子</p>
+          <h2 id="step-2-title">同样离中心那么远，为什么一个是正常点，一个是异常点？</h2>
+          <p class="step-question">怎样把“单位不同、彼此相关、分布像椭圆”同时处理掉？</p>
+        </div>
+      </header>
+
+      <div class="step-body">
+        <div class="step-copy">
+          <p>
+            马氏距离不直接用坐标差，而是先问：<strong>数据中心在哪、每个方向通常散多宽、哪些方向会一起变</strong>。
+            中心是均值向量 <code>μ</code>，各方向一起确定的“椭圆形状”由协方差矩阵 <code>Σ</code> 描述。
+          </p>
+
+          <div class="formula-card" aria-label="马氏距离公式">
+            <p class="formula-label">马氏距离（到中心的距离）</p>
+            <p class="formula-main">d<sub>M</sub>(x) = √( (x − μ)<sup>T</sup> Σ<sup>−1</sup> (x − μ) )</p>
+            <p class="formula-sub">平方值：d<sub>M</sub><sup>2</sup>(x) = (x − μ)<sup>T</sup> Σ<sup>−1</sup> (x − μ)</p>
+            <p class="formula-sub">白化后：y = Σ<sup>−1/2</sup>(x − μ)，d<sub>M</sub>(x) = ‖y‖<sub>2</sub></p>
+          </div>
+
+          <p>
+            <code>Σ<sup>−1</sup></code> 会做两件事：先把各个方向按自己的波动大小缩放，再按相关性方向拉正。
+            因此“长轴上的 2 个单位”和“短轴上的 2 个单位”不再被当成同样稀奇。
+          </p>
+          <p>
+            如果数据在各个方向都同样宽、互不相关，协方差矩阵退化成单位矩阵，马氏距离就只剩欧氏距离；
+            所以欧氏距离是它的一个特殊情形。
+          </p>
+          <div class="step-sub">
+            <strong>白化：</strong>把坐标乘上 <code>Σ<sup>−1/2</sup></code> 之后，椭圆会变圆，马氏距离就变回“到圆心的欧氏距离”。
+          </div>
+        </div>
+
+        <div class="demo-card" aria-label="原始空间与白化空间的马氏距离对比">
+          <div class="demo-top">
+            <span class="demo-label">同一颗观测，两种空间</span>
+            <span class="demo-hint">教材示意数据</span>
+          </div>
+          <div class="demo-actions">
+            <button class="button ghost small is-active" type="button" data-space="raw">原始空间</button>
+            <button class="button ghost small" type="button" data-space="white">白化后</button>
+          </div>
+          <svg id="whiten-svg" class="bridge-svg scene-svg" viewBox="0 0 620 370" role="img" aria-label="在原始空间里，数据分布是斜椭圆，P1 和 P2 离开中心的欧氏距离相同但马氏距离不同；白化后，椭圆变圆，P1 和 P2 的欧氏距离就分别等于它们的马氏距离"></svg>
+          <div class="legend-inline" aria-label="图例">
+            <span><i class="swatch swatch-maha-cloud"></i>数据点</span>
+            <span><i class="swatch swatch-maha-ellipse"></i>1σ 协方差椭圆</span>
+            <span><i class="swatch swatch-maha-circle"></i>欧氏等距圆</span>
+            <span><i class="swatch swatch-maha-p1"></i>P₁ 沿长轴</span>
+            <span><i class="swatch swatch-maha-p2"></i>P₂ 沿短轴</span>
+          </div>
+          <div class="readout-grid" id="whiten-readout"></div>
+          <p class="demo-caption" id="whiten-caption"></p>
+        </div>
+      </div>
+
+      <p class="takeaway">
+        <strong>换成数据自己的尺子：</strong>不是问“离中心几厘米”，而是问“相对于这片数据的典型波动，这个点离中心有多远”。
+        P₁ 和 P₂ 到中心的几何距离一样，但一个沿长轴、一个沿短轴，统计上并不一样远。
+      </p>
+    </section>
+
+    <section class="warmup-step" id="step-3" aria-labelledby="step-3-title">
+      <header class="step-head">
+        <span class="step-index" aria-hidden="true">03</span>
+        <div>
+          <p class="eyebrow">第 3 组图 · 统计含义与用途</p>
+          <h2 id="step-3-title">为什么马氏距离是在量“偏离分布多远”？</h2>
+          <p class="step-question">它和普通距离、高斯分布、异常检测之间是什么关系？</p>
+        </div>
+      </header>
+
+      <div class="step-body">
+        <div class="step-copy">
+          <p>
+            马氏距离的平方就是多元高斯分布密度指数里的那一项：
+            <code>−½ (x − μ)<sup>T</sup> Σ<sup>−1</sup> (x − μ) = −½ d<sub>M</sub><sup>2</sup></code>。
+            所以它直接告诉我们：这个点在分布里有多“靠外”。
+          </p>
+          <p>
+            白化后，数据变成各方向同宽、互不相关的圆；<code>d<sub>M</sub></code> 就是这个点到圆心的欧氏距离。
+            它也可以被读成“这个点偏离分布中心多少个联合标准差”。
+          </p>
+          <ul class="plain-list">
+            <li><strong>尺度不变：</strong>整组特征做可逆线性缩放，对应的马氏距离不变。</li>
+            <li><strong>考虑相关性：</strong>沿着同一条相关方向的联合偏离，不会被重复放大。</li>
+            <li><strong>可解释：</strong>在多元高斯下，<code>d<sub>M</sub><sup>2</sup></code> 服从卡方分布，阈值可据此设定。</li>
+            <li><strong>与高斯密度自然衔接：</strong>高斯的等密度线就是马氏距离的等值线。</li>
+          </ul>
+        </div>
+
+        <div class="demo-card" aria-label="马氏距离的卡方等高线示意">
+          <div class="demo-top">
+            <span class="demo-label">离分布中心多少个联合标准差？</span>
+            <span class="demo-hint">椭圆越大，d_M 越大</span>
+          </div>
+          <svg id="chi-svg" class="bridge-svg scene-svg" viewBox="0 0 620 370" role="img" aria-label="同一椭圆分布的 d_M 等于 1、2、3 的等高线；点越靠外，在马氏距离下偏离分布越远"></svg>
+          <p class="demo-caption">
+            二维高斯里，<code>d<sub>M</sub><sup>2</sup></code> 服从自由度为 2 的卡方分布；95% 区域约到 <code>d<sub>M</sub><sup>2</sup> ≈ 5.99</code>。
+            也就是说，异常检测阈值可以由分布假设推出来，而不是随手定一个。
+          </p>
+        </div>
+      </div>
+
+      <div class="property-grid">
+        <article class="property-card">
+          <span class="property-index">A</span>
+          <h3>异常检测</h3>
+          <p>判断新样本是否离总体分布太远；阈值可用卡方分布设定。</p>
+        </article>
+        <article class="property-card">
+          <span class="property-index">B</span>
+          <h3>分类与聚类</h3>
+          <p>类簇不是球时，与每个簇的协方差形状比较，比欧氏距离更合理。</p>
+        </article>
+        <article class="property-card">
+          <span class="property-index">C</span>
+          <h3>多元统计检验</h3>
+          <p>Hotelling’s T² 检验就是均值差异的马氏距离平方。</p>
+        </article>
+        <article class="property-card">
+          <span class="property-index">D</span>
+          <h3>模式识别与匹配</h3>
+          <p>特征各维度量纲不同、彼此相关时，用马氏距离比较更像同一种量。</p>
+        </article>
+        <article class="property-card">
+          <span class="property-index">E</span>
+          <h3>数据预处理</h3>
+          <p>把数据白化，就是把马氏距离变成欧氏距离，方便后续算法使用。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="warmup-step" id="step-4" aria-labelledby="step-4-title">
+      <header class="step-head">
+        <span class="step-index" aria-hidden="true">04</span>
+        <div>
+          <p class="eyebrow">第 4 组图 · 代价与条件</p>
+          <h2 id="step-4-title">这把尺子什么时候会不靠谱？</h2>
+          <p class="step-question">为什么不能在任何数据上都直接套用马氏距离？</p>
+        </div>
+      </header>
+
+      <div class="step-body">
+        <div class="step-copy">
+          <p>
+            马氏距离不是“安装即用”的万能尺。它依赖从数据里估计出的协方差矩阵；估计不好，尺子本身就会变形。
+          </p>
+          <ul class="plain-list">
+            <li><strong>需要估计协方差：</strong>样本数通常要远多于特征维度，否则 <code>Σ<sup>−1</sup></code> 不稳定。</li>
+            <li><strong>高维代价高：</strong>估计协方差、求逆的计算量随维度上升，小样本下误差还会被放大。</li>
+            <li><strong>假设近似椭球：</strong>它只用一个均值和一张协方差矩阵描述分布；多峰、非线性结构会被抹平。</li>
+          </ul>
+          <p>
+            所以它不是替代欧氏距离的“更高级版本”，而是换了一种问题：从“几何上多远”换成“在这片数据的分布里多远”；
+            代价是必须先相信这片数据可以用一个椭圆来概括。
+          </p>
+        </div>
+
+        <div class="demo-card" aria-label="样本不足与多峰分布对马氏距离的影响">
+          <div class="demo-top">
+            <span class="demo-label">两种会失真的情况</span>
+            <span class="demo-hint">教学示意</span>
+          </div>
+          <div class="cost-grid">
+            <figure class="cost-card">
+              <figcaption><strong>样本少，Σ 估不稳</strong><span>少数点就能把椭圆拉歪</span></figcaption>
+              <svg id="cost-small-svg" class="cost-svg scene-svg" viewBox="0 0 300 220" role="img" aria-label="少量样本估计出的协方差椭圆与真实分布椭圆不一致，说明样本不足会让协方差不稳定"></svg>
+            </figure>
+            <figure class="cost-card">
+              <figcaption><strong>多峰，椭圆装不下</strong><span>两个簇被硬塞进一个椭圆</span></figcaption>
+              <svg id="cost-multimodal-svg" class="cost-svg scene-svg" viewBox="0 0 300 220" role="img" aria-label="两个分开的点簇用一个椭圆概括，会被当成一个中间大分布，无法描述多峰结构"></svg>
+            </figure>
+          </div>
+          <p class="demo-caption">
+            上左：样本太少时，协方差的估计会被个别点带动；上右：数据有两团时，单个椭圆只能描述一个中心，第二团会被错当成“离中心很远”。
+          </p>
+        </div>
+      </div>
+
+      <p class="takeaway">
+        <strong>一句话总结：</strong>欧氏距离回答“几何上隔多远”，马氏距离回答“在数据分布的意义上偏离多远”。当各维尺度不同、彼此相关、分布呈椭球状时，马氏距离才给出统计上合理的距离。
+      </p>
+    </section>
+
+    <section class="warmup-finish" aria-labelledby="finish-title">
+      <p class="eyebrow">概念桥 · 下一步</p>
+      <h2 id="finish-title">不是换一把更复杂的尺子，而是换一个问题</h2>
+      <p>
+        欧氏距离问“两点之间隔多远”；马氏距离问“这个点相对于当前数据分布，偏离了多少”。
+        到了第 10 课的数据关联，每颗候选路标都会带着自己的不确定椭圆——同一颗观测对不同路标，
+        会有不同的 <code>d<sub>M</sub><sup>2</sup></code>，而不是只有一个距离。
+      </p>
+      <p class="finish-note">
+        这座桥不保存学习进度，也不替代第 8 课、第 10 课的实验；它只负责把“为什么需要马氏距离”这件事先看明白。
+      </p>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>概念桥 · 不计入 20 门算法课程；仅使用中文。</span>
+    <span>图解为教学示意，不保存学习进度。</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
