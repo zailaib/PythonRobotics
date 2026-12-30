@@ -401,7 +401,7 @@
     ctx.fillStyle = C.ink;
     ctx.font = `800 12px ${FONT}`;
     ctx.textAlign = "center";
-    ctx.fillText("速度控制空间 (v, ω) 面板", box.x + box.w / 2, box.y + 28);
+    ctx.fillText("前进—转向速度控制面板", box.x + box.w / 2, box.y + 28);
 
     const m = { left: 48, right: 20, top: 52, bottom: 44 };
     const px = box.x + m.left;
@@ -447,8 +447,8 @@
     ctx.font = `600 9.5px ${FONT}`;
     ctx.fillStyle = C.muted;
     ctx.textAlign = "left";
-    ctx.fillText("v=0 原地旋转轴", toX(0) + 4, py + 12);
-    ctx.fillText("ω=0 直线轴", px + 6, toY(0) - 7);
+    ctx.fillText("前进=0 原地转身轴", toX(0) + 4, py + 12);
+    ctx.fillText("转向=0 直线轴", px + 6, toY(0) - 7);
 
     // 5 sample points
     ch1.samples.forEach((s, idx) => {
@@ -489,7 +489,7 @@
     ctx.font = `700 10px ${FONT}`;
     ctx.fillStyle = C.inkSoft;
     ctx.textAlign = "center";
-    ctx.fillText("线速度 v [m/s] (负值=倒车)", px + pw / 2, box.y + box.h - 14);
+    ctx.fillText("前进速度 [m/s] (负值=倒车)", px + pw / 2, box.y + box.h - 14);
     ctx.restore();
   }
 
@@ -550,10 +550,10 @@
 
     const rTxt =
       cur.turn_radius_m === null
-        ? "R = ∞ (笔直射线)"
+        ? "半径 = ∞ (笔直射线)"
         : cur.turn_radius_m === 0
-          ? "R = 0m (原地左转 +114°)"
-          : `曲率半径 R = |v/ω| = ${cur.turn_radius_m.toFixed(2)}m`;
+          ? "半径 = 0m (原地左转 +114°)"
+          : `转弯半径 = ${cur.turn_radius_m.toFixed(2)}m`;
 
     const shortName = cur.label.split(" (")[0];
     drawPill(ctx, view.left + view.width / 2, view.top + 16, `${shortName} · ${rTxt}`, {
@@ -627,7 +627,7 @@
     ctx.font = `750 11px ${FONT}`;
     ctx.fillStyle = "#475569";
     ctx.textAlign = "left";
-    ctx.fillText("硬件总极值窗 Vs = [-0.5, 1.0] m/s × [-40°, +40°]/s (共 120,000 个离散格点)", vsL + 10, vsT + 18);
+    ctx.fillText("硬件极限大框 [-0.5, 1.0] m/s × [-40°, +40°]/s (全盘共 120,000 个采样格)", vsL + 10, vsT + 18);
 
     // 2. Dynamic motor reachability window Vd (may exceed Vs at boundary!)
     const vdL = toX(preset.vd[0]);
@@ -679,7 +679,7 @@
     ctx.fillStyle = "#065f46";
     ctx.font = `750 10.5px ${FONT}`;
     ctx.textAlign = "left";
-    ctx.fillText(`🔍 放大镜：当前动态窗口 dw = Vs ∩ Vd`, loupeX + 12, loupeY + 20);
+    ctx.fillText(`🔍 放大镜：当前重叠可达小窗`, loupeX + 12, loupeY + 20);
 
     // Draw zoomed discrete grid inside loupe
     const gx0 = loupeX + 18;
@@ -706,9 +706,9 @@
 
     ctx.font = `650 9.5px ${MONO}`;
     ctx.fillStyle = C.ink;
-    ctx.fillText(`v ∈ [${preset.dw[0].toFixed(2)}, ${preset.dw[1].toFixed(2)}] m/s`, loupeX + 12, loupeY + 124);
+    ctx.fillText(`前进 ∈ [${preset.dw[0].toFixed(2)}, ${preset.dw[1].toFixed(2)}] m/s`, loupeX + 12, loupeY + 124);
     ctx.fillText(
-      `ω ∈ [${preset.dw[2].toFixed(1)}°, ${preset.dw[3].toFixed(1)}°]/s (${preset.n_candidates} 格)`,
+      `转向 ∈ [${preset.dw[2].toFixed(1)}°, ${preset.dw[3].toFixed(1)}°]/s (${preset.n_candidates} 格)`,
       loupeX + 12,
       loupeY + 142
     );
@@ -720,8 +720,8 @@
       (dwL + dwR) / 2,
       (preset.key === "near_limit" ? dwB : dwT) + pillOffY,
       preset.key === "near_limit"
-        ? `极速边界截断! Vd 越界部分被 Vs 削平 → 仅剩 ${preset.n_candidates} 格`
-        : `当前可达小窗 dw: 仅需评估 ${preset.n_candidates} 条轨迹!`,
+        ? `极速边界削顶! 惯性蓝框越界部分被大框削平 → 仅剩 ${preset.n_candidates} 格`
+        : `当前重叠可达绿窗: 仅需评估 ${preset.n_candidates} 条圆弧!`,
       {
         bg: "#eaf8f1",
         border: "#047857",
@@ -878,9 +878,9 @@
       const shortName = cand.id.replace("Arc_", "弧 ");
       const txt = revealed
         ? cand.collides
-          ? `${shortName}: J = ∞ (碰障否决!)`
-          : `${shortName}: J = ${cand.final_cost.toFixed(3)}`
-        : `点击 ${shortName} (v=${cand.v}, ω=${cand.omega_deg >= 0 ? "+" : ""}${cand.omega_deg}°)`;
+          ? `${shortName}: ∞ 出局 (撞入红圈!)`
+          : `${shortName}: 总扣分 = ${cand.final_cost.toFixed(3)}`
+        : `点击 ${shortName} (${cand.v}m/s, ${cand.omega_deg >= 0 ? "+" : ""}${cand.omega_deg}°)`;
       drawPill(ctx, pTip.x + off.dx, pTip.y + off.dy, txt, {
         bg,
         border,
@@ -896,8 +896,8 @@
       view.left + view.width / 2,
       view.top + 16,
       revealed
-        ? "揭晓：弧 C 闯入红圈触发 ∞ 否决，弧 B 擦边被 1/min_r 罚高分，弧 A 综合 1.126 胜出！"
-        : "直接点击画布上的四条 3 秒候选圆弧末端（弧 A ~ 弧 D），预测谁的总代价 J 最低！",
+        ? "揭晓：弧 C 撞进红圈一票否决，弧 B 擦边被距离倒数重罚，弧 A 综合扣分 1.126 最低胜出！"
+        : "直接点击画布上的四条 3 秒探路圆弧末端（弧 A ~ 弧 D），预测谁的总扣分最低！",
       { bg: "rgba(230, 245, 242, 0.96)", border: "#86efac", color: "#115e59" }
     );
   }
@@ -968,7 +968,7 @@
         fill: "rgba(4, 120, 87, 0.25)",
       });
       const pPass = view.toPt([4.4, 4.6]);
-      drawPill(ctx, pPass.x - 76, pPass.y - 24, "车宽仅 0.5m · 局部系判碰丝滑穿门!", {
+      drawPill(ctx, pPass.x - 76, pPass.y - 24, "车宽仅 0.5m · 司机视角判碰丝滑穿门!", {
         bg: "#eaf8f1",
         border: "#86efac",
         color: "#065f46",
@@ -980,8 +980,8 @@
       view.left + view.width / 2,
       view.top + 16,
       isCircle
-        ? "圆形包络 RobotType.circle (直径 2.0m)：外接圆过于保守，把原本可过的 1.70m 门洞判成死路！"
-        : `矩形包络 RobotType.rectangle (1.2m×0.5m)：精确变换 local_ob，${ch4.rectangle.sim_time}s 直穿门洞抵达终点！`,
+        ? "虚胖圆形包络 (直径 2.0m)：外接大圆过于保守，把明明够宽的 1.70m 门洞判成死路！"
+        : `精准矩形车身 (1.2m×0.5m)：换算前后左右距离精确判碰，${ch4.rectangle.sim_time}s 直穿门洞抵达终点！`,
       {
         bg: isCircle ? "#fff1f0" : "#eaf8f1",
         border: isCircle ? "#f2c1bc" : "#86efac",
@@ -1005,7 +1005,7 @@
     ctx.textAlign = "left";
     ctx.textBaseline = "bottom";
     ctx.fillText(
-      "滚动闭环控制曲线：青线线速度 v(t) [0→1.0 m/s 斜坡加速] · 紫线角速度 ω(t) [°/s]",
+      "滚动闭环控制曲线：青线前进速度 [0→1.0 m/s 匀速爬坡] · 紫线转向快慢 [°/s]",
       plotX,
       plotY - 6
     );
@@ -1119,7 +1119,7 @@
       ctx,
       view.left + view.width / 2,
       view.top + 15,
-      `t = ${snap.time_s.toFixed(1)}s (第 ${snap.step} 拍)：前瞻 3.0s 选出 u=[${snap.u_deg[0].toFixed(2)}m/s, ${snap.u_deg[1] >= 0 ? "+" : ""}${snap.u_deg[1].toFixed(1)}°/s] · 仅执行 0.1s!`,
+      `t = ${snap.time_s.toFixed(1)}s (第 ${snap.step} 拍)：探路 3.0s 挑出 [${snap.u_deg[0].toFixed(2)}m/s, ${snap.u_deg[1] >= 0 ? "+" : ""}${snap.u_deg[1].toFixed(1)}°/s] · 脚下只迈 0.1s!`,
       { bg: "#eaf8f1", border: "#86efac", color: "#065f46" }
     );
 
@@ -1210,7 +1210,7 @@
       const pPocket = view.toPt([5.7, 5.5]);
       const pLabel = view.toPt([10.6, 4.8]);
       drawArrowScreen(ctx, pLabel.x - 68, pLabel.y, pPocket.x + 12, pPocket.y, "#b42318", 1.6, [3, 3]);
-      drawPill(ctx, pLabel.x, pLabel.y, "U 型凹兜局部极小值受困区!", {
+      drawPill(ctx, pLabel.x, pLabel.y, "U 型凹兜死胡同受困区!", {
         bg: "#fff1f0",
         border: "#f2c1bc",
         color: "#b42318",
@@ -1218,10 +1218,10 @@
     }
 
     const banners = {
-      balanced: `① 默认均衡权重 (gain_ob=1.0, T=3.0s)：外围稳健绕行 · ${cur.sim_time}s 安全抵达`,
-      aggressive: `② 低避障权重 (gain_ob=0.18)：大胆穿插内缝抄近道 (${cur.sim_time}s)，但贴墙仅剩 15cm 余量！`,
-      short_horizon: `③ 短预测时域 (predict_time=1.0s)：视野仅 1 米，临近障碍才急打方向拐弯`,
-      u_trap: "④ U 型凹墙局部极小值陷阱：纯局部 DWA 贪图直线对准目标钻入死胡同受困！",
+      balanced: `① 默认均衡配置 (探路 3.0s)：外围稳健绕行 · ${cur.sim_time}s 安全抵达`,
+      aggressive: `② 调轻避障软气垫：大胆穿插内侧窄缝抄近道 (${cur.sim_time}s)，但贴墙仅剩 15cm 余量！`,
+      short_horizon: `③ 缩短探路时长 (仅看 1.0s)：视野只剩眼前 1 米，快撞上才急打方向拐弯`,
+      u_trap: "④ U 型凹墙死胡同陷阱：纯局部 3 秒视野贪图对准右上终点，一头钻进口袋受困！",
     };
     drawPill(ctx, view.left + view.width / 2, view.top + 16, banners[cur.key], {
       bg: cur.reached ? "#eaf8f1" : "#fff1f0",

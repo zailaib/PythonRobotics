@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 10.5 课 · 条件独立与拆账 · 两颗无关的路标，为什么会绑在一起、又怎样拆开？</title>
+  <link rel="stylesheet" href="../map-bridges.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html" aria-label="返回算法地图">
+        <span class="brand-mark" aria-hidden="true">PR</span>
+        <span class="brand-text">
+          <strong>PythonRobotics</strong>
+          <small>交互式算法导学</small>
+        </span>
+      </a>
+
+      <span class="topbar-context">第 10.5 课 · 条件独立与拆账</span>
+
+      <div class="topbar-meta">
+        <a class="topbar-link" href="../ekf-slam/index.html">回第 10 课</a>
+        <a class="topbar-link" href="../fastslam1/index.html">进第 11 课 →</a>
+        <span class="wire-badge">概念桥 · 不计入 20 门算法</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="warmup-shell">
+    <section class="warmup-hero" aria-labelledby="bridge-title">
+      <div class="hero-copy">
+        <p class="eyebrow">第 10.5 课（概念桥）· 在第 10 课与第 11 课之间</p>
+        <h1 id="bridge-title">两颗毫不相干的路标，<br>为什么会绑在一起、又怎样拆开？</h1>
+        <p class="hero-lead">
+          路边的树和邮筒各自钉在地上，本来互不相干；可在边走边画地图时，它们的估计误差却总是同进同退，把账本越绑越大。
+          这座桥只看清一件事：它们扯上关系，只因为你是从<strong>同一个没站准的位置</strong>去量它们的；一旦假定立足点已经固定，两颗路标立刻各算各的。
+        </p>
+        <div class="hero-actions">
+          <a class="button primary" href="#step-1">先看误差为什么会绑在一起</a>
+        </div>
+        <p class="hero-note">概念桥，不保存学习进度；不计入 20 门算法课程。</p>
+      </div>
+
+      <aside class="hero-card" aria-label="四组图目录">
+        <p class="eyebrow">四组图</p>
+        <ol class="station-list">
+          <li>
+            <a href="#step-1">
+              <span class="station-number">01</span>
+              <span class="station-text"><strong>为什么会绑在一起</strong><small>共同立足点偏差与盲猜困境</small></span>
+            </a>
+          </li>
+          <li>
+            <a href="#step-2">
+              <span class="station-number">02</span>
+              <span class="station-text"><strong>按住中间人就拆开</strong><small>条件独立：斩断唯一的共同原因</small></span>
+            </a>
+          </li>
+          <li>
+            <a href="#step-3">
+              <span class="station-number">03</span>
+              <span class="station-text"><strong>分身猜路、小卡记账</strong><small>把一张大网拆成互不牵连的小卡</small></span>
+            </a>
+          </li>
+          <li>
+            <a href="#step-4">
+              <span class="station-number">04</span>
+              <span class="station-text"><strong>什么时候拆不开</strong><small>额外耦合、分身站偏与复制代价</small></span>
+            </a>
+          </li>
+        </ol>
+      </aside>
+    </section>
+
+    <section class="warmup-step" id="step-1" aria-labelledby="step-1-title">
+      <header class="step-head">
+        <span class="step-index" aria-hidden="true">01</span>
+        <div>
+          <p class="eyebrow">第 1 组图 · 耦合从哪里来</p>
+          <h2 id="step-1-title">树和邮筒各自静止，为什么画出来的误差会同进同退？</h2>
+          <p class="step-question">明明是两次分开的测量，是什么把两颗路标绑在了同一根绳上？又为什么不能干脆靠撒点硬猜全部坐标？</p>
+        </div>
+      </header>
+
+      <div class="step-copy scene-lead">
+        <p>
+          先从最朴素的常识出发：你拿尺子量左边的树 A，再转身量右边的邮筒 B，两次手抖本来互不影响。
+          真正让 A 和 B 在账本里死死绑住的，不是尺子，而是<strong>你自己脚下没站准</strong>。
+        </p>
+      </div>
+
+      <div class="scene-grid">
+        <article class="scene-card">
+          <p class="scene-kicker">场景 1 · 脚印钉死时</p>
+          <h3>两次测量手抖，本来互不传染</h3>
+          <svg id="scene-fixed-svg" class="scene-svg" viewBox="0 0 360 250" role="img" aria-label="站在固定已知的脚印上分别测量左边的树 A 和右边的邮筒 B，两团小误差各自独立，没有连线"></svg>
+          <p class="scene-caption">
+            如果脚下位置完全确定，量 A 时手抖偏远 10 厘米，不会让量 B 也偏远。知道 A 的真位置，并不会帮你把 B 改得更准。
+          </p>
+        </article>
+
+        <article class="scene-card">
+          <p class="scene-kicker">场景 2 · 脚下漂移时</p>
+          <h3>同一个立足点偏了，两头一起偏</h3>
+          <svg id="scene-drift-svg" class="scene-svg" viewBox="0 0 360 250" role="img" aria-label="观测者自己往右偏了却以为站在原处，结果画出的树 A 和邮筒 B 同时往右偏；连接两者的耦合桥梁正是未知的立足点"></svg>
+          <p class="scene-caption">
+            如果你往东偏了 1 米却不自知，按读数画出的 A 和 B 会<strong>一起往东偏 1 米</strong>。事后只要发现“A 偏东了 1 米”，马上能推出“B 八成也偏东了 1 米”。
+          </p>
+        </article>
+
+        <article class="scene-card">
+          <p class="scene-kicker">场景 3 · 全靠撒点盲猜</p>
+          <h3>未知量一多，一起猜中几乎不可能</h3>
+          <svg id="scene-curse-svg" class="scene-svg" viewBox="0 0 360 250" role="img" aria-label="随着同时盲猜的未知数从 1 个增加到 2 个、4 个、8 个，随机撒点同时落入靠谱区间的命中率从三分之一断崖跌到六千五百六十一分之一"></svg>
+          <p class="scene-caption">
+            那能不能不用大表，把“人 + 所有目标”合在一起撒分身盲猜？假定猜准 1 个数的机会是 1/3，同时猜准 2 个是 1/9，猜准 8 个只剩 1/6561——几十颗路标就会全军覆没。
+          </p>
+        </article>
+      </div>
+
+      <p class="takeaway">
+        <strong>先抓第一性原理：</strong>大表之所以稠密，是因为“我站在哪”不确定，把所有目标串成了蚂蚱；而全靠撒点之所以失败，是因为不能拿骰子同时猜成百上千个坐标。
+      </p>
+    </section>
+
+    <section class="warmup-step" id="step-2" aria-labelledby="step-2-title">
+      <header class="step-head">
+        <span class="step-index" aria-hidden="true">02</span>
+        <div>
+          <p class="eyebrow">第 2 组图 · 按住中间那个人</p>
+          <h2 id="step-2-title">一旦假定立足点已知，两颗目标的误差立刻断开</h2>
+          <p class="step-question">把“立足点未知”切换成“假定立足点固定”，右边那团斜着的联合误差会发生什么变化？</p>
+        </div>
+      </header>
+
+      <div class="step-body">
+        <div class="step-copy">
+          <p>
+            概率论把这件事叫做<strong>条件独立</strong>：两个量看起来强相关，但如果它们唯一的共同纽带是中间变量 <code>x</code>（观测者的位置），那么<strong>一旦把 <code>x</code> 按死在一个具体值上</strong>，两头就恢复独立。
+          </p>
+
+          <div class="formula-card" aria-label="条件独立关系">
+            <p class="formula-label">从“绑在一起”到“给定立足点后拆开”</p>
+            <p class="formula-main">未定立足点：P(A, B) ≠ P(A) · P(B)</p>
+            <p class="formula-sub">给定立足点 x 后：P(A, B | x) = P(A | x) · P(B | x)</p>
+          </div>
+
+          <p>
+            点右边按钮切换看看：当立足点不确定时，A 的横向误差和 B 的横向误差排成一条斜椭圆——改 A 必须跟着改 B；
+            一旦假定“当时我就站在 <code>x₀</code>”，共同漂移归零，斜椭圆立刻缩成端正的小圆，A 和 B 再也不需要互相传话。
+          </p>
+
+          <div class="quiz-row" id="cond-quiz" aria-label="快速自检">
+            <button class="quiz-option" type="button" data-quiz="approx">
+              A. 把跨目标的连线删掉，只是为了省算力做的粗糙近似
+            </button>
+            <button class="quiz-option" type="button" data-quiz="exact">
+              B. 在“立足点已经给定”的前提下不是近似：唯一的共同漂移没了，剩下的传感器手抖本来就互不相关
+            </button>
+          </div>
+          <div class="bridge-feedback" id="cond-quiz-feedback" hidden></div>
+        </div>
+
+        <div class="demo-card" aria-label="未知立足点与给定立足点的误差相关性切换">
+          <div class="demo-top">
+            <span class="demo-label">左：空间里的立足点与两颗目标 · 右：A 与 B 横向误差的关系</span>
+            <span class="demo-hint">教学示意</span>
+          </div>
+          <div class="demo-actions">
+            <button class="button ghost small is-active" type="button" data-cond="unknown">立足点未知（误差绑在一起）</button>
+            <button class="button ghost small" type="button" data-cond="given">假定立足点已知（连线断开）</button>
+          </div>
+          <svg id="cond-svg" class="bridge-svg scene-svg" viewBox="0 0 620 340" role="img" aria-label="切换立足点未知与已知：未知时 A 和 B 散点同步漂移、联合误差呈正相关斜椭圆；已知时连接断开，联合误差变为无相关的圆团"></svg>
+          <div class="legend-inline" aria-label="图例">
+            <span><i class="swatch swatch-ci-pose"></i>立足点 x</span>
+            <span><i class="swatch swatch-ci-a"></i>目标 A 估计</span>
+            <span><i class="swatch swatch-ci-b"></i>目标 B 估计</span>
+            <span><i class="swatch swatch-ci-link"></i>耦合关系 / 相关椭圆</span>
+          </div>
+          <div class="readout-grid" id="cond-readout"></div>
+          <p class="demo-caption" id="cond-caption"></p>
+        </div>
+      </div>
+
+      <p class="takeaway">
+        <strong>关键直觉：</strong>不是两颗路标之间真有弹簧，而是它们共同挂在“车在哪”这颗钉子上；钉子一按住，每颗路标就只剩自己那点测量误差。
+      </p>
+    </section>
+
+    <section class="warmup-step" id="step-3" aria-labelledby="step-3-title">
+      <header class="step-head">
+        <span class="step-index" aria-hidden="true">03</span>
+        <div>
+          <p class="eyebrow">第 3 组图 · 混合拆账</p>
+          <h2 id="step-3-title">没人告诉真路线怎么办？让分身管路线，小卡片管路标</h2>
+          <p class="step-question">现实里观测者的真路线并不知道——怎样既避开高维盲猜，又用上“按住路线就能拆账”的好处？</p>
+        </div>
+      </header>
+
+      <div class="step-body">
+        <div class="step-copy">
+          <p>
+            办法出奇简单：<strong>分工！</strong>既然只有“车走过的路线”这几个数是把大家绑在一起的总枢纽，那就只派 <code>M</code> 个分身去猜路线；而在<strong>每个分身自己的世界里</strong>，路线都当作已经敲定的假设！
+          </p>
+
+          <div class="formula-card" aria-label="混合拆账公式">
+            <p class="formula-label">拆账法则（常称 Rao-Blackwell 因式分解）</p>
+            <p class="formula-main">P(路线, 目标 1…N) = P(路线) × ∏ P(目标 i | 路线)</p>
+            <p class="formula-sub">分身只采样低维“路线”；每个分身手里，N 颗目标变成 N 张互不牵连的 2×2 小卡</p>
+          </div>
+
+          <ul class="plain-list">
+            <li><strong>不再高维盲猜：</strong>分身只需要猜车自己的平面位置与朝向（3 个数），不管地图里有 10 颗还是 10,000 颗目标，分身空间的维度都不变。</li>
+            <li><strong>看一眼只改一张卡：</strong>某个分身看到 3 号目标时，只需更新自己手里第 3 张 <code>2×2</code> 小卡片（4 个数），其余 9,999 张小卡一字不动。</li>
+            <li><strong>靠打分选出对的路线：</strong>哪个分身假定的路线更接近真相，它手里小卡片预测的读数就更准、得分更高，下一拍就多复制几份。</li>
+          </ul>
+
+          <details class="overview-glossary" style="margin-top: 14px;">
+            <summary>为什么文献里把它叫做“Rao-Blackwell 化”？</summary>
+            <div class="formal-summary">
+              <p>
+                统计学家 Rao 与 Blackwell 证明过一条朴素原则：在一堆未知量里，<strong>凡是能在给定少数变量后用公式算清的部分，就别再拿随机撒点去硬猜</strong>——只对非猜不可的那一小部分撒点，其余部分直接用解析公式维护，方差更小、效率高得多。
+              </p>
+            </div>
+          </details>
+        </div>
+
+        <div class="demo-card" aria-label="全耦合大表与分身独立小卡片的规模对比">
+          <div class="demo-top">
+            <span class="demo-label">切换目标数量：看 1 颗老目标时要改多少个数？（以 100 个分身为例）</span>
+            <span class="demo-hint">结构与算力对比</span>
+          </div>
+          <div class="demo-actions">
+            <button class="button ghost small" type="button" data-scale="0">5 颗目标</button>
+            <button class="button ghost small is-active" type="button" data-scale="1">100 颗目标</button>
+            <button class="button ghost small" type="button" data-scale="2">2,000 颗目标</button>
+          </div>
+          <svg id="ledger-svg" class="bridge-svg scene-svg" viewBox="0 0 620 340" role="img" aria-label="左为一张所有目标互相牵连的大方阵，看一颗目标也要刷新整张表；右为每个分身各自持有一排互不相连的 2x2 小卡片，看一颗目标只改对应那一张小卡片"></svg>
+          <div class="readout-grid" id="ledger-readout"></div>
+          <p class="demo-caption" id="ledger-caption"></p>
+        </div>
+      </div>
+
+      <p class="takeaway">
+        <strong>一句话记住这套分工：</strong>难猜的“我在哪”交给分身群保留多种可能；一旦分身站定，好算的“目标在哪”就拆成互不打扰的 2×2 小账本。
+      </p>
+    </section>
+
+    <section class="warmup-step" id="step-4" aria-labelledby="step-4-title">
+      <header class="step-head">
+        <span class="step-index" aria-hidden="true">04</span>
+        <div>
+          <p class="eyebrow">第 4 组图 · 前提与代价</p>
+          <h2 id="step-4-title">这种拆账什么时候不灵？又换来了什么新代价？</h2>
+          <p class="step-question">把大表拆成小卡片并不是免费的午餐，它依赖什么前提？</p>
+        </div>
+      </header>
+
+      <div class="step-body">
+        <div class="step-copy">
+          <p>
+            拆账之所以精确成立，全靠“除了观测者位置之外，各目标之间再没有别的共同变数”。一旦这个前提破了，或者分身没撒对地方，小卡片也会出问题：
+          </p>
+          <ul class="plain-list">
+            <li><strong>目标之间不能另有隐形纽带：</strong>如果两盏灯装在同一辆移动推车上一起走，哪怕你自己的脚印钉得死死的，两盏灯的位置误差依然绑在一起，拆不成独立卡片。</li>
+            <li><strong>分身群必须盖住真路线：</strong>每张小卡片算的都是“<em>假如我站在这儿</em>，目标在哪”。如果所有分身都撒窄了、没一个站在真位置附近，再精致的小卡片也会整本偏掉。</li>
+            <li><strong>相关性转存到了“分身与账本的绑定”里：</strong>虽然单个分身内部没有跨目标连线，但不同分身拿着不同的整套卡片；按分数复制分身时，必须<strong>把整套卡片独立复制一份</strong>，多次复制后早期老卡片的多样性也会逐渐同源。</li>
+          </ul>
+        </div>
+
+        <div class="demo-card" aria-label="条件独立拆账的两个失效与边界场景">
+          <div class="demo-top">
+            <span class="demo-label">两种需要留心的边界</span>
+            <span class="demo-hint">教学示意</span>
+          </div>
+          <div class="cost-grid">
+            <figure class="cost-card">
+              <figcaption><strong>目标绑在同一移动物体上</strong><span>按住自己，两目标依然一起动</span></figcaption>
+              <svg id="cost-coupled-svg" class="cost-svg scene-svg" viewBox="0 0 300 220" role="img" aria-label="观测者位置固定，但目标 A 和 B 装在同一辆未知位置的小推车上，两者的误差依然强相关，无法拆开"></svg>
+            </figure>
+            <figure class="cost-card">
+              <figcaption><strong>分身全撒偏了（分身贫化）</strong><span>没人站对位置，小卡片整本偏航</span></figcaption>
+              <svg id="cost-deprived-svg" class="cost-svg scene-svg" viewBox="0 0 300 220" role="img" aria-label="真实立足点在左侧，所有分身却挤在右侧偏航小团里，导致所有分身手里的目标卡片全都偏到一旁"></svg>
+            </figure>
+          </div>
+          <p class="demo-caption">
+            上左：还有第二个未知共同原因（推车位置）时，只固定观测者拆不开 A 和 B；上右：分身撒得太窄漏掉真位置时，打分只能在矮子里拔将军。
+          </p>
+        </div>
+      </div>
+
+      <p class="takeaway">
+        <strong>一句话总结：</strong>大表把相关性记在“跨目标交叉格”里；拆账法把相关性记在“哪个分身配哪套独立小卡”里——省掉了平方级的大表更新，换来的是必须替分身群管好覆盖范围与整本复制。
+      </p>
+    </section>
+
+    <section class="warmup-finish" aria-labelledby="finish-title">
+      <p class="eyebrow">概念桥 · 下一步</p>
+      <h2 id="finish-title">带着“分身猜车路、小卡记路标”的眼光进第 11 课</h2>
+      <p>
+        到了第 11 课 FastSLAM 1.0，你会看到四个环环相扣的画面：为什么单个分身画新路标时只算传感器自己的 <code>2×2</code> 椭圆、为什么看一眼老路标只改一张小卡片、分身自己不挪窝时怎样靠打分筛选路线，以及重逢起点时怎样靠“连分身带整本卡片一起复制”把远处的老路标一并修好。
+      </p>
+      <p class="finish-note">
+        这座桥不保存学习进度，也不替代第 11 课的真实轨迹实验；跨课入口在页面顶栏。
+      </p>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>概念桥 · 不计入 20 门算法课程；仅使用中文。</span>
+    <span>图解为教学示意，不保存学习进度。</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

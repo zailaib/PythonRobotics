@@ -11,7 +11,7 @@
 
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="#" data-action="go-overview" aria-label="返回概览">
+      <a class="brand" href="../index.html" aria-label="返回算法地图">
         <span class="brand-mark" aria-hidden="true">PR</span>
         <span class="brand-text">
           <strong>PythonRobotics</strong>
@@ -34,11 +34,11 @@
     <section id="overview-view" class="overview-view" aria-labelledby="overview-title">
       <div class="hero">
         <div class="hero-copy">
-          <p class="eyebrow">第 15 课 · 移动机器人速度控制空间 (v, ω) 实时局部避障</p>
-          <h1 id="overview-title"><span>DWA 动态窗口法：</span><span>在电机可达小窗里挑出最稳最快那条圆弧</span></h1>
-          <p class="hero-question">“全局规划器画好了一条折线，可走廊里突然冒出几个障碍桶，而电机在 0.1 秒内根本来不及急刹或直角掉头——机器人怎样当场挑出下一拍既能由电机做到、又绝对撞不上的油门和转向速度 (v, ω)？”</p>
+          <p class="eyebrow">第 15 课 · 移动机器人速度盘圆弧与实时局部避障</p>
+          <h1 id="overview-title"><span>DWA 动态窗口法：</span><span>在电机够得着的小窗里，挑最稳最快那条圆弧</span></h1>
+          <p class="hero-question">“全局规划器画好了一条折线，可走廊里突然冒出几个障碍桶，而电机在 0.1 秒内根本来不及急刹或直角掉头——机器人怎样当场挑出下一拍既能由电机做到、又绝对撞不上的前进与转向速度？”</p>
           <p class="hero-lead">
-            跳出静态位置网格 <code>(x, y)</code>，直接在<strong>速度控制空间 <code>(v, ω)</code></strong> 思考：用硬件总框 <code>Vs</code> 与单拍加减速框 <code>Vd</code> 的交集裁剪出袖珍<strong>动态窗口 <code>dw</code></strong>（将 12 万格点浓缩至约 <strong>320</strong> 格），前向推演 <code>3.0 s</code> 圆弧簇并用<strong>朝向 + 速度 + 障碍距离</strong>三把标尺滚动择优！
+            不再在地上画尖角折线逼车轮硬拐，而是直接去<strong>“前进速度 × 转向快慢”控制盘</strong>上挑动作：拿硬件极限大框与电机 <code>0.1 秒</code> 内来得及加减出的惯性小框求重叠（把 12 万格点瞬间缩成约 <strong>320</strong> 个真实可行动作），向前推演 <code>3.0 秒</code> 光滑圆弧并用<strong>对准目标 + 跑得够快 + 离障碍够远</strong>三把尺子打分——每拍看远 3 秒、脚下只迈 0.1 秒！
           </p>
           <div class="hero-actions">
             <button class="button primary" type="button" data-action="start-lesson">开始导学</button>
@@ -50,13 +50,13 @@
         <div class="hero-visual" aria-label="DWA 动态窗口局部避障圆弧扇面与全轨迹演示">
           <div class="visual-card">
             <div class="visual-head">
-              <span>15 桩密集障碍场滚动推演：3.0s 预测圆弧簇 → 0.1s 实时闭环</span>
+              <span>15 桩密集障碍场滚动推演：3.0s 探路圆弧扇 → 0.1s 实时迈步</span>
               <span>23.3s 安全抵达</span>
             </div>
-            <canvas id="hero-canvas" aria-label="DWA 动态窗口避障示例：矩形机器人在 15 颗障碍桩之间展开绿色 3 秒预测圆弧扇面，平顺穿梭抵达右上角目标 (10, 10)"></canvas>
+            <canvas id="hero-canvas" aria-label="DWA 动态窗口避障示例：长方形机器人在 15 颗障碍桩之间展开绿色 3 秒探路圆弧扇面，平顺穿梭抵达右上角目标 (10, 10)"></canvas>
             <div class="visual-foot">
-              <span class="legend-dot trace-line"></span> DWA 实走光滑轨迹
-              <span class="legend-dot fan-line"></span> 3.0s 动态窗口圆弧扇
+              <span class="legend-dot trace-line"></span> 实走光滑轨迹
+              <span class="legend-dot fan-line"></span> 3.0s 探路圆弧扇
               <span class="legend-dot ob-dot"></span> 15 颗障碍桩
               <span class="legend-dot goal-dot"></span> 目标点 (10, 10)
             </div>
@@ -67,92 +67,86 @@
       <div class="overview-grid">
         <article class="info-card">
           <p class="card-label">解决什么问题</p>
-          <h2>弥合“静态几何折线规划”与“受限电机实时避障”之间的鸿沟</h2>
+          <h2>填平“纸上直角折线规划”与“有惯性电机实时避障”之间的鸿沟</h2>
           <p>
-            真实移动底盘受最大速度与最大线/角加速度硬约束，无法瞬时改变车速或沿折线尖角移动；DWA 在每个控制节拍（<code>dt = 0.1 s</code>）直接输出物理可执行且无碰撞的控制指令 <code>u = [v, ω]</code>。
+            真实移动底盘受最高转速与最大加减速硬约束，既不能零秒急停，也拐不出直角尖弯；DWA 在每 <code>0.1 s</code> 一拍的节拍里，直接挑出电机当拍做得到、且未来几秒不撞障的“前进 + 转向”速度口令。
           </p>
         </article>
 
         <article class="info-card">
           <p class="card-label">算法目标</p>
-          <h2>在动态可达窗 dw 内最小化 J = J_goal + J_speed + J_obs</h2>
+          <h2>在下一拍可达小窗里，挑出综合扣分最少的安全光滑圆弧</h2>
           <p>
-            对碰入车体包络（圆形半径或局部系矩形长宽）的候选轨迹赋予 <code>∞</code> 硬否决；在安全轨迹中兼顾末端对准目标、接近最高车速（<code>1.0 m/s</code>）并远离最近障碍物（<code>1 / min_r</code>）。
+            凡是擦进车身安全范围的候选圆弧一律<strong>无穷大一票否决</strong>；在所有安全圆弧中，同时追求 3 秒末端车头对准目标、车速尽量接近上限（<code>1.0 m/s</code>），并用“距离倒数”软气垫主动推开擦边险路。
           </p>
         </article>
 
         <article class="info-card accent-card">
           <p class="card-label">核心思想</p>
-          <h2>双框交集裁剪 dw = Vs &cap; Vd + 3.0s 圆弧滚动推演</h2>
+          <h2>大框套惯性小框切出动态窗 + 3 秒圆弧打分 + 只走 0.1 秒重算</h2>
           <p>
-            将全局 <code>120,000</code> 个速度格点裁剪为当前单拍惯性可达的约 <code>320</code> 个候选；每拍向前看 <code>3.0 s</code> 挑出最佳圆弧，但只执行头一个 <code>0.1 s</code> 步便重新采样感知。
+            用硬件极速大框与当前车速周边的单拍加减速小框求重叠，将 <code>120,000</code> 格全盘搜索浓缩为约 <code>320</code> 个可行格；每拍向前看 <code>3.0 s</code> 挑出最佳圆弧，却只迈开头 <code>0.1 s</code> 就刷新重算，把简单圆弧拼成灵巧 S 弯！
           </p>
         </article>
 
         <article class="info-card">
-          <p class="card-label">前提与边界</p>
-          <h2>局部反应敏捷但无全局记忆，面对 U 型凹墙需全局规划引路</h2>
+          <p class="card-label">前提、假设与边界</p>
+          <h2>局部反应敏捷但没有全局地图记忆，遇到 U 型死胡同需全局规划引路</h2>
           <p>
-            DWA 仅具备 <code>3.0 s</code> 短视窗口，若目标隔着大尺度 <strong>U 型死胡同</strong>，朝向项会把车诱入凹兜卡死——工业标准架构始终是<strong>“全局规划（A*/RRT*）指大路 + 局部 DWA 实时避障”</strong>。
+            <strong>硬前提与假设：</strong>底盘由前进速度与转向角速度驱动（每拍常速走出圆弧），自身位姿与身边障碍点实时已知；<strong>探路时长需留足刹车与转弯提前量</strong>；面对大尺度 <strong>U 型凹墙死胡同</strong>，纯局部 3 秒视野会被目标朝向诱进口袋卡死，必须搭配全局规划器指路。
+          </p>
+          <p>
+            <strong>性能与适用范围（不是硬前提）：</strong>惯性小窗把每拍计算量压到三百条圆弧以内，毫秒级即可算完；既支持保守外接圆判碰，也能换算到司机视角精准放窄长方形车身穿过窄门。本课基础实现输入静止障碍点（每拍刷新障碍坐标即可自然避让移动行人）。
           </p>
         </article>
       </div>
 
       <div class="overview-strip">
         <div class="strip-item">
-          <span class="strip-label">先修与关联</span>
+          <span class="strip-label">先修与衔接</span>
           <p>
-            承接全局规划
-            <a class="inline-link" href="../dijkstra/index.html" data-external="true">Dijkstra</a>、
-            <a class="inline-link" href="../a-star/index.html" data-external="true">A*</a>、
-            <a class="inline-link" href="../rrt/index.html" data-external="true">RRT</a>、
-            <a class="inline-link" href="../rrt-star/index.html" data-external="true">RRT*</a>
-            与跟踪控制
-            <a class="inline-link" href="../pure-pursuit/index.html" data-external="true">Pure Pursuit</a>、
-            <a class="inline-link" href="../stanley/index.html" data-external="true">Stanley</a>；
-            环境感知由
-            <a class="inline-link" href="../ekf/index.html" data-external="true">EKF</a>、
-            <a class="inline-link" href="../particle-filter/index.html" data-external="true">粒子滤波</a>、
-            <a class="inline-link" href="../lidar-to-grid-map/index.html" data-external="true">栅格建图</a>
-            及 SLAM 全栈（<a class="inline-link" href="../ekf-slam/index.html" data-external="true">EKF-SLAM</a>、<a class="inline-link" href="../fastslam1/index.html" data-external="true">FastSLAM 1.0</a>、<a class="inline-link" href="../fastslam2/index.html" data-external="true">2.0</a>、<a class="inline-link" href="../graph-slam/index.html" data-external="true">图优化</a>、<a class="inline-link" href="../icp-matching/index.html" data-external="true">ICP</a>）提供。
+            如果对“为什么速度盘上一点对应地上一条圆弧、为什么要拿大框套惯性小框、为什么要加距离倒数软气垫且看远几秒只迈一拍”还不熟，先走一遍
+            <a class="inline-link" href="../velocity-window/index.html">第 14.5 课：速度盘圆弧、惯性小窗与看远走近</a>。
+            本课把全局搜路（<a class="inline-link" href="../a-star/index.html" data-external="true">第 2 课：A*</a>、<a class="inline-link" href="../rrt-star/index.html" data-external="true">第 6 课：RRT*</a>）与感知建图（<a class="inline-link" href="../lidar-to-grid-map/index.html" data-external="true">第 9 课</a> ~ <a class="inline-link" href="../icp-matching/index.html" data-external="true">第 14 课</a>）真正接上电机执行（全部课程见 <a class="inline-link" href="../index.html">20 课算法地图</a>）。
           </p>
         </div>
         <div class="strip-item">
           <span class="strip-label">下一步</span>
           <p>
-            进入第 16 课
-            <a class="inline-link" href="../lqr-steer/index.html" data-external="true">LQR 最优转向控制</a>：从手工调参升级到四维误差状态空间 <code>Q / R</code> 二次型代价权衡与离散黎卡提方程（DARE），打通迈向 MPC 的最优控制主线。
+            跨向“不用撒点试跑、直接让未来总账单自动算出打舵比例”的最优控制前，建议先走一遍
+            <a class="inline-link" href="../optimal-feedback/index.html">第 15.5 课：阻尼刹车、平方总账与前馈扛弯</a>，再进入
+            <a class="inline-link" href="../lqr-steer/index.html" data-external="true">第 16 课：LQR 最优转向控制</a>！
           </p>
         </div>
       </div>
 
-      <section class="glossary-section" aria-label="术语速查">
+      <section class="glossary-section" aria-label="实验设定与源码对照">
         <details class="overview-glossary">
-          <summary>术语速查：速度控制空间 (v, ω)、静态规格窗 Vs、动力学可达窗 Vd、动态窗口 dw、车体局部系判碰、滚动时域</summary>
+          <summary>本课实验设定与第二遍源码对照（Vs ∩ Vd 动态窗口、predict_trajectory、三项代价增益、local_ob 与防抱死补丁）</summary>
           <dl class="glossary-grid">
             <div>
-              <dt>速度控制空间 <code>(v, ω)</code></dt>
-              <dd>横轴为线速度 <code>v</code>、纵轴为角速度 <code>ω</code> 的控制平面；其上任意一点对应物理地面上一条曲率半径 <code>R = |v/ω|</code> 的圆弧。</dd>
+              <dt>速度控制空间 <code>u = [v, ω]</code></dt>
+              <dd>横轴为线速度 <code>v (m/s)</code>、纵轴为角速度 <code>ω (rad/s)</code>；恒定 <code>(v, ω)</code> 经 <code>predict_trajectory</code> 推演出半径 <code>R = |v/ω|</code> 的 3 秒圆弧。</dd>
             </div>
             <div>
-              <dt>静态规格窗口 <code>Vs</code></dt>
-              <dd>底盘电机设计允许的最大速度包络 <code>[-0.5, 1.0] m/s × [-40°, +40°]/s</code>。</dd>
+              <dt>硬件总框 <code>Vs</code> 与单拍惯性框 <code>Vd</code></dt>
+              <dd><code>Vs = [-0.5, 1.0] × [-40°, +40°]/s</code>，<code>Vd = [v ± 0.2·dt, ω ± 40°·dt]</code>；<code>calc_dynamic_window</code> 取交集 <code>dw = Vs &cap; Vd</code>。</dd>
             </div>
             <div>
-              <dt>动力学可达窗口 <code>Vd</code></dt>
-              <dd>以当前车速为中心，受最大加减速限制在单拍 <code>dt = 0.1 s</code> 内能到达的微邻域 <code>[v ± 0.02, ω ± 4°]</code>。</dd>
+              <dt>三项加权代价 <code>calc_control_and_trajectory</code></dt>
+              <dd><code>final_cost = 0.15·to_goal_cost + 1.0·speed_cost + 1.0·ob_cost</code>（碰障返回 <code>inf</code>，未碰返回最近中心距倒数 <code>1 / min_r</code>）。</dd>
             </div>
             <div>
-              <dt>动态窗口 <code>dw = Vs &cap; Vd</code></dt>
-              <dd>每拍实际参与网格采样推演的速度子集，随实时车速移动并在触碰硬件极值时自动截断。</dd>
+              <dt>司机视角矩形判碰 <code>RobotType.rectangle (local_ob)</code></dt>
+              <dd>将世界障碍点平移旋转到车身自身坐标系，只需判别 <code>|lx| &le; 0.6m</code> 且 <code>|ly| &le; 0.25m</code> 即可精准放窄车身过窄门。</dd>
             </div>
             <div>
-              <dt>局部系矩形判碰 <code>local_ob</code></dt>
-              <dd>将世界障碍点平移旋转至车身坐标系，用 <code>|lx| &le; L/2, |ly| &le; W/2</code> 精准判定窄车身能否穿过窄门。</dd>
+              <dt>正对障碍防发呆补丁 <code>robot_stuck_flag_cons</code></dt>
+              <dd>当最优解与当前车速均近乎 <code>0</code>（正对障碍与终点连成一线对称卡死）时，强制下发 <code>-40°/s</code> 原地右转拧开车头脱困。</dd>
             </div>
             <div>
-              <dt>滚动时域 <code>Receding Horizon</code></dt>
-              <dd>每拍推演 <code>3.0 s</code> 长远轨迹评估优劣，但只执行第 1 个 <code>0.1 s</code> 步便刷新重算，兼顾前瞻性与动态应变。</dd>
+              <dt>滚动时域执行 <code>Receding Horizon (dt = 0.1s)</code></dt>
+              <dd>每拍推演 <code>predict_time = 3.0 s</code>（31 步）评估安全性，但主循环 <code>motion(x, u, dt)</code> 只往前走 <code>0.1 s</code> 便重新采样重算。</dd>
             </div>
           </dl>
         </details>
@@ -164,11 +158,11 @@
           <h2 id="outcomes-title">你应该能够</h2>
         </div>
         <ul class="outcome-list">
-          <li>说清 <code>(v, ω)</code> 速度点如何映射为地面圆弧（含直线 <code>ω=0</code> 与原地旋转 <code>v=0</code> 特例）。</li>
-          <li>计算动态窗口 <code>dw = Vs &cap; Vd</code>，解释它如何同时保障动力学可行性与百倍算力压缩。</li>
-          <li>根据朝向代价、速度代价与障碍代价（<code>∞</code> 硬碰 + <code>1/min_r</code> 软斥）预判最优候选圆弧。</li>
-          <li>对比圆形与局部系矩形车体包络在窄通道中的通行差异，解释零速对称死锁的脱困规则。</li>
-          <li>诊断权重失衡与 U 型凹墙局部极小值陷阱，说清“全局规划 + 局部 DWA”双层协作机制。</li>
+          <li>说清速度控制盘上的一个点怎样对应地面上一条光滑圆弧（含直行、倒车与原地转身特例）。</li>
+          <li>算出硬件大框与单拍惯性小框的重叠动态窗口，解释它为什么既守住物理真实性又省下几百倍算力。</li>
+          <li>对照候选圆弧的速度与最近障碍距离，预判“一票否决 + 距离倒数软气垫 + 快慢朝向”综合选谁。</li>
+          <li>对比虚胖外接圆与司机视角矩形车身在窄门前的表现，并解释正对障碍停死时怎样自动破局。</li>
+          <li>看清权重过猛、探路太短与 U 型死胡同的边界，说清“全局规划指大路 + 局部 DWA 避近障”的分工。</li>
         </ul>
       </section>
 
@@ -191,14 +185,14 @@
         </div>
         <ol id="chapter-list" class="chapter-list"></ol>
         <div class="rail-note">
-          本线框不记录完成状态。圆形与矩形包络下的动态窗口、预测圆弧及三项代价均与仓库 <code>dynamic_window_approach.py</code> 校验一致（误差 = 0）。
+          本线框不记录完成状态。圆形与矩形车身下的可达小窗、探路圆弧及三项打分全部与仓库 <code>dynamic_window_approach.py</code> 实算核对一致（误差 = 0）。
         </div>
       </aside>
 
       <div class="lesson-main">
         <header class="lesson-head">
           <div>
-            <p class="eyebrow">DWA 动态窗口 · 速度空间映射—双框裁剪—圆弧打分—滚动闭环</p>
+            <p class="eyebrow">DWA 动态窗口 · 速度盘长圆弧—双框切小窗—三尺打分—看远走近</p>
             <h1 id="lesson-title">—</h1>
           </div>
           <div class="lesson-meta">

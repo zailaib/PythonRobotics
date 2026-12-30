@@ -8,119 +8,119 @@
   const DRAW = window.IcpMatchingDraw;
 
   const RULE_STEPS = [
-    "最近邻关联：argmin_j ||c_i - p_j|| 找临时搭档",
-    "去质心解耦：减去 pm, cm 剥离平移偏差",
-    "SVD 求刚体变换：R = (UVᵀ)ᵀ, t = pm - R·cm",
-    "更新与判敛：更新点云与 H，检查 dError <= EPS",
+    "就近牵手：每个蓝点抓最近红点当临时舞伴",
+    "叠合重心：各自减去平均中心剥离平移干扰",
+    "一步转正：浓缩 2×2 相关表算出最佳旋转与平移",
+    "挪近重配：合并多轮运动，不再改善时停机",
   ];
 
   const CHAPTERS = [
     {
       id: "alternating_dance_worldview",
       shortTitle: "无名点云死锁与交替双人舞",
-      title: "无名点云的“鸡生蛋”死锁：最近邻配对 + 刚体搬移交替双人舞",
-      question: "走廊墙壁的 60 个激光反射点没有任何编号！不知道谁对应谁就没法算旋转平移，不知道旋转平移又没法找对应点——ICP 怎么破局？",
-      hint: "依次点击“① 初始错位 (33.3%)”“② 第 4 轮中途 (53.3%)”“③ 第 9 轮收敛 (100%)”，观察橙色错配虚线如何一轮轮变成绿色真配对实线！",
+      title: "无名点云的“鸡生蛋”死锁：就近抓临时舞伴 + 整体搬近交替双人舞",
+      question: "走廊墙壁扫回来的 60 个激光反射点没有任何门牌号！不知道谁配谁就没法算旋转平移，没搬正又不知道谁配谁——怎样破开死锁？",
+      hint: "依次点击“① 初始错位 (33.3%)”“② 第 4 轮拉近 (53.3%)”“③ 第 9 轮终态 (100%)”，观察橙色暂态错配虚线怎样一轮轮变成绿色真搭档实线！",
       check: {
-        prompt: "在第 13 课图优化 SLAM（Graph-Based SLAM）的真实激光雷达系统中，本课的 ICP 点云配准扮演什么核心角色？",
+        prompt: "结合上一课的图优化 SLAM，本课的 ICP 点云配准在真实激光雷达机器人里扮演什么角色？",
         options: [
-          "用来代替路径规划器绕开动态障碍物",
-          "充当感知前端（Scan Matching）：直接从相邻两帧或回环重逢帧的无标签激光点云中求出相对位姿变换 (R, T)，为后端位姿图生成里程计边与回环约束边",
-          "只在贴满人工 RFID 射频标签的房间里才能运行",
+          "代替路径规划器去绕开地上的障碍物",
+          "充当感知前端（扫描匹配）：直接把相邻两拍或重返老地方时的无编号激光点云叠合，算出两拍之间的相对旋转与平移，给后端位姿图造出里程计橡皮筋与回环橡皮筋",
+          "只有在墙上贴满人工射频号码牌时才能工作",
         ],
         answer: 1,
         explanation:
-          "前端 ICP 负责“从无名点云里提炼帧间相对边”，后端 Graph-SLAM 负责“把全历史边联立平差消除累积漂移”——二者合体正是现代激光 SLAM 的标准架构！",
+          "前端 ICP 负责“从无名激光点云里算出两帧相对运动”，后端图优化负责“把全历史橡皮筋联立松手拉平累积漂移”——两课合体就是现代激光 SLAM 的黄金搭档！",
       },
     },
     {
       id: "nearest_neighbor_hit_test",
-      shortTitle: "画布点选：最近邻早期错配真相",
-      title: "第一步（nearest_neighbor_association）：画布点选最近邻与“早期错配真相”",
-      question: "放大走廊右下角 8 个点：当前蓝点云的拐角点 C3 尚未对齐——直接点击画布预测：第 1 轮 argmin 会把 C3 配给哪颗红点？",
-      hint: "千万别用人类眼睛认“谁也是拐角”！拿尺子量一量 C3(0.74, -1.90) 离哪颗红点的欧氏直线距离最短？",
+      shortTitle: "画布点选：首轮抓错邻居真相",
+      title: "第一步“就近牵手”：还没对齐时，蓝拐角点 C3 会抓哪颗红点的手？",
+      question: "把镜头放大到走廊右下角 8 个扫描点：蓝拐角点 C3(0.74, -1.90) 还没对齐——对照下方坐标线索并直接点击画布，预测第 1 轮它会牵哪颗红点？",
+      hint: "千万别用人眼认“谁也是墙角”！算一算 C3(0.74, -1.90) 到 P2(0.0, -2.0) 和到真拐角 P3(2.0, -2.0) 谁的直线距离更短？",
       check: {
-        prompt: "查看源码 nearest_neighbor_association：若参考点云有 M 个点、当前点云有 N 个点，配对下标数组 indexes 长度是多少？允许多个蓝点同时连向同一颗红点吗？",
+        prompt: "如果参考红点有 M 颗、当前蓝点有 N 颗，“每个蓝点各自独立抓离自己最近的那颗红点”会得出多少条连线？允许两颗蓝点抓同一颗红点吗？",
         options: [
-          "不允许，代码内部用匈牙利算法强制一对一匹配",
-          "indexes 长度为 N；每个蓝点各自独立执行 argmin 寻找离自己最近的红点，完全允许“多对一”关联（如首轮 C2 和 C3 同时连向 P2）",
-          "一旦出现多对一程序就会抛出异常退出",
+          "不允许，程序会强迫一夫一妻制一一配对",
+          "一共得出 N 条连线；因为每颗蓝点各找各的最近红点，完全允许“多对一”同时抓同一颗红点（例如第 1 轮 C2 和 C3 都抓了 P2），等搬近后再自然散开对号入座",
+          "一旦撞车抓同一颗红点，程序就会报错停机",
         ],
         answer: 1,
         explanation:
-          "独立最近邻查找复杂度低且允许局部密度不均时的多对一牵引；随着点云整体靠近，重叠的多对一连线会自动散开对号入座！",
+          "各找各的最近邻既简单飞快，又能容忍局部采样疏密不均；随着整片点云往东拉近，挤在 P2 上的连线会自动散开回到各自真正的搭档身上！",
       },
     },
     {
       id: "centroid_decoupling",
-      shortTitle: "去质心：平移与旋转完美解耦",
-      title: "第二步上半场：为什么要先减质心（pm, cm）？平移与旋转的几何解耦",
-      question: "svd_motion_estimation 开头四行先算双云质心 pm, cm 并各自减去——如果偷懒不减质心、直接绕世界原点 (0, 0) 旋转会闯什么祸？",
-      hint: "先切换“① 原始双质心”→“② 减去各自质心”，再点一下“⚠️ 反例：不减质心绕原点硬转”看长力臂把蓝墙甩偏到哪去了！",
+      shortTitle: "先减重心：剥离平移长力臂",
+      title: "第二步上半场：为什么要先把两团点的重心叠到 (0, 0)？",
+      question: "在算旋转角之前，为什么要先把红点团和蓝点团各自减去自家的平均重心？如果偷懒直接绕世界原点 (0, 0) 硬转会闯什么祸？",
+      hint: "先切换“① 原始点云与双重心”→“② 各自减去重心”，再点“⚠️ 反例：绕原点硬转”看几米长的力臂把整面蓝墙甩飞到哪去了！",
       check: {
-        prompt: "对一组已配对点云 {p_i ↔ c_i} 最小化平方距离和 Σ ||p_i - (R·c_i + t)||²，先减去各自质心带来的核心数学好处是什么？",
+        prompt: "对一组已经牵好手的点对，先把两团点各自减去自家平均重心（使双重心都落在 0,0），最大的好处是什么？",
         options: [
-          "把点云点数砍掉一半以节省内存",
-          "将原本耦合的“旋转 R + 平移 t”联合优化彻底解耦：先在零均值坐标下单独求出最优旋转 R，再由 t = pm - R·cm 一行减法直接还原最优平移",
-          "让旋转计算不再需要正余弦或矩阵乘法",
+          "把点云数量砍掉一半以节省内存",
+          "把原本搅在一起的“平移多少米 + 旋转多少度”彻底拆开：平移偏差当场清零，先在 (0,0) 专心算出最佳纯旋转，最后用“红重心 − 转后蓝重心”一行减法补回平移",
+          "让旋转计算不再需要任何乘法",
         ],
         answer: 1,
         explanation:
-          "展开平方和后交叉项因零均值 Σ p'_i = Σ c'_i = 0 自动消失，使原本三维/六维的耦合难题降维成纯旋转子问题！",
+          "双重心叠到原点后，平移和旋转在距离平方和里彻底互不干扰，原本复杂的联合难题瞬间拆成两件一目了然的小事！",
       },
     },
     {
       id: "svd_closed_form_rotation",
-      shortTitle: "2×2 SVD 一步命中旋转谷底",
-      title: "第二步下半场：互协方差 W 与 2×2 SVD 为什么能一步算出最优旋转 R？",
-      question: "在第 13 课图优化里遇到旋转角 θ 得靠雅可比迭代多轮；为什么去质心且配对固定后，对 2×2 矩阵 W 做一次 SVD 就能一步直达全局最低点？",
-      hint: "依次点击“-15°”“0°”“+12°”与“SVD 解析最优 +24° ★”，观察左下角能量曲线红点如何直接钉死谷底 0.000！",
+      shortTitle: "2×2 小表一步命中旋转谷底",
+      title: "第二步下半场：为什么不用一轮轮试探，一张 2×2 小表就能一步算出最佳旋转？",
+      question: "上一课遇到旋转角还要分好几轮重瞄切线；为什么搭档定死且重心叠好后，把坐标浓缩进一张 2×2 方向相关表就能一步直达谷底？",
+      hint: "依次点击“-15°”“0°”“+12°”与“一步解析最优 +24° ★”，对照左下角能量碗底与右侧拆掉拉伸前后的 2×2 数字！",
       check: {
-        prompt: "源码第 112 行写 R = (u @ vh).T。在极高噪声或退化共线点集下，正交阵 (u @ vh).T 的行列式可能等于 -1（变成镜像翻转而非真实物理旋转）。工程标准库（Umeyama 算法）如何防御？",
+        prompt: "把相关性小表拆成“旋转—拉伸—旋转”再去掉拉伸时，万一在极端噪声下算出的正交矩阵行列式等于 -1（代表照镜子翻转，而不是真实世界里的刚体转弯），标准工程做法怎么防？",
         options: [
-          "把所有点坐标清零",
-          "检查 d = det(V @ Uᵀ) 的符号：若 d = -1，则取 R = V · diag(1, ..., -1) · Uᵀ，保证输出矩阵严格属于特殊正交群 SO(2)/SO(3) 纯旋转",
+          "把所有激光点坐标乘以 0",
+          "检查行列式符号：一旦发现等于 -1（镜像翻转），就把最小主轴对应的符号翻成 -1 再合起来，确保算出的永远是真实物理世界能做到的纯旋转（行列式严格为 +1）",
           "禁止机器人向左转弯",
         ],
         answer: 1,
         explanation:
-          "正交群 O(n) 包含旋转（det=+1）与反射（det=-1）两支；加上行列式符号修正即可在任意极端退化噪声下严守物理刚体旋转约束！",
+          "刚体只能旋转（行列式 +1）、不能像翻手套一样镜像翻转（行列式 -1）；加上这一行符号检查（Umeyama 修正），在任何极端退化点集下都稳如泰山！",
       },
     },
     {
       id: "homogeneous_matrix_iterations",
-      shortTitle: "多轮收敛与齐次矩阵 H 累乘",
-      title: "多轮交替收敛轨迹与 3×3 齐次变换矩阵 H 累乘（update_homogeneous_matrix）",
-      question: "每轮 SVD 只算出当前微步 (Rt, Tt)，程序怎样把 9 轮零碎小步攒成总变换矩阵 H？什么时候自动刹车停机？",
-      hint: "逐个点击第 1 → 4 → 6 → 7 → 9 轮，观察第 6~7 轮越过临界点时配对率跳上 100% 以及右侧 3×3 矩阵 H 的变化！",
+      shortTitle: "3×3 变换表累乘与自动停机",
+      title: "把 9 轮碎步装进一张 3×3 累积表：跨过临界点冲上 100% 自动停机！",
+      question: "每一轮只把蓝点云往前挪了一小步，程序怎样把 9 轮的“小旋转 + 小平移”干脆利落地合成总结果？什么时候自动刹车？",
+      hint: "逐个点击第 1 → 4 → 6 → 7 → 9 轮，重点看第 6~7 轮跨过临界点时真搭档率跳上 100%，以及右上角 3×3 累积表的变化！",
       check: {
-        prompt: "查看仓库 icp_matching 第 54–56 行：除了 dError <= EPS 正常收敛与 MAX_ITER 上限外，代码专门在更新 H 之前写了 if dError < 0: break。这条分支起什么保护作用？",
+        prompt: "除了“本轮改善量足够小（<= 0.0001）正常停机”和“跑满最大轮数上限”之外，程序在更新累积表之前还专门加了一条判断：如果发现本轮误差反而比上一轮变大了（改善量 < 0），就立刻跳出循环。这起什么保护作用？",
         options: [
-          "当误差下降太快时强行减速",
-          "当本轮残差反而比上一轮变大（preError - error < 0）时立即终止跳出，防止错配振荡破坏已经累积在矩阵 H 中的变换结果",
-          "强制算法至少跑满 100 轮",
+          "嫌收敛太快，故意踩刹车减速",
+          "当遇到局部错配振荡导致新一步反而退步变差时，赶在把坏步子乘进累积表 H 之前紧急止损退出，保住上一轮已经对齐的有效结果",
+          "强迫程序每次都必须跑满 100 轮",
         ],
         answer: 1,
         explanation:
-          "源码注释明确写道 `# prevent matrix H changing, exit loop`：一旦检测到指标退步立即止损退出，保留上一轮有效 H。",
+          "先检查有没有退步、确认变好了再写入累积表 H——这句简洁的止损护栏能在大噪声或局部卡死边缘稳稳保住已有成果！",
       },
     },
     {
       id: "boundaries_and_3d_extension",
-      shortTitle: "局部极小值、外点与 3D 升级",
-      title: "ICP 的能力边界与 3D 无缝升级：大转角局部极小值、杂波外点与立体点云",
-      question: "如果两帧之间车突然掉头 135° 或闯入一群杂波噪点，ICP 会怎样翻车？为什么同一份代码一行不改就能直接配准 3D 激光点云？",
-      hint: "完成预测后，依次切换“① 合理初值”“② +135° 局部极小陷阱”“③ 15% 杂波外点”与“④ 3D 点云无缝配准 (4×4 H)”！",
+      shortTitle: "错咬陷阱、杂点与 3D 升级",
+      title: "ICP 的边界与 3D 无缝升级：+135° 十字错咬、杂点拉偏与立体墙角配准",
+      question: "如果两帧之间车猛转了 135° 或走廊里闯进一片无主杂点，ICP 会怎样翻车？为什么同一份代码连一行都不用改就能直接对齐 3D 立体点云？",
+      hint: "完成预测后，依次切换“① 合理初值”“② +135° 错咬陷阱”“③ 15% 杂波外点”与“④ 3D 点云无缝配准 (4×4 H)”！",
       check: {
-        prompt: "在真实自动驾驶与移动机器人激光 SLAM 工程中，为了避开 ICP 的“大转角局部极小值”与“动态行人/局部遮挡外点拉偏”，标准工程组合拳是什么？",
+        prompt: "在真实移动机器人和自动驾驶激光 SLAM 中，为了同时避开“大转角错咬卡死”与“行人/局部遮挡杂点拉偏”，工业界标准组合拳是什么？",
         options: [
-          "祈祷车辆永远只走直线且周围没有任何行人",
-          "先用轮式里程计 / IMU 预积分提供靠谱初值把点云送入收敛盆地；配准时加入最大对应距离门限剔除外点、采用点到面距离（Point-to-Plane）或鲁棒核函数",
-          "把收敛阈值 EPS 改大一万倍",
+          "祈祷车辆永远只走直线且周围空无一人",
+          "先用轮速计或陀螺仪提供靠谱初值把点云送进收敛碗内；牵手时加上最大距离门槛踢掉无主外点（或改用点到墙面距离 + 抗异常核），再把算出的相对位移交给图优化全局平差",
+          "把停机门槛改大一万倍让第一轮直接退出",
         ],
         answer: 1,
         explanation:
-          "里程计给初值防局部极小 + 距离门限/鲁棒核防外点 + 后端 Graph-SLAM 全局回环平差，完美串起了从传感器点云到高精度全局地图的工业级全栈闭环！",
+          "里程计垫初值防错咬 + 距离门槛防杂点 + 后端图优化消漂移——至此你已完整打通从原始激光点云到全局一致地图的 SLAM 全栈五课！",
       },
     },
   ];
@@ -153,7 +153,7 @@
         checkRevealed: false,
       },
       {
-        presetIdx: 3, // Default highlight SVD optimal +24 deg
+        presetIdx: 3, // Default highlight optimal +24 deg
         answer: null,
         helpUsed: false,
         hintOpen: false,
@@ -269,7 +269,7 @@
       if (isCorrect) {
         feedback = `<div class="check-feedback">${callout("correct", `<strong>对。</strong>${check.explanation}`)}</div>`;
       } else {
-        feedback = `<div class="check-feedback">${callout("wrong", "<strong>再想一想：</strong>对照左侧最近邻连线、去质心坐标与 SVD 矩阵分解，可重选或点“先看解释”。")}</div>`;
+        feedback = `<div class="check-feedback">${callout("wrong", "<strong>再想一想：</strong>对照左侧就近牵手连线、双重心坐标与右侧小表数字，可重选或点“先看解释”。")}</div>`;
       }
     } else if (state.checkRevealed) {
       feedback = `<div class="check-feedback">${callout("neutral", `<strong>核心解释：</strong>${check.explanation}`)}</div>`;
@@ -327,7 +327,7 @@
 
   function renderRuleRail(stepIdx) {
     dom.ruleRail.innerHTML =
-      `<span class="rule-rail-title">ICP 主循环</span>` +
+      `<span class="rule-rail-title">ICP 四步舞</span>` +
       RULE_STEPS.map(
         (lbl, idx) => `
         <span class="rule-step ${idx === stepIdx ? "is-active" : ""}">
@@ -377,60 +377,60 @@
 
     const ch1 = DATA.chapter1_overview;
     setScene({
-      kicker: "Scan Matching 核心范式 · 60 点室内走廊 + 立柱激光点云",
-      title: "首轮 66.7% 连线找错人，照样在 9 轮交替迭代内实现 100% 精确贴合！",
-      caption: "绿实线表示已连向物理同源点，橙虚线表示暂态就近错配。",
+      kicker: "无名点云交替双人舞 · 60 点室内走廊 + 立柱激光扫描",
+      title: "首轮 66.7% 连线抓错邻居，照样在 9 轮交替迭代内实现 100% 严丝合缝！",
+      caption: "绿实线表示已牵对真正的物理同位置点，橙虚线表示暂态就近抓错。",
       legend: [
-        { swatch: "swatch-ref", label: "参考帧点云 previous" },
-        { swatch: "swatch-curr", label: "当前帧点云 current" },
-        { swatch: "swatch-ok-pair", label: "同源正确配对" },
-        { swatch: "swatch-wrong-pair", label: "首轮就近错配" },
+        { swatch: "swatch-ref", label: "参考走廊红点" },
+        { swatch: "swatch-curr", label: "待对齐走廊蓝点" },
+        { swatch: "swatch-ok-pair", label: "已牵对真搭档" },
+        { swatch: "swatch-wrong-pair", label: "暂态抓错邻居" },
       ],
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("切换初始错位、中途拉近与收敛终态，观察配对正确率与总残差的良性正反馈闭环。");
+    html += purposeBlock("切换初始错位、中途拉近与第 9 轮终态，观察“搬得越近 → 抓对越多 → 搬得更准”的正反馈闭环。");
 
     html += `
       <div class="preset-tabs three">
         <button class="preset-tab is-warn ${state.stageKey === "init" ? "is-active" : ""}" type="button" data-action="ch1-stage" data-stage="init">
           <span class="preset-tab-title">① 初始错位态</span>
-          <span class="preset-tab-sub">正确率 ${ch1.init_match_pct}% · 162.0m</span>
+          <span class="preset-tab-sub">抓对率 ${ch1.init_match_pct}% · 162.0m</span>
         </button>
         <button class="preset-tab ${state.stageKey === "iter4" ? "is-active" : ""}" type="button" data-action="ch1-stage" data-stage="iter4">
           <span class="preset-tab-title">② 第 4 轮拉近</span>
-          <span class="preset-tab-sub">正确率 53.3% · 85.3m</span>
+          <span class="preset-tab-sub">抓对率 53.3% · 85.3m</span>
         </button>
         <button class="preset-tab ${state.stageKey === "final" ? "is-active" : ""}" type="button" data-action="ch1-stage" data-stage="final">
           <span class="preset-tab-title">③ 第 9 轮终态</span>
-          <span class="preset-tab-sub">正确率 100% · 0.000m!</span>
+          <span class="preset-tab-sub">抓对率 100% · 0.000m!</span>
         </button>
       </div>
 
       <div class="toggle-row">
         <button class="toggle-pill ${state.showLines ? "is-active" : ""}" type="button" data-action="ch1-lines">
-          ${state.showLines ? "✓ 显示最近邻配对连线 (绿=真搭档 / 橙=暂态错配)" : "显示最近邻配对连线"}
+          ${state.showLines ? "✓ 显示就近牵手连线 (绿=真搭档 / 橙=暂态抓错)" : "显示就近牵手连线"}
         </button>
       </div>
 
       <div class="inspect-card">
-        <p class="inspect-title">60 点 2D 激光扫描配准实算账本（初偏 +1.8m, +2.4m, -18°）</p>
+        <p class="inspect-title">60 点室内激光扫描配准实算账本（初偏 +1.8m, +2.4m, -18°）</p>
         <dl class="inspect-grid">
-          <div><dt>初始总残差 / 最近邻距离和</dt><dd>${ch1.init_error.toFixed(2)} m / ${ch1.init_nn_error.toFixed(2)} m</dd></div>
-          <div><dt>首轮 → 终轮真实配对率</dt><dd>${ch1.init_match_pct}% → <strong>${ch1.final_match_pct}%</strong></dd></div>
-          <div><dt>收敛迭代轮数 (EPS=10⁻⁴)</dt><dd>${ch1.iterations} 轮 (终态误差 0.000m)</dd></div>
-          <div><dt>恢复逆旋转角</dt><dd>+${ch1.recovered_yaw_deg.toFixed(2)}° (精确抵消 -18°!)</dd></div>
+          <div><dt>初始距离总和 / 最近邻和</dt><dd>${ch1.init_error.toFixed(2)} m / ${ch1.init_nn_error.toFixed(2)} m</dd></div>
+          <div><dt>首轮 → 终轮真搭档比例</dt><dd>${ch1.init_match_pct}% → <strong>${ch1.final_match_pct}%</strong></dd></div>
+          <div><dt>交替收敛总轮数</dt><dd>${ch1.iterations} 轮 (终态误差 0.000m)</dd></div>
+          <div><dt>算出的反向转正角</dt><dd>+${ch1.recovered_yaw_deg.toFixed(2)}° (精准抵消 -18°!)</dd></div>
         </dl>
       </div>`;
 
     const answered = state.answer !== null;
     html += `
       <section class="panel-block">
-        <p class="panel-label">交替迭代必要性判断</p>
-        <p class="prompt">既然奇异值分解（SVD）是一步到位的精确数学公式，为什么 ICP 不能只做一次“找最近邻 + SVD 旋转平移”就收工？</p>
+        <p class="panel-label">为什么要跳好几轮</p>
+        <p class="prompt">既然“给定配对点求最佳旋转平移”是一步算准的精确公式，为什么 ICP 不能只做一次“找最近红点 + 搬过去”就收工，非要连跳 9 轮？</p>
         <div class="choice-row stacked">
-          <button class="choice ${state.answer === "svd_approx" ? "is-wrong" : ""}" type="button" data-action="ch1-answer" data-value="svd_approx">因为 SVD 本身是近似算法，每次只能转 2°</button>
-          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch1-answer" data-value="wrong_pairs">因为点云还没对齐时，“欧氏最近的红点”大半找错了人（首轮 66.7% 错配）！第一轮 SVD 求出的只是这批“假想舞伴”下的最优解；每搬近一步重找最近邻，真搭档比例才会节节攀升直至 100%！</button>
+          <button class="choice ${state.answer === "svd_approx" ? "is-wrong" : ""}" type="button" data-action="ch1-answer" data-value="svd_approx">因为算旋转的公式每次最多只能转 2°，转不了大角度</button>
+          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch1-answer" data-value="wrong_pairs">因为两团点还没对齐时，“离我最近的红点”有三分之二都抓错了邻居！第 1 轮算出的只是这批“临时假舞伴”下的折中拉近步；每挪近一步松手重抓，真搭档比例才会一路升到 100%！</button>
         </div>
       </section>`;
 
@@ -438,14 +438,19 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "这就好比黑灯瞎火排队列：哪怕第一声口令大家就近抓错了旁边人的手，只要大伙整体往舞台中央挪一步，下一轮松手重抓时就能牵对真正的位置！";
+        "就像黑灯瞎火排队列：第一声口令大家虽然大多抓错了旁边人的手，但大部队合力仍往舞台正中挪了一大步；松手重抓几次，每个人就都牵住真正的搭档了！";
       if (state.answer === "wrong_pairs") {
         html += state.helpUsed
-          ? callout("neutral", `<strong>点对应关系随位姿更新而动态提纯。</strong>${msg}`)
+          ? callout("neutral", `<strong>点与点的配对关系靠每轮挪近后动态重抓来提纯。</strong>${msg}`)
           : callout("correct", `<strong>一语中的！</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>SVD 本身对任意大角度都精确无误！真正需要迭代刷新的是“谁和谁配对”！</strong>${msg}`);
+        html += callout("wrong", `<strong>单步旋转公式对任意角度都一步算准！真正需要多轮刷新的是“谁和谁牵手”！</strong>${msg}`);
       }
+
+      html += deepDiveHtml(
+        "再深入一点：源码 icp_matching(previous_points, current_points) 主循环对照",
+        "仓库 <code>SLAM/ICPMatching/icp_matching.py</code> 在 <code>while dError &gt;= EPS</code> 循环中交替调用两行核心函数：① <code>indexes, error = nearest_neighbor_association(previous_points, current_points)</code> 找最近邻；② <code>Rt, Tt = svd_motion_estimation(previous_points[:, indexes], current_points)</code> 算单步刚体变换并更新 <code>current_points = (Rt @ current_points) + Tt[:, np.newaxis]</code>。"
+      );
       html += checkHtml(index, state);
     }
 
@@ -467,30 +472,47 @@
     const cP3 = ch2.candidates[2];
 
     setScene({
-      kicker: "nearest_neighbor_association 放大镜 · 8 点走廊拐角",
+      kicker: "就近牵手放大镜 · 走廊右下角 8 个激光反射点",
       title: "直接点击画布预测：蓝拐角点 C3 在第 1 轮会牵手 P2 还是真拐角 P3？",
       caption: "红实线为参考墙角 P0..P7，蓝虚线为偏左错位的当前扫描 C0..C7。",
       legend: [
         { swatch: "swatch-ref", label: "参考红点 P0..P7" },
-        { swatch: "swatch-curr", label: "待关联蓝点 C0..C7" },
-        { swatch: "swatch-ok-pair", label: "同源配对" },
-        { swatch: "swatch-wrong-pair", label: "首轮就近错配" },
+        { swatch: "swatch-curr", label: "待配对蓝点 C0..C7" },
+        { swatch: "swatch-ok-pair", label: "牵对真搭档" },
+        { swatch: "swatch-wrong-pair", label: "首轮就近抓错" },
       ],
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("直接点击画布上的候选红点 P1 / P2 / P3 / P5，体验纯欧氏最近邻“只看距离不看拐角形状”的真实行为。");
+    html += purposeBlock("先核对蓝拐角 C3 与四颗候选红点的坐标位置，再点击画布体验“只量直线距离、不认墙角形状”的真实规则。");
 
     html += `
+      <div class="inspect-card">
+        <p class="inspect-title">点选前已知坐标（待配对蓝拐角 C3 位于 (${ch2.query_xy[0].toFixed(2)}, ${ch2.query_xy[1].toFixed(2)})）</p>
+        <dl class="inspect-grid">
+          <div><dt>P1 南墙西段点</dt><dd>坐标 (-2.2, -2.0)</dd></div>
+          <div><dt>P2 南墙中段点</dt><dd>坐标 (0.0, -2.0) · 就在脚边</dd></div>
+          <div><dt>P3 真实墙角顶点</dt><dd>坐标 (2.0, -2.0) · 物理孪生点</dd></div>
+          <div><dt>P5 东墙中段点</dt><dd>坐标 (2.0, +1.2)</dd></div>
+        </dl>
+      </div>
+
       <div class="choice-row">
         ${ch2.candidates
           .map((c) => {
+            const neutralLabels = {
+              P1: "P1（南墙西段点）",
+              P2: "P2（南墙中段点）",
+              P3: "P3（真实墙角顶点）",
+              P5: "P5（东墙中段点）",
+            };
             let cls = "choice";
             if (revealed) {
               if (c.id === ch2.best_id) cls += " is-correct";
               else if (c.id === state.pickedId) cls += " is-wrong";
             }
-            return `<button class="${cls}" type="button" data-action="ch2-pick" data-id="${c.id}">${c.label}</button>`;
+            const btnText = revealed && c.id === ch2.best_id ? "P2（直线最近红点 ★）" : neutralLabels[c.id] || c.label;
+            return `<button class="${cls}" type="button" data-action="ch2-pick" data-id="${c.id}">${btnText}</button>`;
           })
           .join("")}
       </div>`;
@@ -499,14 +521,14 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        `在尚未对齐的第 1 轮，<code>C3(0.74, -1.90)</code> 到南墙邻点 <code>P2(0.0, -2.0)</code> 的欧氏距离只有 <strong>${cP2.dist_m.toFixed(3)} m</strong>，而到它真正的物理孪生拐角 <code>P3(2.0, -2.0)</code> 有 <code>${cP3.dist_m.toFixed(3)} m</code>——因此 <code>np.argmin</code> 毫不犹豫选了 <strong>P2（暂时错配！）</strong>。但点开下方重关联开关：东墙 4 个竖点一致把蓝云往东拉过中线，第 3 轮 <code>C3</code> 就自动改牵真拐角 <code>P3</code>（<strong>8/8 全员归位</strong>）！`;
+        `在还没对齐的第 1 轮，<code>C3(0.74, -1.90)</code> 离南墙中段点 <code>P2(0.0, -2.0)</code> 的直线距离只有 <strong>${cP2.dist_m.toFixed(3)} m</strong>，而离真正的孪生墙角 <code>P3(2.0, -2.0)</code> 有 <code>${cP3.dist_m.toFixed(3)} m</code>——所以就近规则毫不犹豫抓了 <strong>P2（暂时抓错！）</strong>。但点开下方预览按钮：东墙竖排 4 个点齐心协力把蓝点团往东拉过中线，到第 3 轮重抓时 <code>C3</code> 就自动松开 <code>P2</code>、改牵真拐角 <code>P3</code>（<strong>8/8 全员归位</strong>）！`;
 
       if (state.pickedId === ch2.best_id) {
         html += state.helpUsed
-          ? callout("neutral", `<strong>argmin 严格按当前欧氏距离就近指派。</strong>${msg}`)
-          : callout("correct", `<strong>火眼金睛！没有被“拐角语义”迷惑！</strong>${msg}`);
+          ? callout("neutral", `<strong>就近牵手严格按当前直线距离指派临时搭档。</strong>${msg}`)
+          : callout("correct", `<strong>火眼金睛！没被“墙角长相”骗到！</strong>${msg}`);
       } else if (state.pickedId === "P3") {
-        html += callout("wrong", `<strong>非常有代表性的直觉误区！人类认得出 P3 是真拐角，但 argmin 只拿尺子量距离：P2 (0.745m) 比 P3 (1.265m) 近得多！</strong><br>${msg}`);
+        html += callout("wrong", `<strong>非常有价值的直觉碰撞！人眼一眼认出 P3 也是墙角，但程序手里的尺子只量直线距离：P2 (0.745m) 比 P3 (1.265m) 近得多！</strong><br>${msg}`);
       } else {
         html += callout("wrong", `<strong>${state.pickedId} 离 C3 超过 2.9 米，远不如脚边的 P2 (0.745m) 近！</strong><br>${msg}`);
       }
@@ -514,25 +536,29 @@
       html += `
         <div class="toggle-row">
           <button class="toggle-pill ${state.showReassoc ? "is-active" : ""}" type="button" data-action="ch2-reassoc">
-            ${state.showReassoc ? "✓ 正在显示第 3 轮重关联：C3 已自动改牵真拐角 P3 (8/8 全绿!)" : "点击预览第 3 轮重关联：看 C3 如何自动抛弃 P2 改牵真拐角 P3 →"}
+            ${state.showReassoc ? "✓ 正在显示第 3 轮重抓后：C3 已自动改牵真拐角 P3 (8/8 全绿!)" : "点击预览第 3 轮重抓：看 C3 怎样自动松开 P2 改牵真拐角 P3 →"}
           </button>
         </div>
 
         <div class="inspect-card">
-          <p class="inspect-title">查询点 C3 (0.739, -1.902) 到候选红点欧氏距离账本</p>
+          <p class="inspect-title">揭晓账本：C3 (0.739, -1.902) 到四颗候选红点的直线距离</p>
           <dl class="inspect-grid">
             ${ch2.candidates
               .map(
                 (c) => `
               <div>
-                <dt>${c.id} (${c.xy[0].toFixed(1)}, ${c.xy[1].toFixed(1)})${c.is_true_twin ? " [真拐角]" : ""}</dt>
-                <dd>||C3 - ${c.id}|| = <strong>${c.dist_m.toFixed(3)} m</strong></dd>
+                <dt>${c.id} (${c.xy[0].toFixed(1)}, ${c.xy[1].toFixed(1)})${c.is_true_twin ? " [真墙角]" : ""}</dt>
+                <dd>直线距离 = <strong>${c.dist_m.toFixed(3)} m</strong></dd>
               </div>`
               )
               .join("")}
           </dl>
         </div>`;
 
+      html += deepDiveHtml(
+        "再深入一点：源码 nearest_neighbor_association 的距离矩阵与残差监控约定",
+        "仓库第 95–97 行通过 <code>np.repeat</code> 与 <code>np.tile</code> 构造两团点两两之间的欧氏距离矩阵，并用 <code>indexes = np.argmin(..., axis=1)</code> 选出最近红点下标（完全不依赖点的排列顺序）。注：源码第 90–92 行顺带用按列相减 <code>previous_points - current_points</code> 算 <code>error</code> 作停机监控（假设同点数测试集），生产工程中通用写法则是直接对刚找出的最近邻距离求平均。"
+      );
       html += checkHtml(index, state);
     }
 
@@ -551,24 +577,24 @@
 
     const ch3 = DATA.chapter3_centroid;
     setScene({
-      kicker: "svd_motion_estimation 上半场 · 质心平移与旋转解耦",
-      title: "先把双云质心搬到 (0, 0) 重合消除平移，绝不能绕世界原点盲目硬转！",
-      caption: "十字准星标记世界原点 (0, 0)，菱形标记点云质心。",
+      kicker: "去重心剥离平移 · 16 对已牵手走廊点",
+      title: "先把双云重心叠到 (0, 0) 清空平移干扰，千万别按着世界原点盲目硬转！",
+      caption: "十字准星标记世界原点 (0, 0)，菱形标记点团平均重心。",
       legend: [
-        { swatch: "swatch-ref", label: "参考点云 P / p_shift" },
-        { swatch: "swatch-curr", label: "当前点云 C / c_shift" },
-        { swatch: "swatch-aligned", label: "解耦恢复贴合点云" },
-        { swatch: "swatch-centroid", label: "点云几何质心" },
+        { swatch: "swatch-ref", label: "参考红点团" },
+        { swatch: "swatch-curr", label: "当前蓝点团" },
+        { swatch: "swatch-aligned", label: "转正补平移贴合态" },
+        { swatch: "swatch-centroid", label: "点团平均重心" },
       ],
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("切换四组视图，直观对比“先减质心绕重心转”与“不减质心绕世界原点硬转”的天壤之别。");
+    html += purposeBlock("切换四组视图，直观对比“先叠重心原地转”与“不减重心绕世界原点硬转甩飞”的天壤之别。");
 
     const modes = [
-      { key: "raw", t: "① 原始点云与双质心", s: "pm 与 cm 相距 2.40m", warn: false },
-      { key: "centered", t: "② 减去各自质心 ★", s: "共心 (0,0) 只剩纯旋转", warn: false },
-      { key: "aligned", t: "③ 绕质心转 + 补平移 t", s: "t = pm - R·cm 完美重合", warn: false },
+      { key: "raw", t: "① 原始点云与双重心", s: "两颗重心相距 2.40m", warn: false },
+      { key: "centered", t: "② 各自减去自家重心 ★", s: "叠于 (0,0) 只剩纯旋转", warn: false },
+      { key: "aligned", t: "③ 绕重心转 + 补平移", s: "16 对点一步归零重合", warn: false },
       { key: "wrong_origin", t: "⚠️ 反例：绕原点硬转", s: `长力臂甩偏 ${ch3.origin_rot_mean_err.toFixed(2)}m!`, warn: true },
     ];
 
@@ -586,23 +612,23 @@
       </div>
 
       <div class="inspect-card">
-        <p class="inspect-title">16 点走廊去质心解耦实算参数</p>
+        <p class="inspect-title">16 点走廊去重心解耦实算账本</p>
         <dl class="inspect-grid">
-          <div><dt>参考质心 pm = mean(P)</dt><dd>(${ch3.pm[0].toFixed(3)}, ${ch3.pm[1].toFixed(3)})</dd></div>
-          <div><dt>当前质心 cm = mean(C)</dt><dd>(${ch3.cm[0].toFixed(3)}, ${ch3.cm[1].toFixed(3)})</dd></div>
-          <div><dt>最优平移 t = pm - R @ cm</dt><dd>(${ch3.t_opt[0].toFixed(3)}, ${ch3.t_opt[1].toFixed(3)})</dd></div>
-          <div><dt>不减质心绕原点硬转误差</dt><dd>${ch3.origin_rot_mean_err.toFixed(3)} m (严重甩飞)</dd></div>
+          <div><dt>参考红云重心</dt><dd>(${ch3.pm[0].toFixed(3)}, ${ch3.pm[1].toFixed(3)})</dd></div>
+          <div><dt>当前蓝云原重心</dt><dd>(${ch3.cm[0].toFixed(3)}, ${ch3.cm[1].toFixed(3)})</dd></div>
+          <div><dt>精准补回平移量</dt><dd>(${ch3.t_opt[0].toFixed(3)}, ${ch3.t_opt[1].toFixed(3)})</dd></div>
+          <div><dt>绕原点硬转平均甩偏</dt><dd>${ch3.origin_rot_mean_err.toFixed(3)} m (严重跑偏)</dd></div>
         </dl>
       </div>`;
 
     const answered = state.answer !== null;
     html += `
       <section class="panel-block">
-        <p class="panel-label">平移恢复公式判断</p>
-        <p class="prompt">算出最优旋转矩阵 <code>R</code> 之后，源码第 113 行写的是 <code>t = pm - (R @ cm)</code>，而不是直接拿两个质心相减 <code>pm - cm</code>。为什么要先给 <code>cm</code> 乘上 <code>R</code>？</p>
+        <p class="panel-label">补回平移量判断</p>
+        <p class="prompt">算出最佳旋转角（<code>+24°</code>）之后，如果程序按“<strong>先把原始蓝点绕世界原点转 +24°，再加上平移量 t</strong>”来搬移点云，为什么平移量 <code>t</code> 不能直接写“红重心 − 蓝原重心”，而必须写“<strong>红重心 − 转后的蓝重心</strong>”？</p>
         <div class="choice-row stacked">
-          <button class="choice ${state.answer === "typo" ? "is-wrong" : ""}" type="button" data-action="ch3-answer" data-value="typo">多此一举，其实直接写 t = pm - cm 结果一模一样</button>
-          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch3-answer" data-value="rot_first">因为最终刚体变换式 c_new = R @ c + t 是先对原始点云绕世界原点旋转 R（这会把原质心 cm 一并转到新位置 R @ cm），然后再加平移向量 t 把 R @ cm 对齐到目标质心 pm！</button>
+          <button class="choice ${state.answer === "typo" ? "is-wrong" : ""}" type="button" data-action="ch3-answer" data-value="typo">其实多此一举，直接拿红重心减蓝原重心算出来一模一样</button>
+          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch3-answer" data-value="rot_first">因为第一步“绕世界原点旋转”已经顺带把蓝云重心甩到了新位置（见④橙色箭头）！必须从这个转后的新重心出发，补上“红重心 − 转后蓝重心”，才能把整团点严丝合缝接回红重心上！</button>
         </div>
       </section>`;
 
@@ -610,14 +636,19 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "把 <code>t = pm - R @ cm</code> 代回刚体变换式验证：<code>R @ c + (pm - R @ cm) = pm + R @ (c - cm)</code>——物理意义瞬间透明：<strong>先把点减质心归零、绕质心纯旋转 <code>R</code>，再搬去目标质心 <code>pm</code></strong>！";
+        "把两步合在一起看：<code>转(蓝点) + (红重心 − 转(蓝重心)) = 红重心 + 转(蓝点 − 蓝重心)</code>——物理画面一目了然：<strong>先把蓝点搬回自家重心原地转正，再整团端去红重心</strong>！";
       if (state.answer === "rot_first") {
         html += state.helpUsed
-          ? callout("neutral", `<strong>先旋转后平移决定了 t = pm - R·cm。</strong>${msg}`)
-          : callout("correct", `<strong>推导严丝合缝！</strong>${msg}`);
+          ? callout("neutral", `<strong>先绕原点旋转改变了蓝重心的落点，平移必须接在旋转之后。</strong>${msg}`)
+          : callout("correct", `<strong>空间几何感太强了！</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>看看本例数字：pm - cm = (-1.56, -1.83)，而真正的 t = (-0.93, -3.81)，差了整整两米！因为旋转 R 改变了 cm 的位置！</strong>${msg}`);
+        html += callout("wrong", `<strong>核对一下实算数字：直接相减是 (-1.56, -1.83)，而真正能贴合的平移是 (-0.93, -3.81)，差了整整两米！因为旋转已经把蓝重心转走啦！</strong>${msg}`);
       }
+
+      html += deepDiveHtml(
+        "再深入一点：源码 svd_motion_estimation 的四行去质心与平移还原",
+        "对应仓库第 103–114 行：<code>pm = np.mean(previous_points, axis=1)</code>、<code>cm = np.mean(current_points, axis=1)</code>，去质心 <code>p_shift = previous_points - pm[:, np.newaxis]</code>、<code>c_shift = current_points - cm[:, np.newaxis]</code>，求出 <code>R</code> 后由 <code>t = pm - (R @ cm)</code> 一行还原平移向量。"
+      );
       html += checkHtml(index, state);
     }
 
@@ -634,26 +665,25 @@
     const { ctx, width, height } = DRAW.prepareCanvas(dom.sceneCanvas);
     DRAW.drawChapter4(ctx, { x: 0, y: 0, w: width, h: height }, state);
 
-    const ch4 = DATA.chapter4_svd;
     setScene({
-      kicker: "svd_motion_estimation 下半场 · 正交普氏问题 (Orthogonal Procrustes)",
-      title: "不求偏导不迭代：2×2 矩阵 W 经奇异值分解 R = (UVᵀ)ᵀ 一步锁定能量谷底！",
-      caption: "左侧拨动试探角观察残差碗底，右侧展示源码第 109-112 行的实算矩阵。",
+      kicker: "浓缩方向相关表 · 去掉拉伸一步拿到纯旋转",
+      title: "不猜角度不迭代：16 对共心点浓缩成 2×2 小表，拆掉拉伸直接钉死 +24° 谷底！",
+      caption: "左上拨动试探角看贴合过程，左下看旋转误差碗，右侧看 2×2 相关表三步拆解。",
       legend: [
-        { swatch: "swatch-ref", label: "零均值目标点 p_shift" },
-        { swatch: "swatch-curr", label: "试探旋转点 R(θ)·c_shift" },
-        { swatch: "swatch-aligned", label: "SVD 最优解 (+24°)" },
+        { swatch: "swatch-ref", label: "共心目标红点" },
+        { swatch: "swatch-curr", label: "试探旋转蓝点" },
+        { swatch: "swatch-aligned", label: "一步最优解 (+24°)" },
       ],
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("切换四个试探旋转角对照左下角能量抛物碗与右侧 SVD 实算矩阵，理解闭式最优旋转解。");
+    html += purposeBlock("切换四个试探转角对照左下角误差能量碗与右侧 2×2 小表，看懂为什么再多点云也能一微秒一步算准旋转。");
 
     const btns = [
-      { idx: 0, t: "① 试探 -15°", s: "误差 338.2 (反偏)" },
-      { idx: 1, t: "② 试探 0°", s: "误差 131.2 (原位)" },
-      { idx: 2, t: "③ 试探 +12°", s: "误差 33.2 (半程)" },
-      { idx: 3, t: "④ SVD 解 +24° ★", s: "误差 0.000 (谷底!)" },
+      { idx: 0, t: "① 试探 -15°", s: "平方差 338.2 (反偏)" },
+      { idx: 1, t: "② 试探 0°", s: "平方差 131.2 (原位)" },
+      { idx: 2, t: "③ 试探 +12°", s: "平方差 33.2 (半途)" },
+      { idx: 3, t: "④ 一步最优 +24° ★", s: "平方差 0.000 (谷底!)" },
     ];
 
     html += `
@@ -672,11 +702,11 @@
     const answered = state.answer !== null;
     html += `
       <section class="panel-block">
-        <p class="panel-label">矩阵维度奇迹判断</p>
-        <p class="prompt">假设一台高线束激光雷达一帧扫回了 <strong>100,000 个二维点</strong>（<code>c_shift</code> 形状为 <code>2 × 100000</code>），那么互协方差矩阵 <code>W = c_shift @ p_shift.T</code> 做 SVD 分解时的矩阵大小是多少？</p>
+        <p class="panel-label">浓缩表的尺寸奇迹</p>
+        <p class="prompt">假设车载高线束激光雷达一拍扫回了 <strong>100,000 个平面点</strong>（<code>2 行 × 100,000 列</code>），把所有配对点的横纵坐标相乘加总做出的<strong>方向相关表 W</strong> 有多大？</p>
         <div class="choice-row stacked">
-          <button class="choice ${state.answer === "huge_mat" ? "is-wrong" : ""}" type="button" data-action="ch4-answer" data-value="huge_mat">100,000 × 100,000 的超巨型矩阵，根本算不动</button>
-          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch4-answer" data-value="tiny_2x2">永远只是 2 × 2（3D 点云也永远只是 3 × 3）！因为 (2 × N) 乘以 (N × 2) 把十万个点的信息全部浓缩进了 4 个数字里，SVD 分解耗时不到一微秒！</button>
+          <button class="choice ${state.answer === "huge_mat" ? "is-wrong" : ""}" type="button" data-action="ch4-answer" data-value="huge_mat">100,000 × 100,000 的超巨型大表，车载电脑根本算不动</button>
+          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch4-answer" data-value="tiny_2x2">永远只是 2 × 2 共 4 个数字（三维立体点云也永远只是 3 × 3 共 9 个数字）！十万对点的方向信息在相乘求和中全部浓缩进了这张迷你小表，拆解耗时不到 1 微秒！</button>
         </div>
       </section>`;
 
@@ -684,18 +714,18 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "无论点云有 10 个点还是 100 万个点，<code>W</code> 的尺寸只取决于空间维数（<code>2×2</code> 或 <code>3×3</code>）！整个 ICP 每轮真正的算力大头其实在第 1 步找最近邻（工程中用 KD-Tree 将 <code>O(N²)</code> 加速到 <code>O(N log N)</code>）。";
+        "不管点云有 10 个点还是 100 万个点，方向相关表的大小<strong>只看空间是二维还是三维</strong>！整个 ICP 每轮真正的耗时大头其实在第 1 步“逐点找最近红点”（工程中用 KD-Tree 空间树加速）。";
       if (state.answer === "tiny_2x2") {
         html += state.helpUsed
-          ? callout("neutral", `<strong>W 维度恒为 d×d，与点数 N 无关。</strong>${msg}`)
-          : callout("correct", `<strong>维度算得太准了！</strong>${msg}`);
+          ? callout("neutral", `<strong>方向相关表尺寸恒为 d×d，与点数多少无关。</strong>${msg}`)
+          : callout("correct", `<strong>一眼算穿本质！</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>注意乘法顺序：(2×N) @ (N×2) = 2×2！十万维在中间内积求和消掉啦！</strong>${msg}`);
+        html += callout("wrong", `<strong>看矩阵相乘形状：(2 × 十万) 乘 (十万 × 2) = 2 × 2！十万个点在求和里浓缩成 4 个数啦！</strong>${msg}`);
       }
 
       html += deepDiveHtml(
-        "再深入一点：三行推导为什么 min ||P' - R·C'||² 等价于 R = V Uᵀ",
-        "展开平方范数：<code>Σ ||p'_i - R c'_i||² = Σ ||p'_i||² + Σ ||c'_i||² - 2 Σ p'_iᵀ R c'_i</code>。前两项是点集自身长度平方和（正交旋转不改变向量长度，与 <code>R</code> 无关！），故最小化残差完全等价于<strong>最大化相关性迹</strong> <code>tr(P'ᵀ R C') = tr(R · C' P'ᵀ) = tr(R W)</code>。代入 <code>W = U Σ Vᵀ</code> 得 <code>tr(R U Σ Vᵀ) = tr(Σ · Vᵀ R U)</code>；由于正交阵元素不超过 1，当且仅当 <code>Vᵀ R U = I</code> 即 <code>R = V Uᵀ = (U Vᵀ)ᵀ</code> 时达到全局最大值 <code>σ₁ + σ₂</code>！"
+        "再深入一点：源码 W = c_shift @ p_shift.T 与 R = (u @ vh).T 三行证明",
+        "展开共心平方距离和：<code>Σ ||p'_i - R c'_i||² = Σ ||p'_i||² + Σ ||c'_i||² - 2 Σ p'_iᵀ R c'_i</code>。前两项是点到重心的半径平方和（旋转不改变半径！），所以距离最小完全等价于<strong>同向对齐分 <code>tr(R W)</code> 最大</strong>（其中 <code>W = c_shift @ p_shift.T</code>）。将 <code>W = U Σ Vᵀ</code> 代入得 <code>tr(Σ · Vᵀ R U)</code>：把中间的拉伸 <code>Σ</code> 拿掉、令正交阵满足 <code>Vᵀ R U = I</code>，即得一步解析最优解 <code>R = V Uᵀ = (u @ vh).T</code>！"
       );
       html += checkHtml(index, state);
     }
@@ -717,26 +747,26 @@
     const snap = ch5.snapshots[state.snapIdx] || ch5.snapshots[8];
 
     setScene({
-      kicker: "icp_matching 主循环全追踪 · update_homogeneous_matrix 齐次矩阵累乘",
-      title: "逐轮推进 iter = 1 → 9：见证第 6~7 轮跨过临界点，配对率冲上 100% 锁定 H！",
-      caption: "右上卡片实时展示当前累积的 3×3 齐次变换矩阵 H 与收敛判据 dError。",
+      kicker: "九轮交替全回放 · 3×3 累积变换表与停机护栏",
+      title: "逐轮推进第 1 → 9 轮：见证第 6~7 轮跨过临界点，真搭档率冲上 100% 自动停机！",
+      caption: "右上卡片实时展示把旋转和平移装在一起的 3×3 累积变换表 H 与每轮改善量。",
       legend: [
-        { swatch: "swatch-ref", label: "参考走廊点云" },
-        { swatch: "swatch-curr", label: "迭代中点云" },
-        { swatch: "swatch-ok-pair", label: "已配准真实搭档" },
-        { swatch: "swatch-wrong-pair", label: "尚未配准临时连线" },
+        { swatch: "swatch-ref", label: "参考走廊红点" },
+        { swatch: "swatch-curr", label: "搬移中蓝点" },
+        { swatch: "swatch-ok-pair", label: "已牵对真搭档" },
+        { swatch: "swatch-wrong-pair", label: "暂态错配连线" },
       ],
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("按迭代轮次逐步回放点云贴合与 3×3 齐次矩阵 H 更新，理解齐次坐标封装与停机条件。");
+    html += purposeBlock("按轮次逐步回放点云贴合与 3×3 累积变换表更新，看懂为什么多加一行 [0, 0, 1] 就能把多步搬移连乘合一。");
 
     const stepBtns = [
-      { idx: 0, t: "第 1 轮", s: "配准 33.3% · 162.0m" },
-      { idx: 3, t: "第 4 轮", s: "配准 53.3% · 85.3m" },
-      { idx: 5, t: "第 6 轮", s: "配准 98.3% · 11.8m" },
-      { idx: 6, t: "第 7 轮", s: "配准 100% · 0.21m" },
-      { idx: 8, t: "第 9 轮 (停机)", s: "dError=0 <= EPS" },
+      { idx: 0, t: "第 1 轮", s: "抓对 33.3% · 162.0m" },
+      { idx: 3, t: "第 4 轮", s: "抓对 53.3% · 85.3m" },
+      { idx: 5, t: "第 6 轮", s: "抓对 98.3% · 11.8m" },
+      { idx: 6, t: "第 7 轮", s: "抓对 100% · 0.21m" },
+      { idx: 8, t: "第 9 轮 (停机)", s: "改善量=0 <= 10⁻⁴" },
     ];
 
     html += `
@@ -755,11 +785,11 @@
     const answered = state.answer !== null;
     html += `
       <section class="panel-block">
-        <p class="panel-label">齐次变换矩阵作用判断</p>
-        <p class="prompt">源码 <code>update_homogeneous_matrix</code> 把 <code>2×2</code> 旋转 <code>Rt</code> 和 <code>2×1</code> 平移 <code>Tt</code> 拼进一块 <code>3×3</code> 齐次矩阵 <code>H = [[Rt, Tt], [0, 0, 1]]</code>（3D 时为 <code>4×4</code>）。为什么要多加最后一行 <code>[0, 0, 1]</code>？</p>
+        <p class="panel-label">为什么要拼成 3×3 表格</p>
+        <p class="prompt">右上角把每轮的 <code>2×2</code> 旋转（绿格）和 <code>2×1</code> 平移（蓝格）塞进同一张 <code>3×3</code> 表格 <code>H</code>（三维时为 <code>4×4</code>），底下封上一行 <code>[0, 0, 1]</code>。多加这一行有什么妙用？</p>
         <div class="choice-row stacked">
-          <button class="choice ${state.answer === "padding" ? "is-wrong" : ""}" type="button" data-action="ch5-answer" data-value="padding">只是为了凑成 3 的倍数好看，没有任何代数作用</button>
-          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch5-answer" data-value="chain_mul">把“矩阵乘旋转 + 向量加平移”两种运算统一成单一的矩阵乘法！在齐次坐标 [x, y, 1]ᵀ 下，连续 9 轮的零碎刚体变换只需一路矩阵连乘就能合成总变换 (R, T)！</button>
+          <button class="choice ${state.answer === "padding" ? "is-wrong" : ""}" type="button" data-action="ch5-answer" data-value="padding">纯粹为了凑成方方正正的 3×3 表格好看，没有实际用处</button>
+          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch5-answer" data-value="chain_mul">把原本分开算的“乘旋转 + 加平移”统一成单次矩阵乘法！给点坐标补个尾巴 [x, y, 1]ᵀ 后，连续 9 轮零碎的小步搬移只需一路矩阵相乘，就能合成一张总变换表！</button>
         </div>
       </section>`;
 
@@ -767,18 +797,18 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        `到第 ${ch5.iterations} 轮收敛停机时，从齐次阵左上角切片 <code>H[0:-1, 0:-1]</code> 即得总旋转 <code>R</code>（精确恢复 <code>+18.00°</code>），右上角列切片 <code>H[0:-1, -1]</code> 即得平移向量！`;
+        `到第 ${ch5.iterations} 轮改善量归零自动停机时，从这张 <code>3×3</code> 表格左上角四格直接读出总旋转（精准恢复 <code>+18.00°</code>），右侧上两格即为累积平移（这就是机器人学里经典的<strong>齐次变换矩阵</strong>）！`;
       if (state.answer === "chain_mul") {
         html += state.helpUsed
-          ? callout("neutral", `<strong>齐次坐标让 SE(2)/SE(3) 刚体变换群闭合于矩阵乘法。</strong>${msg}`)
-          : callout("correct", `<strong>机器人学基础功底扎实！</strong>${msg}`);
+          ? callout("neutral", `<strong>齐次坐标把“旋转乘 + 平移加”统一为矩阵连乘。</strong>${msg}`)
+          : callout("correct", `<strong>把齐次矩阵的底牌看穿了！</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>这正是机器人运动学最经典的齐次坐标技巧——把仿射乘加变成纯矩阵连乘！</strong>${msg}`);
+        html += callout("wrong", `<strong>这可是机器人运动学最省心的法宝——补一行 [0, 0, 1]，千百步连转带移全变成干脆的矩阵连乘！</strong>${msg}`);
       }
 
       html += deepDiveHtml(
-        "再深入一点：左乘 H_step @ Hin 与仓库右乘 Hin @ H 的坐标系约定细节",
-        "细读源码第 50 行与第 84 行有个值得留意的工程细节：点云在世界系下按 <code>C_k = R_k C_{k-1} + T_k</code> 逐步更新，严格对应世界系左乘复合 <code>H_total = H_k @ ... @ H_1</code>（总平移 <code>R_2 T_1 + T_2</code>）；仓库第 84 行写为 <code>Hin @ H</code>（二维下旋转块 <code>R_1 R_2 = R_2 R_1</code> 完全相等，仅平移项按局部系顺序复合）。实际接入位姿图后端时，直接取左乘复合或由初末质心 <code>pm_0 - R_total @ cm_0</code> 即可无偏提取精确全局平移！"
+        "再深入一点：源码 update_homogeneous_matrix 的左乘与右乘坐标系细节",
+        "细读 <code>icp_matching.py</code> 第 50 行与第 84 行有个值得留意的约定：点云在世界系下按 <code>C_k = R_k C_{k-1} + T_k</code> 逐步更新，严格对应世界系左乘复合 <code>H_total = H_k @ ... @ H_1</code>；仓库第 84 行写为 <code>Hin @ H</code>（二维下总旋转角 <code>R_1 R_2 = R_2 R_1</code> 完全一致，平移列按局部系顺序累乘）。工程接入后端位姿图时，采用左乘复合或由初末重心 <code>pm_0 - R_total @ cm_0</code> 即可一步提取精确全局平移。"
       );
       html += checkHtml(index, state);
     }
@@ -796,18 +826,16 @@
         <p class="eyebrow">仓库 SLAM 全目录五课大满贯收束 · 规则卡</p>
         <h2 id="summary-title">ICP 点云配准的四句话</h2>
         <ol class="summary-list">
-          <li><strong>交替破死锁：</strong>固定位姿用 <code>argmin</code> 找欧氏最近邻临时搭档，固定搭档用 SVD 解刚体运动，搬近重配直至 <code>dError &le; EPS</code>。</li>
-          <li><strong>去质心解耦：</strong>先减双云质心 <code>pm, cm</code> 将平移与旋转彻底剥离，求出旋转 <code>R</code> 后由 <code>t = pm - R·cm</code> 一步还原平移。</li>
-          <li><strong>SVD 通吃 2D/3D：</strong>互协方差 <code>W = c_shift @ p_shift.T</code> 恒为 <code>d×d</code> 小矩阵，<code>R = (UVᵀ)ᵀ</code> 无需迭代一步命中谷底，同一份代码原生支持 2D 与 3D 点云！</li>
-          <li><strong>初值与鲁棒护航：</strong>大转角易陷错咬局部极小值，遮挡/杂波外点会拉偏质心——工程上由里程计给初值、配距离门限抗外点，再把相对边送入 <strong>Graph-Based SLAM</strong> 全局平差。</li>
+          <li><strong>交替破死锁：</strong>位置不动时每个点就近抓最近邻当临时舞伴，舞伴定死时整体搬近一步，松手重抓直至不再改善。</li>
+          <li><strong>叠重心分家：</strong>先减双云平均重心把平移干扰清零（避免绕远点长力臂甩飞），转正后再用“目标重心 − 转后原重心”补回平移。</li>
+          <li><strong>小表通吃 2D/3D：</strong>不管有几万个点，方向相关表永远只有 <code>2×2</code> 或 <code>3×3</code>；拆掉中间拉伸一步拿到纯旋转，同一份代码无缝对齐 2D 与 3D 点云！</li>
+          <li><strong>初值门槛护航：</strong>大转角易陷横竖墙错咬死胡同，无主杂点会拽偏重心——实战用里程计垫初值、设最大牵手距离门槛，再把相对边交给 <strong>图优化 SLAM</strong> 全局拉平。</li>
         </ol>
         <p class="next-lesson">
-          <strong>下一步推荐：</strong>前往 <a class="inline-link" href="../dwa/index.html" data-external="true">15. DWA 动态窗口局部避障</a> 解锁速度空间实时避障规划！<br>
-          <strong>平台已上线 15 门交互课全地图：</strong><br>
-          • 路径规划与避障：<a class="inline-link" href="../dijkstra/index.html" data-external="true">1. Dijkstra</a> → <a class="inline-link" href="../a-star/index.html" data-external="true">2. A*</a> · <a class="inline-link" href="../rrt/index.html" data-external="true">5. RRT</a> → <a class="inline-link" href="../rrt-star/index.html" data-external="true">6. RRT*</a> · <a class="inline-link" href="../dwa/index.html" data-external="true">15. DWA 动态窗口</a><br>
-          • 路径跟踪：<a class="inline-link" href="../pure-pursuit/index.html" data-external="true">3. Pure Pursuit</a> → <a class="inline-link" href="../stanley/index.html" data-external="true">4. Stanley</a><br>
-          • 定位与建图：<a class="inline-link" href="../ekf/index.html" data-external="true">7. EKF 定位</a> → <a class="inline-link" href="../particle-filter/index.html" data-external="true">8. 粒子滤波</a> → <a class="inline-link" href="../lidar-to-grid-map/index.html" data-external="true">9. 激光雷达栅格建图</a><br>
-          • SLAM 全栈：<a class="inline-link" href="../ekf-slam/index.html" data-external="true">10. EKF-SLAM</a> → <a class="inline-link" href="../fastslam1/index.html" data-external="true">11. FastSLAM 1.0</a> → <a class="inline-link" href="../fastslam2/index.html" data-external="true">12. FastSLAM 2.0</a> → <a class="inline-link" href="../graph-slam/index.html" data-external="true">13. 图优化 SLAM</a> → <strong>14. ICP 点云配准（本课）</strong>
+          <strong>衔接与下一步：</strong><br>
+          • 回看概念桥：<a class="inline-link" href="../rigid-alignment/index.html">第 13.5 课：无名点配对、去重心解耦与一步旋转</a> · 后端搭档课：<a class="inline-link" href="../graph-slam/index.html" data-external="true">第 13 课：图优化 SLAM</a><br>
+          • 下一站先走概念桥：<a class="inline-link" href="../velocity-window/index.html">第 14.5 课：速度盘圆弧、惯性小窗与看远走近</a> → 再进 <a class="inline-link" href="../dwa/index.html" data-external="true">第 15 课：DWA 动态窗口局部避障</a>（感知建图五课全部通关，进入兼顾电机加减速极限的实时局部避障！）<br>
+          • 全局总览：返回 <a class="inline-link" href="../index.html">20 门算法学习地图</a>
         </p>
         <div class="action-row" style="margin-top: 12px;">
           <button class="button ghost small" type="button" data-action="go-overview">回到概览</button>
@@ -828,39 +856,39 @@
 
     setScene({
       kicker: is3d
-        ? "main_3d_points() 等轴测立体实算 · 3×3 SVD 与 4×4 齐次矩阵"
-        : "ICP 真实工程边界实验 · 收敛盆地与外点鲁棒性",
+        ? "三维立体扫描实算 · 自动升维 3×3 相关表与 4×4 累积表"
+        : "ICP 两大工程边界实验 · 初值收敛碗与抗杂点边界",
       title: is3d
-        ? "同一份 icp_matching 代码一行不改：45 点 3D 房间墙角 7 轮归零配准！"
-        : "+135° 大初偏陷入十字错咬局部极小 (13.48m) · 15% 外点把好墙拽偏 1.53m！",
+        ? "同一份代码连一行都不用改：45 点 3D 房间立体墙角 7 轮归零贴合！"
+        : "+135° 大初偏掉进十字错咬死胡同 (13.48m) · 15% 无主杂点把好墙拽偏 1.53m！",
       caption: is3d
-        ? "三维点云形状为 (3, 45)，自动触发 3×3 SVD 与 4×4 齐次矩阵累乘。"
-        : "灰点为初始错位点云，红点为参考墙面，橙/绿点为 ICP 终止结果。",
+        ? "三维点云形状为 3×45，自动运行 3×3 分解与 4×4 矩阵连乘。"
+        : "灰点为初始错位点云，红点为参考墙面，橙/绿点为 ICP 停机结果。",
       legend: is3d
         ? [
             { swatch: "swatch-ref", label: "3D 参考点云 (3×45)" },
             { swatch: "swatch-curr", label: "3D 初始偏移点云" },
-            { swatch: "swatch-aligned", label: "3D 配准收敛点云" },
+            { swatch: "swatch-aligned", label: "3D 配准贴合点云" },
           ]
         : [
             { swatch: "swatch-ref", label: "参考走廊红点" },
             { swatch: "swatch-aligned", label: "成功贴合点云" },
-            { swatch: "swatch-wrong-pair", label: "错锁/拉偏终态" },
-            { swatch: "swatch-outlier", label: "无匹配杂波外点" },
+            { swatch: "swatch-wrong-pair", label: "错咬/拉偏终态" },
+            { swatch: "swatch-outlier", label: "无主杂波外点" },
           ],
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("先预测大初始偏航角 (+135°) 下的配准结局，再自由切换局部极小值、杂波外点与 3D 立体点云实验。");
+    html += purposeBlock("先预测大初始转角 (+135°) 下的配准结局，再自由切换错咬死胡同、杂波外点与 3D 立体点云实验。");
 
     if (!revealed) {
       html += `
         <section class="panel-block">
           <p class="panel-label">先预测再揭示</p>
-          <p class="prompt">刚才初始转角为 <code>-18°</code> 时 ICP 9 轮完美归零；如果两帧之间机器人猛转了 <strong><code>+135°</code></strong>（无里程计初值辅助直接盲配），ICP 会怎样？</p>
+          <p class="prompt">刚才初始转角为 <code>-18°</code> 时，9 轮就严丝合缝归零了；如果两帧之间车猛转了 <strong><code>+135°</code></strong>，又不给轮子里程计初值直接盲配，会发生什么？</p>
           <div class="choice-row stacked">
-            <button class="choice" type="button" data-action="ch6-predict" data-value="global_always">SVD 是解析最优解，不管初始转了 135° 还是 180°，多迭代几轮照样 100% 归零</button>
-            <button class="choice" type="button" data-action="ch6-predict" data-value="local_min_trap">掉进局部极小值陷阱！大角度倒置下南墙就近吸住东墙、东墙吸住南墙，两面墙“十字错咬”卡死在十几米偏差处无法自拔！</button>
+            <button class="choice" type="button" data-action="ch6-predict" data-value="global_always">单步求旋转是精确公式，不管初始转了 135° 还是 180°，多跳几轮照样 100% 归零</button>
+            <button class="choice" type="button" data-action="ch6-predict" data-value="local_min_trap">掉进错咬死胡同！大角度倒置下南墙就近吸住东墙、东墙吸住南墙，两面墙“十字交叉”互相拽死在十几米偏差处出不来！</button>
           </div>
         </section>
         <div class="hint-row">
@@ -868,13 +896,13 @@
         </div>`;
     } else {
       const msg =
-        "实测揭晓：<code>+135°</code> 大初偏下，贪心最近邻把两面垂直墙壁张冠李戴交叉吸死，第 5 轮即因 <code>dError &lt; 0</code> 抱死退出，墙面残余误差高达 <strong>13.476 m</strong>！再切换到 <code>③ 15% 杂波外点</code> 可见 9 颗无对应噪点强把整面墙拽偏 <strong>1.534 m</strong>；而切到 <code>④ 3D 点云无缝配准</code>，同一份代码自动升维为 <code>3×3</code> SVD 与 <code>4×4</code> 齐次矩阵，7 轮即将三维误差从 <code>5.78 m</code> 压至 <strong>0.000 m</strong>！";
+        "实算揭晓：<code>+135°</code> 大初偏下，近视眼的“就近牵手”把横竖两面墙张冠李戴交叉吸死，第 5 轮因改善量变负止损退出，墙面残余误差高达 <strong>13.476 m</strong>！再切到 <code>③ 15% 杂波外点</code>，9 颗无对应噪点硬把整面好墙拽偏 <strong>1.534 m</strong>；而切到 <code>④ 3D 点云无缝配准</code>，完全同一份代码自动升为 <code>3×3</code> 相关表与 <code>4×4</code> 累积表，7 轮就把三维误差从 <code>5.78 m</code> 压至 <strong>0.000 m</strong>！";
       if (state.prediction === "local_min_trap") {
         html += state.helpUsed
-          ? callout("neutral", `<strong>ICP 属于非凸局部优化，必须在收敛盆地内启动。</strong>${msg}`)
-          : callout("correct", `<strong>洞察敏锐！一眼看透局部非凸本质！</strong>${msg}`);
+          ? callout("neutral", `<strong>就近牵手只保局部收敛，必须在合理初值碗内启动。</strong>${msg}`)
+          : callout("correct", `<strong>一眼看透局部死胡同本质！</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>看左侧橙色点云！两面墙十字错咬彻底卡死在 13.48m 误差处啦！SVD 只保单步配对最优，保不了错配全局最优！</strong>${msg}`);
+        html += callout("wrong", `<strong>看左侧橙色点云！横竖两面墙十字错咬彻底卡死在 13.48m 偏差处啦！单步旋转再准，也救不了全员牵错墙面！</strong>${msg}`);
       }
 
       const allTabs = [
@@ -908,10 +936,10 @@
       if (is3d) {
         html += `
           <div class="inspect-card">
-            <p class="inspect-title">3D 立体点云配准（main_3d_points 同款运动）实算成绩单</p>
+            <p class="inspect-title">3D 立体墙角点云配准（main_3d_points 同款运动）实算成绩单</p>
             <dl class="inspect-grid">
-              <div><dt>输入点云形状 / 矩阵维数</dt><dd>3 × ${ch6.case_3d.n_points} / 3×3 SVD · 4×4 H</dd></div>
-              <div><dt>预设刚体偏移</dt><dd>[+0.5, +2.0, -5.0m], roll=-10°</dd></div>
+              <div><dt>输入点云形状 / 小表尺寸</dt><dd>3 × ${ch6.case_3d.n_points} / 3×3 相关表 · 4×4 H</dd></div>
+              <div><dt>预设三维偏移与横滚角</dt><dd>[+0.5, +2.0, -5.0m], roll=-10°</dd></div>
               <div><dt>配准前三维点均误差</dt><dd>${ch6.case_3d.err_before.toFixed(3)} m</dd></div>
               <div><dt>${ch6.case_3d.iters} 轮收敛后点均误差</dt><dd><strong>${ch6.case_3d.err_after.toFixed(3)} m</strong></dd></div>
             </dl>
@@ -922,7 +950,7 @@
             <p class="inspect-title">${cur2d.title} 实算诊断指标</p>
             <dl class="inspect-grid">
               <div><dt>初始旋转角 / 杂波点数</dt><dd>${cur2d.init_yaw_deg >= 0 ? "+" : ""}${cur2d.init_yaw_deg}° / ${cur2d.outlier_indices.length} 个</dd></div>
-              <div><dt>运行轮数 / 退出状态</dt><dd>${cur2d.iters} 轮 / ${cur2d.status === "converged" ? "正常收敛" : "dError<0 止损退出"}</dd></div>
+              <div><dt>运行轮数 / 停机原因</dt><dd>${cur2d.iters} 轮 / ${cur2d.status === "converged" ? "正常收敛停机" : "改善量<0 止损退出"}</dd></div>
               <div><dt>真实墙面平均误差</dt><dd><strong>${cur2d.wall_rmse.toFixed(3)} m</strong></dd></div>
               <div><dt>最近邻表观平均距离</dt><dd>${cur2d.nn_mean_err.toFixed(3)} m</dd></div>
             </dl>

@@ -11,7 +11,7 @@
 
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="#" data-action="go-overview" aria-label="返回概览">
+      <a class="brand" href="../index.html" aria-label="返回算法地图">
         <span class="brand-mark" aria-hidden="true">PR</span>
         <span class="brand-text">
           <strong>PythonRobotics</strong>
@@ -34,11 +34,11 @@
     <section id="overview-view" class="overview-view" aria-labelledby="overview-title">
       <div class="hero">
         <div class="hero-copy">
-          <p class="eyebrow">第 14 课（M4 里程碑第 5 课 · SLAM 感知前端收官）· 2D/3D 刚体点云配准</p>
-          <h1 id="overview-title"><span>ICP 点云配准：</span><span>无名激光点的“就近牵手 + SVD 搬移”双人舞</span></h1>
+          <p class="eyebrow">第 14 课（M4 里程碑第 5 课 · SLAM 感知前端收官）· 无名点云刚体配准</p>
+          <h1 id="overview-title"><span>ICP 点云配准：</span><span>无名激光点的“就近牵手 + 叠重心转正”双人舞</span></h1>
           <p class="hero-question">“真实激光雷达扫回来的走廊墙壁只有几十个一模一样的无名坐标点，既不知道哪颗点对应哪颗点，也不知道车转了多少度——怎样把前后两帧点云严丝合缝拼在一起算出相对运动？”</p>
           <p class="hero-lead">
-            打通激光 SLAM 感知前端最后一块拼图：用<strong>欧氏最近邻关联</strong>（<code>nearest_neighbor_association</code>）与<strong>去质心 SVD 闭式刚体求解</strong>（<code>svd_motion_estimation</code>）交替推进——即使第 1 轮有 <strong>66.7% 的点找错了搭档</strong>，仅经 <strong>9 轮迭代</strong>便实现 <strong>100% 精确点对点归位</strong>，且同一份代码无缝通吃 2D 与 3D 点云！
+            补齐激光 SLAM 感知前端最后一块拼图：让每颗蓝点先就近抓住直线距离最近的红点当<strong>临时舞伴</strong>，再把两团点的<strong>重心叠在一起</strong>一步算出最佳旋转与平移；搬近一步立刻松手重找最近邻——哪怕第 1 轮有 <strong>66.7% 的点抓错了邻居</strong>，交替跳完 <strong>9 轮</strong>就实现 <strong>100% 严丝合缝归位</strong>，且同一套法则无缝通吃平面 2D 与立体 3D 点云！
           </p>
           <div class="hero-actions">
             <button class="button primary" type="button" data-action="start-lesson">开始导学</button>
@@ -50,15 +50,15 @@
         <div class="hero-visual" aria-label="ICP 60 点室内走廊激光扫描配准前后对照">
           <div class="visual-card">
             <div class="visual-head">
-              <span>60 点无标签走廊点云：初偏 (-18°, +1.8m, +2.4m) → 9 轮归零</span>
+              <span>60 点无编号走廊点云：初偏 (-18°, +1.8m, +2.4m) → 9 轮归零</span>
               <span>配准率 33% → 100%</span>
             </div>
-            <canvas id="hero-canvas" aria-label="ICP 点云配准示例：蓝色错位走廊扫描经最近邻关联与 SVD 旋转平移交替迭代，严丝合缝贴合到红色参考走廊与立柱上"></canvas>
+            <canvas id="hero-canvas" aria-label="ICP 点云配准示例：蓝色错位走廊扫描经就近牵手与叠合重心旋转平移交替迭代，严丝合缝贴合到红色参考走廊与立柱上"></canvas>
             <div class="visual-foot">
-              <span class="legend-dot ref-dot"></span> 参考点云 previous
-              <span class="legend-dot init-dot"></span> 初始错位点云 current
-              <span class="legend-dot aligned-dot"></span> ICP 收敛贴合点云
-              <span class="legend-dot pair-line"></span> 首轮最近邻牵引线
+              <span class="legend-dot ref-dot"></span> 参考走廊红点
+              <span class="legend-dot init-dot"></span> 初始错位蓝点
+              <span class="legend-dot aligned-dot"></span> 收敛贴合点云
+              <span class="legend-dot pair-line"></span> 首轮就近牵手线
             </div>
           </div>
         </div>
@@ -67,33 +67,36 @@
       <div class="overview-grid">
         <article class="info-card">
           <p class="card-label">解决什么问题</p>
-          <h2>无需人工射频路标或特征编号，直接从原始激光点云求帧间位移</h2>
+          <h2>告别人工编号路标，直接把前后两帧无名激光点云叠在一起求位移</h2>
           <p>
-            真实室内走廊与城市街道没有事先贴好编号的 <code>RFID</code> 信标；ICP 直接对齐前后两帧无序 2D/3D 点云，输出刚体旋转矩阵 <code>R</code> 与平移向量 <code>T</code>，为图优化 SLAM 提供里程计边与回环边。
+            真实走廊与城市街道没有事先贴好门牌号的信标；ICP 直接对齐前后两帧无序 2D/3D 激光反射点，算出车体转了多少度、移了多少米，为上一课的图优化 SLAM 源源不断提供相邻帧与回环橡皮筋。
           </p>
         </article>
 
         <article class="info-card">
           <p class="card-label">算法目标</p>
-          <h2>迭代最小化对应点欧氏残差，直至相邻两轮下降量 dError &le; EPS</h2>
+          <h2>一轮轮压低配对点之间的距离总和，直到两团点云严丝合缝不再移动</h2>
           <p>
-            在本课 60 点室内走廊基线上，首轮总残差从 <strong>161.98 m</strong> 起步（配对正确率仅 <strong>33.3%</strong>），第 7 轮实现 <strong>100% 正确关联</strong>，第 9 轮残差归零停机；45 点 3D 立体扫描亦在 7 轮内归零。
+            在本课 60 点室内走廊基线上，首轮距离总和从 <strong>161.98 m</strong> 起步（真搭档率仅 <strong>33.3%</strong>），第 7 轮跃上 <strong>100% 真搭档</strong>，第 9 轮距离归零自动停机；45 点 3D 立体墙角同样 7 轮归零。
           </p>
         </article>
 
         <article class="info-card accent-card">
           <p class="card-label">核心思想</p>
-          <h2>交替最小化：argmin 就近硬配对 + 去质心 SVD 一步求旋转 R</h2>
+          <h2>就近抓临时搭档 + 叠合双云重心剥离平移 + 拆掉拉伸一步转正</h2>
           <p>
-            固定位姿时，每个点贪心选取欧氏最近点做临时搭档；固定配对时，减去双云质心 <code>pm, cm</code> 剥离平移，对互协方差矩阵 <code>W</code> 做奇异值分解 <code>R = (U Vᵀ)ᵀ</code> 一步直达旋转谷底并刷新配对。
+            位置没动时，每个蓝点就近牵手最近红点；搭档定死时，先把两团点各自减去平均重心消除平移干扰，再把全部点对浓缩进一张 <code>2×2</code>（或 <code>3×3</code>）方向相关表，去掉刚体不允许的拉伸，一步拿到纯旋转！
           </p>
         </article>
 
         <article class="info-card">
-          <p class="card-label">前提与边界</p>
-          <h2>局部精配利器且天然通吃 2D/3D，但怕大初偏局部极小与杂波外点</h2>
+          <p class="card-label">前提、假设与边界</p>
+          <h2>局部精配利器且原生通吃 2D/3D，但硬前提是初偏不过大且重叠干净</h2>
           <p>
-            初始旋转过大（如 <code>+135°</code>）会导致墙面张冠李戴锁死局部极小值，局部遮挡或行人外点也会拉偏质心——工程部署需由轮式/IMU 里程计提供初值并结合距离门限过滤或鲁棒核。
+            <strong>硬前提与假设：</strong>环境主体是不会拉伸变形的刚体；<strong>初始错位需落在合理收敛碗内</strong>（若猛转 <code>+135°</code>，横竖墙会张冠李戴十字错咬卡死，需先借轮速计/陀螺仪给大致初值）；无门槛的全员硬牵手怕行人杂点或大面积遮挡拉偏重心（实战需设最大牵手距离门槛）。
+          </p>
+          <p>
+            <strong>性能与适用范围（不是硬前提）：</strong>浓缩后的方向相关表恒为 <code>2×2</code> 或 <code>3×3</code>，求旋转几乎零耗时；每轮真正的开销在“逐点找最近红点”（全比对随点数平方增长，工程上用空间树加速）。本课基础实现按同点数点云核对停止误差。
           </p>
         </article>
       </div>
@@ -102,56 +105,49 @@
         <div class="strip-item">
           <span class="strip-label">先修与全栈串联</span>
           <p>
-            直接衔接 <a class="inline-link" href="../lidar-to-grid-map/index.html" data-external="true">第 9 课：栅格建图</a> 与 <a class="inline-link" href="../graph-slam/index.html" data-external="true">第 13 课：图优化 SLAM</a>；
-            全平台前序课程见
-            <a class="inline-link" href="../dijkstra/index.html" data-external="true">Dijkstra</a>、
-            <a class="inline-link" href="../a-star/index.html" data-external="true">A*</a>、
-            <a class="inline-link" href="../pure-pursuit/index.html" data-external="true">Pure Pursuit</a>、
-            <a class="inline-link" href="../stanley/index.html" data-external="true">Stanley</a>、
-            <a class="inline-link" href="../rrt/index.html" data-external="true">RRT</a>、
-            <a class="inline-link" href="../rrt-star/index.html" data-external="true">RRT*</a>、
-            <a class="inline-link" href="../ekf/index.html" data-external="true">EKF</a>、
-            <a class="inline-link" href="../particle-filter/index.html" data-external="true">粒子滤波</a>、
-            <a class="inline-link" href="../ekf-slam/index.html" data-external="true">EKF-SLAM</a>、
-            <a class="inline-link" href="../fastslam1/index.html" data-external="true">FastSLAM 1.0</a>、
-            <a class="inline-link" href="../fastslam2/index.html" data-external="true">FastSLAM 2.0</a>。
+            如果对“为什么首轮抓错人还能越挪越准、为什么要先减重心再转、为什么一张 <code>2×2</code> 小表就能一步算出旋转”还不熟，先走一遍
+            <a class="inline-link" href="../rigid-alignment/index.html">第 13.5 课：无名点配对、去重心解耦与一步旋转</a>。
+            本课直接串联 <a class="inline-link" href="../lidar-to-grid-map/index.html" data-external="true">第 9 课：激光栅格建图</a> 与后端搭档 <a class="inline-link" href="../graph-slam/index.html" data-external="true">第 13 课：图优化 SLAM</a>（全部课程见
+            <a class="inline-link" href="../index.html">20 课算法地图</a>）。
           </p>
         </div>
         <div class="strip-item">
           <span class="strip-label">下一步</span>
           <p>
-            仓库 <code>SLAM/</code> 全套五门算法已圆满闭环！下一站前往 <a class="inline-link" href="../dwa/index.html" data-external="true">第 15 课：DWA 动态窗口局部避障 (Dynamic Window Approach)</a>——在速度控制空间 <code>(v, ω)</code> 内兼顾电机加减速极限实时推演圆弧避障！
+            至此仓库感知与建图五门 SLAM 课程已圆满闭环！跨向实时运动控制前，建议先走一遍
+            <a class="inline-link" href="../velocity-window/index.html">第 14.5 课：速度盘圆弧、惯性小窗与看远走近</a>，再进入
+            <a class="inline-link" href="../dwa/index.html" data-external="true">第 15 课：DWA 动态窗口局部避障</a>——看机器人在面对突发障碍桶时，怎样兼顾电机加减速极限当场挑出安全圆弧！
           </p>
         </div>
       </div>
 
-      <section class="glossary-section" aria-label="术语速查">
+      <section class="glossary-section" aria-label="实验设定与源码对照">
         <details class="overview-glossary">
-          <summary>术语速查：扫描匹配 Scan Matching、最近邻关联、点云质心 pm/cm、互协方差 W、SVD 闭式旋转、齐次变换矩阵 H</summary>
+          <summary>本课实验设定与第二遍源码对照（nearest_neighbor_association、去质心 pm/cm、svd_motion_estimation 与齐次矩阵 H）</summary>
           <dl class="glossary-grid">
             <div>
-              <dt>扫描匹配 <code>Scan Matching</code></dt>
-              <dd>不提取人工编号路标，直接对齐连续两帧或重逢两帧原始激光点云来恢复相对位姿变换 <code>(R, T)</code>。</dd>
+              <dt>扫描匹配 <code>Scan Matching (icp_matching)</code></dt>
+              <dd>输入前后两帧 <code>2×N</code> 或 <code>3×N</code> 点云 <code>previous_points, current_points</code>，交替迭代直至残差改善量 <code>dError &le; EPS (0.0001)</code>。</dd>
             </div>
             <div>
-              <dt>最近邻关联 <code>nearest_neighbor_association</code></dt>
-              <dd>对当前帧每个点 <code>c_i</code> 搜索欧氏距离最小的参考点 <code>p_{j*}</code>（允许多个源点连向同一目标点）。</dd>
+              <dt>就近牵手 <code>nearest_neighbor_association</code></dt>
+              <dd>对当前帧每个点 <code>c_i</code> 用 <code>argmin</code> 独立寻找欧氏距离最小的参考点 <code>p_{j*}</code>（支持多对一；源码同时用按列差和监控 <code>error</code>）。</dd>
             </div>
             <div>
-              <dt>点云质心 <code>Centroid (pm, cm)</code></dt>
-              <dd>配对点集的几何重心；先减去质心能把“旋转 + 平移”彻底解耦为绕重心的纯旋转问题。</dd>
+              <dt>点云重心（质心）<code>pm, cm</code></dt>
+              <dd>配对点集的平均中心；先做 <code>p_shift = P - pm, c_shift = C - cm</code> 把平移与旋转彻底解耦，最后用 <code>t = pm - R @ cm</code> 补回平移。</dd>
             </div>
             <div>
-              <dt>互协方差矩阵 <code>W = c_shift @ p_shift.T</code></dt>
-              <dd>维度仅取决于空间维数（2D 为 <code>2×2</code>，3D 为 <code>3×3</code>），与点云点数 <code>N</code> 是 60 还是 100,000 无关！</dd>
+              <dt>方向相关表（互协方差）<code>W = c_shift @ p_shift.T</code></dt>
+              <dd>尺寸只取决于空间维数（2D 恒为 <code>2×2</code>，3D 恒为 <code>3×3</code>），把成千上万对点的方向关系浓缩进几个数字。</dd>
             </div>
             <div>
-              <dt>奇异值分解求旋转 <code>R = (U Vᵀ)ᵀ</code></dt>
-              <dd>对 <code>W = U Σ Vᵀ</code> 分解后无需任何泰勒近似迭代，一步直接给出使平方距离最小的全局最优正交矩阵。</dd>
+              <dt>奇异值分解一步求旋转 <code>R = (u @ vh).T</code></dt>
+              <dd>将 <code>W = U Σ Vᵀ</code> 中间的拉伸阵 <code>Σ</code> 置为单位阵，无需切线迭代一步给出最大化方向对齐度的正交旋转阵。</dd>
             </div>
             <div>
-              <dt>齐次变换矩阵 <code>H ((d+1)×(d+1))</code></dt>
-              <dd>将旋转矩阵 <code>R</code> 与平移列向量 <code>T</code> 封装进单一方阵，通过矩阵乘法累积多轮刚体变换增量。</dd>
+              <dt>齐次变换矩阵与止损刹车 <code>H &amp; dError &lt; 0</code></dt>
+              <dd><code>update_homogeneous_matrix</code> 用 <code>(d+1)×(d+1)</code> 方阵把旋转与平移合为矩阵乘法；若某轮 <code>dError &lt; 0</code>（误差反升）则立即止损跳出。</dd>
             </div>
           </dl>
         </details>
@@ -163,11 +159,11 @@
           <h2 id="outcomes-title">你应该能够</h2>
         </div>
         <ul class="outcome-list">
-          <li>解释无标签点云配准中“未知对应关系 ↔ 未知刚体变换”的交替最小化破局逻辑。</li>
-          <li>在画布上模拟 <code>argmin</code> 欧氏最近邻关联，说清为什么首轮存在大量错配仍能逐步自我纠正。</li>
-          <li>解释为什么要先减去点云质心 <code>pm, cm</code>，并写出平移恢复式 <code>t = pm - R · cm</code>。</li>
-          <li>读懂 <code>W = c_shift @ p_shift.T</code> 与 <code>R = (U Vᵀ)ᵀ</code> 的一步求优机制及齐次矩阵 <code>H</code> 累乘。</li>
-          <li>诊断大初始转角局部极小值陷阱与杂波外点偏差，理解同一份代码为何原生兼容 2D 与 3D 点云。</li>
+          <li>解释无编号点云配准中“就近找临时搭档 ↔ 固定搭档整体搬近”为什么在首轮大半抓错时仍能逐步提纯收敛。</li>
+          <li>对照坐标线索判断尚未对齐时拐角点会就近抓谁，理解为什么允许两颗蓝点暂时抓同一颗红点。</li>
+          <li>用“长力臂甩飞”解释为什么要先减去两团点的重心，并说明平移量为什么等于“目标重心 − 转后的当前重心”。</li>
+          <li>说清为什么十万个点浓缩出的方向相关表依然只有 <code>2×2</code>（或 <code>3×3</code>），以及去掉拉伸一步求纯旋转的直觉。</li>
+          <li>说明把旋转和平移装进同一张 <code>3×3 / 4×4</code> 表格的好处，并指出大初偏错咬陷阱与杂点拉偏的工程对策。</li>
         </ul>
       </section>
 
@@ -190,14 +186,14 @@
         </div>
         <ol id="chapter-list" class="chapter-list"></ol>
         <div class="rail-note">
-          本线框不记录完成状态。2D 与 3D 点云关联、SVD 分解及齐次矩阵更新均与仓库 <code>icp_matching.py</code> 校验一致（误差 &lt; 10⁻¹⁴）。
+          本线框不记录完成状态。2D 与 3D 点云配对、重心解耦、相关表分解及矩阵累积全部与仓库 <code>icp_matching.py</code> 实算核对一致（误差 &lt; 10⁻¹⁴）。
         </div>
       </aside>
 
       <div class="lesson-main">
         <header class="lesson-head">
           <div>
-            <p class="eyebrow">ICP 点云配准 · 最近邻关联—去质心解耦—SVD 旋转—迭代收敛</p>
+            <p class="eyebrow">ICP 点云配准 · 就近牵手—叠合重心—一步转正—重配收敛</p>
             <h1 id="lesson-title">—</h1>
           </div>
           <div class="lesson-meta">

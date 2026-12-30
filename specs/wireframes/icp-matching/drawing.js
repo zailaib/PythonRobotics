@@ -348,7 +348,7 @@
     ctx.textAlign = "left";
     ctx.textBaseline = "bottom";
     ctx.fillText(
-      "交替迭代双曲线：橙线总残差 error (162m → 0m) · 青线真实配对正确率 (33.3% → 100%!)",
+      "交替迭代双曲线：橙线对应点距离总和 (162m → 0m) · 青线真搭档配准率 (33.3% → 100%!)",
       plotX,
       plotY - 6
     );
@@ -663,10 +663,10 @@
       view.left + view.width / 2,
       view.top + 16,
       !revealed
-        ? "直接点击画布候选红点 P1 / P2 / P3 / P5：首轮 argmin 会把蓝拐角 C3 配给谁？"
+        ? "直接点击画布候选红点 P1 / P2 / P3 / P5：首轮“就近牵手”会把蓝拐角 C3 配给谁？"
         : showAfter
-          ? "第 3 轮重关联揭晓：东墙合力把蓝云右拉后，C3 自动抛弃 P2 改牵真拐角 P3 (8/8 全对)！"
-          : "首轮真相：argmin 不懂“拐角形状”，只挑欧氏最近的 P2 (0.75m < P3 的 1.27m)！",
+          ? "第 3 轮重抓揭晓：东墙合力把蓝云右拉后，C3 自动松开 P2 改牵真拐角 P3 (8/8 全对)！"
+          : "首轮真相：就近规则不认“拐角形状”，只挑直线最近的 P2 (0.75m < P3 的 1.27m)！",
       { bg: "rgba(230, 245, 242, 0.96)", border: "#86efac", color: "#115e59" }
     );
   }
@@ -698,18 +698,18 @@
     if (state.mode === "raw") {
       drawPointCloud(ctx, view, ch3.prev_pts, { color: C.ref, radius: 4.5 });
       drawPointCloud(ctx, view, ch3.curr_pts, { color: C.curr, radius: 4.5 });
-      drawCentroidDiamond(ctx, view, ch3.pm, C.ref, `参考质心 pm (${ch3.pm[0].toFixed(2)}, ${ch3.pm[1].toFixed(2)})`, {
+      drawCentroidDiamond(ctx, view, ch3.pm, C.ref, `参考重心 (${ch3.pm[0].toFixed(2)}, ${ch3.pm[1].toFixed(2)})`, {
         dx: -16,
         dy: 24,
       });
-      drawCentroidDiamond(ctx, view, ch3.cm, C.curr, `当前质心 cm (${ch3.cm[0].toFixed(2)}, ${ch3.cm[1].toFixed(2)})`, {
+      drawCentroidDiamond(ctx, view, ch3.cm, C.curr, `当前重心 (${ch3.cm[0].toFixed(2)}, ${ch3.cm[1].toFixed(2)})`, {
         dx: 24,
         dy: -24,
       });
     } else if (state.mode === "centered") {
       drawPointCloud(ctx, view, ch3.p_shift, { color: C.ref, radius: 4.5 });
       drawPointCloud(ctx, view, ch3.c_shift, { color: C.curr, radius: 4.5 });
-      drawCentroidDiamond(ctx, view, [0, 0], C.centroid, "双云质心重合于 (0, 0) · 只剩纯旋转 -24°!", {
+      drawCentroidDiamond(ctx, view, [0, 0], C.centroid, "双云重心叠在 (0, 0) · 只剩纯旋转 -24°!", {
         dx: 0,
         dy: 26,
       });
@@ -717,7 +717,7 @@
       drawPointCloud(ctx, view, ch3.curr_pts, { color: "#94a3b8", radius: 3.4, alpha: 0.45 });
       drawPointCloud(ctx, view, ch3.prev_pts, { color: C.ref, radius: 4.2 });
       drawPointCloud(ctx, view, ch3.aligned_pts, { color: C.aligned, radius: 5.8, ring: true });
-      drawCentroidDiamond(ctx, view, ch3.pm, C.aligned, `t = pm - R·cm = (${ch3.t_opt[0].toFixed(2)}, ${ch3.t_opt[1].toFixed(2)})`, {
+      drawCentroidDiamond(ctx, view, ch3.pm, C.aligned, `补回平移 t = (${ch3.t_opt[0].toFixed(2)}, ${ch3.t_opt[1].toFixed(2)})`, {
         dx: 0,
         dy: 26,
       });
@@ -754,10 +754,10 @@
     }
 
     const titles = {
-      raw: "① 原始配对点云：平移与旋转混在一起，双云质心 pm 与 cm 相距 2.40m",
-      centered: "② 减去各自质心 (p_shift, c_shift)：平移干扰清零，只剩绕 (0,0) 的纯旋转！",
-      aligned: "③ 绕质心旋转 +24.0° 后补回 t = pm - R·cm：16 对点一步归零重合！",
-      wrong_origin: `⚠️ 反例：不减质心直接绕世界原点 (0,0) 旋转 → 长力臂把整面墙甩偏 ${ch3.origin_rot_mean_err.toFixed(2)}m！`,
+      raw: "① 原始配对点云：平移与旋转混在一起，两颗平均重心相距 2.40m",
+      centered: "② 各自减去自家重心：双云重心叠在 (0,0)，平移干扰清零只剩纯旋转！",
+      aligned: "③ 绕重心旋转 +24.0° 后补回平移：16 对点一步归零重合！",
+      wrong_origin: `⚠️ 反例：不减重心直接绕世界原点 (0,0) 硬转 → 长力臂把整面墙甩偏 ${ch3.origin_rot_mean_err.toFixed(2)}m！`,
     };
     drawPill(ctx, view.left + view.width / 2, view.top + 16, titles[state.mode], {
       bg: state.mode === "wrong_origin" ? "#fff1f0" : "#e6f5f2",
@@ -785,7 +785,7 @@
     ctx.font = `800 12px ${FONT}`;
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    ctx.fillText("svd_motion_estimation 2×2 实算分解", left, y);
+    ctx.fillText("2×2 方向相关表一步求旋转实算", left, y);
 
     const drawMat2x2 = (title, col, mData, topY, fmtDigits = 3) => {
       ctx.fillStyle = col;
@@ -818,7 +818,7 @@
       return my + 2 * ch;
     };
 
-    y = drawMat2x2("① 互协方差 W = c_shift @ p_shiftᵀ", C.inkSoft, ch4.W, y + 24, 2);
+    y = drawMat2x2("① 方向相关表 W（浓缩 16 对共心点）", C.inkSoft, ch4.W, y + 24, 2);
 
     y += 18;
     roundRectPath(ctx, left, y, w, 52, 10);
@@ -826,16 +826,16 @@
     ctx.fill();
     ctx.strokeStyle = "#c4b5fd";
     ctx.stroke();
-    ctx.font = `750 10.5px ${MONO}`;
+    ctx.font = `750 10.5px ${FONT}`;
     ctx.fillStyle = "#5b21b6";
     ctx.textAlign = "left";
-    ctx.fillText("② u, s, vh = np.linalg.svd(W)", left + 10, y + 17);
-    ctx.font = `650 10px ${MONO}`;
+    ctx.fillText("② 拆成“旋转—拉伸—旋转”三拍", left + 10, y + 17);
+    ctx.font = `650 10px ${FONT}`;
     ctx.fillStyle = C.inkSoft;
-    ctx.fillText(`奇异值 Σ = diag(${ch4.S[0].toFixed(1)}, ${ch4.S[1].toFixed(1)})`, left + 10, y + 36);
+    ctx.fillText(`主轴拉伸强度 = (${ch4.S[0].toFixed(1)}, ${ch4.S[1].toFixed(1)})`, left + 10, y + 36);
 
     y = drawMat2x2(
-      `③ 最优旋转 R = (u @ vh)ᵀ (+${ch4.theta_opt_deg.toFixed(1)}°)`,
+      `③ 去掉拉伸得纯旋转 R (+${ch4.theta_opt_deg.toFixed(1)}°)`,
       "#047857",
       ch4.R_opt,
       y + 72,
@@ -848,12 +848,12 @@
     ctx.fill();
     ctx.strokeStyle = curPreset.key === "svd_opt" ? "#86efac" : "#fdba74";
     ctx.stroke();
-    ctx.font = `700 10px ${MONO}`;
+    ctx.font = `700 10px ${FONT}`;
     ctx.fillStyle = C.ink;
     ctx.textAlign = "left";
-    ctx.fillText(`当前试探 θ = ${curPreset.deg >= 0 ? "+" : ""}${curPreset.deg.toFixed(1)}°`, left + 10, y + 17);
+    ctx.fillText(`当前试探转角 = ${curPreset.deg >= 0 ? "+" : ""}${curPreset.deg.toFixed(1)}°`, left + 10, y + 17);
     ctx.fillText(
-      `平方误差=${curPreset.sq_cost.toFixed(2)} · tr(RW)=${curPreset.tr_rw.toFixed(1)}`,
+      `距离平方和=${curPreset.sq_cost.toFixed(2)} · 同向对齐分=${curPreset.tr_rw.toFixed(1)}`,
       left + 10,
       y + 36
     );
@@ -862,12 +862,12 @@
       ctx,
       box.x + box.w / 2,
       box.y + box.h - 26,
-      `det(R) = +${ch4.det_R.toFixed(4)} (纯正交旋转 · 无镜像翻转)`,
+      `行列式 = +${ch4.det_R.toFixed(4)} (纯刚体旋转 · 无镜像翻转)`,
       {
         bg: "#eaf8f1",
         border: "#86efac",
         color: "#065f46",
-        font: `700 10px ${MONO}`,
+        font: `700 10px ${FONT}`,
         minX: box.x + 8,
         maxX: box.x + box.w - 8,
       }
@@ -888,7 +888,7 @@
     ctx.font = `700 10.5px ${FONT}`;
     ctx.textAlign = "left";
     ctx.textBaseline = "bottom";
-    ctx.fillText("旋转平方误差 Σ||p' - R(θ)c'||² 能量谷底曲线", plotX, plotY - 5);
+    ctx.fillText("共心旋转距离平方和能量碗（+24° 唯一谷底）", plotX, plotY - 5);
 
     ctx.fillStyle = "#fbfdff";
     ctx.fillRect(plotX, plotY, plotW, plotH);
@@ -975,8 +975,8 @@
       view.left + view.width / 2,
       view.top + 14,
       preset.key === "svd_opt"
-        ? `SVD 一步直达谷底 (+${ch4.theta_opt_deg.toFixed(0)}°)：平方误差 = 0.000!`
-        : `${preset.title} · 平方误差 = ${preset.sq_cost.toFixed(1)}`,
+        ? `一步解析最优 (+${ch4.theta_opt_deg.toFixed(0)}°)：直接钉在谷底 · 平方差 = 0.000!`
+        : `${preset.title} · 距离平方和 = ${preset.sq_cost.toFixed(1)}`,
       {
         bg: preset.key === "svd_opt" ? "#eaf8f1" : "#fff7ed",
         border: preset.key === "svd_opt" ? "#86efac" : "#fdba74",
@@ -1009,7 +1009,7 @@
     ctx.font = `800 11.5px ${FONT}`;
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    ctx.fillText(`第 ${snap.iter} 轮 3×3 齐次矩阵 H`, left, y);
+    ctx.fillText(`第 ${snap.iter} 轮 3×3 累积变换表 H`, left, y);
 
     const cw = Math.floor(w / 3);
     const ch = 34;
@@ -1052,16 +1052,16 @@
     ctx.fill();
 
     y += 28;
-    ctx.font = `650 10px ${MONO}`;
+    ctx.font = `650 10px ${FONT}`;
     ctx.fillStyle = C.ink;
-    ctx.fillText(`error  = ${snap.error.toFixed(4)} m`, left, y);
+    ctx.fillText(`距离总和 = ${snap.error.toFixed(4)} m`, left, y);
     const dStr = snap.d_error === null ? "∞ (首轮)" : `${snap.d_error.toFixed(4)} m`;
-    ctx.fillText(`dError = ${dStr}`, left, y + 18);
+    ctx.fillText(`本轮改善 = ${dStr}`, left, y + 18);
     ctx.fillStyle = snap.d_error !== null && snap.d_error <= DATA.meta.eps ? "#047857" : C.muted;
     ctx.fillText(
       snap.d_error !== null && snap.d_error <= DATA.meta.eps
-        ? "✓ dError <= 0.0001 收敛停机!"
-        : `目标阈值: dError <= ${DATA.meta.eps}`,
+        ? "✓ 改善量 <= 0.0001 自动停机!"
+        : `停机门槛: 改善量 <= ${DATA.meta.eps}`,
       left,
       y + 36
     );
@@ -1218,7 +1218,7 @@
     ctx.font = `750 10.5px ${FONT}`;
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
-    ctx.fillText("同一份代码输出 4×4 齐次矩阵 H：", bx + 10, by + 9);
+    ctx.fillText("同一份代码输出 4×4 累积变换表 H：", bx + 10, by + 9);
 
     const cw = 56;
     const ch = 23;
@@ -1320,9 +1320,9 @@
     }
 
     const banners = {
-      good_init: `① 合理初值 (-18° 在收敛盆地内)：9 轮精准归零 · 墙面误差 0.000m`,
-      large_rot_trap: `② 过大初偏 (+135° 超出收敛盆地)：南北墙十字错咬陷入局部极小 · 墙面误差 ${c2d.wall_rmse.toFixed(2)}m!`,
-      outlier_bias: `③ 15% 杂波外点干扰：无门限 argmin 强行拉扯质心，整面好墙被拽偏 ${c2d.wall_rmse.toFixed(2)}m!`,
+      good_init: `① 合理初值 (-18° 在收敛碗内)：9 轮精准归零 · 墙面误差 0.000m`,
+      large_rot_trap: `② 过大初偏 (+135° 超出收敛碗)：横竖墙十字错咬卡进死胡同 · 墙面误差 ${c2d.wall_rmse.toFixed(2)}m!`,
+      outlier_bias: `③ 15% 杂波外点干扰：无门槛就近牵手拉偏重心，整面好墙被拽偏 ${c2d.wall_rmse.toFixed(2)}m!`,
     };
     drawPill(ctx, view.left + view.width / 2, view.top + 16, banners[c2d.key], {
       bg: ok ? "#eaf8f1" : "#fff1f0",

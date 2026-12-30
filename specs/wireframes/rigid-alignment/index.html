@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 13.5 课 · 无名点配对、去重心解耦与一步旋转 · 没有门牌号的两团点，怎么严丝合缝叠在一起？</title>
+  <link rel="stylesheet" href="../map-bridges.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html" aria-label="返回算法地图">
+        <span class="brand-mark" aria-hidden="true">PR</span>
+        <span class="brand-text">
+          <strong>PythonRobotics</strong>
+          <small>交互式算法导学</small>
+        </span>
+      </a>
+
+      <span class="topbar-context">第 13.5 课 · 无名点配对、去重心解耦与一步旋转</span>
+
+      <div class="topbar-meta">
+        <a class="topbar-link" href="../graph-slam/index.html">回第 13 课</a>
+        <a class="topbar-link" href="../icp-matching/index.html">进第 14 课 →</a>
+        <span class="wire-badge">概念桥 · 不计入 20 门算法</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="warmup-shell">
+    <section class="warmup-hero" aria-labelledby="bridge-title">
+      <div class="hero-copy">
+        <p class="eyebrow">第 13.5 课（概念桥）· 在第 13 课与第 14 课之间</p>
+        <h1 id="bridge-title">没有门牌号的两团点，<br>怎么严丝合缝叠在一起？</h1>
+        <p class="hero-lead">
+          在前面的课里，路标脑门上都贴着“1 号、2 号”标签；可真实走廊里激光扫回来的只是一大把光秃秃的坐标点，既不知道哪颗蓝点对应哪颗红点，也不知道车转了多少度。
+          这座桥从第一性原理看清三件事：怎样靠<strong>“先就近牵手、挪近再换人”</strong>破开死锁、为什么要<strong>先把两团点的重心叠在一起再转</strong>，以及为什么定死配对后<strong>一步就能算出最佳旋转</strong>。
+        </p>
+        <div class="hero-actions">
+          <a class="button primary" href="#step-1">先看无名点怎样破死锁</a>
+        </div>
+        <p class="hero-note">概念桥，不保存学习进度；不计入 20 门算法课程。</p>
+      </div>
+
+      <aside class="hero-card" aria-label="四组图目录">
+        <p class="eyebrow">四组图</p>
+        <ol class="station-list">
+          <li>
+            <a href="#step-1">
+              <span class="station-number">01</span>
+              <span class="station-text"><strong>就近牵手交替提纯</strong><small>哪怕首轮大半抓错，照样越挪越准</small></span>
+            </a>
+          </li>
+          <li>
+            <a href="#step-2">
+              <span class="station-number">02</span>
+              <span class="station-text"><strong>先叠重心再谈旋转</strong><small>按着远处墙角硬转会把整团点甩飞</small></span>
+            </a>
+          </li>
+          <li>
+            <a href="#step-3">
+              <span class="station-number">03</span>
+              <span class="station-text"><strong>拆掉拉伸一步求纯旋转</strong><small>十万个点也只浓缩成一张小表</small></span>
+            </a>
+          </li>
+          <li>
+            <a href="#step-4">
+              <span class="station-number">04</span>
+              <span class="station-text"><strong>错咬卡死与杂点拉偏</strong><small>什么时候必须给初值和距离门槛</small></span>
+            </a>
+          </li>
+        </ol>
+      </aside>
+    </section>
+
+    <section class="warmup-step" id="step-1" aria-labelledby="step-1-title">
+      <header class="step-head">
+        <span class="step-index" aria-hidden="true">01</span>
+        <div>
+          <p class="eyebrow">第 1 组图 · 破开鸡生蛋死锁</p>
+          <h2 id="step-1-title">点上没贴身份证：第一轮明明大半牵错了手，为什么还能越搬越准？</h2>
+          <p class="step-question">不知道谁配谁就没法算搬移，没搬正又不知道谁配谁——“先就近抓临时搭档”凭什么能走通？</p>
+        </div>
+      </header>
+
+      <div class="step-copy scene-lead">
+        <p>
+          想象两张透明胶片上画着同一面小旗（红点与蓝点）。只要错位还不算太离谱，<strong>“先按当前最近距离硬凑搭档 → 整体搬近一步 → 松手重找最近搭档”</strong>就会形成神奇的正反馈：
+        </p>
+      </div>
+
+      <div class="scene-grid">
+        <article class="scene-card">
+          <p class="scene-kicker">场景 1 · 如果每颗点贴了编号</p>
+          <h3>知道谁配谁，一步直接叠准</h3>
+          <svg id="scene-labeled-svg" class="scene-svg" viewBox="0 0 360 250" role="img" aria-label="红蓝两组 5 个点各自标有 1 到 5 号，对应关系完全已知，只需一次刚体旋转平移即可完全重合"></svg>
+          <p class="scene-caption">
+            如果每颗点都挂着 <code>#1 ~ #5</code> 号牌，根本不需要猜——把对应号码连起来，算一次重心平移和旋转角就当场收工。
+          </p>
+        </article>
+
+        <article class="scene-card">
+          <p class="scene-kicker">场景 2 · 撕掉编号，首轮就近抓人</p>
+          <h3>哪怕抓错一半，合力照样往正道拉</h3>
+          <svg id="scene-greedy-svg" class="scene-svg" viewBox="0 0 360 250" role="img" aria-label="撕掉编号后每个蓝点抓离自己最近的红点，拐角点暂时抓错了隔壁红点，但整体合力箭头依然把蓝点团拉向红点团"></svg>
+          <p class="scene-caption">
+            没编号怎么办？让每颗蓝点先就近抓住<strong>直线距离最近</strong>的红点当临时舞伴！虽然有几颗点抓错了隔壁邻居（橙虚线），但大部队合力依然把蓝旗往红旗怀里拽近了一大截。
+          </p>
+        </article>
+
+        <article class="scene-card">
+          <p class="scene-kicker">场景 3 · 挪近一步后松手重抓</p>
+          <h3>站近了再看，真搭档全对上号！</h3>
+          <svg id="scene-refined-svg" class="scene-svg" viewBox="0 0 360 250" role="img" aria-label="搬近一步后松开手重新找最近红点，原先抓错的拐角点自动改抓真正的同位置红点，再搬一步彻底重合"></svg>
+          <p class="scene-caption">
+            搬近之后立刻<strong>松开手重新找最近点</strong>——刚才错抓邻居的点，现在离真正的孪生搭档最近了！换手后再搬一次，两面小旗严丝合缝叠在一起。
+          </p>
+        </article>
+      </div>
+
+      <p class="takeaway">
+        <strong>先记住这支双人舞：</strong>别指望第一眼就全找对人！“固定位置就近找搭档”与“固定搭档整体搬一步”轮流跳几轮，搭档会越换越纯、距离会越缩越小。
+      </p>
+    </section>
+
+    <section class="warmup-step" id="step-2" aria-labelledby="step-2-title">
+      <header class="step-head">
+        <span class="step-index" aria-hidden="true">02</span>
+        <div>
+          <p class="eyebrow">第 2 组图 · 去重心解耦</p>
+          <h2 id="step-2-title">转之前为什么要先把两团点的“重心”叠在一起？</h2>
+          <p class="step-question">你手里拿着一张歪掉的透明描图纸想叠回底图上，为什么绝不会按住桌子左下角硬转？</p>
+        </div>
+      </header>
+
+      <div class="step-body">
+        <div class="step-copy">
+          <p>
+            任何一团点都有一个平均中心，叫<strong>重心（质心）</strong>。当两团配好对的点真正叠合时，它们的重心必然严丝合缝落在同一个位置！
+          </p>
+
+          <div class="formula-card" aria-label="去重心剥离平移法则">
+            <p class="formula-label">平移与旋转彻底分家三步曲</p>
+            <p class="formula-main">① 求平均算出红团重心、蓝团重心</p>
+            <p class="formula-sub">② 两团点各自减去自家重心 → 双重心叠在 (0, 0)，平移干扰彻底清零！</p>
+            <p class="formula-sub">③ 绕共同重心算出最佳旋转后：总平移 = 红团重心 −（蓝团重心转后的新位置）</p>
+          </div>
+
+          <p>
+            点右边按钮对比“按着远处桌面原点硬转”与“先叠重心再转”，然后想一想下面这个最容易写错的细节：
+          </p>
+
+          <div class="quiz-row" id="centroid-quiz" aria-label="快速自检">
+            <button class="quiz-option" type="button" data-quiz="wrong">
+              A. 既然要把蓝团重心搬到红团重心，那不管转了多少度，平移量永远直接等于“红团重心 − 蓝团原重心”
+            </button>
+            <button class="quiz-option" type="button" data-quiz="right">
+              B. 如果公式写成“先绕世界原点旋转蓝点、再加上平移量”，那旋转那一下已经把蓝团重心甩到了新位置——所以平移量必须等于“红团重心 − 转后的蓝团重心”！
+            </button>
+          </div>
+          <div class="bridge-feedback" id="centroid-quiz-feedback" hidden></div>
+        </div>
+
+        <div class="demo-card" aria-label="绕远处原点硬转与先叠重心再旋转的几何对比">
+          <div class="demo-top">
+            <span class="demo-label">同一组偏转 -28° 的点团，对比三种搬法</span>
+            <span class="demo-hint">几何精确计算</span>
+          </div>
+          <div class="demo-actions">
+            <button class="button ghost small" type="button" data-center="wrong_origin">① 绕左下原点硬转（甩飞！）</button>
+            <button class="button ghost small is-active" type="button" data-center="centered_spin">② 先叠合双重心再转</button>
+            <button class="button ghost small" type="button" data-center="two_stage">③ 看“先转再补平移”轨迹</button>
+          </div>
+          <svg id="centroid-svg" class="bridge-svg scene-svg" viewBox="0 0 620 320" role="img" aria-label="对比不减重心直接绕左下角原点旋转导致整团点沿长圆弧甩飞，与先将双重心平移重合后再原地旋转精准贴合的过程"></svg>
+          <div class="readout-grid" id="centroid-readout"></div>
+          <p class="demo-caption" id="centroid-caption"></p>
+        </div>
+      </div>
+
+      <p class="takeaway">
+        <strong>一句话吃透去重心：</strong>先把两颗重心摁在同一颗图钉上，原本混在一起的“又移又转”立刻拆成“先原地纯转、再一步搬家”两件简单小事！
+      </p>
+    </section>
+
+    <section class="warmup-step" id="step-3" aria-labelledby="step-3-title">
+      <header class="step-head">
+        <span class="step-index" aria-hidden="true">03</span>
+        <div>
+          <p class="eyebrow">第 3 组图 · 一步求最佳纯旋转</p>
+          <h2 id="step-3-title">重心叠好、舞伴定死后，为什么不用一轮轮试探，一步就能算出最佳转角？</h2>
+          <p class="step-question">上一课遇到旋转角还要切线微调好几轮；为什么这里不管转了 5° 还是 150°，一个公式就能直接命中谷底？</p>
+        </div>
+      </header>
+
+      <div class="step-body">
+        <div class="step-copy">
+          <p>
+            秘密在于：<strong>共心之后，所有蓝点都像插在同一根轴上的轮辐！</strong>转动轮盘不会改变任何一根轮辐本身的长度：
+          </p>
+          <ul class="plain-list">
+            <li><strong>距离最近 ⇔ 方向最顺：</strong>想让每颗蓝点离配对红点的平方距离和最小，完全等价于<strong>让每根蓝轮辐尽可能转到跟红轮辐同方向</strong>（所有点对的顺逆时针扭力刚好抵消为 0）。</li>
+            <li><strong>十万个点也只浓缩成一张小表：</strong>把所有配对点的横纵坐标两两相乘再加总，不管点云有 10 个点还是 10 万个点，平面上永远只浓缩成一张 <code>2×2</code>（立体也只是 <code>3×3</code>）的<strong>方向相关表</strong>！</li>
+            <li><strong>拆掉“拉伸”、只留“纯旋转”：</strong>任何线性变换表都能拆成<strong>“转一下 → 沿主轴拉长压扁 → 再转一下”</strong>三拍（这就是奇异值分解的几何真身）。因为激光扫出的刚体墙壁不能像橡皮泥一样拉长压扁，<strong>把中间的拉伸直接换成 1、只把两头的纯旋转合起来</strong>，一步就直达能量碗最低点！</li>
+          </ul>
+        </div>
+
+        <div class="demo-card" aria-label="共心轮辐试探转角与一步直达能量谷底联动演示">
+          <div class="demo-top">
+            <span class="demo-label">左：共心轮辐对齐过程 · 右：旋转误差碗底（一步直达 +35°）</span>
+            <span class="demo-hint">浓缩 2×2 相关表</span>
+          </div>
+          <div class="demo-actions">
+            <button class="button ghost small" type="button" data-angle="-25">试探 -25°（转反了）</button>
+            <button class="button ghost small" type="button" data-angle="0">试探 0°（未动）</button>
+            <button class="button ghost small" type="button" data-angle="18">试探 +18°（半途）</button>
+            <button class="button ghost small is-active" type="button" data-angle="35">一步解析最优 +35° ★</button>
+          </div>
+          <svg id="rot-svg" class="bridge-svg scene-svg" viewBox="0 0 620 310" role="img" aria-label="左侧展示共心红蓝轮辐在不同试探角度下的夹角与连线，右侧展示平滑旋转误差碗曲线，解析公式无需迭代直接命中正 35 度最低谷底"></svg>
+          <div class="readout-grid" id="rot-readout"></div>
+          <p class="demo-caption" id="rot-caption"></p>
+        </div>
+      </div>
+
+      <p class="takeaway">
+        <strong>把奇异值分解去魅成一句话：</strong>把所有配对点浓缩进一张 <code>2×2</code> 或 <code>3×3</code> 方向相关小表，拆掉刚体不允许的“拉伸”，剩下的就是一步到位的最佳纯旋转——而且平面和三维立体完全同一套写法！
+      </p>
+    </section>
+
+    <section class="warmup-step" id="step-4" aria-labelledby="step-4-title">
+      <header class="step-head">
+        <span class="step-index" aria-hidden="true">04</span>
+        <div>
+          <p class="eyebrow">第 4 组图 · 实战边界</p>
+          <h2 id="step-4-title">既然单步旋转这么神，整套“就近牵手”还会栽在什么坑里？</h2>
+          <p class="step-question">为什么真车上总要先拿轮子里程计垫底，还要把隔太远的点对踢掉？</p>
+        </div>
+      </header>
+
+      <div class="step-body">
+        <div class="step-copy">
+          <p>
+            记住：“一步求旋转”只在<strong>当前牵手对象已经选定</strong>时保最优；但第一步“就近抓人”是个近视眼，有两个天生软肋：
+          </p>
+          <ul class="plain-list">
+            <li><strong>初始转角太大 → 墙面“十字错咬”卡进死胡同：</strong>如果两帧之间车猛转了大半圈，横墙上的点离对方的竖墙反而最近！两面墙张冠李戴互相吸住，拉力刚好抵消卡死在错误角度上。所以工程上<strong>先由轮速计或陀螺仪给出靠谱初值</strong>，再交棒做精细贴合。</li>
+            <li><strong>混进无主杂点 → 硬拽重心把好墙拉歪：</strong>如果走廊里走过一个行人，多出几颗底图上根本没有的蓝点，不设门槛的“就近牵手”会强迫它们拉扯最近的红墙，把整团重心拽偏！工程上会加上<strong>最大牵手距离门槛</strong>（离得太远就别硬凑一对）。</li>
+          </ul>
+        </div>
+
+        <div class="demo-card" aria-label="大转角十字错咬局部陷阱与无主杂点拉偏重心两个边界示意">
+          <div class="demo-top">
+            <span class="demo-label">两条必须提防的近视眼陷阱</span>
+            <span class="demo-hint">教学示意</span>
+          </div>
+          <div class="cost-grid">
+            <figure class="cost-card">
+              <figcaption><strong>初偏过大：横竖墙张冠李戴卡死</strong><span>需靠里程计先把初值送进收敛碗内</span></figcaption>
+              <svg id="cost-localmin-svg" class="cost-svg scene-svg" viewBox="0 0 300 220" role="img" aria-label="大角度倒置的蓝墙与红墙呈十字交叉就近互相吸住，合力平衡卡死在错误的局部陷阱中"></svg>
+            </figure>
+            <figure class="cost-card">
+              <figcaption><strong>无主杂点：强行牵手把好墙拽歪</strong><span>需设最大配对距离门槛剔除外点</span></figcaption>
+              <svg id="cost-clutter-svg" class="cost-svg scene-svg" viewBox="0 0 300 220" role="img" aria-label="左侧几颗紫色行人杂点没有对应红点，强行连向最近墙面后把原本对齐的整面墙往左拉偏"></svg>
+            </figure>
+          </div>
+          <p class="demo-caption">
+            上左：初偏太大容易吸错墙面锁死局部死胡同；上右：异常杂点会拉偏平均重心，实战一定要给配对距离设上限。
+          </p>
+        </div>
+      </div>
+
+      <p class="takeaway">
+        <strong>四句话过桥：</strong>无名点云就近牵，先叠重心再转圈；小表去拉一步准，初值门槛保平安！
+      </p>
+    </section>
+
+    <section class="warmup-finish" aria-labelledby="finish-title">
+      <p class="eyebrow">概念桥 · 下一步</p>
+      <h2 id="finish-title">带着这四幅画面，轻松走进第 14 课 ICP 点云配准</h2>
+      <p>
+        进了第 14 课，你会亲手在画布上点选走廊拐角的首轮最近邻（揭开“为什么抓错隔壁点反而照样拉正”的真相）、查看去重心前后的实算落点、核对 <code>2×2</code> 相关表的分解数字，并见证完全同一份代码无缝对齐立体三维墙角点云！
+      </p>
+      <p class="finish-note">
+        这座桥不保存学习进度，也不替代第 14 课的真实点云实验；跨课入口在页面顶栏。
+      </p>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>概念桥 · 不计入 20 门算法课程；仅使用中文。</span>
+    <span>图解为教学示意，不保存学习进度。</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

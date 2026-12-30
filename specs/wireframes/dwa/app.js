@@ -8,119 +8,119 @@
   const DRAW = window.DwaDraw;
 
   const RULE_STEPS = [
-    "动态窗口裁剪：dw = Vs ∩ Vd 锁定可达速度",
-    "前向圆弧推演：predict_trajectory 模拟 3.0s",
-    "三项代价择优：min (J_goal + J_speed + J_obs)",
-    "滚动闭环执行：仅走 dt=0.1s 立即重算",
+    "双框裁剪：大框套惯性小框锁住可达速度",
+    "圆弧探路：稳住速度向前推演 3.0 秒圆弧",
+    "三尺打分：一票否决碰障，比拼朝向快慢余量",
+    "看远走近：只迈开头 0.1 秒，下一拍立刻重算",
   ];
 
   const CHAPTERS = [
     {
       id: "velocity_space_arc_mapping",
-      shortTitle: "速度空间 (v, ω) 与圆弧簇",
-      title: "换个空间想问题：从位置折线 (x, y) 到速度控制空间 (v, ω) 圆弧簇",
-      question: "A* 找格子、RRT 连折线，为什么 DWA 不在地面上连线，而是去二维速度面板 (v, ω) 里挑一个点？",
-      hint: "依次点击右侧速度盘上的 ①~⑤ 号控制点（特别是 ④ 原地旋转与 ⑤ 倒车弧），看每个 (v, ω) 点在左图地面上长出什么形状！",
+      shortTitle: "速度盘一点 = 地上一圆弧",
+      title: "换个舞台想问题：为什么速度盘上的一个点，落到地上就是一条光滑圆弧？",
+      question: "A* 找格子、RRT 连折线，为什么 DWA 不在地上连线，反而去“前进速度 × 转向快慢”控制盘上挑一个点？",
+      hint: "依次点击右侧速度盘上的 ①~⑤ 号控制点（特别是 ④ 原地旋转与 ⑤ 倒车弧），看每个速度点在左图地面上长出什么形状！",
       check: {
-        prompt: "对比全局规划器产出的几何折线与 DWA 在 (v, ω) 空间直接采样的圆弧簇，DWA 的候选轨迹有什么天然执行优势？",
+        prompt: "对比静态搜路画出的直角折线与 DWA 在速度控制盘上直接挑出的圆弧簇，后者在真车执行时有什么天生优势？",
         options: [
-          "轨迹由直角折线组成，需要底盘车轮横向平移",
-          "每一条候选轨迹都是严格通过运动学模型 motion(x, u, dt) 推演出的光滑圆弧，且指令直接就是电机可执行的 (v, ω) 速度对",
-          "完全不需要传感器检测障碍物",
+          "路线全是尖锐直角，需要车轮横着螃蟹步平移",
+          "每条候选路线都是按真实运动规律推演出的光滑圆弧（与当前车头平顺相切），而且挑中哪个点，它本身就是这一拍直接发给电机的前进与转向速度口令",
+          "完全不需要激光雷达检测障碍物",
         ],
         answer: 1,
         explanation:
-          "把搜索空间直接设在控制输入空间 (v, ω) 上，意味着选出来的最优解天生就是底盘电机这一拍就能直接响应的速度指令！",
+          "把搜索舞台直接搬到电机控制面板上，意味着挑出来的最优答案天生就是底盘电机这一拍听得懂、走得顺的速度口令！",
       },
     },
     {
       id: "dynamic_window_clipping",
-      shortTitle: "动态窗口 dw = Vs ∩ Vd 裁剪",
-      title: "为什么叫“动态窗口”（calc_dynamic_window）？硬件极值 Vs 与电机惯性 Vd 的交集",
-      question: "整张硬件速度盘 Vs 有 120,000 个采样格点！但电机在短短 dt = 0.1s 内真能从静止瞬间跳到 1.0 m/s 吗？",
-      hint: "依次切换“① 起步静止”“② 巡航左转”与“③ 贴近极速边界”，观察左下角放大镜里绿色交集小窗 dw 的位置与格点数变化！",
+      shortTitle: "大框套惯性小框切出动态窗",
+      title: "为什么叫“动态窗口”？硬件极限大框与 0.1 秒电机惯性小框的重叠",
+      question: "整张硬件速度盘足足有 120,000 个采样格点！但电机在短短 0.1 秒内真能从静止瞬间飙到 1.0 m/s 吗？",
+      hint: "依次切换“① 起步静止”“② 巡航左转”与“③ 贴近极速边界”，观察左下角放大镜里绿色重叠小窗的位置与格点数变化！",
       check: {
-        prompt: "如果机器人的最大线加速度 max_accel 从 0.2 m/s² 升级为更强劲的 0.8 m/s²（其他参数不变），单拍动态窗口 dw 的横向速度跨度会怎样变化？",
+        prompt: "如果给小车换上推力猛了 4 倍的新电机（最大前进加速度从 0.2 m/s² 升级到 0.8 m/s²，其余不变），单拍可达绿色小窗的左右宽度会怎样变？",
         options: [
-          "缩小为原来的四分之一",
-          "横向跨度 2 · max_accel · dt 扩大为原来的 4 倍（从 ±0.02 m/s 拓宽至 ±0.08 m/s），机器人单拍加减速更敏捷，需评估的候选圆弧数也同步增加",
-          "没有任何变化",
+          "缩窄为原来的四分之一",
+          "左右速度跨度扩大为原来的 4 倍（从 ±0.02 m/s 拓宽到 ±0.08 m/s）：单拍加减速更敏捷、可选余地更大，同时每拍需打分的圆弧条数也跟着变多",
+          "一丁点都不会变",
         ],
         answer: 1,
         explanation:
-          "Vd = [v - a_max·dt, v + a_max·dt] 直接把电机的推重比与转动惯量化为了速度空间窗口的尺寸！",
+          "单拍惯性框的宽度等于“2 × 最大加速度 × 单拍时长”，直接把电机的加速本领翻译成了速度盘上窗口的宽窄！",
       },
     },
     {
       id: "three_term_cost_hit_test",
-      shortTitle: "画布点选：三项代价选最优弧",
-      title: "画布点选预测：四条命运各异的 3 秒预测圆弧，三把标尺 J 会选谁？",
-      question: "机器人逼近前方障碍桩，伸出弧 A ~ 弧 D 四条 3 秒候选圆弧——直接点击画布上的圆弧末端，预测谁的总代价 final_cost 最低！",
-      hint: "先看红色 1.0m 安全膨胀圈排除碰障弧，再比较擦边弧的 1/min_r 倒数斥力与绕远慢速弧的朝向/速度代价！",
+      shortTitle: "画布点选：三把尺子选哪条弧",
+      title: "画布点选预测：四条命运各异的 3 秒探路圆弧，三把标尺加总选谁？",
+      question: "小车逼近前方障碍桩，伸出弧 A ~ 弧 D 四条 3 秒探路圆弧——对照下方线索卡并直接点击画布上的圆弧末端，预测谁的总扣分最低胜出！",
+      hint: "先看红色 1.0m 车身安全圈淘汰撞障弧，再比较擦边弧的“距离倒数”重罚与绕远慢速弧的朝向/慢速扣分！",
       check: {
-        prompt: "查看源码 calc_obstacle_cost：除了对 r <= robot_radius 返回 float('Inf') 一票否决外，为什么对未碰撞的安全轨迹还要返回 1.0 / min_r 而不是 0？",
+        prompt: "评判障碍物风险时，既然擦进车身安全圈的圆弧已经判了“无穷大一票否决”，为什么对所有没撞上的安全圆弧还要加上“1 ÷ 最近障碍距离”扣分，而不是一律记 0 分？",
         options: [
-          "如果安全轨迹一律返回 0，机器人就会紧贴着障碍物 1.001m 极限擦边行驶，稍有打滑就会撞上；1 / min_r 软排斥项能主动把轨迹推离障碍留出安全余量",
-          "为了让机器人尽量紧贴障碍物摩擦前进",
-          "因为 Python 不支持返回浮点数 0.0",
+          "如果没撞上一律记 0 分，贪快的小车就会紧贴着障碍物 1.001m 头皮擦边狂奔，地面稍一打滑就撞上；加上“距离倒数”软气垫能主动把路线推离障碍物留出缓冲余量",
+          "为了让小车尽量紧贴着障碍物摩擦前进",
+          "因为电脑算不出数字 0",
         ],
         answer: 0,
         explanation:
-          "硬约束 ∞ 划定生死红线，软势场 1 / min_r 塑造优雅安全缓冲带——看本例中弧 B 正是因为贴得太近（1.11m）被 1/min_r 罚分而输给了更稳健的弧 A！",
+          "硬否决划定生死红线，距离倒数铺开无形软气垫——看本例中弧 B 正是因为贴红圈太近（仅剩 11cm 余量）被软气垫罚分，才把冠军让给了更稳健的弧 A！",
       },
     },
     {
       id: "footprint_and_anti_stuck",
-      shortTitle: "圆形 vs 矩形包络与防抱死",
-      title: "车体几何包络（circle vs rectangle 穿窄门）与零速对称防抱死机制",
-      question: "真实小车明明只有 0.5m 宽、1.2m 长，如果偷懒拿直径 2.0m 的外接大圆代表它，面对 1.70m 宽的双柱门洞会冤死吗？",
-      hint: "切换“① 圆形包络 (直径 2.0m)”与“② 矩形车身 (1.2m × 0.5m)”，对比门前受阻与局部系判碰丝滑穿门！",
+      shortTitle: "驾驶座判窄门与防对称发呆",
+      title: "虚胖大圆球 vs 坐进驾驶座判长方形车身（穿 1.70m 窄门）与防发呆机制",
+      question: "真实小车明明只有 0.5m 宽、1.2m 长，如果偷懒拿直径 2.0m 的大圆球包住它，遇到 1.70m 宽的双柱门洞会吃什么冤枉亏？",
+      hint: "切换“① 虚胖圆形包络 (直径 2.0m)”与“② 精准矩形车身 (1.2m × 0.5m) ★”，对比门前卡死与司机视角判碰丝滑穿门！",
       check: {
-        prompt: "在 calc_obstacle_cost 的矩形判碰代码中，为什么要先算 local_ob = (ob - pos) @ R(yaw) 把障碍物坐标变换到车体局部坐标系？",
+        prompt: "检查斜着走的长方形小车有没有撞上障碍点时，为什么要先把障碍物坐标换算到“司机视角（在车头前后几米、左右几米）”？",
         options: [
-          "因为在车体自身坐标系下，斜置旋转的车身变回了正放的轴对齐矩形，只需检查 -L/2 <= lx <= L/2 且 -W/2 <= ly <= W/2 四条不等式即可极速精确判碰",
-          "为了把障碍物永久移动到地图外面",
-          "矩形碰撞检测与车头朝向角 yaw 无关",
+          "因为坐进司机视角后，原本歪斜旋转的车身瞬间变回了正正方方的盒子！只需比一下障碍点有没有同时落在“前后半车长 ±0.6m”和“左右半车宽 ±0.25m”之内就能极速精准判碰",
+          "为了把障碍物从地图上变魔术消掉",
+          "长方形小车过窄门跟车头朝向角一点关系都没有",
         ],
         answer: 0,
         explanation:
-          "把旋转的车身变成静止参考系、反过来旋转障碍点，是移动机器人与自动驾驶碰撞检测中最经典的坐标变换技巧！",
+          "与其在地图上费劲旋转斜长方形，不如坐进驾驶座反过来转障碍点——这是移动机器人与自动驾驶几何判碰最经典的巧招！",
       },
     },
     {
       id: "receding_horizon_closed_loop",
-      shortTitle: "滚动时域闭环：看 3s 走 0.1s",
-      title: "滚动时域闭环（Receding Horizon）：每拍看远 3.0 秒，脚下只走 0.1 秒！",
-      question: "每拍既然已经算出了长达 3.0 秒（31 步）的最佳绿弧线，为什么只执行头 0.1 秒就立刻推翻重算？",
-      hint: "依次点击 0.0s → 5.8s → 11.6s → 17.4s → 23.2s 五个时刻快照，对照上方绿弧扇面摆动与下方 v(t), ω(t) 曲线！",
+      shortTitle: "看远 3 秒只迈 0.1 秒拼 S 弯",
+      title: "看远 3.0 秒、脚下只走 0.1 秒：固定曲率圆弧怎样拼出灵巧 S 弯？",
+      question: "每一拍明明已经辛辛苦苦算出了未来整整 3.0 秒（31 步）的最佳绿圆弧，为什么只肯按它走 0.1 秒就扔掉重算？",
+      hint: "依次点击 0.0s → 5.8s → 11.6s → 17.4s → 23.2s 五个时刻快照，对照上方绿弧扇面摆动与下方前进/转向速度曲线！",
       check: {
-        prompt: "观察下方青色线速度曲线 v(t)：机器人从 t=0s 的静止 0.0 m/s 爬升到满速 1.0 m/s 整整用了 5.0 秒（斜率恒定）。这直接受哪个参数限制？",
+        prompt: "观察下方青色前进速度曲线：小车从 0.0s 静止起步爬升到满速 1.0 m/s 整整花了 5.0 秒（呈一条笔直斜坡）。这直接受哪条物理规矩约束？",
         options: [
-          "受 to_goal_cost_gain = 0.15 限制",
-          "受 max_accel = 0.2 m/s² 限制：每拍 dt=0.1s 动态窗口最多允许提速 0.02 m/s，累计 50 拍（5.0s）平顺加速至 1.0 m/s，绝无速度阶跃跳变",
-          "受 robot_radius = 1.0 m 限制",
+          "受目标朝向打分比例 0.15 约束",
+          "受电机最大前进加速度 0.2 m/s² 约束：每 0.1 秒一拍的小窗最多只准提速 0.02 m/s，攒够 50 拍（5.0 秒）平顺爬上满速，绝无生硬的速度跳变",
+          "受终点判定半径 1.0 m 约束",
         ],
         answer: 1,
         explanation:
-          "这正是 DWA 相比纯几何规划器的标志性品质：产出的速度曲线天然连续可导、严守电机最大加速度斜率！",
+          "这就是动态窗口相比静态折线规划最迷人的品质：产出的速度曲线天生连续平顺、严守电机加减速斜率！",
       },
     },
     {
       id: "weights_and_u_trap_boundary",
-      shortTitle: "权重天平与 U 型死胡同边界",
-      title: "代价权重天平、短视风险与 U 型死胡同陷阱——15 课全栈导航大合流！",
-      question: "如果前往终点 (10, 10) 的直线半路上横着一堵开口朝下的 U 型凹墙，只有 3 秒视野的纯局部 DWA 能自己绕出去吗？",
-      hint: "先做出预测，再自由切换“均衡默认”“激进贴障”“短视急拐”与“U 型死胡同陷阱（含蓝色全局规划引导线）”！",
+      shortTitle: "权重松紧与 U 型死胡同边界",
+      title: "避障松紧、短视急拐与 U 型死胡同陷阱——15 课自主导航大合流！",
+      question: "如果通往终点 (10, 10) 的半路上横着一道开口朝下的 U 型凹墙，只看眼前 3 秒的纯局部 DWA 能自己绕出去吗？",
+      hint: "先做出预测，再自由切换“均衡默认”“激进贴障”“短视急拐”与“U 型死胡同陷阱（含蓝色全局规划绕墙引导线）”！",
       check: {
-        prompt: "在工业级移动机器人（如 ROS Navigation / Nav2 导航栈）中，怎样彻底解决第 ④ 组实验暴露的“纯局部 DWA 困死在 U 型凹障碍”问题？",
+        prompt: "在真实仓储机器人、扫地机与自动驾驶导航系统中，怎样彻底解决第 ④ 组实验暴露的“纯局部 DWA 困死在 U 型凹墙口袋”问题？",
         options: [
-          "把车速调高十倍直接撞穿墙壁",
-          "采用“全局规划器 + 局部控制器”双层架构：由 A* / Dijkstra / RRT* 基于全局地图规划绕开 U 型墙的路径，截取前方局部路径点作为 DWA 的滚动子目标",
-          "把障碍物代价权重设为 0",
+          "把最高车速调大十倍直接撞穿墙壁",
+          "采用“全局规划指大路 + 局部 DWA 避近障”双层搭档：先由 A* / Dijkstra / RRT* 在全局地图上算出绕开 U 型墙的大路线，截取前方几米的路点作为 DWA 的滚动小目标",
+          "把障碍物距离扣分改成 0",
         ],
         answer: 1,
         explanation:
-          "全局规划管“不迷路、破拓扑死胡同”，局部 DWA 管“守动力学、避突发障碍”——全平台 15 门核心课在此完美合龙为一套完整的自主机器人大脑！",
+          "全局规划管“认大路、不钻死胡同”，局部 DWA 管“守电机惯性、躲突发近障”——感知、定位、建图、全局搜路与局部控制在此完美合龙！",
       },
     },
   ];
@@ -267,7 +267,7 @@
       if (isCorrect) {
         feedback = `<div class="check-feedback">${callout("correct", `<strong>对。</strong>${check.explanation}`)}</div>`;
       } else {
-        feedback = `<div class="check-feedback">${callout("wrong", "<strong>再想一想：</strong>对照左侧动态窗口尺寸、安全圆弧代价与车体包络，可重选或点“先看解释”。")}</div>`;
+        feedback = `<div class="check-feedback">${callout("wrong", "<strong>再想一想：</strong>对照左侧可达小窗、探路圆弧余量与车身长宽，可重选或点“先看解释”。")}</div>`;
       }
     } else if (state.checkRevealed) {
       feedback = `<div class="check-feedback">${callout("neutral", `<strong>核心解释：</strong>${check.explanation}`)}</div>`;
@@ -325,7 +325,7 @@
 
   function renderRuleRail(stepIdx) {
     dom.ruleRail.innerHTML =
-      `<span class="rule-rail-title">DWA 主循环</span>` +
+      `<span class="rule-rail-title">DWA 四步节拍</span>` +
       RULE_STEPS.map(
         (lbl, idx) => `
         <span class="rule-step ${idx === stepIdx ? "is-active" : ""}">
@@ -377,17 +377,17 @@
     const cur = ch1.samples[state.sampleIdx] || ch1.samples[1];
 
     setScene({
-      kicker: "predict_trajectory 双域映射 · 左图物理空间 (x, y) ↔ 右图控制空间 (v, ω)",
-      title: "速度盘上的每一个点 (v, ω)，都对应地面上一条曲率半径 R = |v / ω| 的 3 秒圆弧！",
-      caption: "右图虚线框为机器人硬件总速度范围 Vs。",
+      kicker: "双画布一一对应 · 左：地面轨迹 (x, y) ↔ 右：前进—转向控制盘",
+      title: "控制盘上的每一个点，落回地面都是半径 = |前进速度 ÷ 转向快慢| 的 3 秒圆弧！",
+      caption: "右图虚线大框为机器人说明书允许的速度总范围。",
       legend: [
-        { swatch: "swatch-best", label: "当前选中 3.0s 预测圆弧" },
-        { swatch: "swatch-vs", label: "硬件速度范围 Vs" },
+        { swatch: "swatch-best", label: "当前选中 3.0s 探路圆弧" },
+        { swatch: "swatch-vs", label: "硬件允许总速度框" },
       ],
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("切换 5 组典型速度指令 (v, ω)，观察线速度与角速度如何共同决定地面轨迹的弯急、长短与进退。");
+    html += purposeBlock("切换 5 组典型“前进 + 转向”口令，看清它们怎样决定地面圆弧的弯急、长短与原地转身。");
 
     const circledNums = ["①", "②", "③", "④", "⑤"];
     html += `
@@ -396,7 +396,7 @@
           .map(
             (s, i) => `
           <button class="preset-tab ${state.sampleIdx === i ? "is-active" : ""}" type="button" data-action="ch1-sample" data-idx="${i}">
-            <span class="preset-tab-title">${circledNums[i]} v=${s.v.toFixed(2)}, ω=${s.omega_deg >= 0 ? "+" : ""}${s.omega_deg}°/s</span>
+            <span class="preset-tab-title">${circledNums[i]} 前进 ${s.v.toFixed(2)}, 转向 ${s.omega_deg >= 0 ? "+" : ""}${s.omega_deg}°/s</span>
             <span class="preset-tab-sub">${s.label.split(" (")[0]}</span>
           </button>`
           )
@@ -404,23 +404,23 @@
       </div>
 
       <div class="inspect-card">
-        <p class="inspect-title">当前采样点（${cur.label}）3.0s 推演结果</p>
+        <p class="inspect-title">当前选中点（${cur.label.split(" (")[0]}）3.0 秒探路结果</p>
         <dl class="inspect-grid">
-          <div><dt>线速度 v / 角速度 ω</dt><dd>${cur.v.toFixed(2)} m/s / ${cur.omega_deg >= 0 ? "+" : ""}${cur.omega_deg.toFixed(1)}°/s</dd></div>
-          <div><dt>理论转弯半径 R = |v/ω|</dt><dd>${cur.turn_radius_m === null ? "∞ (直线)" : `${cur.turn_radius_m.toFixed(3)} m`}</dd></div>
-          <div><dt>3.0s 末端坐标 (x, y)</dt><dd>(${cur.end_pose[0].toFixed(2)}, ${cur.end_pose[1].toFixed(2)})</dd></div>
-          <div><dt>3.0s 末端航向角 yaw</dt><dd>${cur.end_pose[2].toFixed(1)}° (初值 22.5°)</dd></div>
+          <div><dt>前进速度 / 转向快慢</dt><dd>${cur.v.toFixed(2)} m/s / ${cur.omega_deg >= 0 ? "+" : ""}${cur.omega_deg.toFixed(1)}°/s</dd></div>
+          <div><dt>转弯半径 |前进 ÷ 转向|</dt><dd>${cur.turn_radius_m === null ? "∞ (笔直射线)" : `${cur.turn_radius_m.toFixed(3)} m`}</dd></div>
+          <div><dt>3.0 秒末端落点坐标</dt><dd>(${cur.end_pose[0].toFixed(2)}, ${cur.end_pose[1].toFixed(2)})</dd></div>
+          <div><dt>3.0 秒末端车头朝向</dt><dd>${cur.end_pose[2].toFixed(1)}° (起步朝 22.5°)</dd></div>
         </dl>
       </div>`;
 
     const answered = state.answer !== null;
     html += `
       <section class="panel-block">
-        <p class="panel-label">曲率几何判断</p>
-        <p class="prompt">保持前进线速度 <code>v = 0.60 m/s</code> 不变，如果把角速度 <code>|ω|</code> 增大为原来的 <strong>2 倍</strong>，地面上这条 3 秒预测圆弧会发生什么变化？</p>
+        <p class="panel-label">转弯半径直觉判断</p>
+        <p class="prompt">保持前进速度 <code>0.60 m/s</code> 不变，如果把左右转向快慢放大为原来的 <strong>2 倍</strong>，地面上这条 3 秒圆弧会怎样变？</p>
         <div class="choice-row stacked">
-          <button class="choice ${state.answer === "wider" ? "is-wrong" : ""}" type="button" data-action="ch1-answer" data-value="wider">转弯半径扩大为 2 倍，圆弧变得更平缓</button>
-          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch1-answer" data-value="tighter">转弯半径 R = |v / ω| 缩小一半，圆弧弯得更急（3 秒内转过的圆心角翻倍）！</button>
+          <button class="choice ${state.answer === "wider" ? "is-wrong" : ""}" type="button" data-action="ch1-answer" data-value="wider">转弯半径放大为 2 倍，弯道变得更平缓</button>
+          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch1-answer" data-value="tighter">转弯半径（前进速度 ÷ 转向快慢）缩小一半，圆弧弯得更急，3 秒内转过的角度翻倍！</button>
         </div>
       </section>`;
 
@@ -428,14 +428,19 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "注意④号点（<code>v = 0, ω = +38°/s</code>）：当线速度降为 0 时，转弯半径缩为 <code>0</code>，差速底盘可以在狭窄死角原地转向寻找出路——这是阿克曼汽车底盘做不到的灵活优势！";
+        "再看 ④ 号点（前进 <code>0.00</code>、转向 <code>+38°/s</code>）：当前进速度降为 0 时，转弯半径缩成 <code>0</code>，差速轮底盘可以站在原地转头找路——这是普通四轮汽车做不到的绝活！";
       if (state.answer === "tighter") {
         html += state.helpUsed
-          ? callout("neutral", `<strong>曲率 κ = ω / v 与角速度成正比。</strong>${msg}`)
-          : callout("correct", `<strong>直觉精准！</strong>${msg}`);
+          ? callout("neutral", `<strong>转向快慢在分母上，转头越急半径越小。</strong>${msg}`)
+          : callout("correct", `<strong>几何直觉精准！</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>ω 在分母上！转得越快（|ω| 越大），转弯半径 R = |v / ω| 越小、弯越急！</strong>${msg}`);
+        html += callout("wrong", `<strong>车速不变时方向打得越快，兜出来的圈子当然越小、弯越急！</strong>${msg}`);
       }
+
+      html += deepDiveHtml(
+        "再深入一点：源码 motion(x, u, dt) 与 predict_trajectory 的角度先行积分",
+        "仓库 <code>motion</code> 维护五维状态 <code>[x, y, yaw, v, ω]</code>，每拍 <code>dt = 0.1s</code> 先算新朝向 <code>x[2] += ω·dt</code>，再用新朝向更新坐标 <code>x[0] += v·cos(yaw)·dt, x[1] += v·sin(yaw)·dt</code>；<code>predict_trajectory</code> 循环推演 <code>predict_time = 3.0s</code> 生成 32 个圆弧采样点。"
+      );
       html += checkHtml(index, state);
     }
 
@@ -456,18 +461,18 @@
     const preset = ch2.presets[state.presetIdx] || ch2.presets[1];
 
     setScene({
-      kicker: "calc_dynamic_window 核心机制 · 120,000 格全局盘 → 320 格可达小窗",
-      title: "硬件极值框 Vs 与单拍电机能力框 Vd 求交集：既守住物理惯性，又提速 375 倍！",
-      caption: "左下角放大镜展示当前绿色小窗 dw 内部的离散采样格点。",
+      kicker: "双框重叠裁剪 · 120,000 格全盘 → 约 320 格实时可达小窗",
+      title: "硬件总框与 0.1 秒电机惯性框取重叠：既杜绝空头支票，又提速 375 倍！",
+      caption: "左下角放大镜展示当前绿色可达小窗内部的离散候选格点。",
       legend: [
-        { swatch: "swatch-vs", label: "硬件规格窗 Vs" },
-        { swatch: "swatch-vd", label: "单拍电机可达窗 Vd" },
-        { swatch: "swatch-dw", label: "交集动态窗口 dw" },
+        { swatch: "swatch-vs", label: "硬件极限大框" },
+        { swatch: "swatch-vd", label: "0.1s 电机惯性框" },
+        { swatch: "swatch-dw", label: "重叠可达动态窗" },
       ],
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("切换三种实时车速状态，观察动态窗口如何随当前速度移动并在触碰硬件极值时自动削平。");
+    html += purposeBlock("切换三种实时车速状态，观察绿色小窗怎样跟着当前速度搬家，并在撞到硬件极速时自动削顶。");
 
     html += `
       <div class="preset-tabs three">
@@ -476,19 +481,19 @@
             (p, i) => `
           <button class="preset-tab ${state.presetIdx === i ? "is-active" : ""}" type="button" data-action="ch2-preset" data-idx="${i}">
             <span class="preset-tab-title">${p.title.split(" (")[0]}</span>
-            <span class="preset-tab-sub">仅 ${p.n_candidates} 个候选格</span>
+            <span class="preset-tab-sub">仅评 ${p.n_candidates} 个候选格</span>
           </button>`
           )
           .join("")}
       </div>
 
       <div class="inspect-card">
-        <p class="inspect-title">${preset.title} 窗口裁剪账本（dt = 0.1s）</p>
+        <p class="inspect-title">${preset.title} 窗口裁剪账本（单拍 0.1s）</p>
         <dl class="inspect-grid">
-          <div><dt>电机可达 Vd 范围</dt><dd>[${preset.vd[0].toFixed(2)}, ${preset.vd[1].toFixed(2)}] × [${preset.vd[2].toFixed(0)}°, ${preset.vd[3].toFixed(0)}°]</dd></div>
-          <div><dt>交集动态窗口 dw</dt><dd>[${preset.dw[0].toFixed(2)}, ${preset.dw[1].toFixed(2)}] × [${preset.dw[2].toFixed(0)}°, ${preset.dw[3].toFixed(0)}°]</dd></div>
-          <div><dt>全盘 Vs 离散总格数</dt><dd>${ch2.total_vs_grid.toLocaleString()} 个 (不可实时算)</dd></div>
-          <div><dt>裁剪后本拍评估格数</dt><dd><strong>${preset.n_candidates} 个</strong> (压缩 ${Math.round(ch2.total_vs_grid / preset.n_candidates)}×!)</dd></div>
+          <div><dt>0.1s 电机惯性蓝框</dt><dd>[${preset.vd[0].toFixed(2)}, ${preset.vd[1].toFixed(2)}] × [${preset.vd[2].toFixed(0)}°, ${preset.vd[3].toFixed(0)}°]</dd></div>
+          <div><dt>重叠可达绿窗</dt><dd>[${preset.dw[0].toFixed(2)}, ${preset.dw[1].toFixed(2)}] × [${preset.dw[2].toFixed(0)}°, ${preset.dw[3].toFixed(0)}°]</dd></div>
+          <div><dt>全盘离散总格数</dt><dd>${ch2.total_vs_grid.toLocaleString()} 个 (算不过来)</dd></div>
+          <div><dt>裁剪后本拍评估格数</dt><dd><strong>${preset.n_candidates} 个</strong> (缩小 ${Math.round(ch2.total_vs_grid / preset.n_candidates)} 倍!)</dd></div>
         </dl>
       </div>`;
 
@@ -496,10 +501,10 @@
     html += `
       <section class="panel-block">
         <p class="panel-label">物理与算力双赢判断</p>
-        <p class="prompt">如果不做 <code>Vd</code> 裁剪，直接在整个 <code>Vs = [-0.5, 1.0] × [-40°, +40°]</code> 里挑最优速度下发给机器人，除了慢 375 倍以外还会发生什么严重后果？</p>
+        <p class="prompt">如果不套这只“0.1 秒电机惯性小框”，直接在整张硬件大盘 <code>[-0.5, 1.0] m/s</code> 里挑分最高的速度发给小车，除了算得慢 375 倍之外，还会闹出什么大祸？</p>
         <div class="choice-row stacked">
-          <button class="choice ${state.answer === "nothing_bad" ? "is-wrong" : ""}" type="button" data-action="ch2-answer" data-value="nothing_bad">没有任何后果，机器人会完美走出预测的那条圆弧</button>
-          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch2-answer" data-value="physics_lie">预测与现实严重脱节！例如车当前正以 1.0 m/s 狂奔，算法却假想下一拍能瞬移到 -0.5 m/s 倒车避障——电机受最大减速度限制根本刹不住，现实中直接撞上障碍物！</button>
+          <button class="choice ${state.answer === "nothing_bad" ? "is-wrong" : ""}" type="button" data-action="ch2-answer" data-value="nothing_bad">不会有任何问题，小车会乖乖走出挑中的那条圆弧</button>
+          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch2-answer" data-value="physics_lie">探路与现实彻底脱节！比如车正以 1.0 m/s 往前猛冲，程序却挑了条“-0.5 m/s 倒车圆弧”以为能躲开——现实中电机在 0.1 秒内根本刹不住，直接一头撞上障碍物！</button>
         </div>
       </section>`;
 
@@ -507,14 +512,19 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "“绝不制定电机在 0.1 秒内做不到的白日梦计划！”——这就是动态窗口 <code>dw = Vs ∩ Vd</code> 既快又安全的灵魂所在！";
+        "“绝不替电机许下 0.1 秒内做不到的白日梦！”——这就是双框求重叠既快又安全的灵魂！";
       if (state.answer === "physics_lie") {
         html += state.helpUsed
-          ? callout("neutral", `<strong>Vd 保证了每条被评估轨迹都符合真实电机加减速能力。</strong>${msg}`)
+          ? callout("neutral", `<strong>惯性小框保证了每条参评圆弧都符合电机真实加减速极限。</strong>${msg}`)
           : callout("correct", `<strong>切中要害！</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>有质量有惯性的车不可能在 0.1s 内从满速正转瞬移到倒车！忽视惯性会导致预测轨迹变成假象！</strong>${msg}`);
+        html += callout("wrong", `<strong>有质量的车不可能在 0.1 秒内从满速往前瞬移成倒车！无视惯性算出来的安全弧全是幻觉！</strong>${msg}`);
       }
+
+      html += deepDiveHtml(
+        "再深入一点：源码 calc_dynamic_window 的四行取交集公式",
+        "对应仓库第 102–121 行：硬件框 <code>Vs = [min_speed, max_speed, -max_yaw_rate, max_yaw_rate]</code>，单拍惯性框 <code>Vd = [v - max_accel·dt, v + max_accel·dt, ω - max_delta_yaw_rate·dt, ω + max_delta_yaw_rate·dt]</code>，交集 <code>dw = [max(Vs[0], Vd[0]), min(Vs[1], Vd[1]), max(Vs[2], Vd[2]), min(Vs[3], Vd[3])]</code>。"
+      );
       html += checkHtml(index, state);
     }
 
@@ -536,29 +546,46 @@
     const cB = ch3.candidates[1];
 
     setScene({
-      kicker: "calc_control_and_trajectory 三项代价博弈 · 画布直接点选",
-      title: "直接点击画布圆弧末端（弧 A ~ 弧 D）：综合朝向、车速与避障，谁会胜出？",
-      caption: "红虚线圆为障碍物按车体半径 r=1.0m 膨胀出的碰撞禁区。",
+      kicker: "三把标尺打分实战 · 碰撞一票否决 + 朝向 + 快慢 + 距离倒数",
+      title: "直接点击画布圆弧末端（弧 A ~ 弧 D）：综合安全余量、朝向与车速，谁会胜出？",
+      caption: "红虚线圆为障碍桩按车身半径 1.00m 划出的禁入碰撞圈。",
       legend: [
-        { swatch: "swatch-best", label: "最优胜出圆弧" },
-        { swatch: "swatch-collide", label: "闯入安全圈 (J=∞)" },
-        { swatch: "swatch-ob", label: "障碍桩与 1.0m 膨胀禁区" },
+        { swatch: "swatch-best", label: "胜出最优圆弧" },
+        { swatch: "swatch-collide", label: "闯入红圈 (∞ 出局)" },
+        { swatch: "swatch-ob", label: "障碍桩与 1.0m 禁入圈" },
       ],
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("直接点击画布上的弧 A、弧 B、弧 C 或弧 D，拆解三项代价 J = J_goal + J_speed + J_obs 的评分权衡。");
+    html += purposeBlock("先核对四条候选圆弧的速度、转向与离最近障碍中心的距离，再点击画布选出综合扣分最少的一条。");
 
     html += `
+      <div class="inspect-card">
+        <p class="inspect-title">点选前已知线索（圆形车身安全半径 1.00m，小于等于 1.00m 即撞上！）</p>
+        <dl class="inspect-grid">
+          ${ch3.candidates
+            .map(
+              (c) => `
+            <div>
+              <dt>${c.id.replace("Arc_", "候选弧 ")} (${c.v}m/s, ${c.omega_deg >= 0 ? "+" : ""}${c.omega_deg}°/s)</dt>
+              <dd>离最近障碍中心 <strong>${c.min_dist_m.toFixed(2)} m</strong></dd>
+            </div>`
+            )
+            .join("")}
+        </dl>
+      </div>
+
       <div class="choice-row">
         ${ch3.candidates
           .map((c) => {
+            const neutralText = `${c.id.replace("Arc_", "候选弧 ")}（${c.v}m/s, ${c.omega_deg >= 0 ? "+" : ""}${c.omega_deg}°/s）`;
             let cls = "choice";
             if (revealed) {
               if (c.id === ch3.best_id) cls += " is-correct";
               else if (c.id === state.pickedId) cls += " is-wrong";
             }
-            return `<button class="${cls}" type="button" data-action="ch3-pick" data-id="${c.id}">${c.label}</button>`;
+            const btnText = revealed ? c.label : neutralText;
+            return `<button class="${cls}" type="button" data-action="ch3-pick" data-id="${c.id}">${btnText}</button>`;
           })
           .join("")}
       </div>`;
@@ -567,29 +594,29 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        `<strong>弧 A</strong> 以总代价 <strong>${cA.final_cost.toFixed(3)}</strong> 夺冠！对比四条弧的命运：<strong>弧 C</strong> 闯入 <code>(4, 2)</code> 的 <code>1.0m</code> 禁区（最近距 <code>0.61m</code>），触发 <code>ob_cost = ∞</code> 一票否决；<strong>弧 B</strong> 虽然方向最直（<code>J_goal = 0.038</code>），但离障碍仅 <code>1.11m</code> 擦边掠过，被 <code>1/min_r = 0.900</code> 推高至 <code>${cB.final_cost.toFixed(3)}</code>；<strong>弧 D</strong> 急转绕太远且车速慢，总分 <code>1.357</code> 垫底！`;
+        `<strong>弧 A</strong> 以最低总扣分 <strong>${cA.final_cost.toFixed(3)}</strong> 胜出！逐条拆解：<strong>弧 C</strong> 最近距仅 <code>0.61m &le; 1.00m</code> 撞进红圈，直接判 <code>∞</code> 出局；<strong>弧 B</strong> 虽然朝向更正（朝向扣分仅 <code>0.038</code>），但贴着红圈头皮掠过（<code>1.11m</code>），被“距离倒数”软气垫重罚 <code>0.900</code>，总分 <code>${cB.final_cost.toFixed(3)}</code> 惜败给留足余量的弧 A；<strong>弧 D</strong> 猛拐弯偏航且降速磨蹭，总分 <code>1.357</code> 垫底！`;
 
       if (state.pickedId === ch3.best_id) {
         html += state.helpUsed
-          ? callout("neutral", `<strong>最优圆弧在安全余量、目标对准与前进速度间取得最佳平衡。</strong>${msg}`)
+          ? callout("neutral", `<strong>胜出圆弧在缓冲余量、对准目标与保持车速之间拿到最佳平衡。</strong>${msg}`)
           : callout("correct", `<strong>判断神准！</strong>${msg}`);
       } else if (state.pickedId === "Arc_C") {
-        html += callout("wrong", `<strong>弧 C 撞进红色 1.0m 安全膨胀圈啦（min_r = 0.61m <= 1.0m），代价为无穷大 ∞ 直接淘汰！</strong><br>${msg}`);
+        html += callout("wrong", `<strong>弧 C 离障碍中心只有 0.61m，已经撞进 1.00m 红色安全圈里啦，一票否决出局！</strong><br>${msg}`);
       } else if (state.pickedId === "Arc_B") {
-        html += callout("wrong", `<strong>差一点点！弧 B 方向虽直，但紧贴禁区边缘（1.11m），障碍斥力项 1/min_r = 0.900 让它以 1.168 惜败给弧 A (1.126)！</strong><br>${msg}`);
+        html += callout("wrong", `<strong>差一点点！弧 B 虽然方向最直，但离红圈仅剩 11 厘米擦边而过，距离倒数罚分 0.900 让它以 1.168 惜败给弧 A (1.126)！</strong><br>${msg}`);
       } else {
-        html += callout("wrong", `<strong>弧 D 转得太猛偏离了目标方向，而且车速降到了 0.55 m/s，综合代价高达 1.357！</strong><br>${msg}`);
+        html += callout("wrong", `<strong>弧 D 左转太猛偏离了目标方向，而且车速降到了 0.55 m/s，综合扣分高达 1.357！</strong><br>${msg}`);
       }
 
       html += `
         <div class="inspect-card">
-          <p class="inspect-title">四条候选圆弧三项加权代价明细表</p>
+          <p class="inspect-title">揭晓账本：四条圆弧“朝向 + 慢速 + 障碍”三项扣分明细</p>
           <dl class="inspect-grid">
             ${ch3.candidates
               .map(
                 (c) => `
               <div>
-                <dt>${c.id.replace("Arc_", "弧 ")} (min_r=${c.min_dist_m.toFixed(2)}m)</dt>
+                <dt>${c.id.replace("Arc_", "弧 ")} (最近距 ${c.min_dist_m.toFixed(2)}m)</dt>
                 <dd>${
                   c.collides
                     ? `${c.to_goal_cost}+${c.speed_cost}+<strong>∞ = ∞</strong>`
@@ -601,6 +628,10 @@
           </dl>
         </div>`;
 
+      html += deepDiveHtml(
+        "再深入一点：源码三项代价公式与默认权重配置",
+        "仓库 <code>calc_control_and_trajectory</code> 令 <code>final_cost = 0.15 · calc_to_goal_cost + 1.0 · (max_speed - v_end) + 1.0 · calc_obstacle_cost</code>：其中朝向项计算 3 秒末端车头与目标连线的夹角绝对值（弧度），速度项鼓励贴近最高速 <code>1.0 m/s</code>，障碍项在未碰撞时返回 <code>1.0 / min_r</code>。"
+      );
       html += checkHtml(index, state);
     }
 
@@ -619,50 +650,50 @@
 
     const ch4 = DATA.chapter4_footprints;
     setScene({
-      kicker: "RobotType.circle vs RobotType.rectangle · 双柱窄门 1.70m 通行实测",
-      title: "外接大圆 (直径 2.0m) 被卡在门外 vs 局部系矩形车身 (宽 0.5m) 17.0s 丝滑穿门！",
-      caption: "切换两种车体模型观察几何包络对窄通道可行性的决定性影响。",
+      kicker: "车身轮廓判碰实战 · 双柱窄门 1.70m 通行对比",
+      title: "虚胖外接圆 (直径 2.0m) 被卡门外 vs 司机视角矩形车身 (宽 0.5m) 17.0s 丝滑穿门！",
+      caption: "切换两种车身轮廓观察几何形状对窄通道可行性的决定性影响。",
       legend: [
-        { swatch: "swatch-best", label: "矩形车身穿门轨迹" },
-        { swatch: "swatch-collide", label: "圆形包络受阻边界" },
-        { swatch: "swatch-ob", label: "1.70m 双柱窄门障碍" },
+        { swatch: "swatch-best", label: "矩形窄车身穿门轨迹" },
+        { swatch: "swatch-collide", label: "虚胖外接圆受阻处" },
+        { swatch: "swatch-ob", label: "1.70m 双柱窄门" },
         { swatch: "swatch-goal", label: "目标点 (10, 10)" },
       ],
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("切换圆形包络与矩形车身包络，对比窄门通过性并理解源码中的零速防抱死规则。");
+    html += purposeBlock("切换虚胖外接圆与真实长方形车身，对比窄门通过性并理解正对障碍停死时的自动脱困设计。");
 
     html += `
       <div class="preset-tabs">
         <button class="preset-tab is-warn ${state.robotType === "circle" ? "is-active" : ""}" type="button" data-action="ch4-type" data-type="circle">
-          <span class="preset-tab-title">① RobotType.circle</span>
+          <span class="preset-tab-title">① 虚胖圆形包络</span>
           <span class="preset-tab-sub">直径 2.0m &gt; 1.70m · 门前卡死!</span>
         </button>
         <button class="preset-tab ${state.robotType === "rectangle" ? "is-active" : ""}" type="button" data-action="ch4-type" data-type="rectangle">
-          <span class="preset-tab-title">② RobotType.rectangle ★</span>
+          <span class="preset-tab-title">② 精准矩形车身 ★</span>
           <span class="preset-tab-sub">车宽 0.5m · ${ch4.rectangle.sim_time}s 直穿窄门!</span>
         </button>
       </div>
 
       <div class="inspect-card">
-        <p class="inspect-title">1.70m 窄门双构型实跑对比（gain_ob = 0.35）</p>
+        <p class="inspect-title">1.70m 双柱窄门双轮廓实跑对比</p>
         <dl class="inspect-grid">
-          <div><dt>双柱门洞净间距</dt><dd>${ch4.gate_width_m.toFixed(3)} m</dd></div>
-          <div><dt>圆形包络 (r=1.0m) 结果</dt><dd>受阻未达 (35.0s 挡于门外)</dd></div>
-          <div><dt>矩形包络 (1.2×0.5m) 结果</dt><dd><strong>${ch4.rectangle.sim_time} s 顺利抵达!</strong></dd></div>
-          <div><dt>矩形穿门路径总长</dt><dd>${ch4.rectangle.path_len.toFixed(2)} m (两侧各留 0.6m)</dd></div>
+          <div><dt>两根门柱净间距</dt><dd>${ch4.gate_width_m.toFixed(3)} m</dd></div>
+          <div><dt>外接圆 (半径 1.0m) 结果</dt><dd>受阻未达 (直径比门还宽 0.3m)</dd></div>
+          <div><dt>长方形 (1.2×0.5m) 结果</dt><dd><strong>${ch4.rectangle.sim_time} s 顺利穿门抵达!</strong></dd></div>
+          <div><dt>穿门路径总长</dt><dd>${ch4.rectangle.path_len.toFixed(2)} m (左右各留 0.6m 空隙)</dd></div>
         </dl>
       </div>`;
 
     const answered = state.answer !== null;
     html += `
       <section class="panel-block">
-        <p class="panel-label">源码防抱死补丁判断</p>
-        <p class="prompt">看源码第 154–160 行：当选出的 <code>|best_u[0]| &lt; 0.001</code> 且当前车速 <code>|x[3]| &lt; 0.001</code> 时，程序强行令 <code>best_u[1] = -config.max_delta_yaw_rate</code>（原地右转）。这行代码防止什么极端情况？</p>
+        <p class="panel-label">正对障碍防发呆机制判断</p>
+        <p class="prompt">程序里专门加了一条保护：如果当前车已经停稳（车速接近 <code>0</code>），而算出来的最佳前进速度也接近 <code>0</code>，就强行命令小车<strong>原地右转</strong>一下。这在防什么怪事？</p>
         <div class="choice-row stacked">
-          <button class="choice ${state.answer === "save_power" ? "is-wrong" : ""}" type="button" data-action="ch4-answer" data-value="save_power">为了在到达终点后原地跳舞庆祝</button>
-          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch4-answer" data-value="break_symmetry">打破“三点一线对称死锁”！当车正对一颗障碍物停住、且目标恰好在障碍物正后方（航向差 = 0°）时，前进撞障、转头反而增大航向角代价，(v=0, ω=0) 会成为局部最优让车永远发呆；强行注入右转角速度即可偏开车头破局绕过！</button>
+          <button class="choice ${state.answer === "save_power" ? "is-wrong" : ""}" type="button" data-action="ch4-answer" data-value="save_power">为了在抵达终点之后原地转圈跳舞庆祝</button>
+          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch4-answer" data-value="break_symmetry">防“三点一线对称发呆”！当小车正对着一颗障碍柱停住、而目标点偏偏就在障碍柱正后方（朝向偏差恰好 0°）时，往前走撞柱子、往左右转又让朝向扣分变多，原地不动反而成了扣分最低点；强行右转一下就能拧开车头破局绕过去！</button>
         </div>
       </section>`;
 
@@ -670,14 +701,19 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "仓库测试文件 <code>tests/test_dynamic_window_approach.py</code> 里专门有一条 <code>test_stuck_main()</code> 单元测试，验证的正是这行防抱死脱困代码！";
+        "所有基于局部打分的避障器都会遇到这种“左右对称不知道往哪偏”的平衡死点——轻轻推偏一下车头打破对称，僵局瞬间化解！";
       if (state.answer === "break_symmetry") {
         html += state.helpUsed
-          ? callout("neutral", `<strong>对称零速死点需主动注入角速度破缺。</strong>${msg}`)
+          ? callout("neutral", `<strong>三点一线对称死点需主动给角速度打破僵局。</strong>${msg}`)
           : callout("correct", `<strong>洞察入微！</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>这是局部避障器最容易踩的“正对障碍零速发呆”坑！强转车头才能打破左右对称死锁！</strong>${msg}`);
+        html += callout("wrong", `<strong>这是局部避障最经典的“驴子在两捆草中间饿死”对称陷阱！拧一下车头就能破局！</strong>${msg}`);
       }
+
+      html += deepDiveHtml(
+        "再深入一点：源码 local_ob 旋转矩阵与 robot_stuck_flag_cons 单元测试",
+        "仓库 <code>calc_obstacle_cost</code> 用旋转矩阵把障碍相对坐标转入车身系后执行四条轴向比较 <code>|lx| &le; robot_length/2</code> 与 <code>|ly| &le; robot_width/2</code>；第 154–160 行当 <code>|best_u[0]| &lt; 0.001</code> 且 <code>|x[3]| &lt; 0.001</code> 时令 <code>best_u[1] = -max_delta_yaw_rate</code>，对应仓库 <code>tests/test_dynamic_window_approach.py</code> 中的 <code>test_stuck_main()</code> 用例。"
+      );
       html += checkHtml(index, state);
     }
 
@@ -698,18 +734,18 @@
     const snap = ch5.snapshots[state.snapIdx] || ch5.snapshots[2];
 
     setScene({
-      kicker: "main() 滚动时域闭环全记录 · 233 拍 (23.3s) 连续穿梭",
-      title: "每拍向前推演 3.0 秒圆弧探路，脚下只走 0.1 秒便重新感知重算！",
-      caption: "上图展示当拍 9 条圆弧扇面与实走轨迹，下图为全程线速度与角速度曲线。",
+      kicker: "233 拍 (23.3s) 滚动闭环全记录 · 看远 3.0 秒，只走 0.1 秒",
+      title: "每拍用 3.0 秒圆弧扇像车大灯一样探路，脚下只迈 0.1 秒就重新看路重算！",
+      caption: "上图展示当拍 9 条探路圆弧扇面与实走轨迹，下图为全程前进速度与转向曲线。",
       legend: [
-        { swatch: "swatch-best", label: "已执行轨迹与当拍最优弧" },
-        { swatch: "swatch-fan", label: "动态窗口安全候选扇面" },
+        { swatch: "swatch-best", label: "已走轨迹与当拍选中弧" },
+        { swatch: "swatch-fan", label: "可达小窗安全探路扇面" },
         { swatch: "swatch-collide", label: "碰障淘汰候选弧" },
       ],
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("切换 5 个闭环时刻快照，观察单段等曲率圆弧如何通过 0.1s 滚动拼接走出复杂 S 弯。");
+    html += purposeBlock("切换 5 个闭环时刻快照，观察固定曲率的单段圆弧怎样靠每 0.1 秒重选拼接出灵巧 S 弯。");
 
     html += `
       <div class="preset-tabs five">
@@ -718,7 +754,7 @@
             (s, i) => `
           <button class="preset-tab ${state.snapIdx === i ? "is-active" : ""}" type="button" data-action="ch5-snap" data-idx="${i}">
             <span class="preset-tab-title">t = ${s.time_s.toFixed(1)}s</span>
-            <span class="preset-tab-sub">v=${s.u_deg[0].toFixed(2)} · ω=${s.u_deg[1] >= 0 ? "+" : ""}${s.u_deg[1].toFixed(0)}°</span>
+            <span class="preset-tab-sub">速 ${s.u_deg[0].toFixed(2)} · 转 ${s.u_deg[1] >= 0 ? "+" : ""}${s.u_deg[1].toFixed(0)}°</span>
           </button>`
           )
           .join("")}
@@ -727,21 +763,21 @@
       <div class="inspect-card">
         <p class="inspect-title">当前闭环时刻（t = ${snap.time_s.toFixed(1)} s）控制快照</p>
         <dl class="inspect-grid">
-          <div><dt>当前位姿 (x, y, yaw)</dt><dd>(${snap.state[0].toFixed(2)}, ${snap.state[1].toFixed(2)}, ${((snap.state[2] * 180) / Math.PI).toFixed(1)}°)</dd></div>
-          <div><dt>当拍下发指令 u = [v, ω]</dt><dd>[${snap.u_deg[0].toFixed(2)} m/s, ${snap.u_deg[1] >= 0 ? "+" : ""}${snap.u_deg[1].toFixed(1)}°/s]</dd></div>
-          <div><dt>当拍动态窗口 v 范围</dt><dd>[${snap.dw[0].toFixed(2)}, ${snap.dw[1].toFixed(2)}] m/s</dd></div>
-          <div><dt>当拍动态窗口 ω 范围</dt><dd>[${snap.dw[2].toFixed(1)}°, ${snap.dw[3].toFixed(1)}°]/s</dd></div>
+          <div><dt>当前车位与朝向</dt><dd>(${snap.state[0].toFixed(2)}, ${snap.state[1].toFixed(2)}, ${((snap.state[2] * 180) / Math.PI).toFixed(1)}°)</dd></div>
+          <div><dt>当拍下发口令 [速, 转]</dt><dd>[${snap.u_deg[0].toFixed(2)} m/s, ${snap.u_deg[1] >= 0 ? "+" : ""}${snap.u_deg[1].toFixed(1)}°/s]</dd></div>
+          <div><dt>当拍可达前进速度窗</dt><dd>[${snap.dw[0].toFixed(2)}, ${snap.dw[1].toFixed(2)}] m/s</dd></div>
+          <div><dt>当拍可达转向速度窗</dt><dd>[${snap.dw[2].toFixed(1)}°, ${snap.dw[3].toFixed(1)}°]/s</dd></div>
         </dl>
       </div>`;
 
     const answered = state.answer !== null;
     html += `
       <section class="panel-block">
-        <p class="panel-label">滚动时域核心思想判断</p>
-        <p class="prompt">既然单次 <code>predict_trajectory</code> 假设 3 秒内 <code>(v, ω)</code> 恒定（只能画出单段圆弧，画不出 S 弯），为什么机器人最终走出的青色实线却能灵活扭出多段 S 型绕桩轨迹？</p>
+        <p class="panel-label">看远走近核心直觉判断</p>
+        <p class="prompt">单次探路假设未来 3 秒内速度不变，所以只能画出<strong>单向弯曲的圆弧</strong>（画不出 S 弯）；那为什么小车最终走出来的青色实线却能左绕右闪扭出丝滑的 S 形路线？</p>
         <div class="choice-row stacked">
-          <button class="choice ${state.answer === "post_spline" ? "is-wrong" : ""}" type="button" data-action="ch5-answer" data-value="post_spline">走完之后用三次样条曲线在画布上P图修圆了</button>
-          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch5-answer" data-value="receding_horizon">滚动时域（Receding Horizon）之妙！虽然每条预测弧假设未来 3s 速度不变以简化计算，但机器人只取头 0.1s 执行，下一拍立即根据新位姿改选另一段曲率的圆弧——233 段微小圆弧无缝衔接即成灵巧连续的 S 弯，且随时能避让突发移动障碍！</button>
+          <button class="choice ${state.answer === "post_spline" ? "is-wrong" : ""}" type="button" data-action="ch5-answer" data-value="post_spline">跑完之后拿修图软件把路线描圆润了</button>
+          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch5-answer" data-value="receding_horizon">靠“看远 3 秒、只迈 0.1 秒”的滚动重算！虽然探路时用常速圆弧简化计算，但小车只走开头 0.1 秒，下一拍立刻根据新位置改挑另一段弯度甚至反方向弯的圆弧——233 小段圆弧首尾相切就流淌成了任意灵巧的 S 弯！</button>
         </div>
       </section>`;
 
@@ -749,18 +785,18 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "“用极简的常速圆弧做 3 秒远眺评估，靠高频 10Hz 滚动重算获得无限自由度的闭环机动性”——这正是 DWA 乃至现代模型预测控制（MPC）的核心哲学！";
+        "“用极简的圆弧往前看 3 秒保安全，靠每秒 10 次高频重挑获得无限灵活的走位，连突然窜出来的行人也能当场换弧避开”——这就是<strong>滚动时域（Receding Horizon）</strong>的精髓，也是第 17 课模型预测控制 MPC 的共同灵魂！";
       if (state.answer === "receding_horizon") {
         html += state.helpUsed
-          ? callout("neutral", `<strong>高频滚动重算将简单局部基元拼接成复杂闭环机动。</strong>${msg}`)
+          ? callout("neutral", `<strong>高频滚动重算把简单圆弧基元拼接成复杂灵巧轨迹。</strong>${msg}`)
           : callout("correct", `<strong>透彻！</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>绝无任何事后修图！靠的是每 0.1 秒实时换选新曲率圆弧的自然闭环包络！</strong>${msg}`);
+        html += callout("wrong", `<strong>没有任何事后修图！全靠每 0.1 秒实时换选新圆弧首尾相切而成！</strong>${msg}`);
       }
 
       html += deepDiveHtml(
-        "再深入一点：Fox 1997 原论文中的“可刹停安全速度窗 Va”",
-        "在 Dieter Fox 等人 1997 年原始论文中，除了 <code>Vs</code> 与 <code>Vd</code> 外还定义了第三个集合 <code>Va = {(v, ω) | v <= sqrt(2 · dist(v,ω) · a_break)}</code>，确保沿该圆弧离障碍最近前一定来得及以最大减速度完全刹停。仓库简化版通过设置足够长的 <code>predict_time = 3.0 s</code>（大于满速刹停时间 <code>1.0 / 0.2 = 5.0 s</code> 的主体预判段）起到了近似前瞻保护作用。"
+        "再深入一点：Fox 1997 原论文里的第三个窗口“可刹停安全窗 Va”",
+        "在 Dieter Fox 等人 1997 年提出 DWA 的原始论文中，除了硬件框 <code>Vs</code> 和单拍惯性框 <code>Vd</code>，还定义了第三个安全刹停集合 <code>Va = {(v, ω) | v &le; sqrt(2 · dist(v,ω) · a_break)}</code>，严格保证车在撞上该圆弧前方障碍物前一定来得及刹停。本仓库教学版通过设置长达 <code>3.0 s</code> 的探路时域起到了近似的前瞻保护作用。"
       );
       html += checkHtml(index, state);
     }
@@ -778,18 +814,16 @@
         <p class="eyebrow">自主移动机器人全栈合龙 · DWA 规则卡</p>
         <h2 id="summary-title">DWA 动态窗口避障的四句话</h2>
         <ol class="summary-list">
-          <li><strong>速度空间选圆弧：</strong>把搜索从地面折线搬进控制空间 <code>(v, ω)</code>，每条候选轨迹天生是光滑可执行的圆弧。</li>
-          <li><strong>双框交集铸小窗：</strong><code>dw = Vs &cap; Vd</code> 严守硬件极值与单拍加减速惯性，将十万级搜索浓缩为三百格实时推演。</li>
-          <li><strong>三把标尺滚动走：</strong><code>∞</code> 碰撞否决守底线，<code>to_goal + speed + 1/min_r</code> 权衡快与稳；每拍远眺 <code>3.0 s</code>、脚下只走 <code>0.1 s</code>。</li>
-          <li><strong>全局局部双层配：</strong>局部 DWA 怕 U 型死胡同，需由全局规划（A* / RRT*）指路提供滚动子目标，实现全栈无死角自主导航！</li>
+          <li><strong>速度盘里挑圆弧：</strong>把搜索舞台从地面折线搬进“前进 × 转向”控制盘，每条候选轨迹天生是车轮走得顺的光滑圆弧。</li>
+          <li><strong>双框重叠锁惯性：</strong>拿硬件极速大框套住 <code>0.1 秒</code> 电机惯性小框，杜绝违背惯性的空头支票，并把十万格搜索缩成三百格。</li>
+          <li><strong>硬线软垫看远走：</strong>碰障一票否决守红线，“距离倒数”软气垫防贴墙擦边；每拍探路 <code>3.0 秒</code>、脚下只迈 <code>0.1 秒</code> 拼出灵巧 S 弯。</li>
+          <li><strong>全局局部双剑合璧：</strong>局部 3 秒视野怕 U 型死胡同口袋，实战由全局规划（A* / RRT*）绕墙指大路、局部 DWA 沿途灵巧避近障！</li>
         </ol>
         <p class="next-lesson">
-          <strong>下一步：</strong>进入第 16 课 <a class="inline-link" href="../lqr-steer/index.html" data-external="true">LQR 最优转向控制 →</a>，从经验几何调参升级到四维状态空间 <code>Q / R</code> 二次型最优反馈与阿克曼曲率前馈。<br>
-          <strong>平台已上线课程地图：</strong><br>
-          • 全局规划与局部避障：<a class="inline-link" href="../dijkstra/index.html" data-external="true">1. Dijkstra</a> → <a class="inline-link" href="../a-star/index.html" data-external="true">2. A*</a> · <a class="inline-link" href="../rrt/index.html" data-external="true">5. RRT</a> → <a class="inline-link" href="../rrt-star/index.html" data-external="true">6. RRT*</a> · <strong>15. DWA 动态窗口（本课）</strong><br>
-          • 路径跟踪与最优控制：<a class="inline-link" href="../pure-pursuit/index.html" data-external="true">3. Pure Pursuit</a> → <a class="inline-link" href="../stanley/index.html" data-external="true">4. Stanley</a> → <a class="inline-link" href="../lqr-steer/index.html" data-external="true">16. LQR 最优转向控制</a><br>
-          • 概率定位与建图：<a class="inline-link" href="../ekf/index.html" data-external="true">7. EKF 定位</a> → <a class="inline-link" href="../particle-filter/index.html" data-external="true">8. 粒子滤波</a> → <a class="inline-link" href="../lidar-to-grid-map/index.html" data-external="true">9. 激光雷达栅格建图</a><br>
-          • SLAM 全栈：<a class="inline-link" href="../ekf-slam/index.html" data-external="true">10. EKF-SLAM</a> → <a class="inline-link" href="../fastslam1/index.html" data-external="true">11. FastSLAM 1.0</a> → <a class="inline-link" href="../fastslam2/index.html" data-external="true">12. FastSLAM 2.0</a> → <a class="inline-link" href="../graph-slam/index.html" data-external="true">13. 图优化 SLAM</a> → <a class="inline-link" href="../icp-matching/index.html" data-external="true">14. ICP 点云配准</a>
+          <strong>衔接与下一步：</strong><br>
+          • 回看概念桥：<a class="inline-link" href="../velocity-window/index.html">第 14.5 课：速度盘圆弧、惯性小窗与看远走近</a> · 感知前课：<a class="inline-link" href="../icp-matching/index.html" data-external="true">第 14 课：ICP 点云配准</a><br>
+          • 下一站先走概念桥：<a class="inline-link" href="../optimal-feedback/index.html">第 15.5 课：阻尼刹车、平方总账与前馈扛弯</a> → 再进 <a class="inline-link" href="../lqr-steer/index.html" data-external="true">第 16 课：LQR 最优转向控制</a>（从手工试凑参数升级到自动权衡“压线准 vs 打舵柔”的最优控制主线！）<br>
+          • 全局总览：返回 <a class="inline-link" href="../index.html">20 门算法学习地图</a>
         </p>
         <div class="action-row" style="margin-top: 12px;">
           <button class="button ghost small" type="button" data-action="go-overview">回到概览</button>
@@ -808,9 +842,9 @@
     const cur = ch6.cases.find((c) => c.key === state.caseKey) || ch6.cases[3];
 
     setScene({
-      kicker: "单变量受控实验与能力边界 · 权重天平、时域长短与 U 型死胡同",
-      title: "低避障权重贴墙穿内缝 (17.5s) vs U 型凹墙局部极小值受困（需全局 A* 引路）！",
-      caption: "蓝虚线示意全局规划器如何引导局部 DWA 绕开 U 型死胡同。",
+      kicker: "单变量受控实验与能力边界 · 软气垫轻重、探路远近与 U 型死胡同",
+      title: "调轻软气垫大胆钻内缝 (17.5s) vs U 型凹墙死胡同受困（需全局 A* 绕墙引路）！",
+      caption: "蓝虚线示意全局规划器怎样从外侧引导局部 DWA 绕开 U 型口袋。",
       legend: [
         { swatch: "swatch-best", label: "成功抵达轨迹" },
         { swatch: "swatch-collide", label: "U 型凹墙与受困轨迹" },
@@ -819,30 +853,29 @@
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("先预测 U 型凹墙对纯局部 DWA 的影响，再对比四组受控实验，打通全局规划与局部避障的分工边界。");
+    html += purposeBlock("先预测 U 型凹墙对纯局部 DWA 的影响，再对比四组受控实验，打通全局规划与局部避障的双层分工。");
 
     if (!revealed) {
       html += `
         <section class="panel-block">
           <p class="panel-label">先预测再揭示</p>
-          <p class="prompt">如果在起点 <code>(0, 0)</code> 与目标 <code>(10, 10)</code> 连线正中间摆上一道开口朝向起点的 <strong>U 型半包围凹墙</strong>，不接全局规划器的纯局部 DWA 会怎样走？</p>
+          <p class="prompt">如果在起点 <code>(0, 0)</code> 与右上目标 <code>(10, 10)</code> 连线正中间横着一道开口朝向起点的 <strong>U 型半包围凹墙</strong>，不接全局地图搜路、只靠眼前 3 秒视野的纯局部 DWA 会怎样走？</p>
           <div class="choice-row stacked">
-            <button class="choice" type="button" data-action="ch6-predict" data-value="auto_bypass">自动退回起点，从几米外大圈绕过整座 U 型墙直达终点</button>
-            <button class="choice" type="button" data-action="ch6-predict" data-value="trapped_in_u">被 to_goal_cost 诱入 U 型口袋深处！等 3 秒视野撞见底墙时三面受敌，往外退又违背目标朝向，最终困死在口袋局部极小值里！</button>
+            <button class="choice" type="button" data-action="ch6-predict" data-value="auto_bypass">自动倒车退回起点，从几米外大圈绕过整座 U 型凹墙直奔终点</button>
+            <button class="choice" type="button" data-action="ch6-predict" data-value="trapped_in_u">被“对准右上终点”的打分一路诱进 U 型口袋深处！等 3 秒探路弧撞见底墙时已三面环墙，往外退又违背目标方向扣大分，最终困死在口袋里！</button>
           </div>
         </section>
         <div class="hint-row">
-          <button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button>
-        </div>`;
+          <button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "实测揭晓：没有全局地图拓扑指引时，DWA 只看未来 3 秒末端谁更朝向 <code>(10, 10)</code>，一头扎进 U 型口袋后彻底困死（<code>reached = False</code>）！切换上方按钮还能看到：调低 <code>obstacle_cost_gain = 0.18</code> 会让车大胆钻内缝将耗时压至 <strong>17.5 s</strong>（但离障碍中心仅 <code>0.405 m</code>，贴墙仅剩 <code>15 cm</code> 余量）；缩短 <code>predict_time = 1.0 s</code> 则导致临近障碍才急打方向！";
+        "实跑揭晓：没有全局搜路指引时，DWA 只看未来 3 秒谁更朝向右上角 <code>(10, 10)</code>，一头钻进 U 型口袋后进退两难彻底受困！再切换另外三组按钮看调参规律：把障碍软气垫比重调低（<code>0.18</code>）会让小车大胆穿插内侧窄缝，<code>17.5 s</code> 闪电抵达但离柱心仅 <code>0.405 m</code>（车身侧边余量仅剩 <code>15 cm</code>）；把探路时间缩到 <code>1.0 s</code> 则视野只剩眼前 1 米，快撞上才急打方向！";
       if (state.prediction === "trapped_in_u") {
         html += state.helpUsed
-          ? callout("neutral", `<strong>局部滚动规划无法看穿超出预测时域的非凸死胡同。</strong>${msg}`)
+          ? callout("neutral", `<strong>纯局部 3 秒视野看不穿大尺度 U 型死胡同。</strong>${msg}`)
           : callout("correct", `<strong>一针见血！</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>看左侧橙色轨迹！DWA 没有全局搜路记忆，谁肯往反方向退好几米绕墙呢？当场困在口袋里啦！</strong>${msg}`);
+        html += callout("wrong", `<strong>看左侧橙色路线！没有全局地图记忆的小车怎么肯往反方向退好几米绕墙呢？当场钻进口袋卡死啦！</strong>${msg}`);
       }
 
       html += `
@@ -851,7 +884,7 @@
             .map(
               (c) => `
             <button class="preset-tab ${c.reached ? "" : "is-warn"} ${state.caseKey === c.key ? "is-active" : ""}" type="button" data-action="ch6-case" data-key="${c.key}">
-              <span class="preset-tab-title">${c.title}</span>
+              <span class="preset-tab-title">${c.title.split(" (")[0]}</span>
               <span class="preset-tab-sub">${c.sub}</span>
             </button>`
             )
@@ -861,10 +894,10 @@
         <div class="inspect-card">
           <p class="inspect-title">${cur.title} 实跑成绩单</p>
           <dl class="inspect-grid">
-            <div><dt>是否成功抵达目标</dt><dd><strong>${cur.reached ? "✓ 成功抵达" : "✗ 局部极小受困"}</strong></dd></div>
-            <div><dt>仿真耗时 / 行驶总长</dt><dd>${cur.sim_time} s / ${cur.path_len.toFixed(2)} m</dd></div>
-            <div><dt>全程最小障碍中心距</dt><dd>${cur.min_center_dist.toFixed(3)} m</dd></div>
-            <div><dt>距车身侧边净余量</dt><dd>${Math.max(0, cur.min_center_dist - 0.25).toFixed(2)} m</dd></div>
+            <div><dt>是否顺利到达终点</dt><dd><strong>${cur.reached ? "✓ 安全抵达" : "✗ 困在死胡同"}</strong></dd></div>
+            <div><dt>行驶耗时 / 路径总长</dt><dd>${cur.sim_time} s / ${cur.path_len.toFixed(2)} m</dd></div>
+            <div><dt>全程最近障碍中心距</dt><dd>${cur.min_center_dist.toFixed(3)} m</dd></div>
+            <div><dt>车身侧边净剩空隙</dt><dd>${Math.max(0, cur.min_center_dist - 0.25).toFixed(2)} m</dd></div>
           </dl>
         </div>`;
 

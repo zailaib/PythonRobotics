@@ -11,7 +11,7 @@
 
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="#" data-action="go-overview" aria-label="返回概览">
+      <a class="brand" href="../index.html" aria-label="返回算法地图">
         <span class="brand-mark" aria-hidden="true">PR</span>
         <span class="brand-text">
           <strong>PythonRobotics</strong>
@@ -34,11 +34,11 @@
     <section id="overview-view" class="overview-view" aria-labelledby="overview-title">
       <div class="hero">
         <div class="hero-copy">
-          <p class="eyebrow">第 16 课 · 四维误差状态空间与黎卡提最优路径跟踪控制</p>
-          <h1 id="overview-title"><span>LQR 最优转向控制：</span><span>用 Q / R 天平与曲率前馈算出全局最稳一盘舵</span></h1>
-          <p class="hero-question">“Pure Pursuit 靠人工试凑前视距离、Stanley 靠人工试凑单个增益 k；能不能直接告诉控制器‘我有多在乎压线准、又有多心疼猛打方向盘’，让数学自动解出全局最划算的转向律？”</p>
+          <p class="eyebrow">第 16 课 · 速度阻尼、平方总账倒推与弯道预打角跟踪控制</p>
+          <h1 id="overview-title"><span>LQR 最优转向控制：</span><span>告别手凑参数，让“平方总账单”算出最稳一盘舵</span></h1>
+          <p class="hero-question">“前几课跟线全靠人眼试凑一个固定倍数：调小了慢吞吞赖在路外，调大了又冲过中心线左右画龙——能不能直接定好‘多在乎压线准’和‘多心疼猛打方向盘’，让数学自动算出最划算的转向法则？”</p>
           <p class="hero-lead">
-            把横向误差、横向速度、航向误差与航向角速度合成四维状态向量 <code>x = [e, ė, θ_e, θ̇_e]ᵀ</code>，通过反向迭代<strong>离散代数黎卡提方程（DARE）</strong>求出最小化 <code>J = &Sigma;(xᵀQx + uᵀRu)</code> 的最优反馈 <code>fb = -K·x</code>，再叠加上<strong>阿克曼曲率前馈 <code>ff = atan2(L·&kappa;, 1)</code></strong>，实现零稳态滞后的丝滑过弯！
+            把<strong>偏离距离、横移快慢、车头歪角、转头快慢</strong>四把尺子装齐当减震器，用一张同时记下“偏离平方罚分”和“打舵平方劳累分”的未来总账单从终点往前倒推（<strong>41 轮</strong>即稳稳收敛出四把打舵比例），再配上<strong>看弯道提前预打角</strong>挑起九成过弯重担——全程 42.5 米急弯赛道平均偏差仅 <strong>11.1 厘米</strong>！
           </p>
           <div class="hero-actions">
             <button class="button primary" type="button" data-action="start-lesson">开始导学</button>
@@ -47,18 +47,18 @@
           <p class="hero-note">不保存学习进度；可随时跳到任何一章，刷新后回到概览。</p>
         </div>
 
-        <div class="hero-visual" aria-label="LQR 三次样条多弯赛道跟踪与单位圆特征值演示">
+        <div class="hero-visual" aria-label="LQR 多弯赛道跟踪与每拍收缩圈演示">
           <div class="visual-card">
             <div class="visual-head">
-              <span>42.5m 七路点三次样条赛道：前馈 ff + 黎卡提反馈 -Kx 闭环实跑</span>
-              <span>RMSE = 11.1cm</span>
+              <span>42.5m 七路点多弯赛道：弯道预打角 + 最优阻尼反馈闭环实跑</span>
+              <span>平均偏差 11.1cm</span>
             </div>
-            <canvas id="hero-canvas" aria-label="LQR 转向控制示例：车辆沿 7 个控制点生成的 42.5m 红色三次样条曲线紧密跟踪，急发卡弯处由曲率前馈承担主转角并保持闭环特征值位于单位圆内"></canvas>
+            <canvas id="hero-canvas" aria-label="LQR 转向控制示例：车辆沿 7 个路点生成的 42.5m 红色平滑赛道紧密贴合，急发卡弯处由弯道预打角挑大梁，左上角插图显示每拍误差缩放倍数稳居半径1绿圈内"></canvas>
             <div class="visual-foot">
-              <span class="legend-dot ref-line"></span> 三次样条参考赛道
-              <span class="legend-dot trace-line"></span> LQR 闭环跟踪轨迹
-              <span class="legend-dot ff-dot"></span> 曲率前馈 ff
-              <span class="legend-dot fb-dot"></span> 最优反馈 -Kx
+              <span class="legend-dot ref-line"></span> 平滑参考赛道
+              <span class="legend-dot trace-line"></span> LQR 实走轨迹
+              <span class="legend-dot ff-dot"></span> 弯道预打角（前馈）
+              <span class="legend-dot fb-dot"></span> 最优阻尼反馈
             </div>
           </div>
         </div>
@@ -67,85 +67,89 @@
       <div class="overview-grid">
         <article class="info-card">
           <p class="card-label">解决什么问题</p>
-          <h2>告别手工试凑单增益，系统权衡“压线精度”与“打舵能耗”</h2>
+          <h2>填平“手凑单一几何参数”与“又准又稳不画龙”之间的鸿沟</h2>
           <p>
-            面对曲率连续变化的三次样条参考路径，仅靠位置偏差容易超调振荡，猛打方向盘又损耗执行器且影响乘坐舒适；LQR 基于线性化误差动力学自动求取多变量协同增益。
+            面对弯度连续变化的平滑参考路线，只看位置偏差容易冲过中心线来回画龙，猛拧方向盘又费电颠簸；我们需要一套能同时统筹位置、角度与变化快慢的自动算账机制。
           </p>
         </article>
 
         <article class="info-card">
           <p class="card-label">算法目标</p>
-          <h2>最小化无穷时域二次型总账单 J = &Sigma;(x_tᵀ Q x_t + u_tᵀ R u_t)</h2>
+          <h2>在“压线准”与“打舵柔”的平方总账单上拿到全局最低扣分</h2>
           <p>
-            用对角阵 <code>Q</code> 惩罚四维误差偏离与摆动，用 <code>R</code> 惩罚前轮打角幅度；保证闭环矩阵特征值全部严格收进单位圆 <code>|&lambda;(A - BK)| &lt; 1</code>，消除过弯稳态误差。
+            把未来每一拍的“偏离平方罚分”与“打舵平方劳累分”累加起来求最低谷底：既杜绝左右偏差正负抵消作弊，又保证每过一拍剩余偏差的缩放倍数严格小于 1，指数级归零。
           </p>
         </article>
 
         <article class="info-card accent-card">
           <p class="card-label">核心思想</p>
-          <h2>四维阻尼状态空间 + 实时 DARE 增益调度 + 曲率前馈二自由度</h2>
+          <h2>四把尺子加阻尼 + 从后往前倒推稳态账本 + 弯道预打角挑大梁</h2>
           <p>
-            每拍按实时车速 <code>v</code> 构造 <code>A(v), B(v)</code> 迭代求解黎卡提不动点得 <code>K = [k₁, k₂, k₃, k₄]</code>；由前馈 <code>ff = atan2(L·&kappa;, 1)</code> 主动扛下弯道几何，反馈 <code>-K·x</code> 专心修平残余扰动。
+            每拍用实时车速填好 <code>4×4</code> 预测小表，从未来往回倒推几十步锁定最佳打舵比例；过弯时由<strong>弯道预打角</strong>按车长与弯道半径提前扛下九成转角，让<strong>偏差反馈</strong>专心修平厘米级小扰动。
           </p>
         </article>
 
         <article class="info-card">
-          <p class="card-label">前提与边界</p>
-          <h2>解析高效但无多步急弯预瞄与硬约束，高速极限衔接 MPC</h2>
+          <p class="card-label">前提、假设与边界</p>
+          <h2>单点反应极快，但看不见前方急弯也不认方向盘死区</h2>
           <p>
-            标准 LQR 只读取脚下最近点曲率且在优化外事后裁剪 <code>&plusmn;45&deg;</code> 转向限幅；当高速冲入发卡急弯连续顶死限幅时会失稳脱轨——加入未来时域与不等式约束便升级为 <strong>MPC</strong>。
+            <strong>硬前提与假设：</strong>需预先备好带弯曲程度（曲率）的平滑路线，且偏角不大时近似成直线关系；它<strong>只看车轮正下方那一点（无前方急弯预瞄）</strong>，算账时也<strong>不知道方向盘有 <code>±45°</code> 机械硬上限</strong>——高速冲进急发卡弯顶死上限就会甩出赛道（需升级第 17 课 MPC）。
+          </p>
+          <p>
+            <strong>性能与适用范围（不是硬前提）：</strong>每次只算 <code>4×4</code> 迷你矩阵，单核不到一毫秒即可收敛；每拍代入实时车速还能自动做到“停车归零免除零、高速轻打防画龙”。
           </p>
         </article>
       </div>
 
       <div class="overview-strip">
         <div class="strip-item">
-          <span class="strip-label">先修与关联</span>
+          <span class="strip-label">先修与衔接</span>
           <p>
-            直接升级几何路径跟踪
-            <a class="inline-link" href="../pure-pursuit/index.html" data-external="true">3. Pure Pursuit</a> 与
-            <a class="inline-link" href="../stanley/index.html" data-external="true">4. Stanley</a>，
-            并与速度空间代价择优
-            <a class="inline-link" href="../dwa/index.html" data-external="true">15. DWA 动态窗口</a>
-            互为印证（采样网格打分 vs 黎卡提矩阵解析求导）。
+            如果对“为什么光看距离会画龙、为什么要算平方总账倒推、什么叫半径 1 收缩圈、为什么急弯不能光靠反馈”还不熟，先走一遍
+            <a class="inline-link" href="../optimal-feedback/index.html">第 15.5 课：阻尼刹车、平方总账与前馈扛弯</a>。
+            本课直接升级几何跟踪
+            <a class="inline-link" href="../pure-pursuit/index.html" data-external="true">第 3 课：Pure Pursuit</a> 与
+            <a class="inline-link" href="../stanley/index.html" data-external="true">第 4 课：Stanley</a>，并呼应
+            <a class="inline-link" href="../dwa/index.html" data-external="true">第 15 课：DWA</a> 的打分择优思想（全部见
+            <a class="inline-link" href="../index.html">20 课算法地图</a>）。
           </p>
         </div>
         <div class="strip-item">
           <span class="strip-label">下一步</span>
           <p>
-            进入第 17 课
-            <a class="inline-link" href="../mpc-speed-steer/index.html" data-external="true">MPC 模型预测速度与转向控制</a>：引入未来 <code>T=5</code> 步预瞄窗口、油门转向双通道耦合与显式物理硬约束，正面攻克本课高速急弯饱和脱轨难题！
+            进入
+            <a class="inline-link" href="../mpc-speed-steer/index.html" data-external="true">第 17 课：MPC 模型预测速度与转向控制</a>：给这套平方账单装上“往前看 5 步的远光灯”、油门转向联动降速以及显式方向盘硬上限，正面拿下本课第 6 章的高速急弯脱轨关卡！
           </p>
         </div>
       </div>
 
-      <section class="glossary-section" aria-label="术语速查">
+      <section class="glossary-section" aria-label="实验设定与源码对照">
         <details class="overview-glossary">
-          <summary>术语速查：四维误差向量 x、状态/控制权重 Q 与 R、离散黎卡提方程 DARE、单位圆稳定圆、阿克曼曲率前馈 ff</summary>
+          <summary>本课实验设定与第二遍源码对照（四维状态 x、solve_DARE、单位圆 |λ(A-BK)|&lt;1、曲率前馈 ff 与正负号约定）</summary>
           <dl class="glossary-grid">
             <div>
               <dt>四维误差向量 <code>x = [e, ė, &theta;_e, &theta;&#775;_e]ᵀ</code></dt>
-              <dd>右手 Frenet 系下（车偏左 <code>e &gt; 0</code>，逆时针偏左 <code>&theta;_e &gt; 0</code>）的位置/航向误差及其一阶差分变化率。</dd>
+              <dd>仓库采用右手系（车偏左 <code>e &gt; 0</code>，逆时针偏左 <code>th_e = yaw - cyaw &gt; 0</code>），用一阶后向差分 <code>(e - pe)/dt</code> 补齐变化率阻尼。</dd>
             </div>
             <div>
-              <dt>权重矩阵 <code>Q (4&times;4)</code> 与 <code>R (1&times;1)</code></dt>
-              <dd><code>Q</code> 越大越严惩偏离赛道，<code>R</code> 越大越心疼打方向盘幅度；两者比值决定控制器激进或佛系。</dd>
+              <dt>罚分权重矩阵 <code>Q = I₄</code> 与 <code>R = I₁</code></dt>
+              <dd>目标函数 <code>J = &Sigma;(x_tᵀ Q x_t + u_tᵀ R u_t)</code>：<code>Q</code> 管四项误差平方罚分，<code>R</code> 管前轮转角平方劳累分。</dd>
             </div>
             <div>
-              <dt>离散代数黎卡提方程 <code>DARE</code></dt>
-              <dd>反向价值迭代不动点方程 <code>X = AᵀXA - AᵀXB(R+BᵀXB)⁻¹BᵀXA + Q</code>，收敛后一步算出最优增益 <code>K</code>。</dd>
+              <dt>离散代数黎卡提迭代 <code>solve_DARE(A, B, Q, R)</code></dt>
+              <dd>从未来往回递推剩余代价表 <code>X = AᵀXA - AᵀXB(R+BᵀXB)⁻¹BᵀXA + Q</code> 直至 <code>max|&Delta;X| &lt; 0.01</code>，再一步求出 <code>K</code>。</dd>
             </div>
             <div>
-              <dt>离散单位圆极点 <code>|&lambda;(A - BK)| &lt; 1</code></dt>
-              <dd>离散系统 <code>x_{k+1} = (A-BK)x_k</code> 渐近稳定的充要判据：所有特征值模长严格小于 1，误差指数衰减。</dd>
+              <dt>复平面单位圆极点 <code>|&lambda;(A - B·K)| &lt; 1</code></dt>
+              <dd>无外扰闭环满足 <code>x_{k+1} = (A - BK)x_k</code>；所有特征值模长严格小于 1 即代表每拍误差按指数打折归零。</dd>
             </div>
             <div>
-              <dt>曲率前馈 <code>ff = atan2(L·&kappa;, 1)</code></dt>
-              <dd>根据参考样条曲率 <code>&kappa;</code> 与轴距 <code>L</code> 直接给出的几何稳态转角，消除纯反馈过弯必先外漂的滞后。</dd>
+              <dt>阿克曼曲率前馈 <code>ff = atan2(L·k, 1)</code></dt>
+              <dd>由轴距 <code>L = 0.5m</code> 与脚下最近点三次样条曲率 <code>ck[ind]</code> 直接算出几何过弯角，合成 <code>delta = ff + fb</code>。</dd>
             </div>
             <div>
-              <dt>车速增益调度 <code>Gain Scheduling</code></dt>
-              <dd>每拍将实时车速 <code>v</code> 代入 <code>A(v), B(v)</code> 重解 DARE，低速静止自动归零防除零，高速自动降增益防画龙。</dd>
+              <dt>车速增益调度与事后限幅 <code>dlqr &amp; &plusmn;45&deg;</code></dt>
+              <dd>每拍用实时 <code>state.v</code> 重构 <code>A, B</code> 解 <code>dlqr</code>；输出后在 <code>update()</code> 中硬裁剪至 <code>[-45&deg;, +45&deg;]</code>。</dd>
             </div>
           </dl>
         </details>
@@ -157,11 +161,11 @@
           <h2 id="outcomes-title">你应该能够</h2>
         </div>
         <ul class="outcome-list">
-          <li>说明四维状态 <code>[e, ė, &theta;_e, &theta;&#775;_e]ᵀ</code> 的正负号约定，解释变化率项如何提供超前刹车阻尼。</li>
-          <li>写出小角度线性化矩阵 <code>A(v), B(v)</code>，说明控制量 <code>&delta;</code> 如何经三阶积分链影响横向位移。</li>
-          <li>根据二次型代价 <code>J = &Sigma;(xᵀQx + uᵀRu)</code> 预判最优纠偏轨迹，说明平方项的三大数学作用。</li>
-          <li>读懂 <code>solve_DARE</code> 收敛过程、零速安全退化与复平面单位圆 <code>|z| &lt; 1</code> 特征值稳定图像。</li>
-          <li>拆解二自由度控制律 <code>&delta; = ff - K·x</code> 在急弯中的分工，指出 LQR 通向 MPC 的两大能力边界。</li>
+          <li>解释“同在路左 +0.75m 但一辆往外飞、一辆往回扑”为何打舵方向相反，看懂变化率阻尼防画龙的原理。</li>
+          <li>说出打方向盘怎样经过“转头快慢 → 车头角 → 横移快慢 → 横向位置”三步传递链改变车身位置。</li>
+          <li>对照预公开线索在画布上选出平方总账单最低的回线轨迹，说明“平方求和”防抵消、重罚大偏差的作用。</li>
+          <li>读懂 41 轮倒推账本收敛、停车零速安全归零，以及每拍缩放倍数收进半径 1 绿圈的稳定含义。</li>
+          <li>拆解急发卡弯上“弯道预打角挑九成大梁 + 偏差反馈微调”的分工，指出高速打满死区通向 MPC 的边界。</li>
         </ul>
       </section>
 
@@ -184,14 +188,14 @@
         </div>
         <ol id="chapter-list" class="chapter-list"></ol>
         <div class="rail-note">
-          本线框不记录完成状态。三次样条赛道、DARE 迭代矩阵、特征值与 177 步闭环轨迹均与仓库 <code>lqr_steer_control.py</code> 实算核对一致（最大偏差 <code>3.55e-15</code>）。
+          本线框不记录完成状态。样条赛道、倒推账本矩阵、收缩圈倍数与 177 步闭环轨迹均与仓库 <code>lqr_steer_control.py</code> 实算核对一致（最大偏差 <code>3.55e-15</code>）。
         </div>
       </aside>
 
       <div class="lesson-main">
         <header class="lesson-head">
           <div>
-            <p class="eyebrow">LQR 最优转向 · 四维状态建模—二次型天平—黎卡提求增益—前馈反馈闭环</p>
+            <p class="eyebrow">LQR 最优转向 · 四尺阻尼—平方账单—倒推比例—预打角配反馈</p>
             <h1 id="lesson-title">—</h1>
           </div>
           <div class="lesson-meta">

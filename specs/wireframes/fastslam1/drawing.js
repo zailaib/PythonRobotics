@@ -391,7 +391,7 @@
       ctx,
       view.left + view.width / 2,
       view.top + 15,
-      `航迹推算 RMSE ${ch1.dr_rmse.toFixed(2)}m → FastSLAM ${ch1.slam_rmse.toFixed(3)}m (-${ch1.rmse_drop_pct}%)`,
+      `只看里程计误差 ${ch1.dr_rmse.toFixed(2)}m → FastSLAM ${ch1.slam_rmse.toFixed(3)}m (-${ch1.rmse_drop_pct}%)`,
       { bg: "rgba(230, 245, 242, 0.96)", border: "#86efac", color: "#115e59" }
     );
   }
@@ -417,7 +417,7 @@
     ctx.font = `750 11.5px ${FONT}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("第 10 课 EKF-SLAM：稠密全耦合 PEst", cx, topTitleY);
+    ctx.fillText("第 10 课：车与路标全绑在一张大表", cx, topTitleY);
 
     const nDense = 19; // 3 + 2*8
     const cellD = Math.min((box.w - 52) / nDense, (halfH - 42) / nDense);
@@ -445,16 +445,16 @@
 
     ctx.fillStyle = C.inkSoft;
     ctx.font = `600 10px ${MONO}`;
-    ctx.fillText("紫色非对角区全满：O(N²) 稠密牵连", cx, topD + sizeD + 12);
+    ctx.fillText("紫色交叉格全满：看 1 颗也要改全表", cx, topD + sizeD + 12);
 
     // Bottom: FastSLAM 1.0 Block-Diagonal 8 x (2x2) inside each particle
     const midY = topD + sizeD + 34;
     ctx.fillStyle = "#115e59";
     ctx.font = `750 11.5px ${FONT}`;
-    ctx.fillText("本课 FastSLAM 1.0：单粒子内部结构", cx, midY);
+    ctx.fillText("本课：单个分身手里的账本结构", cx, midY);
 
     // Pose deterministic pill
-    drawPill(ctx, cx, midY + 21, "确定位姿 [x, y, θ] + 权重 w (无 3×3 矩阵)", {
+    drawPill(ctx, cx, midY + 21, "假定车位 (x, y, 朝向) + 分数 (无 3×3 矩阵)", {
       bg: "#eaf1ff",
       border: "#93c5fd",
       color: "#1e40af",
@@ -488,7 +488,7 @@
 
     ctx.fillStyle = "#047857";
     ctx.font = `700 10px ${MONO}`;
-    ctx.fillText("跨路标区全白 = 0！仅 8 个孤立 2×2 小块", cx, topF + sizeF + 12);
+    ctx.fillText("跨路标区全白 = 0！8 张独立 2×2 小卡", cx, topF + sizeF + 12);
 
     // Bottom scaling summary banner
     const footY = box.y + box.h - 28;
@@ -496,7 +496,7 @@
       ctx,
       cx,
       footY,
-      `N=${scalePreset.n_lm.toLocaleString()}: 单拍更新 ${scalePreset.ekf_obs_touch.toLocaleString()} → ${scalePreset.fastslam_obs_touch} 项`,
+      `${scalePreset.n_lm.toLocaleString()} 颗路标：单次看 1 颗改 ${scalePreset.ekf_obs_touch.toLocaleString()} → ${scalePreset.fastslam_obs_touch} 个数`,
       { bg: "#fff7e8", border: "#f1d7ac", color: "#92400e", font: `700 10px ${MONO}` }
     );
     ctx.restore();
@@ -564,11 +564,12 @@
     const w = box.w - 36;
     let y = box.y + 30;
 
+    const friendlyShort = ex.short.replace("粒子", "分身");
     ctx.fillStyle = ex.color;
     ctx.font = `800 12.5px ${FONT}`;
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    ctx.fillText(`class Particle · ${ex.short}`, left, y);
+    ctx.fillText(`当前分身档案 · ${friendlyShort}`, left, y);
 
     y += 24;
     roundRectPath(ctx, left, y, w, 58, 10);
@@ -579,13 +580,13 @@
 
     ctx.fillStyle = C.inkSoft;
     ctx.font = `650 10.5px ${MONO}`;
-    ctx.fillText(`self.x, y = (${ex.pose_xy[0].toFixed(2)}, ${ex.pose_xy[1].toFixed(2)}) m`, left + 10, y + 18);
-    ctx.fillText(`self.yaw  = ${ex.yaw_deg.toFixed(1)}°   self.w = 0.010`, left + 10, y + 39);
+    ctx.fillText(`假定车位 (x, y) = (${ex.pose_xy[0].toFixed(2)}, ${ex.pose_xy[1].toFixed(2)}) m`, left + 10, y + 18);
+    ctx.fillText(`假定朝向 = ${ex.yaw_deg.toFixed(1)}°   初始分数 = 0.010`, left + 10, y + 39);
 
     y += 74;
     ctx.fillStyle = C.ink;
     ctx.font = `750 11px ${FONT}`;
-    ctx.fillText("私人地图表 self.lm (8×2) 与 self.lmP (8 个 2×2)", left, y);
+    ctx.fillText("私人地图册：8 张互不牵连的 2×2 小账本", left, y);
 
     y += 12;
     for (let lid = 0; lid < 8; lid++) {
@@ -629,7 +630,7 @@
       ctx,
       box.x + box.w / 2,
       footY,
-      `同收 z=(${zMeas.r.toFixed(2)}m, +${zMeas.b_deg.toFixed(1)}°) · 2×2 半轴 3.00m`,
+      `同收读数 (${zMeas.r.toFixed(2)}m, +${zMeas.b_deg.toFixed(1)}°) · 单卡椭圆半轴 3.00m`,
       { bg: "#eaf8f1", border: "#86efac", color: "#047857", font: `650 10px ${MONO}` }
     );
     ctx.restore();
@@ -703,7 +704,7 @@
           ctx,
           pLm.x,
           pLm.y + (k === "p_left" ? -22 : 22),
-          `${ex.short} 投射 LM#2 · 误差 ${ex.lm_err.toFixed(2)}m`,
+          `${ex.short.replace("粒子", "分身")} 投射 LM#2 · 偏差 ${ex.lm_err.toFixed(2)}m`,
           { bg: "rgba(255,255,255,0.95)", border: ex.color, color: ex.color }
         );
       }
@@ -714,8 +715,8 @@
       view.left + view.width / 2,
       view.top + 16,
       state.showCloud
-        ? "单粒子椭圆只装传感器噪声 Q；车体散布由粒子云承载！"
-        : "3 颗粒子收到同一笔 (r, b)，从各自站位投射私人路标",
+        ? "单张小卡椭圆只算传感器误差；车位不确定度由分身群散布承载！"
+        : "3 个分身收到同一笔读数，从各自假定站位投出不同路标中心",
       {
         bg: "rgba(245, 243, 255, 0.96)",
         border: "#c4b5fd",
@@ -751,7 +752,7 @@
     ctx.font = `800 12px ${FONT}`;
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    ctx.fillText("单粒子账本变化核对 (仅观测 LM#1)", left, y);
+    ctx.fillText("单分身账本核对 (这一拍只看到 LM#1)", left, y);
 
     // Pose card
     y += 20;
@@ -766,17 +767,17 @@
     ctx.font = `700 10.5px ${MONO}`;
     ctx.fillStyle = poseChanged ? "#1d4ed8" : C.inkSoft;
     ctx.fillText(
-      `位姿 (${cur.pose_xy[0].toFixed(2)}, ${cur.pose_xy[1].toFixed(2)}, ${cur.yaw_deg.toFixed(1)}°)`,
+      `假定车位 (${cur.pose_xy[0].toFixed(2)}, ${cur.pose_xy[1].toFixed(2)}, ${cur.yaw_deg.toFixed(1)}°)`,
       left + 10,
       y + 18
     );
     ctx.fillStyle = poseChanged ? "#1e40af" : C.muted;
     ctx.fillText(
       stageKey === "before"
-        ? "初始先验位姿"
+        ? "出发前假定车位"
         : stageKey === "after_predict"
-        ? "✓ predict_particles 已更新位姿！"
-        : "update_landmark 不改粒子位姿 (Δ=0)",
+        ? "✓ 试走一步：只往前挪了车位！"
+        : "看路标不挪动本分身自己的车位 (Δ=0)",
       left + 10,
       y + 37
     );
@@ -784,7 +785,7 @@
     y += 68;
     ctx.fillStyle = C.ink;
     ctx.font = `750 11px ${FONT}`;
-    ctx.fillText("4 个独立 2×2 路标滤波器 (Cholesky 更新)", left, y);
+    ctx.fillText("4 张独立的 2×2 路标小账本", left, y);
 
     y += 14;
     ch3.active_ids.forEach((lid, idx) => {
@@ -819,7 +820,7 @@
       );
       ctx.fillStyle = isUpdated ? "#047857" : C.muted;
       ctx.fillText(
-        `Pf 对角 [${lmCur.pf[0][0].toFixed(2)}, ${lmCur.pf[1][1].toFixed(2)}] (原 [${lmBef.pf[0][0].toFixed(2)}, ${lmBef.pf[1][1].toFixed(2)}])`,
+        `椭圆方差 [${lmCur.pf[0][0].toFixed(2)}, ${lmCur.pf[1][1].toFixed(2)}] (原 [${lmBef.pf[0][0].toFixed(2)}, ${lmBef.pf[1][1].toFixed(2)}])`,
         left + 10,
         ry + 58
       );
@@ -911,10 +912,10 @@
 
     const bannerText =
       stageKey === "before"
-        ? "① 更新前：LM#1 误差 1.56m，其余路标各有 2×2 账本"
+        ? "① 观测前：LM#1 偏差 1.56m，4 张小卡各自独立"
         : stageKey === "after_predict"
-        ? "② 预测步：仅移动位姿 (x,y,θ)，4 个路标账本 Δ=0！"
-        : "③ 局部更新：仅收缩 LM#1 (1.56m→0.88m)，其余零开销！";
+        ? "② 分身试走一步：只改车位，4 张小卡均不动"
+        : "③ 看一眼 LM#1：仅收窄 LM#1 小卡 (1.56→0.88m)";
     drawPill(ctx, view.left + view.width / 2, view.top + 16, bannerText, {
       bg: "rgba(230, 245, 242, 0.96)",
       border: "#86efac",
@@ -953,6 +954,36 @@
 
     ch4HitTargets = [];
 
+    // Optional equidistant circle around LM#0 at measured range r = 6.90m
+    const pAnchor = view.toPt(ch4.lm0_true_xy);
+    if (state.showRangeCircle !== false) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(view.left, view.top, view.width, view.height);
+      ctx.clip();
+      ctx.beginPath();
+      ctx.arc(pAnchor.x, pAnchor.y, ch4.z_obs.r * view.scale, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(180, 83, 9, 0.58)";
+      ctx.lineWidth = 1.7;
+      ctx.setLineDash([6, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      drawPill(
+        ctx,
+        view.toX(6.15),
+        view.toY(1.05),
+        `距 LM#0 ${ch4.z_obs.r.toFixed(2)}m 等距圆（P_B 和 P_C 都在圆上）`,
+        {
+          bg: "rgba(255, 247, 232, 0.94)",
+          border: "#f1d7ac",
+          color: "#92400e",
+          font: `650 9.5px ${FONT}`,
+          height: 18,
+        }
+      );
+      ctx.restore();
+    }
+
     // Anchor LM#0 [10.0, -2.0]
     drawTrueRfid(ctx, view, ch4.lm0_true_xy[0], ch4.lm0_true_xy[1], "已知老锚点 LM#0 (10, -2)", true, {
       dx: 24,
@@ -962,7 +993,6 @@
     // True pose ghost reference
     drawRobotMarker(ctx, view, ch4.true_pose_xy, ch4.true_yaw_deg, "rgba(29, 78, 216, 0.38)", 5.2);
     const pTrue = view.toPt(ch4.true_pose_xy);
-    const pAnchor = view.toPt(ch4.lm0_true_xy);
     ctx.save();
     ctx.strokeStyle = "rgba(29, 78, 216, 0.30)";
     ctx.setLineDash([4, 4]);
@@ -1030,8 +1060,8 @@
 
       const off = labelOffsets[cand.id] || { dx: 0, dy: -24 };
       const tagText = revealed
-        ? `${cand.id}: 权重 ${cand.w_norm_pct.toFixed(1)}% (Δb=${cand.db_deg > 0 ? "+" : ""}${cand.db_deg.toFixed(1)}°)`
-        : `${cand.id} (朝向 ${cand.yaw_deg.toFixed(0)}°)`;
+        ? `${cand.id}: 得分 ${cand.w_norm_pct.toFixed(1)}% (方向差 ${cand.db_deg > 0 ? "+" : ""}${cand.db_deg.toFixed(1)}°)`
+        : `${cand.id} (车头 ${cand.yaw_deg.toFixed(0)}°)`;
       drawPill(ctx, p.x + off.dx, p.y + off.dy, tagText, {
         bg: revealed && isBest ? "#eaf8f1" : revealed && isPicked ? "#fff1f0" : "rgba(255,255,255,0.95)",
         border: ringStroke,
@@ -1057,7 +1087,7 @@
       ctx.font = `750 10.5px ${FONT}`;
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
-      ctx.fillText("compute_weight 归一化权重占比", bx + 11, by + 9);
+      ctx.fillText("归一化分数占比（距离+方向双把关）", bx + 11, by + 9);
 
       ch4.candidates.forEach((cand, idx) => {
         const ry = by + 30 + idx * 18;
@@ -1083,8 +1113,8 @@
       view.left + view.width / 2,
       view.top + 16,
       revealed
-        ? `实测 z=(${ch4.z_obs.r.toFixed(2)}m, ${ch4.z_obs.b_deg.toFixed(1)}°) · P_C 位姿朝向全对斩获 ${bestCand.w_norm_pct.toFixed(1)}%！`
-        : `实测 LM#0: r=${ch4.z_obs.r.toFixed(2)}m, 相对车头夹角 b=${ch4.z_obs.b_deg.toFixed(1)}° · 点击候选粒子预测！`,
+        ? `实测 (${ch4.z_obs.r.toFixed(2)}m, ${ch4.z_obs.b_deg.toFixed(1)}°) · P_C 距离与车头方向都对上，拿到 ${bestCand.w_norm_pct.toFixed(1)}% 分数！`
+        : `实测 LM#0：距离 ${ch4.z_obs.r.toFixed(2)}m，相对车头 ${ch4.z_obs.b_deg.toFixed(1)}°（右后方）· 点选最吻合的分身！`,
       { bg: "rgba(230, 245, 242, 0.96)", border: "#86efac", color: "#115e59" }
     );
   }
@@ -1103,7 +1133,7 @@
       ctx,
       region.x + region.w / 2,
       region.y + 20,
-      `重采样前 N_eff = ${comb.neff_before.toFixed(2)} < NTH · 淘汰坏粒子的同时直接销毁其错位私人地图！`,
+      `8 分身缩小示意（有效分身数 ${comb.neff_before.toFixed(2)}）· 按分数换名额，连分身带整本小账本一起复制！`,
       { bg: "#fff7e8", border: "#f1d7ac", color: "#92400e" }
     );
 
@@ -1112,7 +1142,7 @@
     ctx.fillStyle = C.ink;
     ctx.font = `750 11.5px ${FONT}`;
     ctx.textAlign = "left";
-    ctx.fillText("① 重采样前 8 颗父代粒子（各自携带独立的位姿 + 私人 LM#7 地图）", left, topY - 12);
+    ctx.fillText("① 复制前 8 个分身（各自拿着假定车位 + 私人 LM#7 小账本）", left, topY - 12);
 
     comb.weights.forEach((w, idx) => {
       const cx = left + (idx + 0.5) * slotW;
@@ -1151,7 +1181,7 @@
     ctx.fillStyle = C.ink;
     ctx.font = `750 11.5px ${FONT}`;
     ctx.textAlign = "left";
-    ctx.fillText("② 累积权重轮盘 w_cum 与等距分层梳子齿 (选中即连人带图整本拷贝)", left, spineY - 36);
+    ctx.fillText("② 累积分数条与等距梳齿（梳齿命中几次，就复制几份车位与整套小账本）", left, spineY - 36);
 
     let xCursor = left;
     comb.weights.forEach((w, idx) => {
@@ -1200,7 +1230,7 @@
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
     ctx.fillText(
-      `③ 重采样后 8 颗子代粒子：均权 0.125 · 远端 LM#7 群体均差从 ${comb.mean_lm7_err_before.toFixed(2)}m 骤降至 ${comb.mean_lm7_err_after.toFixed(2)}m！`,
+      `③ 复制后 8 个新名额：重置均分 0.125 · 远端 LM#7 均差从 ${comb.mean_lm7_err_before.toFixed(2)}m 降到 ${comb.mean_lm7_err_after.toFixed(2)}m！`,
       left,
       botY - 10
     );
@@ -1226,7 +1256,7 @@
 
       ctx.font = `650 9.5px ${FONT}`;
       ctx.fillStyle = C.ink;
-      ctx.fillText("连人带图", cx, botY + 43);
+      ctx.fillText("连车带账本", cx, botY + 43);
 
       ctx.font = `700 9px ${MONO}`;
       ctx.fillStyle = isGood ? "#065f46" : "#b45309";
@@ -1248,7 +1278,7 @@
     ctx.font = `700 11px ${FONT}`;
     ctx.textAlign = "left";
     ctx.textBaseline = "bottom";
-    ctx.fillText("有效粒子数 N_eff(t) 与按需重采样门限 NTH = 66.7（橙点表示触发连图重采样）", plotX, plotY - 6);
+    ctx.fillText("有效分身数曲线与复制门槛 66.7（橙点表示触发按分复制）", plotX, plotY - 6);
 
     ctx.fillStyle = "#fbfdff";
     ctx.fillRect(plotX, plotY, plotW, plotH);
@@ -1285,7 +1315,7 @@
     ctx.font = `650 9.5px ${MONO}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
-    ctx.fillText("重采样门限 NTH = 66.7", (bx1 + bx2) / 2, yNth + 4);
+    ctx.fillText("复制门槛 66.7", (bx1 + bx2) / 2, yNth + 4);
 
     // N_eff curve
     ctx.strokeStyle = C.teal;
@@ -1543,8 +1573,8 @@
       runs,
       curRun.key,
       state.expGroup === "np"
-        ? "粒子数 N_PARTICLE 单变量对照：实时位置误差 ||p_est(t) - p_true(t)||"
-        : "提议分布噪声 R 倍率对照：过窄贫化 (0.08×R) vs 默认 (1.0×R) vs 过宽发散 (3.5×R)"
+        ? "分身数量单变量对照：50 秒实时位置误差"
+        : "每步撒点宽度对照：过窄跟丢 (0.08×) vs 默认 (1.0×) vs 过宽涣散 (3.5×)"
     );
   }
 

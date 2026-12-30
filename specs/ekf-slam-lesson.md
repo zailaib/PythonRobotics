@@ -130,7 +130,7 @@ EKF-SLAM 给出的破局之道简洁而深刻：**把机器人位姿 `[x, y, θ]
 ### 3.2 先修与下一步
 
 - **先修**：强烈建议先学 [第 7 课：EKF 扩展卡尔曼滤波定位](wireframes/ekf/index.html)（掌握预测/更新与协方差椭圆）、[第 9 课：激光雷达占据栅格建图](wireframes/lidar-to-grid-map/index.html) 以及 [第 9.5 课：马氏距离](mahalanobis-distance-bridge-lesson.md)；前序规划与控制课（[Dijkstra](wireframes/dijkstra/index.html)、[A*](wireframes/a-star/index.html)、[Pure Pursuit](wireframes/pure-pursuit/index.html)、[Stanley](wireframes/stanley/index.html)、[RRT](wireframes/rrt/index.html)、[RRT*](wireframes/rrt-star/index.html)、[粒子滤波](wireframes/particle-filter/index.html)）均已上线。
-- **下一步**：直接进入 [第 11 课：FastSLAM 1.0 粒子分解同时定位与建图](wireframes/fastslam1/index.html)（看 Rao-Blackwell 粒子分解如何把 `O(N²)` 稠密大矩阵拆成 `N` 个独立 `2×2` 小账本！）；后续还可拓展 **FastSLAM 2.0** 与现代后端主流的 **图优化 SLAM（Graph-Based SLAM）**（本平台暂未提供）。
+- **下一步**：如果对“为什么按住车的位置就能把大矩阵拆成独立小卡片”还没有直觉，先过 [第 10.5 课：条件独立与拆账](conditional-independence-bridge-lesson.md)，再进入 [第 11 课：FastSLAM 1.0](wireframes/fastslam1/index.html)；后续可继续进入 [第 12 课：FastSLAM 2.0](wireframes/fastslam2/index.html) 与 [第 13 课：图优化 SLAM](wireframes/graph-slam/index.html)。
 
 ### 3.3 术语速查
 

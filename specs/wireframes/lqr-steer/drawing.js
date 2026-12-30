@@ -416,12 +416,12 @@
       ctx,
       pCar.x - 62,
       pCar.y - 24,
-      `急弯 ff=+40.1° | fb=-1.5°`,
+      `急弯 预打+40.1° | 反馈-1.5°`,
       {
         bg: "rgba(255, 251, 235, 0.96)",
         border: "#f59e0b",
         color: "#92400e",
-        font: `650 10.5px ${MONO}`,
+        font: `650 10.5px ${FONT}`,
         minX: view.left + 6,
         maxX: view.left + view.width - 6,
       }
@@ -444,7 +444,7 @@
     ctx.font = `700 10.5px ${FONT}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
-    ctx.fillText("闭环极点 |λ(A-BK)|<1", boxX + boxW / 2, boxY + 7);
+    ctx.fillText("半径 1 收缩圈 (<1 稳)", boxX + boxW / 2, boxY + 7);
 
     const cx = boxX + boxW / 2;
     const cy = boxY + 62;
@@ -513,7 +513,7 @@
       ctx,
       view.left + view.width / 2,
       region.y + 16,
-      "右手 Frenet 误差系：偏左 e > 0 · 左转 θ_e > 0",
+      "正负约定：车偏路线左侧记正 · 车头朝左偏记正",
       {
         bg: "#f0fdfa",
         border: "#99f6e4",
@@ -533,7 +533,7 @@
     ctx.font = `700 11px ${FONT}`;
     ctx.textAlign = "right";
     ctx.textBaseline = "top";
-    ctx.fillText("参考路径切线 cyaw = 0°", pEnd.x - 4, pEnd.y + 7);
+    ctx.fillText("参考路线中心方向 (0°)", pEnd.x - 4, pEnd.y + 7);
     ctx.restore();
 
     const carX = 1.85;
@@ -698,7 +698,7 @@
       ctx,
       view.left + view.width / 2,
       view.top + view.height - 18,
-      `合成最优反馈转角 fb = -K·x = ${cur.fb_deg > 0 ? "+" : ""}${cur.fb_deg.toFixed(2)}° (${cur.fb_deg < 0 ? "向右打舵" : "向左收舵防超调!"})`,
+      `合成反馈打角 = ${cur.fb_deg > 0 ? "+" : ""}${cur.fb_deg.toFixed(2)}° (${cur.fb_deg < 0 ? "向右拧方向盘救车" : "提前向左收舵防画龙!"})`,
       {
         bg: cur.fb_deg < 0 ? "#eff6ff" : "#ecfdf5",
         border: cur.fb_deg < 0 ? "#93c5fd" : "#6ee7b7",
@@ -721,11 +721,11 @@
     ctx.stroke();
 
     ctx.fillStyle = C.ink;
-    ctx.font = `750 11.5px ${FONT}`;
+    ctx.font = `750 11.2px ${FONT}`;
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
     ctx.fillText(
-      `线性预测 x_{t+1} = A(v)x_t + B(v)δ_t  (v=${ch1.v_ref.toFixed(2)}m/s)`,
+      `单拍预测表：4×4 自然演化 + 4×1 打舵 (${ch1.v_ref.toFixed(2)}m/s)`,
       rightX + 12,
       card1Y + 10
     );
@@ -810,20 +810,20 @@
     ctx.stroke();
 
     ctx.fillStyle = C.ink;
-    ctx.font = `750 12px ${FONT}`;
+    ctx.font = `750 11.5px ${FONT}`;
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
     ctx.fillText(
-      "四项反馈力矩拆解 fb = -(k₁e + k₂ė + k₃θ_e + k₄θ̇_e)",
+      "四把尺子打舵贡献（蓝=向右拉 · 绿=向左阻尼）",
       rightX + 12,
       card2Y + 10
     );
 
     const termLabels = [
-      `-k₁·e (${ch1.K[0].toFixed(2)})`,
-      `-k₂·ė (${ch1.K[1].toFixed(2)})`,
-      `-k₃·θ_e (${ch1.K[2].toFixed(2)})`,
-      `-k₄·θ̇_e (${ch1.K[3].toFixed(2)})`,
+      `偏离距 (${ch1.K[0].toFixed(2)})`,
+      `横移率 (${ch1.K[1].toFixed(2)})`,
+      `车头角 (${ch1.K[2].toFixed(2)})`,
+      `转头率 (${ch1.K[3].toFixed(2)})`,
     ];
     const labelColRight = rightX + 108;
     const zeroX = rightX + Math.round(rightW * 0.66);
@@ -904,10 +904,10 @@
     );
 
     const styles = {
-      Cand_A: { color: "#d97706", dash: [6, 4], tag: "A · 佛系缓打", dy: -16 },
-      Cand_B: { color: "#0f766e", dash: [], tag: "B · 均衡收敛", dy: -15 },
-      Cand_C: { color: "#6d28d9", dash: [3, 3], tag: "C · 猛打急扑", dy: 16 },
-      Cand_D: { color: "#dc2626", dash: [8, 3], tag: "D · 缺阻尼画龙", dy: 15 },
+      Cand_A: { color: "#d97706", dash: [6, 4], tag: "路线 A · 微幅慢转", dy: -16 },
+      Cand_B: { color: "#0f766e", dash: [], tag: "路线 B · 平顺切回", dy: -15 },
+      Cand_C: { color: "#6d28d9", dash: [3, 3], tag: "路线 C · 大幅急扑", dy: 16 },
+      Cand_D: { color: "#dc2626", dash: [8, 3], tag: "路线 D · 穿线摆动", dy: 15 },
     };
 
     ch2.candidates.forEach((cand) => {
@@ -987,17 +987,17 @@
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
     ctx.fillText(
-      "二次型累计账单 J = Σ(xᵀQx + uᵀRu)  [Q=I₄, R=1]",
+      "78 拍累计平方总账单拆解",
       region.x + 26,
       botY + 10
     );
 
     // Mini Legend for stacked segments (right-aligned cleanly)
     const segs = [
-      { key: "j_e", label: "位置 Σe²", color: "#0284c7" },
-      { key: "j_rates", label: "变化率 Σ(ė²+θ̇_e²)", color: "#7c3aed" },
-      { key: "j_the", label: "航向 Σθ_e²", color: "#f59e0b" },
-      { key: "j_u", label: "打舵 Σδ²", color: "#dc2626" },
+      { key: "j_e", label: "位置偏离²", color: "#0284c7" },
+      { key: "j_rates", label: "变化快慢²", color: "#7c3aed" },
+      { key: "j_the", label: "车头歪角²", color: "#f59e0b" },
+      { key: "j_u", label: "打方向盘²", color: "#dc2626" },
     ];
     let lx = region.x + region.w - 344;
     segs.forEach((sg) => {
@@ -1022,12 +1022,13 @@
       const ry = rowTop + idx * rowH;
       const isBest = cand.id === ch2.best_id;
       const isPicked = state.pickedId === cand.id;
+      const rowLabel = revealed ? cand.label : styles[cand.id].tag;
 
       ctx.fillStyle = isPicked || (revealed && isBest) ? C.ink : C.inkSoft;
       ctx.font = `${isPicked || (revealed && isBest) ? 750 : 600} 11.5px ${FONT}`;
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
-      ctx.fillText(cand.label, region.x + 26, ry + rowH / 2);
+      ctx.fillText(rowLabel, region.x + 26, ry + rowH / 2);
 
       if (!revealed) {
         roundRectPath(ctx, barLeft, ry + 4, barMaxW * 0.48, rowH - 9, 6);
@@ -1126,9 +1127,9 @@
     ctx.textBaseline = "top";
     ctx.fillText(
       useSpeedMode
-        ? `稳态黎卡提矩阵 X*  (${sp.label})`
-        : `第 ${iterSnap.iter} 轮价值矩阵 X_${iterSnap.iter}  ${
-            iterSnap.max_diff !== null ? `(max|ΔX| = ${iterSnap.max_diff.toFixed(4)})` : "(初值 X₀ = Q)"
+        ? `稳态未来剩余代价表 (${sp.label})`
+        : `倒推第 ${iterSnap.iter} 轮剩余代价表  ${
+            iterSnap.max_diff !== null ? `(本轮变化 = ${iterSnap.max_diff.toFixed(4)})` : "(起步末拍账单)"
           }`,
       card1X + 12,
       card1Y + 10
@@ -1204,15 +1205,15 @@
     ctx.font = `750 11.5px ${FONT}`;
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
-    ctx.fillText("solve_DARE 增益收敛 (0→41)", card1X + 12, card2Y + 10);
+    ctx.fillText("倒推 0→41 轮打舵比例收敛曲线", card1X + 12, card2Y + 10);
 
     // Header legend on right of Card 2 so curves have 100% clean breathing room
     ctx.font = `700 10.5px ${FONT}`;
     ctx.textAlign = "right";
     ctx.fillStyle = C.purple;
-    ctx.fillText("— k₃(航向)", card1X + card1W - 88, card2Y + 10);
+    ctx.fillText("— 车头角比例", card1X + card1W - 88, card2Y + 10);
     ctx.fillStyle = C.best;
-    ctx.fillText("— k₁(位置)", card1X + card1W - 14, card2Y + 10);
+    ctx.fillText("— 位置比例", card1X + card1W - 14, card2Y + 10);
 
     const pLeft = card1X + 42;
     const pRight = card1X + card1W - 16;
@@ -1280,11 +1281,11 @@
     ctx.font = `750 12.5px ${FONT}`;
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
-    ctx.fillText("复平面离散稳定判据：单位圆 |z| < 1", rightX + 14, region.y + 20);
+    ctx.fillText("每拍缩放倍数稳定判据：半径 = 1 收缩圈", rightX + 14, region.y + 20);
     ctx.fillStyle = C.inkSoft;
     ctx.font = `500 11px ${FONT}`;
     ctx.fillText(
-      "开环极点 eig(A) 压在圆周 1.0 → 闭环 eig(A-BK) 收进圆内",
+      "不管方向盘时红叉卡在圈边 1.0 → 装上反馈后全部收进绿圈 (<1)",
       rightX + 14,
       region.y + 39
     );
@@ -1330,7 +1331,7 @@
 
     ctx.fillStyle = "#065f46";
     ctx.font = `700 11px ${FONT}`;
-    ctx.fillText("渐近稳定区 |λ| < 1", cx - radius * 0.36, cy - radius * 0.55);
+    ctx.fillText("安全收缩区 (< 1)", cx - radius * 0.36, cy - radius * 0.55);
 
     // Open-loop eigenvalues eig(A) = {1, 1, 0, 0} as red X
     [
@@ -1509,7 +1510,7 @@
     ctx.font = `750 12px ${FONT}`;
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
-    ctx.fillText("阿克曼几何过弯前馈：ff = atan2(L·κ, 1)", rightX + 12, card1Y + 10);
+    ctx.fillText("几何过弯预打角：前后轮距 ÷ 弯道半径", rightX + 12, card1Y + 10);
 
     // Draw right triangle: Center O, Rear Axle R_ax (distance R), Front Axle F_ax (height L)
     const ox = rightX + 46;
@@ -1711,12 +1712,12 @@
       ctx,
       view.left + view.width / 2,
       view.top + 14,
-      `${snap.label} (t=${snap.t.toFixed(1)}s) · ff=${snap.ff_deg > 0 ? "+" : ""}${snap.ff_deg.toFixed(1)}° + fb=${snap.fb_deg > 0 ? "+" : ""}${snap.fb_deg.toFixed(1)}° → δ=${snap.delta_deg > 0 ? "+" : ""}${snap.delta_deg.toFixed(1)}°`,
+      `${snap.label} (t=${snap.t.toFixed(1)}s) · 预打${snap.ff_deg > 0 ? "+" : ""}${snap.ff_deg.toFixed(1)}° + 反馈${snap.fb_deg > 0 ? "+" : ""}${snap.fb_deg.toFixed(1)}° → 总打角${snap.delta_deg > 0 ? "+" : ""}${snap.delta_deg.toFixed(1)}°`,
       {
         bg: "rgba(255, 255, 255, 0.95)",
         border: "#99f6e4",
         color: C.ink,
-        font: `700 10.8px ${MONO}`,
+        font: `700 10.5px ${FONT}`,
         minX: view.left + 8,
         maxX: view.left + view.width - 8,
       }
@@ -1736,7 +1737,7 @@
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
     ctx.fillText(
-      "时序分解：琥珀线 ff(t) 曲率前馈扛下弯道主轮廓 · 蓝线 fb(t) 反馈微调残差",
+      "全程转角接力：琥珀线“弯道预打角”扛下弯道大轮廓 · 蓝线“偏差反馈”微调残差",
       region.x + 26,
       botY + 9
     );
@@ -1924,7 +1925,7 @@
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
     ctx.fillText(
-      `前轮转角 δ(t) 与 ±45° 机械限幅红线对比 (${revealed ? cur.title : "等待揭晓"})`,
+      `前轮实际转角与 ±45° 机械死区红线对比 (${revealed ? cur.title.split(" (")[0] : "等待揭晓"})`,
       region.x + 26,
       botY + 9
     );

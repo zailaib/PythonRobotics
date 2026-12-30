@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 11.5 课 · 把握度相加与观测牵引 · 传感器越准，为什么盲撒反而越浪费？</title>
+  <link rel="stylesheet" href="../map-bridges.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html" aria-label="返回算法地图">
+        <span class="brand-mark" aria-hidden="true">PR</span>
+        <span class="brand-text">
+          <strong>PythonRobotics</strong>
+          <small>交互式算法导学</small>
+        </span>
+      </a>
+
+      <span class="topbar-context">第 11.5 课 · 把握度相加与观测牵引</span>
+
+      <div class="topbar-meta">
+        <a class="topbar-link" href="../fastslam1/index.html">回第 11 课</a>
+        <a class="topbar-link" href="../fastslam2/index.html">进第 12 课 →</a>
+        <span class="wire-badge">概念桥 · 不计入 20 门算法</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="warmup-shell">
+    <section class="warmup-hero" aria-labelledby="bridge-title">
+      <div class="hero-copy">
+        <p class="eyebrow">第 11.5 课（概念桥）· 在第 11 课与第 12 课之间</p>
+        <h1 id="bridge-title">传感器明明更准了，<br>为什么盲撒分身反而失灵？</h1>
+        <p class="hero-lead">
+          蒙着眼睛往墙上扔飞镖，靶心越大越容易蒙中；可一旦换上毫米级小靶心（高精度传感器），或者手里只剩 5 支飞镖，蒙眼乱扔几乎支支脱靶。
+          这座桥看清三件事：为什么要先看一眼读数再落脚、两条线索怎样按<strong>把握度（精度）相加</strong>折中，以及“距离和方向差”怎样反推车该往哪挪。
+        </p>
+        <div class="hero-actions">
+          <a class="button primary" href="#step-1">先看准传感器为什么会脱靶</a>
+        </div>
+        <p class="hero-note">概念桥，不保存学习进度；不计入 20 门算法课程。</p>
+      </div>
+
+      <aside class="hero-card" aria-label="四组图目录">
+        <p class="eyebrow">四组图</p>
+        <ol class="station-list">
+          <li>
+            <a href="#step-1">
+              <span class="station-number">01</span>
+              <span class="station-text"><strong>为什么越准越脱靶</strong><small>宽撒点遇上窄靶带的浪费</small></span>
+            </a>
+          </li>
+          <li>
+            <a href="#step-2">
+              <span class="station-number">02</span>
+              <span class="station-text"><strong>把握度直接相加</strong><small>把范围倒过来，谁准听谁的</small></span>
+            </a>
+          </li>
+          <li>
+            <a href="#step-3">
+              <span class="station-number">03</span>
+              <span class="station-text"><strong>从读数差反推车怎么动</strong><small>距离拉视线，夹角转车头</small></span>
+            </a>
+          </li>
+          <li>
+            <a href="#step-4">
+              <span class="station-number">04</span>
+              <span class="station-text"><strong>什么时候拉不动</strong><small>陌生新目标与历史老账边界</small></span>
+            </a>
+          </li>
+        </ol>
+      </aside>
+    </section>
+
+    <section class="warmup-step" id="step-1" aria-labelledby="step-1-title">
+      <header class="step-head">
+        <span class="step-index" aria-hidden="true">01</span>
+        <div>
+          <p class="eyebrow">第 1 组图 · 盲撒的瓶颈</p>
+          <h2 id="step-1-title">“先按里程计瞎跳，再等传感器打分”在什么时候会翻车？</h2>
+          <p class="step-question">同样撒出一群分身，为什么传感器变准或分身变少时，绝大部分分身都成了白跑一趟的废票？</p>
+        </div>
+      </header>
+
+      <div class="step-copy scene-lead">
+        <p>
+          打分和复制有一个先天限制：<strong>它只能从已经撒出去的分身里挑，不能把脱靶的分身挪回靶心</strong>。
+          当轮子打滑范围很宽、而传感器允许的细带极窄时，盲目试走就会大面积踩空。
+        </p>
+      </div>
+
+      <div class="scene-grid">
+        <article class="scene-card">
+          <p class="scene-kicker">场景 1 · 传感器容忍带较宽</p>
+          <h3>靶心够大，盲撒也能蒙中不少</h3>
+          <svg id="scene-wide-svg" class="scene-svg" viewBox="0 0 360 250" role="img" aria-label="里程计撒点云与较宽的绿色传感器容忍带重叠面积很大，多数分身都能落入带内"></svg>
+          <p class="scene-caption">
+            当传感器的容忍带比较宽时，按里程计盲撒出去的分身有一大半都能踩进绿色区域，靠打分和复制就能顺利筛出好位置。
+          </p>
+        </article>
+
+        <article class="scene-card">
+          <p class="scene-kicker">场景 2 · 轮子糙 + 激光极准</p>
+          <h3>靶带太窄，盲撒十有八九废掉</h3>
+          <svg id="scene-peaked-svg" class="scene-svg" viewBox="0 0 360 250" role="img" aria-label="里程计撒点云很宽，但高精度激光只允许极窄一条绿弧，绝大多数分身落在绿弧外沦为零分废票"></svg>
+          <p class="scene-caption">
+            换上很准的激光后，合格区缩成一条细线！盲撒的分身 80% 以上掉在外面拿零分；如果算力只够开 5 个分身，甚至可能全军覆没。
+          </p>
+        </article>
+
+        <article class="scene-card">
+          <p class="scene-kicker">场景 3 · 先看读数再落脚</p>
+          <h3>主动拉一把，少量分身个个顶用</h3>
+          <svg id="scene-pulled-svg" class="scene-svg" viewBox="0 0 360 250" role="img" aria-label="每个盲撒分身参考当拍读数后，顺着箭头主动滑入绿色窄弧带内，全部成为有效候选"></svg>
+          <p class="scene-caption">
+            破局思路很简单：别让分身傻站在原地等淘汰！先看一眼这一拍的老路标读数，<strong>主动把每个分身往细弧上拉一把</strong>，5 个分身能顶 100 个用。
+          </p>
+        </article>
+      </div>
+
+      <p class="takeaway">
+        <strong>先抓痛点：</strong>轮子越飘、传感器越准、分身预算越少，“只撒不拉”就越浪费；让当拍读数直接参与修正分身落点，才能把好钢用在刀刃上。
+      </p>
+    </section>
+
+    <section class="warmup-step" id="step-2" aria-labelledby="step-2-title">
+      <header class="step-head">
+        <span class="step-index" aria-hidden="true">02</span>
+        <div>
+          <p class="eyebrow">第 2 组图 · 把握度相加</p>
+          <h2 id="step-2-title">拉多远才合适？把“误差范围”倒过来变成“把握度”，直接相加！</h2>
+          <p class="step-question">一边是分身原本猜的位置，一边是老路标读数指出的位置——为什么公式里总爱写“求逆、相加、再求逆”？</p>
+        </div>
+      </header>
+
+      <div class="step-body">
+        <div class="step-copy">
+          <p>
+            如果直接看“误差方差”，数字越大表示<strong>越没把握</strong>；但只要取它的倒数，就变成了<strong>把握度（统计上叫精度 / 信息量）</strong>：范围越窄，把握度越大！
+          </p>
+
+          <div class="formula-card" aria-label="把握度相加法则">
+            <p class="formula-label">把握度（精度）合成法则</p>
+            <p class="formula-main">把握度 = 1 / 方差　→　总把握度 = 原把握度 + 读数把握度</p>
+            <p class="formula-sub">新方差 = 1 / 总把握度（一定比原先两边都更窄！）</p>
+            <p class="formula-sub">拉动距离 = (读数把握度 / 总把握度) × 读数偏差</p>
+          </div>
+
+          <p>
+            二维和三维矩阵里的“求逆相加再求逆” <code>(P⁻¹ + I_读数)⁻¹</code>，骨子里就是上面这一行小学分数加法！点右边三种处境切换看看谁拉得动谁：
+          </p>
+
+          <div class="quiz-row" id="prec-quiz" aria-label="快速自检">
+            <button class="quiz-option" type="button" data-quiz="wrong">
+              A. 只要读数偏差很大，不管那颗路标自己模不模糊，都应该把车狠狠拉过去
+            </button>
+            <button class="quiz-option" type="button" data-quiz="right">
+              B. 只有“自己原本不太笃定（原把握度小）”且“对方路标很准（读数把握度大）”时，才会被大步拉过去
+            </button>
+          </div>
+          <div class="bridge-feedback" id="prec-quiz-feedback" hidden></div>
+        </div>
+
+        <div class="demo-card" aria-label="三种把握度对比下的拔河牵引演示">
+          <div class="demo-top">
+            <span class="demo-label">同一笔 2.0 米偏差，三种“把握度”拔河结果</span>
+            <span class="demo-hint">教学示意</span>
+          </div>
+          <div class="demo-actions">
+            <button class="button ghost small is-active" type="button" data-case="pull_strong">自己宽 + 锚点准</button>
+            <button class="button ghost small" type="button" data-case="stubborn">自己已极笃定</button>
+            <button class="button ghost small" type="button" data-case="fuzzy_lm">所看路标很模糊</button>
+          </div>
+          <svg id="precision-svg" class="bridge-svg scene-svg" viewBox="0 0 620 320" role="img" aria-label="对比分身原估计范围、路标读数范围与按把握度合成后的新位置及新范围"></svg>
+          <div class="readout-grid" id="precision-readout"></div>
+          <p class="demo-caption" id="precision-caption"></p>
+        </div>
+      </div>
+
+      <p class="takeaway">
+        <strong>一句话去魅“信息矩阵”：</strong>协方差矩阵求逆就是“把握度”；两份独立证据合并，把握度直接相加，谁的把握度占总和大头，新位置就听谁的。
+      </p>
+    </section>
+
+    <section class="warmup-step" id="step-3" aria-labelledby="step-3-title">
+      <header class="step-head">
+        <span class="step-index" aria-hidden="true">03</span>
+        <div>
+          <p class="eyebrow">第 3 组图 · 几何换算杠杆</p>
+          <h2 id="step-3-title">读数差的是“距离和方向”，怎样反推车该往哪挪、转多少度？</h2>
+          <p class="step-question">传感器并不会直接喊“请往东挪 0.8 米”；它只报距离和相对车头夹角——怎样翻译成车的动作？</p>
+        </div>
+      </header>
+
+      <div class="step-body">
+        <div class="step-copy">
+          <p>
+            要把“读数差”翻译成“车位修正”，只需要搞清楚<strong>车微动一下，读数跟着变多少</strong>（这就是微积分里的变化率 / 雅可比表）：
+          </p>
+          <ul class="plain-list">
+            <li><strong>平移具有相对镜像性：</strong>老路标钉在地上不动，车迎着路标靠近 1 米，和路标朝车靠近 1 米，测出来的距离缩短量一模一样、符号刚好相反！所以“实测距离比预期短”，就把车<strong>顺着视线往老路标拉近</strong>。</li>
+            <li><strong>原地转头 1:1 改变相对夹角：</strong>车站在原地左转 <code>+15°</code>，离路标的距离分毫不变，但路标相对车头鼻尖的方向角严格变成 <code>−15°</code>！所以一旦发现相对夹角偏了，就能<strong>直接反向旋转掰正车头</strong>，而不会乱改已经对准的距离。</li>
+          </ul>
+        </div>
+
+        <div class="demo-card" aria-label="距离差与相对夹角差反推车位与车头修正演示">
+          <div class="demo-top">
+            <span class="demo-label">点选三种读数偏差，看老锚点怎样牵引车的位置与车头</span>
+            <span class="demo-hint">几何对应</span>
+          </div>
+          <div class="demo-actions">
+            <button class="button ghost small" type="button" data-lever="range">① 实测距离更近（沿视线拉近）</button>
+            <button class="button ghost small" type="button" data-lever="bearing">② 相对方向偏了（原地掰正车头）</button>
+            <button class="button ghost small is-active" type="button" data-lever="both">③ 距离与方向同修</button>
+          </div>
+          <svg id="lever-svg" class="bridge-svg scene-svg" viewBox="0 0 620 320" role="img" aria-label="展示距离残差沿视线拉近车体、角度残差原地旋转修正车头朝向，以及两者共同作用的几何过程"></svg>
+          <p class="demo-caption" id="lever-caption"></p>
+        </div>
+      </div>
+
+      <p class="takeaway">
+        <strong>记住这两根杠杆：</strong>距离偏差顺着视线拉远近，方向角偏差绕着车身转车头——所以看一眼定准的老路标，既能拉准坐标，又能扶正航向。
+      </p>
+    </section>
+
+    <section class="warmup-step" id="step-4" aria-labelledby="step-4-title">
+      <header class="step-head">
+        <span class="step-index" aria-hidden="true">04</span>
+        <div>
+          <p class="eyebrow">第 4 组图 · 边界与局限</p>
+          <h2 id="step-4-title">什么时候绝对不能拉？拉完之后还有什么遗憾？</h2>
+          <p class="step-question">是不是只要传感器看到东西，就能拿来拽自己的车位？</p>
+        </div>
+      </header>
+
+      <div class="step-body">
+        <div class="step-copy">
+          <p>
+            观测牵引威力很大，但有两个硬边界千万不能混淆：
+          </p>
+          <ul class="plain-list">
+            <li><strong>刚首次见到的陌生新目标，绝对拉不动车：</strong>第一次见到一颗新路标时，账本里根本没有它的旧坐标，它的初始位置就是拿你现在的车位现算出来的（预期读数与实测读数之差恒等于 <code>0</code>）——就像人不能揪着自己的头发离开地面，<strong>只有重逢已经记在账本里的老路标，才能反过来纠正车位</strong>。</li>
+            <li><strong>它只修“当下这一拍”，改不了早已固化的“老皇历”：</strong>观测牵引能让每个分身在当前这一拍落得更准；但如果走了很长一圈，几十拍之前的历史脚印早就在多次复制中同源定型，想把整条历史轨迹像橡皮筋一样重新绷直，就要交给第 13 课的<strong>图优化 SLAM</strong>。</li>
+          </ul>
+        </div>
+
+        <div class="demo-card" aria-label="首次新目标零残差与历史轨迹固化两个边界示意">
+          <div class="demo-top">
+            <span class="demo-label">两条必须看清的边界</span>
+            <span class="demo-hint">教学示意</span>
+          </div>
+          <div class="cost-grid">
+            <figure class="cost-card">
+              <figcaption><strong>首次见到的陌生新目标</strong><span>拿自己现算初值，偏差恒为 0</span></figcaption>
+              <svg id="cost-newlm-svg" class="cost-svg scene-svg" viewBox="0 0 300 220" role="img" aria-label="首次发现陌生路标时，路标位置直接由当前车位加测量反推，没有外部先验锚点，无法产生纠偏拉力"></svg>
+            </figure>
+            <figure class="cost-card">
+              <figcaption><strong>长程历史脚印已同源固化</strong><span>修好当下落点，难改远古弯路</span></figcaption>
+              <svg id="cost-history-svg" class="cost-svg scene-svg" viewBox="0 0 300 220" role="img" aria-label="当前帧分身被拉回锚点附近，但几十步之前早已合并为单一路径的早期弯折无法回溯重调"></svg>
+            </figure>
+          </div>
+          <p class="demo-caption">
+            上左：没有旧记录就没有“预期与实测的反差”，首次观测只能建账、不能拉车；上右：想回溯修改整条历史轨迹，下一站就是全轨迹图优化。
+          </p>
+        </div>
+      </div>
+
+      <p class="takeaway">
+        <strong>一句话总结：</strong>用“老路标的读数反差”乘上“双方把握度比例”，在复制筛选之前先把每个分身主动拉回靠谱位置——这就是从 FastSLAM 1.0 迈向 2.0 的全部秘密。
+      </p>
+    </section>
+
+    <section class="warmup-finish" aria-labelledby="finish-title">
+      <p class="eyebrow">概念桥 · 下一步</p>
+      <h2 id="finish-title">现在再进第 12 课，所有公式都会变成熟面孔</h2>
+      <p>
+        进了第 12 课 FastSLAM 2.0，你会看到：<code>32</code> 个盲撒分身怎样全员滑进窄弧带、<code>8-6-10</code> 直角三角形怎样把“东移、北移、左转”写成一张变化率小表、<code>4</code> 个处境不同的分身谁被拉得最远，以及为什么只开 <code>5</code> 个分身就能稳稳跑完 50 秒全程。
+      </p>
+      <p class="finish-note">
+        这座桥不保存学习进度，也不替代第 12 课的真实仿真对决；跨课入口在页面顶栏。
+      </p>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>概念桥 · 不计入 20 门算法课程；仅使用中文。</span>
+    <span>图解为教学示意，不保存学习进度。</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-/* Interactive state & six-chapter guided flow for the FastSLAM 1.0 wireframe.
+/* Interactive state & six-chapter first-principles guided flow for the FastSLAM 1.0 wireframe.
  * Zero persistence: no localStorage/sessionStorage writes; reload returns to Overview.
  */
 (() => {
@@ -8,119 +8,119 @@
   const DRAW = window.FastSlam1Draw;
 
   const RULE_STEPS = [
-    "预测步：每颗粒子独立抽样 R 推进 3 维位姿",
-    "初始化/打分：新路标建 2×2 块，老路标算似然权重 w",
-    "局部更新：仅对被测路标做 2×2 Cholesky 收缩",
-    "连图重采样：N_eff < NTH 时连位姿带私人地图克隆",
+    "试走一步：每个分身带点运动扰动往前挪，手里的地图不动",
+    "见新路标：每个分身从自己的假定站位，单独记一张 2×2 小卡",
+    "见老路标：按读数吻合度给分身打分，并只改这一颗路标的小卡",
+    "按分复制：分身分化太大时，把高分分身连同整套小卡一起复制",
   ];
 
   const CHAPTERS = [
     {
       id: "rao_blackwell_factorization",
-      shortTitle: "条件独立拆解 O(N²) 大网",
-      title: "为什么要拆掉 EKF-SLAM 的大矩阵？——Rao-Blackwell 条件独立分解",
-      question: "第 10 课里所有路标误差在 O(N²) 大矩阵里死死纠缠；如果假设机器人的历史轨迹已经完全确定，路标 #1 和路标 #5 的误差还有关系吗？",
-      hint: "看右侧上下两个矩阵图对比：为什么下方的 FastSLAM 路标矩阵除了对角线上的 8 个 2×2 绿块外，其余跨路标区域全白为零？",
+      shortTitle: "为什么大表能拆成小账本",
+      title: "为什么要拆掉那张大表？假定车路已知，路标就互不牵连",
+      question: "第 10 课里所有路标的误差绑在同一张大表里；如果在某个分身的世界里“车每一步走在哪”已经假定清楚了，路标 #1 和路标 #5 的误差还会互相牵连吗？",
+      hint: "看右侧上下两张图：为什么第 10 课紫色交叉格全满，而本课单个分身手里的路标表除了对角线上的 8 张 2×2 绿卡外，其余区域全白为零？",
       check: {
-        prompt: "为什么 FastSLAM 不直接用普通粒子滤波在 (3 + 2N) 维空间里同时撒粒子猜“位姿 + 所有路标坐标”，而是非要结合 2×2 EKF？",
+        prompt: "既然分身这么好用，为什么不干脆连 2×2 小椭圆也省掉，直接让每个分身靠随机撒点同时硬猜“车的位置 + 所有路标的坐标”？",
         options: [
-          "因为普通粒子滤波不支持二维坐标",
-          "维数灾难：所需粒子数随状态维数指数级暴涨，几十颗路标就会让高维粒子全部退化归零；Rao-Blackwell 分解把粒子采样严格限制在 3 维位姿空间，才让粒子 SLAM 成为现实",
-          "因为路标坐标每拍都在随机游走",
+          "因为分身不能表示平面坐标",
+          "未知量一多就会撞上高维盲猜困境：同时猜准几十上百个坐标的概率几乎为零；只让分身猜 3 个数的车位姿，把条件独立的路标交给各自 2×2 小账本精算，才算得动也猜得中",
+          "因为路标每拍都在自己乱跑",
         ],
         answer: 1,
         explanation:
-          "这正是 Rao-Blackwell 化的精髓：能解析求高斯的（条件独立的 2 维静止路标）绝不浪费粒子，只把宝贵的粒子算力花在非线性的 3 维轨迹上！",
+          "这正是混合拆账（文献称 Rao-Blackwell 化）的第一性原理：难算但只有 3 个数的“车在哪”交给分身群保留多假设；一旦车路给定就能算清的“路标在哪”，交给互不打扰的 2×2 小账本！",
       },
     },
     {
       id: "particle_anatomy_and_init",
-      shortTitle: "剖开粒子：一人一本私人地图",
-      title: "剖开一颗 FastSLAM 粒子：“一人揣一本私人地图册”",
-      question: "取消全局大协方差矩阵后，class Particle 里装了什么？当 3 颗站位不同的粒子同时首见新路标 LM#2 时，各自画出的地图有何异同？",
-      hint: "来回切换粒子 #A、#B、#C，再勾选“叠加 36 粒子群散布”，观察单粒子 2×2 椭圆与跨粒子中心散布的分工！",
+      shortTitle: "一人一本私人地图册",
+      title: "剖开一个分身：一人揣一本私人地图册",
+      question: "不再维护全局大表后，单个分身手里记了什么？当 3 个站位不同的分身收到同一笔“距离 + 方向”读数时，为什么画出的新路标中心不同、各自的 2×2 椭圆却一样大？",
+      hint: "来回切换分身 #A、#B、#C，再打开“叠加 36 个分身的投射散布”，对比单个 2×2 椭圆与整片扇形点云各表达了哪一部分不确定度。",
       check: {
-        prompt: "在仓库 fast_slam1.py 默认配置中（N_PARTICLE = 100 颗粒子，环境共 8 颗路标），整个程序在内存里一共维护了多少个独立的 2×2 路标卡尔曼滤波器？",
+        prompt: "默认派出 100 个分身、环境里共有 8 颗路标时，全场在内存里一共维护了多少张独立的 2×2 路标小账本？",
         options: [
-          "全场只有 1 个共享的 2×2 滤波器",
-          "全场只有 8 个，所有粒子读写同一份地图",
-          "100 × 8 = 800 个独立的袖珍 2×2 滤波器（每颗粒子各自维护专属于它那条轨迹假说的 8 颗路标均值 lm 与协方差 lmP）",
+          "全场一共只有 1 张共享的 2×2 小账本",
+          "全场只有 8 张，100 个分身共用同一套路标坐标",
+          "100 × 8 = 800 张独立的 2×2 小账本（每个分身各自保管专属于它那条假定车路的 8 颗路标位置与椭圆）",
         ],
         answer: 2,
         explanation:
-          "每颗粒子都是一个自给自足的“平行宇宙观察者”：拥有自己坚信的位姿轨迹，以及基于该轨迹推算出的整套独立路标账本。",
+          "每个分身都是一名自给自足的“平行世界记录员”：坚信自己走过的那条车路，并按这条车路独立推算一整本私人地图册。",
       },
     },
     {
       id: "predict_and_2x2_cholesky",
-      shortTitle: "动车不动图与 2×2 局部更新",
-      title: "预测与袖珍 2×2 更新：动车不动图，各改各的小账本",
-      question: "新的一拍里程计与单颗老路标 LM#1 观测到来时，predict_particles 和 update_landmark 分别改动了粒子的哪些数据？",
-      hint: "依次点选 ① 更新前 → ② 预测步 → ③ 局部更新，盯住右侧卡片里位姿与 4 颗路标的 Pf 对角元哪几行变绿、哪几行保持 Δ=0。",
+      shortTitle: "走一步只改一张小账本",
+      title: "走一步、看一眼：每次只改被看到的那张 2×2 小账本",
+      question: "车往前试走一步，随后只看到老路标 LM#1 时，这个分身手里的“车位”和“4 张路标小账本”分别哪一项变了、哪几项完全没动？",
+      hint: "依次点 ① 观测前 → ② 分身试走一步 → ③ 只看一眼 LM#1，盯住右侧卡片里车位与 4 颗路标哪几行变色、哪几行保持 Δ=0。",
       check: {
-        prompt: "源码 update_kf_with_cholesky 在更新 2×2 路标协方差时，为什么先算 S = (S + S.T)*0.5 并用 Cholesky 上三角分解来更新 P = Pf - W1·W1^T？",
+        prompt: "如果某个分身的地图册里已经记下了 5,000 颗路标，这一拍传感器只看到了其中第 1 号老路标，这个分身需要更新几张 2×2 路标小账本？",
         options: [
-          "为了增强数值对称正定稳定性：连续数百拍矩阵减法中浮点舍入误差可能破坏 2×2 协方差正定性，平方根对称形式更稳健",
-          "为了把 2×2 矩阵扩充成 11×11 矩阵",
-          "为了让路标协方差每拍自动变大",
+          "只更新第 1 号这一张（4 个方差数 + 2 个坐标），其余 4,999 张与它条件独立，完全不用碰",
+          "必须把全部 5,000 张小账本重算一遍",
+          "连第 1 号也不用改，等走完全程再改",
         ],
         answer: 0,
         explanation:
-          "800 个袖珍滤波器在 500 拍里要执行数万次协方差减法更新，对称化加 Cholesky 平方根形式有效杜绝了非正定崩溃。",
+          "因为在该分身内部车路已经给定，各路标之间没有交叉项；看到哪颗就只翻出哪一张 2×2 小卡片更新，单次观测更新耗时不再随地图总大小暴涨。",
       },
     },
     {
       id: "weight_scoring_hit_test",
-      shortTitle: "权重打分：残差判轨迹生死",
-      title: "重要性权重打分：用路标残差给“轨迹假说”判生死",
-      question: "既然 FastSLAM 1.0 更新路标时不挪动粒子的 (x, y, θ)，那猜歪的粒子怎么被淘汰？直接点击画布预测谁拿到最高似然权重 w！",
-      hint: "注意传感器同时测了距离 r 和相对车头夹角 b！仔细看 P_B 的车头朝向箭头是不是歪了？",
+      shortTitle: "距离与方向双把关打分",
+      title: "给分身打分：距离和相对方向都要对得上",
+      question: "既然单个分身看路标时不改自己的车位，走偏的分身怎么被筛掉？看画布上的 4 个候选分身——为什么离 LM#0 距离几乎分毫不差的 P_B 得分反而只有 0.1%？",
+      hint: "橙色虚线圆标出了距 LM#0 恰好 6.90m 的位置：P_B 和 P_C 都在圆上！再看它们各自的车头箭头，想想 LM#0 在谁的“车头右后方 -137.4°”。",
       check: {
-        prompt: "在 compute_weight 计算似然高斯协方差 Sf = Hf · Pf · Hf^T + Q 时，为什么要把该路标当前的 2×2 协方差 Pf 也投影加进 Sf 里？",
+        prompt: "给分身打分时，除了算上传感器本身的测量误差，还要把“这颗老路标自己当前的 2×2 椭圆有多大”一起算进去。这样做有什么道理？",
         options: [
-          "体现对路标自身成熟度的公平宽容：刚建不久还很模糊的路标（Pf 大）会自动放大 Sf 放宽打分容忍度；早已定准的老锚点（Pf 小）则严格考核残差",
-          "纯粹是为了凑矩阵维度，换成单位阵结果一样",
-          "为了让距离越远的粒子权重越高",
+          "兼顾老路标自己定得准不准：早已定准的老锚点（椭圆小）稍微对不上就严格扣分；刚记下不久还很模糊的路标（椭圆大）就放宽容忍度，避免错怪好分身",
+          "纯粹为了凑够运算步骤，换成固定常数完全一样",
+          "为了让离路标越远的分身得分越高",
         ],
         answer: 0,
         explanation:
-          "Sf 融合了“路标地图本身还没定准的误差 Hf·Pf·Hf^T”与“本次传感器测量误差 Q”，是贝叶斯边缘化路标不确定度后的精确预测似然协方差。",
+          "分身预测的读数准不准，既取决于传感器手抖，也取决于账本里那颗路标当时有没有定准；把两份不确定范围合在一起衡量偏差，打分才公平。",
       },
     },
     {
       id: "map_resampling_loop_closure",
-      shortTitle: "连人带图克隆与群体回环",
-      title: "连人带图一起克隆：没有互协方差矩阵，靠什么实现回环闭合？",
-      question: "FastSLAM 删掉了所有跨路标协方差！那第 64.8s 绕回起点认出老锚点 LM#0 时，靠什么机制把 25 米外未见的 LM#7 一起修好？",
-      hint: "先对比“64.7s 回环前夕”与“64.8s 重逢回环瞬间”左上角紫色 LM#7 云的收缩，再切换到“8 粒子连车带图克隆梳子”看清淘汰与继承！",
+      shortTitle: "连分身带地图一起复制",
+      title: "连分身带地图一起复制：没有大表，怎样隔空修好远处的路标？",
+      question: "本课删掉了所有跨路标的交叉格！那第 64.8s 绕回起点只看到老锚点 LM#0 时，靠什么把 25 米外根本没看到的 LM#7 一起修好？",
+      hint: "先点“51.0s 西弧”看漂移时各分身怎样记下 LM#7，再对比“64.7s 回环前夕”与“64.8s 重逢回环”左上角紫色 LM#7 点云的收缩，最后切到“8 分身缩小示意”看复制过程！",
       check: {
-        prompt: "多轮重采样虽然能靠优胜劣汰完成回环闭合，但也会给早期已离开视野的老路标带来什么固有局限（粒子历史退化 Ancestry Depletion）？",
+        prompt: "多轮按分数复制虽然能及时把名额集中到准路线分身上，但对很久以前记下、后来再也没路过的早期老路标会带来什么局限？",
         options: [
-          "早期老路标的数组长度会不断变长",
-          "经过数十次重采样后，存活的 100 颗粒子往往源自同一个早期祖先，使早期老路标失去跨粒子的位姿假设多样性",
-          "会导致机器人的线速度越来越慢",
+          "早期老路标的坐标数字会自动变大",
+          "经过几十次复制筛选后，场上 100 个分身很可能全都源自同一个早期祖先，使早期老路标失去跨分身的位置假设多样性",
+          "会让传感器最大探测距离变短",
         ],
         answer: 1,
         explanation:
-          "当所有子代都继承了同一本早期祖先账本，远古路标且不再被观测时就无法再靠重采样改善——这也是现代大图场景进一步引入图优化后端的原因。",
+          "当全场分身都继承了同一本早期祖先账本，远古路标若不再被重新看到，就没法再靠分身筛选改善——这种“历史祖先同源退化”正是后续引入全轨迹图优化的原因之一。",
       },
     },
     {
       id: "controlled_experiments_scaling",
-      shortTitle: "粒子贫化、NP 与 SLAM 选型",
-      title: "粒子数 N_PARTICLE、提议噪声 R 与 SLAM 选型全景",
-      question: "在里程计带偏航零偏 (+0.01 rad/s) 时，把运动提议噪声缩窄到 0.08×R 会更稳还是会引发“粒子贫化”？何时选 EKF-SLAM 或 FastSLAM？",
-      hint: "先完成预测解锁实验面板，再切换“提议噪声 R 倍率”与“粒子数 N_PARTICLE”两组真实重跑曲线对照！",
+      shortTitle: "分身数量、撒点宽度与边界",
+      title: "分身撒太窄为什么反而跟丢？分身数量、撒点宽度与方法边界",
+      question: "本场景真实里程计带有持续向内偏转的误差；如果过度相信里程计，把每步试走的随机撒点宽度缩得很窄（0.08 倍默认宽度），50 秒下来会更准还是会跟丢？",
+      hint: "先做出预测揭示结果，再切换“每步撒点宽度”和“分身数量”两组真实重跑曲线对比。",
       check: {
-        prompt: "对比第 10 课 EKF-SLAM 与本课 FastSLAM 1.0，面对“数千颗路标 + 偶发模糊数据关联”的场景，为什么 FastSLAM 架构明显占优？",
+        prompt: "综合第 10 课 EKF-SLAM 与本课 FastSLAM 1.0，面对“几千颗路标 + 偶尔难以一眼认准老路标”的场景，为什么分身拆账架构更有优势？",
         options: [
-          "条件独立分解将单粒子地图拆成孤立 2×2 块（存储线性 O(M·N)，单次观测更新与总路标数 N 无关），且不同粒子可并行保留不同数据关联假说",
-          "因为 FastSLAM 不需要里程计也能预测运动",
-          "因为 EKF-SLAM 无法使用角度传感器",
+          "把单分身地图拆成互不相连的 2×2 小账本（看单颗路标耗时与总路标数无关），而且不同分身可以各自保留不同的认路标假设，不会因一次认错全盘皆输",
+          "因为它不需要里程计，也不需要传感器",
+          "因为 EKF-SLAM 不能用于少于 100 颗路标的房间",
         ],
         answer: 0,
         explanation:
-          "既用独立 2×2 小块打破了 O(N²) 算力枷锁，又用多粒子群体化解了单高斯“一次错认全图崩盘”的脆弱性！",
+          "独立 2×2 小账本拆开了平方级算力墙，多分身并行又化解了单椭圆“认错一次再也改不回来”的脆弱性。",
       },
     },
   ];
@@ -130,7 +130,7 @@
       {
         showDr: true,
         showParticles: true,
-        scaleIdx: 2, // Default highlight N = 10,000 scaling contrast
+        scaleIdx: 2,
         answer: null,
         helpUsed: false,
         hintOpen: false,
@@ -156,6 +156,7 @@
       },
       {
         pickedId: null,
+        showRangeCircle: true,
         helpUsed: false,
         hintOpen: false,
         checkChoice: null,
@@ -163,7 +164,7 @@
       },
       {
         viewMode: "loop",
-        kfIndex: 4, // step 648 (t = 64.8s Loop Closure!)
+        kfIndex: 4,
         answer: null,
         helpUsed: false,
         hintOpen: false,
@@ -280,7 +281,7 @@
       if (isCorrect) {
         feedback = `<div class="check-feedback">${callout("correct", `<strong>对。</strong>${check.explanation}`)}</div>`;
       } else {
-        feedback = `<div class="check-feedback">${callout("wrong", "<strong>再想一想：</strong>结合左侧粒子私人地图结构与权重克隆过程，可重选或点“先看解释”。")}</div>`;
+        feedback = `<div class="check-feedback">${callout("wrong", "<strong>再想一想：</strong>结合左侧分身的私人地图册与按分复制过程，可重选或点“先看解释”。")}</div>`;
       }
     } else if (state.checkRevealed) {
       feedback = `<div class="check-feedback">${callout("neutral", `<strong>核心解释：</strong>${check.explanation}`)}</div>`;
@@ -332,7 +333,7 @@
   function activeRuleStep(index) {
     if (index === 0 || index === 1) return 1;
     if (index === 2) return 2;
-    if (index === 3) return 1;
+    if (index === 3) return 2;
     if (index === 4) return 3;
     return 0;
   }
@@ -391,27 +392,27 @@
     const sp = ch1.scaling_presets[state.scaleIdx] || ch1.scaling_presets[2];
 
     setScene({
-      kicker: "Rao-Blackwell 条件独立分解 · 50.0s (8 路标 · 100 粒子) 基线",
-      title: "左：偏置里程计锁死收敛 · 右：稠密 O(N²) 大网拆成孤立 2×2 对角小块",
-      caption: "前 3.0s 原地预热初始化起始路标，随后带 +0.01 rad/s 偏航零偏行驶。",
+      kicker: "按住车路拆开大表 · 50.0s (8 颗路标 · 100 个分身) 基线",
+      title: "左：持续偏航下锁住轨迹与路标 · 右：全耦合大表拆成 8 张独立 2×2 小卡",
+      caption: "前 3.0s 原地观察定准起点路标，随后带着持续向内偏转的里程计沿圆弧行驶。",
       legend: [
         { swatch: "swatch-true", label: "真实圆弧" },
-        { swatch: "swatch-dr", label: "偏置航迹推算" },
-        { swatch: "swatch-particle", label: "100 颗位姿粒子" },
-        { swatch: "swatch-lm-est", label: "加权路标估计 ×" },
+        { swatch: "swatch-dr", label: "只看里程计" },
+        { swatch: "swatch-particle", label: "100 个位置分身" },
+        { swatch: "swatch-lm-est", label: "估计路标 ×" },
       ],
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("切换路标规模 N = 8 / 500 / 10,000，直观对比 EKF-SLAM 稠密大矩阵与 FastSLAM 独立 2×2 小块的算力差距。");
+    html += purposeBlock("切换路标规模（8 / 500 / 10,000 颗），观察把“车路”交给分身假定后，单次看路标需要改动的数字差了多少倍。");
 
     html += `
       <div class="toggle-row">
         <button class="toggle-pill ${state.showDr ? "is-active" : ""}" type="button" data-action="ch1-toggle" data-key="showDr">
-          ${state.showDr ? "✓ 纯航迹推算 (RMSE 3.72m)" : "纯航迹推算"}
+          ${state.showDr ? "✓ 只看里程计 (误差 3.72m)" : "只看里程计"}
         </button>
         <button class="toggle-pill ${state.showParticles ? "is-active" : ""}" type="button" data-action="ch1-toggle" data-key="showParticles">
-          ${state.showParticles ? "✓ 100 颗位姿粒子云" : "100 颗位姿粒子云"}
+          ${state.showParticles ? "✓ 100 个位置分身" : "100 个位置分身"}
         </button>
       </div>
 
@@ -420,7 +421,7 @@
           .map(
             (p, idx) => `
           <button class="preset-tab ${state.scaleIdx === idx ? "is-active" : ""}" type="button" data-action="ch1-scale" data-idx="${idx}">
-            <span class="preset-tab-title">N = ${p.n_lm.toLocaleString()}</span>
+            <span class="preset-tab-title">${p.n_lm.toLocaleString()} 颗路标</span>
             <span class="preset-tab-sub">${p.label.split(" ")[0]}</span>
           </button>`
           )
@@ -428,23 +429,23 @@
       </div>
 
       <div class="inspect-card">
-        <p class="inspect-title">${sp.label}：EKF-SLAM vs FastSLAM (M=100) 账本</p>
+        <p class="inspect-title">${sp.label}：一张大表 vs 100 个分身各拿独立小卡</p>
         <dl class="inspect-grid">
-          <div><dt>EKF-SLAM 协方差总项数</dt><dd>${sp.ekf_cov_entries.toLocaleString()} 项</dd></div>
-          <div><dt>FastSLAM 100 粒子总协方差项</dt><dd>${sp.fastslam_cov_entries.toLocaleString()} 项</dd></div>
-          <div><dt>单次路标观测需更新浮点数</dt><dd>EKF ${sp.ekf_obs_touch.toLocaleString()} vs FS ${sp.fastslam_obs_touch}</dd></div>
-          <div><dt>本课 500 拍轨迹误差削减</dt><dd>${ch1.dr_rmse.toFixed(2)}m → ${ch1.slam_rmse.toFixed(3)}m (-${ch1.rmse_drop_pct}%)</dd></div>
+          <div><dt>第 10 课大表总格数</dt><dd>${sp.ekf_cov_entries.toLocaleString()} 个数</dd></div>
+          <div><dt>本课 100 分身小卡总数</dt><dd>${sp.fastslam_cov_entries.toLocaleString()} 个数</dd></div>
+          <div><dt>只看 1 颗路标需改多少个数</dt><dd>大表 ${sp.ekf_obs_touch.toLocaleString()} vs 本课 ${sp.fastslam_obs_touch}</dd></div>
+          <div><dt>50 秒基线轨迹误差</dt><dd>${ch1.dr_rmse.toFixed(2)}m → ${ch1.slam_rmse.toFixed(3)}m (-${ch1.rmse_drop_pct}%)</dd></div>
         </dl>
       </div>`;
 
     const answered = state.answer !== null;
     html += `
       <section class="panel-block">
-        <p class="panel-label">条件独立核心判断</p>
-        <p class="prompt">为什么一旦在某颗粒子内部把机器人的历史轨迹 <code>x_{1:t}</code> 当作确定已知值，它账本里第 <code>i</code> 颗与第 <code>j</code> 颗路标的互协方差就严格等于 <code>0</code>？</p>
+        <p class="panel-label">第一性原理判断</p>
+        <p class="prompt">为什么一旦在某个分身内部把“车走过的每一步位置”当作已知假设，它账本里不同路标之间的交叉关系就严格等于 <code>0</code>？</p>
         <div class="choice-row stacked">
-          <button class="choice ${state.answer === "approx_ignore" ? "is-wrong" : ""}" type="button" data-action="ch1-answer" data-value="approx_ignore">只是为了省内存强行丢掉的近似，其实即使轨迹完全已知两颗路标误差也强相关</button>
-          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch1-answer" data-value="exact_cond_indep">这是精确概率性质！各次传感器测量噪声本身相互独立；原本让不同路标产生误差耦合的唯一共同源头是“不知车在哪”，车迹一旦给定，耦合桥梁便彻底消失</button>
+          <button class="choice ${state.answer === "approx_ignore" ? "is-wrong" : ""}" type="button" data-action="ch1-answer" data-value="approx_ignore">只是为了省算力硬删掉的近似，其实就算知道车的精确轨迹，两颗路标误差也绑在一起</button>
+          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch1-answer" data-value="exact_cond_indep">不是近似！每次传感器测量手抖本来彼此独立；原本把两颗路标绑在一起的唯一共同原因是“不知车在哪”，车路一旦假定给定，这条纽带就彻底断开了</button>
         </div>
       </section>`;
 
@@ -452,14 +453,18 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "Rao-Blackwell 因式分解 <code>P(x_{1:t}, m | z, u) = P(x_{1:t} | z, u) ∏ P(m_i | x_{1:t}, z)</code> 并非粗糙近似，而是贝叶斯乘法法则下的<strong>精确恒等式</strong>！当 <code>N = 10,000</code> 时，单次路标观测更新从触碰 4 亿个元素骤降为只算 <code>100 × (2×2) = 400</code> 个数，快出整整一百万倍！";
+        "当路标有 <code>10,000</code> 颗时，第 10 课看一眼路牌要重算 <strong>4 亿</strong>个数；而拆开后，100 个分身每人只改自己手里被看到的那 1 张 <code>2×2</code> 小卡（共 <code>100 × 4 = 400</code> 个数），快出整整一百万倍！";
       if (state.answer === "exact_cond_indep") {
         html += state.helpUsed
-          ? callout("neutral", `<strong>给定轨迹即斩断路标耦合桥梁。</strong>${msg}`)
-          : callout("correct", `<strong>一语道破天机！</strong>${msg}`);
+          ? callout("neutral", `<strong>按住共同原因，两头立刻恢复独立。</strong>${msg}`)
+          : callout("correct", `<strong>抓住了最核心的钥匙！</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>这不是强行丢项，而是精确的条件独立性！</strong>${msg}`);
+        html += callout("wrong", `<strong>这不是硬删近似，而是精确成立的条件独立！</strong>${msg}`);
       }
+      html += deepDiveHtml(
+        "再深入一点：文献里的 Rao-Blackwell 因式分解公式在写什么？",
+        "把联合概率写成 <code>P(x_{1:t}, m_1…m_N | z, u) = P(x_{1:t} | z, u) · ∏ P(m_i | x_{1:t}, z)</code>：左边第一项 <code>P(x_{1:t} | z, u)</code> 用 <code>M</code> 个分身采样车走过的路线；右边连乘号表示在给定路线 <code>x_{1:t}</code> 后，<code>N</code> 颗路标互不相关，各自用一个独立的 <code>2×2</code> 卡尔曼滤波精确维护。"
+      );
       html += checkHtml(index, state);
     }
 
@@ -480,24 +485,24 @@
     const ex = ch2.exemplars[state.focusKey] || ch2.exemplars.p_mid;
 
     setScene({
-      kicker: "class Particle 解剖 · 首次观测新路标 add_new_landmark",
-      title: `收到同一笔 (r=${ch2.z_meas.r.toFixed(2)}m, b=+${ch2.z_meas.b_deg.toFixed(1)}°)，每颗粒子从自己的站位投射私人地图`,
-      caption: "右卡展示当前选中粒子的内部属性与 8 个独立 2×2 槽位。",
+      kicker: "剖开单个分身 · 首次登记新路标",
+      title: `同收读数 (距离 ${ch2.z_meas.r.toFixed(2)}m, 偏左 ${ch2.z_meas.b_deg.toFixed(1)}°)，每个分身从各自假定站位画出新路标`,
+      caption: "右侧展示当前选中分身手里的假定车位与 8 张独立 2×2 小账本。",
       legend: [
         { swatch: "swatch-true", label: "真实车位 (5.2, 1.5)" },
         { swatch: "swatch-rfid", label: "真实新路标 LM#2" },
-        { swatch: "swatch-ell", label: "单粒子 2×2 传感器椭圆" },
-        { swatch: "swatch-particle", label: "36 粒子位姿与路标散布" },
+        { swatch: "swatch-ell", label: "单分身 2×2 传感器椭圆" },
+        { swatch: "swatch-particle", label: "36 个分身与投射散布" },
       ],
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("切换 3 颗不同站位的粒子并开关 36 粒子云，看清车体不确定度与传感器噪声是如何分工存储的。");
+    html += purposeBlock("切换偏左、居中、偏右 3 个代表分身并开关 36 分身散布云，看清“车在哪不确定”和“传感器手抖”是怎样分开存放的。");
 
     const tabs = [
-      { key: "p_left", title: "粒子 #A (偏左)", sub: `投射误差 ${ch2.exemplars.p_left.lm_err.toFixed(2)}m` },
-      { key: "p_mid", title: "粒子 #B (贴真值)", sub: `投射误差 ${ch2.exemplars.p_mid.lm_err.toFixed(2)}m` },
-      { key: "p_right", title: "粒子 #C (偏右)", sub: `投射误差 ${ch2.exemplars.p_right.lm_err.toFixed(2)}m` },
+      { key: "p_left", title: "分身 #A (偏左)", sub: `路标偏差 ${ch2.exemplars.p_left.lm_err.toFixed(2)}m` },
+      { key: "p_mid", title: "分身 #B (贴真值)", sub: `路标偏差 ${ch2.exemplars.p_mid.lm_err.toFixed(2)}m` },
+      { key: "p_right", title: "分身 #C (偏右)", sub: `路标偏差 ${ch2.exemplars.p_right.lm_err.toFixed(2)}m` },
     ];
 
     html += `
@@ -515,17 +520,17 @@
 
       <div class="toggle-row">
         <button class="toggle-pill ${state.showCloud ? "is-active" : ""}" type="button" data-action="ch2-cloud">
-          ${state.showCloud ? "✓ 叠加 36 粒子群投射散布" : "叠加 36 粒子群投射散布"}
+          ${state.showCloud ? "✓ 叠加 36 个分身的投射散布" : "叠加 36 个分身的投射散布"}
         </button>
       </div>
 
       <div class="inspect-card">
-        <p class="inspect-title">${ex.label} · LM#2 初始化账本</p>
+        <p class="inspect-title">${ex.label.replace("粒子", "分身")} · 新路标 LM#2 登记卡</p>
         <dl class="inspect-grid">
-          <div><dt>粒子假想位姿 (x, y, θ)</dt><dd>(${ex.pose_xy[0].toFixed(2)}, ${ex.pose_xy[1].toFixed(2)}, ${ex.yaw_deg.toFixed(1)}°)</dd></div>
-          <div><dt>私人 LM#2 初值坐标</dt><dd>(${ex.lm_xy[0].toFixed(2)}, ${ex.lm_xy[1].toFixed(2)})</dd></div>
-          <div><dt>单粒子 2×2 椭圆半轴 (1σ)</dt><dd>a=${ex.ell.a.toFixed(2)}m, b=${ex.ell.b.toFixed(2)}m</dd></div>
-          <div><dt>距真实 LM#2 中心偏差</dt><dd>${ex.lm_err.toFixed(3)} m</dd></div>
+          <div><dt>分身假定车位 (x, y, 朝向)</dt><dd>(${ex.pose_xy[0].toFixed(2)}, ${ex.pose_xy[1].toFixed(2)}, ${ex.yaw_deg.toFixed(1)}°)</dd></div>
+          <div><dt>推算出的 LM#2 初值</dt><dd>(${ex.lm_xy[0].toFixed(2)}, ${ex.lm_xy[1].toFixed(2)})</dd></div>
+          <div><dt>单卡 2×2 椭圆半轴 (1σ)</dt><dd>长 ${ex.ell.a.toFixed(2)}m · 短 ${ex.ell.b.toFixed(2)}m</dd></div>
+          <div><dt>距真实 LM#2 偏差</dt><dd>${ex.lm_err.toFixed(3)} m</dd></div>
         </dl>
       </div>`;
 
@@ -533,10 +538,10 @@
     html += `
       <section class="panel-block">
         <p class="panel-label">不确定度分工判断</p>
-        <p class="prompt">看源码 <code>add_new_landmark</code>：<code>lmP = inv(Gz) @ Q @ inv(Gz.T)</code>。为什么单颗粒子的初始 <code>2×2</code> 椭圆里只算了传感器噪声 <code>Q</code>，完全没加机器人的位姿方差？</p>
+        <p class="prompt">第 10 课登记新路标时，椭圆必须把“车自己的位置误差”也加进去；为什么这里单个分身给新路标画的 <code>2×2</code> 椭圆只算了传感器误差（半轴都是 <code>3.00m × 2.93m</code>），没加车位误差？</p>
         <div class="choice-row stacked">
-          <button class="choice ${state.answer === "forgot_pose" ? "is-wrong" : ""}" type="button" data-action="ch2-answer" data-value="forgot_pose">是作者漏写了机器人位姿协方差，导致 FastSLAM 完全丢失了车体不确定度</button>
-          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch2-answer" data-value="carried_by_swarm">因为在单颗粒子内部，车位姿是一组确定的采样点（条件给定无方差）；而机器人位姿的不确定度已经由 100 颗粒子把 LM#2 投射成一片扇形点云自然承载了！</button>
+          <button class="choice ${state.answer === "forgot_pose" ? "is-wrong" : ""}" type="button" data-action="ch2-answer" data-value="forgot_pose">是算法漏掉了车位误差，导致车的不确定度彻底丢失了</button>
+          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch2-answer" data-value="carried_by_swarm">因为在单个分身自己的世界里，车位是已经敲定的假设点（无误差）；而“车在哪不确定”已经由几十上百个分身把 LM#2 投成一片扇形点云自然表达出来了！</button>
         </div>
       </section>`;
 
@@ -544,14 +549,18 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "精妙绝伦的分工：<strong>粒子间的离散散布</strong>负责表达“车在哪不确定”，<strong>粒子内的 2×2 高斯椭圆</strong>只负责表达“假如车就在这儿，传感器量得有多准”——两者合起来正好重构完整的联合不确定度！";
+        "两层不确定度各司其职：<strong>分身之间的中心散布</strong>表达“车可能站在不同地方”，<strong>单个分身内的 2×2 小椭圆</strong>只表达“假如车就站在这儿，传感器测距测角有多准”——合在一起一点都没丢！";
       if (state.answer === "carried_by_swarm") {
         html += state.helpUsed
-          ? callout("neutral", `<strong>粒子间散布 + 粒子内 2×2 椭圆各司其职。</strong>${msg}`)
-          : callout("correct", `<strong>透彻！</strong>${msg}`);
+          ? callout("neutral", `<strong>分身间散布管车位，分身内小椭圆管传感器。</strong>${msg}`)
+          : callout("correct", `<strong>非常透彻！</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>一点都没丢！打开画布上的 36 粒子云看看那片扇形散布！</strong>${msg}`);
+        html += callout("wrong", `<strong>一点都没丢！打开画布上的 36 分身散布看看那片扇形点云！</strong>${msg}`);
       }
+      html += deepDiveHtml(
+        "再深入一点：对应源码 class Particle 与 add_new_landmark",
+        "仓库 <code>fast_slam1.py</code> 的 <code>Particle</code> 保存标量 <code>x, y, yaw, w</code>、<code>8×2</code> 路标坐标表 <code>lm</code> 以及竖着叠放的 8 个 <code>2×2</code> 矩阵 <code>lmP</code>。首见新路标时，<code>add_new_landmark</code> 用极坐标反算初值，并通过雅可比逆变换 <code>Gz⁻¹ · Q · Gz⁻ᵀ</code> 把传感器的距离/角度方差 <code>Q</code> 转成平面上的 <code>2×2</code> 椭圆。"
+      );
       html += checkHtml(index, state);
     }
 
@@ -573,42 +582,42 @@
     const upd1 = ch3.after_update.landmarks["1"];
 
     setScene({
-      kicker: "单拍局部更新拆解 · predict_particles → update_landmark",
-      title: "预测步动车不动图 · 观测 LM#1 只算一个 2×2 Cholesky 更新",
-      caption: "观察右侧账本：未观测的 LM#0, #2, #6 连一个比特都不用碰。",
+      kicker: "单分身一拍拆解 · 先试走一步 → 再局部改卡",
+      title: "试走步只动车不动图 · 看一眼 LM#1 只收窄 LM#1 那一张 2×2 小卡",
+      caption: "盯住右侧账本：没看到的 LM#0、#2、#6 连一个数字都不用碰。",
       legend: [
-        { swatch: "swatch-slam", label: "当前粒子位姿" },
-        { swatch: "swatch-lm-est", label: "本拍被测路标 LM#1 (2×2 收缩)" },
-        { swatch: "swatch-ell", label: "其余未测路标 (100% 零变化)" },
+        { swatch: "swatch-slam", label: "当前分身车位" },
+        { swatch: "swatch-lm-est", label: "本拍看到的 LM#1 (椭圆收窄)" },
+        { swatch: "swatch-ell", label: "未看到的老路标 (完全不动)" },
       ],
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("逐步切换“更新前 → 预测步 → 局部 2×2 更新”，核对单拍计算复杂度为什么是 O(1)/粒子。");
+    html += purposeBlock("依次点开“① 观测前 → ② 分身试走一步 → ③ 只看一眼 LM#1”，核对每一步到底改了哪几个数字。");
 
     html += `
       <div class="preset-tabs three">
         <button class="preset-tab ${state.stage === "before" ? "is-active" : ""}" type="button" data-action="ch3-stage" data-stage="before">
-          <span class="preset-tab-title">① 更新前先验</span>
+          <span class="preset-tab-title">① 观测前</span>
           <span class="preset-tab-sub">LM#1 差 ${bef1.err.toFixed(2)}m</span>
         </button>
         <button class="preset-tab ${state.stage === "after_predict" ? "is-active" : ""}" type="button" data-action="ch3-stage" data-stage="after_predict">
-          <span class="preset-tab-title">② 预测步</span>
+          <span class="preset-tab-title">② 分身试走一步</span>
           <span class="preset-tab-sub">动车 · 路标全不动</span>
         </button>
         <button class="preset-tab ${state.stage === "after_update" ? "is-active" : ""}" type="button" data-action="ch3-stage" data-stage="after_update">
-          <span class="preset-tab-title">③ 2×2 局部更新</span>
-          <span class="preset-tab-sub">仅 LM#1 降至 ${upd1.err.toFixed(2)}m</span>
+          <span class="preset-tab-title">③ 只看一眼 LM#1</span>
+          <span class="preset-tab-sub">仅 LM#1 缩至 ${upd1.err.toFixed(2)}m</span>
         </button>
       </div>
 
       <div class="inspect-card">
-        <p class="inspect-title">观测 LM#1 局部 2×2 更新实测账本</p>
+        <p class="inspect-title">本拍只看到 LM#1 · 单分身账本变化</p>
         <dl class="inspect-grid">
-          <div><dt>实测 z vs 粒子预测 zp</dt><dd>(${ch3.z_obs.r.toFixed(2)}m, ${ch3.z_obs.b_deg.toFixed(1)}°) vs (${ch3.zp_pred.r.toFixed(2)}m, ${ch3.zp_pred.b_deg.toFixed(1)}°)</dd></div>
-          <div><dt>新息残差 dz = [Δr, Δb]</dt><dd>[${ch3.dz_innov.dr.toFixed(3)} m, +${ch3.dz_innov.db_deg.toFixed(2)}°]</dd></div>
-          <div><dt>LM#1 误差 / 椭圆半轴变化</dt><dd>${bef1.err.toFixed(2)}m→${upd1.err.toFixed(2)}m / ${bef1.ell.a.toFixed(2)}→${upd1.ell.a.toFixed(2)}m</dd></div>
-          <div><dt>其余路标与粒子位姿改动量</dt><dd>严格为 0（O(1) 局部更新）</dd></div>
+          <div><dt>实测读数 vs 本分身预期读数</dt><dd>(${ch3.z_obs.r.toFixed(2)}m, ${ch3.z_obs.b_deg.toFixed(1)}°) vs (${ch3.zp_pred.r.toFixed(2)}m, ${ch3.zp_pred.b_deg.toFixed(1)}°)</dd></div>
+          <div><dt>读数差值 (距离差, 方向差)</dt><dd>[${ch3.dz_innov.dr.toFixed(3)} m, +${ch3.dz_innov.db_deg.toFixed(2)}°]</dd></div>
+          <div><dt>LM#1 位置误差 / 椭圆长轴</dt><dd>${bef1.err.toFixed(2)}m→${upd1.err.toFixed(2)}m / ${bef1.ell.a.toFixed(2)}→${upd1.ell.a.toFixed(2)}m</dd></div>
+          <div><dt>其余路标与本分身车位改动量</dt><dd>严格为 0（互不牵连）</dd></div>
         </dl>
       </div>`;
 
@@ -616,10 +625,10 @@
     html += `
       <section class="panel-block">
         <p class="panel-label">关键机制追问</p>
-        <p class="prompt">等等！仔细看右上角位姿栏：<code>update_landmark</code> 把 <code>LM#1</code> 修准了，却<strong>完全没有修改这颗粒子自己的机器人位姿 <code>(x, y, θ)</code></strong>！那 FastSLAM 1.0 到底靠什么修正机器人的位置漂移？</p>
+        <p class="prompt">仔细看右上角第一栏：第 ③ 步把 <code>LM#1</code> 的位置修准了，却<strong>完全没有挪动这个分身自己的车位 <code>(x, y, 朝向)</code></strong>！如果这个分身刚才其实走偏了，FastSLAM 1.0 靠什么纠正车的位置？</p>
         <div class="choice-row stacked">
-          <button class="choice ${state.answer === "never_fix" ? "is-wrong" : ""}" type="button" data-action="ch3-answer" data-value="never_fix">FastSLAM 1.0 根本无法修正机器人位姿，机器人位置纯靠里程计硬扛</button>
-          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch3-answer" data-value="weight_and_resample">靠群体层面的“重要性权重打分 + 重采样”！单颗粒子在 FastSLAM 1.0 里不改自身位姿，但位姿猜歪的粒子算出的残差 dz 大、权重 w 低，会在重采样中被猜准位姿的粒子取代！</button>
+          <button class="choice ${state.answer === "never_fix" ? "is-wrong" : ""}" type="button" data-action="ch3-answer" data-value="never_fix">FastSLAM 1.0 无法纠正车的位置，车位只能任由里程计一路漂下去</button>
+          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch3-answer" data-value="weight_and_resample">靠分身群层面的“打分 + 按分复制”！单个分身固守自己的假定路线不回头改车位，但走偏的分身预期读数与实测对不上、得分很低，会在按分复制时把名额让给走准的分身！</button>
         </div>
       </section>`;
 
@@ -627,14 +636,18 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "一针见血！在 FastSLAM 1.0 中，单颗粒子是一条“固执己见”的采样轨迹，它自己不回头改位姿，而是交给下一章的裁判函数 <code>compute_weight</code> 给全群 100 条轨迹打分判胜负！（注：进阶版 FastSLAM 2.0 则在此基础上把当前观测也拉进来微调粒子采样位姿）。";
+        "这正是 FastSLAM 1.0 最鲜明的性格：<strong>单个分身只管往前试走、改自己的小账本，绝不改自己的车位；车位的纠偏交给全群 100 个分身比拼得分、重新分配名额！</strong>（下一课 FastSLAM 2.0 才会进一步让每个分身在落脚时顺便参考一眼当拍读数。）";
       if (state.answer === "weight_and_resample") {
         html += state.helpUsed
-          ? callout("neutral", `<strong>个体固守假说，群体优胜劣汰。</strong>${msg}`)
+          ? callout("neutral", `<strong>个体固守路线，群体打分换名额。</strong>${msg}`)
           : callout("correct", `<strong>豁然开朗！</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>如果纯靠里程计早就飘出 6.5 米啦！秘诀在粒子群的权重筛选！</strong>${msg}`);
+        html += callout("wrong", `<strong>如果任由里程计漂早就偏出 6.5 米啦！秘诀在下一章的群体打分筛选！</strong>${msg}`);
       }
+      html += deepDiveHtml(
+        "再深入一点：源码 update_kf_with_cholesky 为什么用平方根分解更新 2×2 矩阵？",
+        "100 个分身 × 8 颗路标在 500 拍里要做数万次 <code>2×2</code> 协方差减法更新。源码先算 <code>S = (S + S.T) * 0.5</code> 保证对称，再用 Cholesky 三角分解将更新写成 <code>P = Pf - W1 · W1^T</code>，避免微小浮点误差让椭圆矩阵失去对称正定性。"
+      );
       html += checkHtml(index, state);
     }
 
@@ -656,20 +669,43 @@
     const cC = ch4.candidates.find((c) => c.id === "P_C");
 
     setScene({
-      kicker: "重要性权重裁判 compute_weight · 画布直接点选交互",
-      title: `点击候选粒子预测：为什么测距几乎零误差的 P_B 权重反而惨跌至 ${cB.w_norm_pct.toFixed(1)}%？`,
-      caption: "短棒方向表示各粒子的假想车头朝向 yaw。",
+      kicker: "按读数吻合度给分身打分 · 画布直接点选",
+      title: `点击候选分身预测：谁和老锚点 LM#0 的“距离 + 车头相对方向”最对得上？`,
+      caption: "圆点短棒指向每个分身假定的车头朝向；橙色虚线圆上所有点距 LM#0 都是 6.90m。",
       legend: [
         { swatch: "swatch-rfid", label: "已知老锚点 LM#0 (10,-2)" },
         { swatch: "swatch-true", label: "真实车位参考 (虚影)" },
-        { swatch: "swatch-lm-est", label: "高似然优胜粒子" },
+        { swatch: "swatch-lm-est", label: "最高分胜出分身" },
       ],
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("直接在画布上点击 P_A ~ P_D（或下方按钮），预测重看 LM#0 时哪颗粒子斩获最高权重 w。");
+    html += purposeBlock("先核对当前传感器读数与 4 个分身各自的预期读数，再直接在画布上点击 P_A ~ P_D 预测谁拿到最高分。");
 
     html += `
+      <div class="toggle-row">
+        <button class="toggle-pill ${state.showRangeCircle !== false ? "is-active" : ""}" type="button" data-action="ch4-ring">
+          ${state.showRangeCircle !== false ? "✓ 显示 6.90m 等距圆环" : "显示 6.90m 等距圆环"}
+        </button>
+      </div>
+
+      <div class="inspect-card">
+        <p class="inspect-title">当前传感器读数：距 LM#0 为 ${ch4.z_obs.r.toFixed(2)} m，在车头 ${ch4.z_obs.b_deg.toFixed(1)}°（右后方）</p>
+        <dl class="inspect-grid">
+          ${ch4.candidates
+            .map(
+              (c) => `
+            <div>
+              <dt>${c.id}（车头朝 ${c.yaw_deg.toFixed(0)}°）</dt>
+              <dd>预期距离 ${c.pred_r.toFixed(2)}m · 预期方向 ${c.pred_b_deg.toFixed(1)}°${
+                revealed ? ` → <strong>${c.w_norm_pct.toFixed(1)}%</strong>` : ""
+              }</dd>
+            </div>`
+            )
+            .join("")}
+        </dl>
+      </div>
+
       <div class="choice-row">
         ${ch4.candidates
           .map((c) => {
@@ -678,7 +714,7 @@
               if (c.id === ch4.best_id) cls += " is-correct";
               else if (c.id === state.pickedId) cls += " is-wrong";
             }
-            return `<button class="${cls}" type="button" data-action="ch4-pick" data-id="${c.id}">${c.label}</button>`;
+            return `<button class="${cls}" type="button" data-action="ch4-pick" data-id="${c.id}">选 ${c.id}</button>`;
           })
           .join("")}
       </div>`;
@@ -687,37 +723,21 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        `<code>P_C</code> 距离与相对方位角双双吻合（<code>Δr=+0.12m, Δb=-2.7°</code>，马氏平方仅 <code>${cC.maha_sq.toFixed(3)}</code>），独揽 <strong>${cC.w_norm_pct.toFixed(1)}%</strong> 权重！反观同在 <code>6.9m</code> 等距圆弧上的 <code>P_B</code>：虽然测距残差极小（<code>Δr=${cB.dr.toFixed(2)}m</code>），但站位与朝向偏差导致相对夹角残差高达 <strong>${cB.db_deg.toFixed(1)}°</strong>，马氏平方飙至 <code>${cB.maha_sq.toFixed(2)}</code>，权重跌剩 <strong>${cB.w_norm_pct.toFixed(1)}%</strong>！`;
+        `<code>P_C</code> 的预期距离（<code>${cC.pred_r.toFixed(2)}m</code>）和预期相对方向（<code>${cC.pred_b_deg.toFixed(1)}°</code>）与实测几乎严丝合缝，独揽 <strong>${cC.w_norm_pct.toFixed(1)}%</strong> 的分数！再看同样站在 <code>6.90m</code> 等距圆上的 <code>P_B</code>：虽然距离只差 <code>${cB.dr.toFixed(2)}m</code>，但因为它站偏且车头朝向 <code>42°</code>，从它车头看过去 <code>LM#0</code> 变成 <code>${cB.pred_b_deg.toFixed(1)}°</code>（偏了整整 <strong>${cB.db_deg.toFixed(1)}°</strong>），分数直接掉到 <strong>${cB.w_norm_pct.toFixed(1)}%</strong>！`;
 
       if (state.pickedId === ch4.best_id) {
         html += state.helpUsed
-          ? callout("neutral", `<strong>距离与方位角双把关筛出正确位姿与航向。</strong>${msg}`)
-          : callout("correct", `<strong>眼力毒辣！</strong>${msg}`);
+          ? callout("neutral", `<strong>距离和相对方向两把尺子一起把关。</strong>${msg}`)
+          : callout("correct", `<strong>一击即中！</strong>${msg}`);
       } else if (state.pickedId === "P_B") {
-        html += callout("wrong", `<strong>踩中“只对得上距离 r、却忽略相对方位角 b”的陷阱啦！</strong><br>${msg}`);
+        html += callout("wrong", `<strong>正好踩中“只看距离圆环、忽略车头方向”的经典陷阱！</strong><br>${msg}`);
       } else {
-        html += callout("wrong", `<strong>这颗粒子离真实位姿太远，测距残差过大！</strong><br>${msg}`);
+        html += callout("wrong", `<strong>这个分身连 6.90m 等距圆都没靠上，距离偏差太大啦！</strong><br>${msg}`);
       }
 
-      html += `
-        <div class="inspect-card">
-          <p class="inspect-title">4 候选粒子 compute_weight 实算评分表</p>
-          <dl class="inspect-grid">
-            ${ch4.candidates
-              .map(
-                (c) => `
-              <div>
-                <dt>${c.id} (差 ${c.pos_err.toFixed(2)}m)</dt>
-                <dd>Δr=${c.dr > 0 ? "+" : ""}${c.dr.toFixed(2)}m, Δb=${c.db_deg > 0 ? "+" : ""}${c.db_deg.toFixed(1)}° → <strong>${c.w_norm_pct.toFixed(1)}%</strong></dd>
-              </div>`
-              )
-              .join("")}
-          </dl>
-        </div>`;
-
       html += deepDiveHtml(
-        "再深入一点：对比第 8 课纯测距粒子滤波，测距+测角 z = [r, b] 多出了什么威力？",
-        "第 8 课只有纯距离 <code>r</code>，单颗信标只能把粒子限制在一圈圆环上，且直接无法约束车头角 <code>yaw</code>；本课同时观测相对方位角 <code>b = atan2(dy, dx) - yaw</code>，哪怕只看一颗老锚点 <code>LM#0</code>，就能当场揪出像 <code>P_B</code> 这样车头歪斜的粒子！"
+        "再深入一点：对比第 8 课纯距离信标，多测一个“相对方向”带来了什么？以及源码 compute_weight 怎么算？",
+        "第 8 课只有距离读数，单颗信标只能把分身限制在一整圈圆环上，无法直接检查车头歪没歪；本课同时测量相对车头夹角 <code>b = atan2(dy, dx) - yaw</code>，哪怕只看一颗老锚点，也能立刻筛掉车头歪斜的分身。源码 <code>compute_weight</code> 用二维马氏距离平方 <code>dz^T · Sf⁻¹ · dz</code>（其中 <code>Sf = Hf · Pf · Hf^T + Q</code>）代入高斯密度算出似然得分并连乘到 <code>particle.w</code>。"
       );
       html += checkHtml(index, state);
     }
@@ -743,39 +763,42 @@
     setScene({
       kicker:
         state.viewMode === "comb"
-          ? "8 粒子低方差重采样原理图 · 连车带图整本克隆"
+          ? "8 个分身的缩小示意 · 按分数换名额并整本复制地图"
           : `66.0s 整圆回环实验 · 第 ${kf.step} 拍 (t = ${kf.t.toFixed(1)}s)`,
       title:
         state.viewMode === "comb"
-          ? "淘汰低分粒子的同时撕毁其歪地图，把优胜者的精准私人地图克隆给全场！"
-          : "64.7s 盲区发散 (散布 5.47m) → 64.8s 重逢 LM#0 触发重采样一拍坍缩 (1.72m)！",
-      caption: "左上角紫点云代表 100 颗粒子各自私藏的 LM#7 坐标分布。",
+          ? "高分分身连同准地图多拿名额，低分错位账本不再留副本，复制后重置均分"
+          : "64.7s 盲区散开 (5.47m) → 64.8s 重逢 LM#0 按分复制，车与远端 LM#7 同步收紧！",
+      caption:
+        state.viewMode === "comb"
+          ? "缩小到 8 个分身示意（实际程序对 100 个分身做同样的等距梳子复制）。"
+          : "左上角紫点云是 100 个分身各自小账本里的 LM#7 位置分布。",
       legend: [
-        { swatch: "swatch-particle", label: "100 粒子位姿云" },
-        { swatch: "swatch-purple", label: "100 本私人地图中的 LM#7 云" },
-        { swatch: "swatch-lm-est", label: "重逢锚点视线与加权路标" },
+        { swatch: "swatch-particle", label: "100 个车位分身" },
+        { swatch: "swatch-purple", label: "100 本私人账本里的 LM#7" },
+        { swatch: "swatch-lm-est", label: "重逢视线与估计路标" },
       ],
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("切换“整圆回环轨迹”与“8 粒子连车带图克隆梳子”，看清没有互协方差矩阵时如何隔空修好远端路标。");
+    html += purposeBlock("切换“66s 整圆回环”与“8 分身缩小复制示意”，看清没有跨路标大表时，重逢起点怎样顺带修好远在西北角的 LM#7。");
 
     html += `
       <div class="toggle-row">
         <button class="toggle-pill ${state.viewMode === "loop" ? "is-active" : ""}" type="button" data-action="ch5-mode" data-mode="loop">
-          ${state.viewMode === "loop" ? "✓ 66s 整圆回环坍缩视图" : "66s 整圆回环坍缩视图"}
+          ${state.viewMode === "loop" ? "✓ 66s 整圆回环视图" : "66s 整圆回环视图"}
         </button>
         <button class="toggle-pill ${state.viewMode === "comb" ? "is-active" : ""}" type="button" data-action="ch5-mode" data-mode="comb">
-          ${state.viewMode === "comb" ? "✓ 8 粒子连车带图克隆梳子" : "8 粒子连车带图克隆梳子"}
+          ${state.viewMode === "comb" ? "✓ 8 分身缩小复制示意" : "8 分身缩小复制示意"}
         </button>
       </div>`;
 
     if (state.viewMode === "loop") {
       const kfBtns = [
-        { idx: 0, title: "3.0s 预热毕", sub: "定准起始 LM#0" },
+        { idx: 0, title: "3.0s 预热毕", sub: "定准起点 LM#0" },
         { idx: 2, title: "51.0s 西弧", sub: "漂移中记下 LM#7" },
-        { idx: 3, title: "64.7s 回环前夕", sub: "散布涨至 5.47m!" },
-        { idx: 4, title: "64.8s 回环闭合!", sub: "N_eff=12.1 重采样" },
+        { idx: 3, title: "64.7s 回环前夕", sub: "分身散至 5.47m" },
+        { idx: 4, title: "64.8s 重逢回环!", sub: "有效数 12.1 触发复制" },
         { idx: 5, title: "65.5s 持续收紧", sub: "LM#7 散布 0.31m" },
       ];
       html += `
@@ -791,12 +814,12 @@
             .join("")}
         </div>
         <div class="inspect-card">
-          <p class="inspect-title">t = ${kf.t.toFixed(1)} s 群体回环账本（无重采样对照 RMSE=${lc.rmse_no_resample.toFixed(2)}m）</p>
+          <p class="inspect-title">t = ${kf.t.toFixed(1)} s 回环账本（若从不复制，全程误差恶化至 ${lc.rmse_no_resample.toFixed(2)}m）</p>
           <dl class="inspect-grid">
-            <div><dt>有效粒子数 N_eff / 触发重采样</dt><dd>${kf.n_eff.toFixed(2)} / ${kf.did_resample ? "是 (<66.7!)" : "否"}</dd></div>
-            <div><dt>车位姿云散布 / 定位误差</dt><dd>${kf.spread.toFixed(3)} m / ${kf.pos_err.toFixed(3)} m</dd></div>
-            <div><dt>远端未见 LM#7 私人地图散布</dt><dd>${kf.lm7_spread !== null ? `${kf.lm7_spread.toFixed(3)} m` : "尚未首见"}</dd></div>
-            <div><dt>开启 vs 关闭重采样全程 RMSE</dt><dd>${lc.rmse_with_resample.toFixed(3)} m vs ${lc.rmse_no_resample.toFixed(3)} m</dd></div>
+            <div><dt>有效分身数 / 本拍按分复制</dt><dd>${kf.n_eff.toFixed(2)} / ${kf.did_resample ? "触发 (< 66.7)" : "跳过"}</dd></div>
+            <div><dt>车位分身散布 / 位置误差</dt><dd>${kf.spread.toFixed(3)} m / ${kf.pos_err.toFixed(3)} m</dd></div>
+            <div><dt>远端未见 LM#7 账本散布</dt><dd>${kf.lm7_spread !== null ? `${kf.lm7_spread.toFixed(3)} m` : "尚未首次看见"}</dd></div>
+            <div><dt>开启复制 vs 关闭复制全程误差</dt><dd>${lc.rmse_with_resample.toFixed(3)} m vs ${lc.rmse_no_resample.toFixed(3)} m</dd></div>
           </dl>
         </div>`;
     } else {
@@ -804,12 +827,12 @@
       const dropPct = ((1.0 - cb.mean_lm7_err_after / cb.mean_lm7_err_before) * 100).toFixed(1);
       html += `
         <div class="inspect-card">
-          <p class="inspect-title">8 粒子连车带图克隆账本</p>
+          <p class="inspect-title">8 个分身的缩小示意（真实程序对 100 个分身做同样的等距梳子复制）</p>
           <dl class="inspect-grid">
-            <div><dt>优胜粒子 P#2 / P#4 克隆次数</dt><dd>P#2 克隆 ${cb.clone_counts[2]} 份 · P#4 克隆 ${cb.clone_counts[4]} 份</dd></div>
-            <div><dt>被直接淘汰的错位账本数</dt><dd>${cb.clone_counts.filter((c) => c === 0).length} 本画歪地图彻底销毁</dd></div>
-            <div><dt>重采样前远端 LM#7 均差</dt><dd>${cb.mean_lm7_err_before.toFixed(3)} m</dd></div>
-            <div><dt>连图克隆后远端 LM#7 均差</dt><dd>${cb.mean_lm7_err_after.toFixed(3)} m（直降 ${dropPct}%！）</dd></div>
+            <div><dt>高分分身 P#2 / P#4 获得名额</dt><dd>P#2 复制 ${cb.clone_counts[2]} 份 · P#4 复制 ${cb.clone_counts[4]} 份</dd></div>
+            <div><dt>未分到名额的低分位置</dt><dd>${cb.clone_counts.filter((c) => c === 0).length} 本画偏的小账本自然退场</dd></div>
+            <div><dt>复制前远端 LM#7 平均误差</dt><dd>${cb.mean_lm7_err_before.toFixed(3)} m</dd></div>
+            <div><dt>连账本复制后 LM#7 平均误差</dt><dd>${cb.mean_lm7_err_after.toFixed(3)} m（直降 ${dropPct}%）</dd></div>
           </dl>
         </div>`;
     }
@@ -817,11 +840,11 @@
     const answered = state.answer !== null;
     html += `
       <section class="panel-block">
-        <p class="panel-label">工程深拷贝陷阱判断</p>
-        <p class="prompt">在重采样克隆优胜粒子时，如果程序员图省事写了浅引用赋值 <code>particles[i].lm = winner.lm</code>（没有拷贝独立数组副本），接下来运行会发生什么？</p>
+        <p class="panel-label">回环机制核心判断</p>
+        <p class="prompt">第 10 课靠大表里的交叉格隔空拉回老路标；本课已经把跨路标交叉格全删光了，为什么第 <code>64.8s</code> 在起点只看到 <code>LM#0</code>，25 米外根本没看到的 <code>LM#7</code> 散布也会一拍从 <code>0.95m</code> 收紧到 <code>0.31m</code>？</p>
         <div class="choice-row stacked">
-          <button class="choice ${state.answer === "faster_same" ? "is-wrong" : ""}" type="button" data-action="ch5-answer" data-value="faster_same">运行更快且结果完全等价，因为反正大家继承的是同一张地图</button>
-          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch5-answer" data-value="shared_aliasing">严重内存别名污染！所有子代粒子会共用同一块 lm/lmP 内存——下一拍粒子 #0 修改地图会篡改其他粒子的账本，且同一帧对同一块协方差连缩 100 次导致假性锁死</button>
+          <button class="choice ${state.answer === "secret_ray" ? "is-wrong" : ""}" type="button" data-action="ch5-answer" data-value="secret_ray">因为传感器在 64.8s 偷偷穿墙测到了 25 米外的 LM#7</button>
+          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch5-answer" data-value="bound_to_particle">因为“车走偏和 LM#7 画偏”的关系保存在“哪个分身拿哪本账”里！51s 时走准的分身本来就把 LM#7 记准了；64.8s 看到 LM#0 让这些好分身拿高分，连人带整本小账本一起复制后，全场自然换成了准的 LM#7！</button>
         </div>
       </section>`;
 
@@ -829,14 +852,18 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "克隆后子代粒子必须各自走向不同的未来轨迹！因此在 Python / NumPy 生产代码中务必对被克隆粒子做独立数组深拷贝（<code>.copy()</code> / <code>deepcopy</code>），切忌让多颗粒子共享可变切片视图。";
-      if (state.answer === "shared_aliasing") {
+        "大表把相关性写在“矩阵交叉格”里；FastSLAM 则把相关性隐式存在“分身与私人账本的绑定”里——谁的历史路线经受住了起点老路标的检验，谁沿途记下的整套地图就赢得下一拍的名额！";
+      if (state.answer === "bound_to_particle") {
         html += state.helpUsed
-          ? callout("neutral", `<strong>连图克隆必须保证子代账本内存独立。</strong>${msg}`)
-          : callout("correct", `<strong>满分工程嗅觉！</strong>${msg}`);
+          ? callout("neutral", `<strong>相关性藏在“哪个分身配哪套账本”里。</strong>${msg}`)
+          : callout("correct", `<strong>彻底想通了！</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>子代粒子下一拍就会分道扬镳，绝不能共用同一块可变数组！</strong>${msg}`);
+        html += callout("wrong", `<strong>64.8s 时 LM#7 远在探测半径之外，一眼都没看到！</strong>${msg}`);
       }
+      html += deepDiveHtml(
+        "再深入一点：写代码复制分身时，为什么必须“深拷贝”独立的小账本数组？",
+        "复制后，几个新副本在下一拍会抽到不同的运动扰动、走向不同的未来路线。如果图省事只复制了数组引用（<code>particles[i].lm = winner.lm</code>），多个分身就会共用同一块地图内存——第 0 号分身改地图会把别人的账本一起篡改，甚至在同一拍对同一块椭圆连缩几十次造成假性锁死！工程实现务必使用 <code>.copy()</code> 或独立拷贝副本。"
+      );
       html += checkHtml(index, state);
     }
 
@@ -850,20 +877,19 @@
   function summaryCardHtml() {
     return `
       <section class="summary-card" aria-labelledby="summary-title">
-        <p class="eyebrow">规则卡 · M4 粒子分解 SLAM 收束</p>
+        <p class="eyebrow">规则卡 · 分身拆账 SLAM 收束</p>
         <h2 id="summary-title">FastSLAM 1.0 的四句话</h2>
         <ol class="summary-list">
-          <li><strong>轨迹定则路标独：</strong>给定机器人历史轨迹 <code>x_{1:t}</code> 后，各路标观测误差条件独立——一举拆掉 <code>O(N²)</code> 大矩阵。</li>
-          <li><strong>粒子管车、小块管图：</strong><code>M</code> 颗粒子采样 3 维位姿承载车体散布，每颗粒子内嵌 <code>N</code> 个独立 <code>2×2</code> EKF 线性维护路标。</li>
-          <li><strong>残差打分判优劣：</strong>更新步局部收缩 <code>2×2</code> 路标椭圆，同时用距离与夹角二维高斯似然 <code>compute_weight</code> 给轨迹假说打分。</li>
-          <li><strong>连人带图共进退：</strong><code>N_eff &lt; NTH</code> 重采样时独立深拷贝优胜粒子的位姿与整套私人地图，无需互协方差照样完成全局回环闭合。</li>
+          <li><strong>按住车路就拆账：</strong>两颗静止路标只因“不知车在哪”才互相牵连；在单个分身的假定车路下，各路标误差彼此独立，省掉平方级大表。</li>
+          <li><strong>分身管车、小卡管图：</strong>分身群在 3 维车位空间试走以承载路线散布；每个分身手里用互不相连的 <code>2×2</code> 小椭圆维护各颗路标。</li>
+          <li><strong>距离方向双把关：</strong>单个分身看老路标只改对应那 1 张小卡、不改自身车位；靠距离与相对方向的吻合度给分身打分。</li>
+          <li><strong>连车带账本复制：</strong>有效分身数过低时，按分数比例把高分分身连同整本私人小账本独立复制成新名额，重置均分后实现全局回环纠偏。</li>
         </ol>
         <p class="next-lesson">
-          <strong>平台已上线 12 门交互课全地图：</strong><br>
-          • 路径规划：<a class="inline-link" href="../dijkstra/index.html" data-external="true">1. Dijkstra</a> → <a class="inline-link" href="../a-star/index.html" data-external="true">2. A*</a> · <a class="inline-link" href="../rrt/index.html" data-external="true">5. RRT</a> → <a class="inline-link" href="../rrt-star/index.html" data-external="true">6. RRT*</a><br>
-          • 路径跟踪：<a class="inline-link" href="../pure-pursuit/index.html" data-external="true">3. Pure Pursuit</a> → <a class="inline-link" href="../stanley/index.html" data-external="true">4. Stanley</a><br>
-          • 定位与建图：<a class="inline-link" href="../ekf/index.html" data-external="true">7. EKF 定位</a> → <a class="inline-link" href="../particle-filter/index.html" data-external="true">8. 粒子滤波</a> → <a class="inline-link" href="../lidar-to-grid-map/index.html" data-external="true">9. 激光雷达栅格建图</a><br>
-          • 同时定位与建图：<a class="inline-link" href="../ekf-slam/index.html" data-external="true">10. EKF-SLAM</a> → <strong>11. FastSLAM 1.0（本课）</strong> → <a class="inline-link" href="../fastslam2/index.html" data-external="true">12. FastSLAM 2.0</a>（后续可拓展 Graph-Based SLAM）
+          <strong>衔接与下一步：</strong><br>
+          • 回看概念桥：<a class="inline-link" href="../conditional-independence/index.html">第 10.5 课：条件独立与拆账</a> · 前一课：<a class="inline-link" href="../ekf-slam/index.html" data-external="true">第 10 课：EKF-SLAM</a><br>
+          • 直接下一步：先过 <a class="inline-link" href="../precision-proposal/index.html">第 11.5 课：把握度相加与观测牵引</a>，再进 <a class="inline-link" href="../fastslam2/index.html" data-external="true">第 12 课：FastSLAM 2.0</a>（解决盲撒脱靶：让每个分身先看一眼当拍读数再落脚）<br>
+          • 全轨迹后端：<a class="inline-link" href="../graph-slam/index.html" data-external="true">第 13 课：图优化 SLAM</a> · 返回 <a class="inline-link" href="../index.html">20 门算法学习地图</a>
         </p>
         <div class="action-row" style="margin-top: 12px;">
           <button class="button ghost small" type="button" data-action="go-overview">回到概览</button>
@@ -885,50 +911,51 @@
       : ch6.by_r[1];
 
     setScene({
-      kicker: "单变量受控实验 · 粒子数 N_PARTICLE 与提议噪声 R 倍率",
-      title: "过窄 0.08×R 粒子贫化跟丢 vs 默认 100 粒子精准锁死 vs 稀疏/过宽退化",
-      caption: "下方曲线同步对比同一观测流下三档参数的实时位置误差。",
+      kicker: "单变量受控实验 · 每步撒点宽度与分身数量",
+      title: "撒太窄 (0.08×) 漏掉真路线跟丢 vs 默认 100 分身锁死圆弧 vs 撒太宽 (3.5×) 涣散",
+      caption: "下方曲线同步对比同一组传感器读数下三档参数的实时位置误差。",
       legend: [
         { swatch: "swatch-true", label: "真实圆弧" },
-        { swatch: "swatch-slam", label: "当前实验估计轨迹" },
+        { swatch: "swatch-slam", label: "当前参数估计轨迹" },
         { swatch: "swatch-rfid", label: "8 颗真实路标" },
-        { swatch: "swatch-lm-est", label: "最终建出的路标 ×" },
+        { swatch: "swatch-lm-est", label: "最终估计路标 ×" },
       ],
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("先预测提议分布噪声 R 设得过窄的后果，再切换 N_PARTICLE 与 R 两组单变量实验理解 FastSLAM 1.0 的边界。");
+    html += purposeBlock("先预测“把每步试走的随机撒点缩得很窄”会发生什么，再切换撒点宽度与分身数量两组受控实验看清 FastSLAM 1.0 的边界。");
 
     if (!revealed) {
       html += `
         <section class="panel-block">
           <p class="panel-label">先预测再揭示</p>
-          <p class="prompt">本场景真实里程计带有 <code>+0.01 rad/s</code> 偏航零偏；如果把粒子预测步的采样噪声缩得很窄（<code>0.08 × R</code>，过度相信里程计），50 秒运行会怎样？</p>
+          <p class="prompt">本场景真实里程计带有持续向内偏转的误差（<code>+0.01 rad/s</code>）；如果过度相信里程计，把分身每步试走的随机撒点宽度缩窄到 <code>0.08 倍</code>，50 秒跑下来会怎样？</p>
           <div class="choice-row stacked">
-            <button class="choice" type="button" data-action="ch6-predict" data-value="smoother">粒子抱团更紧，轨迹比默认参数更平滑更精准</button>
-            <button class="choice" type="button" data-action="ch6-predict" data-value="deprivation">触发“粒子贫化（Particle Deprivation）”：盲撒的粒子团太窄，漏掉了真实轨迹所在区域，重采样只能在错位粒子里矮子拔将军，误差恶化数倍</button>
+            <button class="choice" type="button" data-action="ch6-predict" data-value="smoother">分身抱团更紧，画出的轨迹比默认参数更稳更准</button>
+            <button class="choice" type="button" data-action="ch6-predict" data-value="deprivation">发生“分身贫化”跟丢：盲撒的小团太窄，连真实轨迹的边都没摸到；打分和复制只能在错位分身里矮子拔将军，误差暴涨数倍</button>
           </div>
         </section>
         <div class="hint-row">
-          <button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
+          <button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button>
+        </div>`;
     } else {
       const msg =
-        "FastSLAM 1.0 直接拿里程计做提议分布：<code>0.08 × R</code> 撒出的粒子团太窄，覆盖不到偏置之外的真实圆弧，<strong>RMSE 暴涨近 5 倍至 1.741 m</strong>！反过来盲目放大到 <code>3.5 × R</code> 又会让绝大部分粒子乱撒浪费（RMSE <code>3.948 m</code>）——这直接催生了融合当拍传感器观测 <code>z_t</code> 引导采样位姿的 <strong>FastSLAM 2.0</strong>！";
+        "打分和复制只能从“已经撒出去的分身”里挑，不能凭空变出新位置！FastSLAM 1.0 只按里程计盲撒分身：缩窄到 <code>0.08 倍</code>时，100 个分身全挤在偏航的小圈里，<strong>全程误差暴涨近 5 倍至 1.741 m</strong>；反过来盲目放宽到 <code>3.5 倍</code>又会让绝大多数分身乱撒浪费（误差 <code>3.948 m</code>）——这直接引出了下一课<strong>先看一眼当拍传感器读数再投放分身</strong>的 <strong>FastSLAM 2.0</strong>！";
       if (state.prediction === "deprivation") {
         html += state.helpUsed
-          ? callout("neutral", `<strong>纯里程计提议分布最怕 R 与真实误差失配。</strong>${msg}`)
-          : callout("correct", `<strong>直击 FastSLAM 1.0 命门！</strong>${msg}`);
+          ? callout("neutral", `<strong>盲撒宽度必须盖住真实的里程计偏差。</strong>${msg}`)
+          : callout("correct", `<strong>一眼看穿 FastSLAM 1.0 的软肋！</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>恰恰相反，粒子团太窄把正确轨迹彻底漏在外面啦！</strong>${msg}`);
+        html += callout("wrong", `<strong>恰恰相反，分身团抱得太紧，把真实路线彻底漏在外面啦！</strong>${msg}`);
       }
 
       html += `
         <div class="toggle-row">
           <button class="toggle-pill ${state.expGroup === "r" ? "is-active" : ""}" type="button" data-action="ch6-group" data-group="r">
-            ${state.expGroup === "r" ? "✓ 实验组 A：提议噪声 R 倍率" : "实验组 A：提议噪声 R 倍率"}
+            ${state.expGroup === "r" ? "✓ 实验组 A：每步撒点宽度" : "实验组 A：每步撒点宽度"}
           </button>
           <button class="toggle-pill ${state.expGroup === "np" ? "is-active" : ""}" type="button" data-action="ch6-group" data-group="np">
-            ${state.expGroup === "np" ? "✓ 实验组 B：粒子数 N_PARTICLE" : "实验组 B：粒子数 N_PARTICLE"}
+            ${state.expGroup === "np" ? "✓ 实验组 B：分身数量" : "实验组 B：分身数量"}
           </button>
         </div>
 
@@ -937,12 +964,12 @@
             .map((r) => {
               const shortT =
                 state.expGroup === "np"
-                  ? `NP = ${r.n_particle}`
-                  : `${r.r_scale} × R`;
+                  ? `${r.n_particle} 个分身`
+                  : `${r.r_scale}× 宽度`;
               return `
               <button class="preset-tab ${!r.is_default ? "is-warn" : ""} ${state.focusKey === r.key ? "is-active" : ""}" type="button" data-action="ch6-focus" data-focus="${r.key}">
                 <span class="preset-tab-title">${shortT}</span>
-                <span class="preset-tab-sub">RMSE ${r.rmse.toFixed(2)}m</span>
+                <span class="preset-tab-sub">误差 ${r.rmse.toFixed(2)}m</span>
               </button>`;
             })
             .join("")}
@@ -951,10 +978,10 @@
         <div class="inspect-card">
           <p class="inspect-title">${curRun.label}</p>
           <dl class="inspect-grid">
-            <div><dt>全程位置 RMSE</dt><dd>${curRun.rmse.toFixed(3)} m</dd></div>
-            <div><dt>全场最大瞬时位置误差</dt><dd>${curRun.max_err.toFixed(3)} m</dd></div>
-            <div><dt>8 路标最大定位误差</dt><dd>${curRun.max_lm_err.toFixed(3)} m</dd></div>
-            <div><dt>500 拍触发重采样次数</dt><dd>${curRun.resample_count} 次</dd></div>
+            <div><dt>全程位置均方根误差</dt><dd>${curRun.rmse.toFixed(3)} m</dd></div>
+            <div><dt>最大瞬时位置误差</dt><dd>${curRun.max_err.toFixed(3)} m</dd></div>
+            <div><dt>8 颗路标最大偏差</dt><dd>${curRun.max_lm_err.toFixed(3)} m</dd></div>
+            <div><dt>500 拍触发按分复制次数</dt><dd>${curRun.resample_count} 次</dd></div>
           </dl>
         </div>`;
 
@@ -1065,7 +1092,7 @@
         else if (idx === 1) state.answer = "carried_by_swarm";
         else if (idx === 2) state.answer = "weight_and_resample";
         else if (idx === 3) state.pickedId = DATA.chapter4_weights.best_id;
-        else if (idx === 4) state.answer = "shared_aliasing";
+        else if (idx === 4) state.answer = "bound_to_particle";
         else if (idx === 5) state.prediction = "deprivation";
         renderLesson();
         break;
@@ -1123,6 +1150,10 @@
         break;
 
       // Chapter 4
+      case "ch4-ring":
+        state.showRangeCircle = state.showRangeCircle === false;
+        renderLesson();
+        break;
       case "ch4-pick":
         state.helpUsed = false;
         state.pickedId = el.dataset.id;

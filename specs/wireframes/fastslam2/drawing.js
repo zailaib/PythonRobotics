@@ -395,7 +395,7 @@
       ctx,
       view.left + view.width / 2,
       view.top + 15,
-      `仅用 NP=5 颗粒子：1.0 误差 ${ov.fs1_5_rmse.toFixed(2)}m → 2.0 误差 ${ov.fs2_5_rmse.toFixed(2)}m (-60.4%)`,
+      `仅用 5 个分身：1.0 误差 ${ov.fs1_5_rmse.toFixed(2)}m → 2.0 误差 ${ov.fs2_5_rmse.toFixed(2)}m (-60.4%)`,
       { bg: "rgba(230, 245, 242, 0.96)", border: "#86efac", color: "#115e59" }
     );
   }
@@ -478,7 +478,7 @@
     }
 
     const pT = view.toPt(ch1.true_pose_xy);
-    drawPill(ctx, pT.x + 68, pT.y - 24, "真实位姿峰值", {
+    drawPill(ctx, pT.x + 68, pT.y - 24, "真实车位中心", {
       bg: "#eaf1ff",
       border: "#93c5fd",
       color: "#1e40af",
@@ -489,8 +489,8 @@
       view.left + view.width / 2,
       view.top + 16,
       state.mode === "fs1"
-        ? `FastSLAM 1.0 盲撒：仅 ${ch1.hits_fs1}/${ch1.total_demo} 颗撞入绿色高似然带，其余 25 颗全浪费！`
-        : `FastSLAM 2.0 观测引导：proposal_sampling 将 ${ch1.hits_fs2}/${ch1.total_demo} 颗全数拉入高似然带！`,
+        ? `1.0 盲目试走：仅 ${ch1.hits_fs1}/${ch1.total_demo} 个踩进绿色窄带，其余 25 个脱靶浪费！`
+        : `2.0 先看读数拉一把：${ch1.hits_fs2}/${ch1.total_demo} 个分身全员滑进绿色窄带！`,
       {
         bg: state.mode === "fs1" ? "#fff7ed" : "#e6f5f2",
         border: state.mode === "fs1" ? "#fdba74" : "#86efac",
@@ -518,7 +518,7 @@
     ctx.font = `800 12px ${FONT}`;
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    ctx.fillText("FastSLAM 2.0 新增武器对照", left, y);
+    ctx.fillText("本课新增的两样工具", left, y);
 
     // 1. Particle.P badge
     y += 20;
@@ -527,20 +527,20 @@
     ctx.fill();
     ctx.strokeStyle = "#93c5fd";
     ctx.stroke();
-    ctx.font = `750 10.5px ${MONO}`;
+    ctx.font = `750 10.5px ${FONT}`;
     ctx.fillStyle = "#1e40af";
-    ctx.fillText("新增 self.P = np.eye(3) (3×3 位姿协方差)", left + 10, y + 18);
+    ctx.fillText("每个分身自带 3×3 车位不确定范围", left + 10, y + 18);
     ctx.font = `600 10px ${FONT}`;
     ctx.fillStyle = C.inkSoft;
-    ctx.fillText("记录单粒子当前位姿先验弹性，用于精度融合", left + 10, y + 37);
+    ctx.fillText("记录自己当前有多笃定，决定愿被拉动多少", left + 10, y + 37);
 
     // 2. Hv (2x3) matrix with highlighted column
     y += 72;
     ctx.fillStyle = "#047857";
     ctx.font = `750 11.5px ${FONT}`;
-    ctx.fillText("★ 苏醒的车体雅可比 Hv = ∂z/∂x (2×3)", left, y);
+    ctx.fillText("★ 车动一寸，读数变多少 (2×3 变化率表)", left, y);
 
-    const colLabels = ["∂/∂x", "∂/∂y", "∂/∂θ"];
+    const colLabels = ["东移 x", "北移 y", "左转 θ"];
     const rowLabels = ["距离 r", "夹角 b"];
     const cellW = (w - 48) / 3;
     const cellH = 36;
@@ -584,7 +584,7 @@
     ctx.textAlign = "left";
     ctx.fillStyle = C.purple;
     ctx.font = `750 11.5px ${FONT}`;
-    ctx.fillText("对比路标雅可比 Hf = ∂z/∂m (2×2)", left, y);
+    ctx.fillText("对比：路标动一寸，读数变多少 (2×2)", left, y);
 
     const fTop = y + 18;
     const fCellW = (w - 48) / 2;
@@ -616,8 +616,8 @@
       ctx,
       box.x + box.w / 2,
       box.y + box.h - 28,
-      "精确对称：Hv[:, 0:2] = -Hf ，且 Hv[1, 2] = -1.0",
-      { bg: "#f5f3ff", border: "#c4b5fd", color: "#5b21b6", font: `700 10px ${MONO}` }
+      "相对对称：前两列正好反号，左转列 = [0, -1.0]",
+      { bg: "#f5f3ff", border: "#c4b5fd", color: "#5b21b6", font: `700 10px ${FONT}` }
     );
     ctx.restore();
   }
@@ -729,7 +729,7 @@
       drawRangeAnnulus(ctx, view, ch3.anchor_xy, ch3.z_obs.r, 0.55);
     }
     drawTrueRfid(ctx, view, ch3.anchor_xy[0], ch3.anchor_xy[1], "老锚点 LM#0 (10, -2)", true, {
-      dx: 10,
+      dx: 34,
       dy: -18,
     });
 
@@ -754,9 +754,9 @@
     const pPrior = view.toPt(ch3.prior_xy);
     drawPill(
       ctx,
-      pPrior.x - 16,
+      pPrior.x - 10,
       pPrior.y - 32,
-      `先验 x_pred (误差 ${ch3.prior_err.toFixed(2)}m, 偏 ${ch3.prior_yaw_err_deg}°)`,
+      `试走原位 (差 ${ch3.prior_err.toFixed(2)}m, 偏 ${ch3.prior_yaw_err_deg}°)`,
       { bg: "rgba(255,255,255,0.95)", border: "#94a3b8", color: C.inkSoft }
     );
 
@@ -773,33 +773,33 @@
 
       drawPill(
         ctx,
-        pPost.x + 74,
+        pPost.x + 68,
         pPost.y - 26,
-        `融合后 x_new (误差降至 ${ch3.post_err.toFixed(2)}m, 航向 +1.5°!)`,
+        `拉回后新位姿 (差 ${ch3.post_err.toFixed(2)}m, 车头仅偏 +1.5°!)`,
         { bg: "#eaf8f1", border: "#047857", color: "#065f46" }
       );
     }
 
-    // Bottom-left equation inset card (narrow width 218px so wide gap before x=10m!)
+    // Bottom-left plain-language rule inset card
     const bx = view.left + 10;
     const by = view.top + view.height - 86;
     ctx.save();
-    roundRectPath(ctx, bx, by, 218, 74, 11);
+    roundRectPath(ctx, bx, by, 232, 74, 11);
     ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
     ctx.fill();
     ctx.strokeStyle = "#cbd6e4";
     ctx.stroke();
 
     ctx.fillStyle = C.fs2;
-    ctx.font = `750 9.5px ${FONT}`;
+    ctx.font = `750 10px ${FONT}`;
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
-    ctx.fillText("proposal_sampling 精度融合：", bx + 9, by + 9);
+    ctx.fillText("两步按把握度（精度）合成：", bx + 10, by + 9);
 
-    ctx.font = `700 9px ${MONO}`;
+    ctx.font = `650 9.5px ${FONT}`;
     ctx.fillStyle = C.ink;
-    ctx.fillText("① P' = (HvᵀSf⁻¹Hv + P⁻¹)⁻¹", bx + 9, by + 30);
-    ctx.fillText("② x' = x + P'HvᵀSf⁻¹dz", bx + 9, by + 50);
+    ctx.fillText("① 总把握度 = 原车位把握 + 观测把握", bx + 10, by + 31);
+    ctx.fillText("② 按观测把握占比，拉近位置并转正车头", bx + 10, by + 51);
     ctx.restore();
 
     drawPill(
@@ -807,8 +807,8 @@
       view.left + view.width / 2,
       view.top + 16,
       state.showFused
-        ? `精度相加一拍牵引 ${ch3.pull_dist.toFixed(2)}m、掰正车头 +${ch3.pull_dyaw_deg.toFixed(1)}°！`
-        : "开启“精度融合牵引结果”，观察粒子如何滑入绿色观测窄带！",
+        ? `按把握度一拍拉近 ${ch3.pull_dist.toFixed(2)}m、逆时针掰正车头 +${ch3.pull_dyaw_deg.toFixed(1)}°！`
+        : "打开“按把握度拉回结果”，看分身怎样滑进绿色观测窄带！",
       { bg: "rgba(230, 245, 242, 0.96)", border: "#86efac", color: "#115e59" }
     );
   }
@@ -901,15 +901,21 @@
         drawRobotMarker(ctx, view, cand.prior_xy, cand.prior_yaw_deg, col, 6.6);
       }
 
+      const plainTags = {
+        P_A: `P_A (自己极固执 · 距离差 ${cand.dz_r}m)`,
+        P_B: `P_B (路标极模糊 · 距离差 ${cand.dz_r}m)`,
+        P_C: `P_C (愿听劝+准锚点 · 距离差 ${cand.dz_r}m)`,
+        P_D: `P_D (读数已吻合 · 距离差 ${cand.dz_r}m)`,
+      };
       const off = tagDirs[cand.id];
       const txt = revealed
-        ? `${cand.id}: 拉动 ||Δx|| = ${cand.pull_m.toFixed(2)}m`
-        : `${cand.id} (P=${cand.p_pos_var}, Pf=${cand.pf_lm_var}, dz=${cand.dz_r}m)`;
+        ? `${cand.id}: 被拉动 ${cand.pull_m.toFixed(2)}m`
+        : plainTags[cand.id] || cand.id;
       drawPill(ctx, p0.x + off.dx, p0.y + off.dy, txt, {
         bg,
         border: stroke,
         color: col,
-        font: `650 10px ${MONO}`,
+        font: `650 10px ${FONT}`,
       });
     });
 
@@ -918,8 +924,8 @@
       view.left + view.width / 2,
       view.top + 16,
       revealed
-        ? "揭晓：唯有“先验 P 宽愿听劝 + 老锚点 Pf 准证据硬”的 P_C 被猛拉 1.12m！"
-        : "直接点击四角候选粒子 P_A ~ P_D，预测谁会被 proposal_sampling 拉出最远一步！",
+        ? "揭晓：只有“自己范围宽愿听劝 + 老锚点极准”的 P_C 被大步拉动 1.12m！"
+        : "直接点击四角候选分身 P_A ~ P_D，预测谁会被中心路标拉出最远一步！",
       { bg: "rgba(230, 245, 242, 0.96)", border: "#86efac", color: "#115e59" }
     );
   }
@@ -996,11 +1002,11 @@
     });
 
     const titles = {
-      predict: `① predict_particles：里程计盲撒推偏 (群均差 ${st.pose_err.toFixed(2)}m, 散布 ${st.spread.toFixed(2)}m)`,
-      weight: `② compute_weight：按观测残差赋权 (N_eff = ${st.n_eff.toFixed(1)}，圆点大小代表权重)`,
-      lm_update: `③ update_landmark：收缩 2×2 路标，但粒子位姿仍冻结在 ${st.pose_err.toFixed(2)}m`,
-      proposal: `④ proposal_sampling (2.0 独有！)：重采样前全群位姿主动收拢 (散布 0.76m→${st.spread.toFixed(2)}m)！`,
-      resample: `⑤ resampling：优胜劣汰连人带图克隆，均差压至 ${st.pose_err.toFixed(2)}m · 路标差 ${st.lm_err.toFixed(2)}m`,
+      predict: `① 分身试走：里程计带偏 (均差 ${st.pose_err.toFixed(2)}m, 散布 ${st.spread.toFixed(2)}m)`,
+      weight: `② 读数打分：按吻合度给分 (有效数 ${st.n_eff.toFixed(1)}，圆点大小代表分数)`,
+      lm_update: `③ 修 2×2 路标：收窄路标小卡，但车位仍停在 ${st.pose_err.toFixed(2)}m`,
+      proposal: `④ 主动拉车位 (本课核心)：复制前全群主动聚拢 (散布 0.76→${st.spread.toFixed(2)}m)！`,
+      resample: `⑤ 按分复制：连车带账本换名额，均差压至 ${st.pose_err.toFixed(2)}m · 路标差 ${st.lm_err.toFixed(2)}m`,
     };
     drawPill(ctx, view.left + view.width / 2, view.top + 16, titles[state.stageKey], {
       bg: state.stageKey === "proposal" ? "#e6f5f2" : "#fff7ed",

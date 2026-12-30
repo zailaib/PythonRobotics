@@ -416,7 +416,7 @@
       ctx,
       view.left + view.width / 2,
       view.top + 15,
-      `51 节点全局平差：初值 ${ch1.dr_rmse.toFixed(2)}m → 图优化 ${ch1.opt_rmse.toFixed(2)}m (-${ch1.rmse_drop_pct}%)`,
+      `51 个历史脚印全局平差：轮子初值 ${ch1.dr_rmse.toFixed(2)}m → 图优化 ${ch1.opt_rmse.toFixed(2)}m (-${ch1.rmse_drop_pct}%)`,
       { bg: "rgba(230, 245, 242, 0.96)", border: "#86efac", color: "#115e59" }
     );
   }
@@ -437,7 +437,7 @@
     ctx.textAlign = "left";
     ctx.textBaseline = "bottom";
     ctx.fillText(
-      `全历史 51 节点定位误差对比 (t=0~100s)：橙线初值 hxDR (${ch1.dr_rmse.toFixed(3)}m) vs 青线全局图优化 (${ch1.opt_rmse.toFixed(3)}m)`,
+      `全历史 51 个脚印位置误差对比 (0~100s)：橙线轮子初值 (${ch1.dr_rmse.toFixed(3)}m) vs 青线全局图优化 (${ch1.opt_rmse.toFixed(3)}m)`,
       plotX,
       plotY - 6
     );
@@ -559,8 +559,8 @@
       view.left + view.width / 2,
       view.top + 15,
       state.viewStage === "before"
-        ? `优化前 hxDR：跨圈回环橡皮筋紧绷撕裂 · 总能量 χ² = 2,976,505 · RMSE = ${ch1.dr_rmse.toFixed(3)}m`
-        : `6 轮图优化收敛：弹簧网松弛归位 · χ² 暴跌至 ${ch1.final_cost.toFixed(1)} · 全史 RMSE = ${ch1.opt_rmse.toFixed(3)}m!`,
+        ? `优化前（只靠轮子初值）：回环橡皮筋紧绷撕裂 · 总能量 2,976,505 · 平均误差 ${ch1.dr_rmse.toFixed(3)}m`
+        : `6 轮微调达平衡：弹簧网松弛归位 · 总能量暴跌至 ${ch1.final_cost.toFixed(1)} · 全历史误差 ${ch1.opt_rmse.toFixed(3)}m!`,
       {
         bg: state.viewStage === "before" ? "#fff7ed" : "#e6f5f2",
         border: state.viewStage === "before" ? "#fdba74" : "#86efac",
@@ -704,26 +704,26 @@
         color: "#9a3412",
         font: `650 10px ${MONO}`,
       });
-      drawPill(ctx, proj1.x + 42, proj1.y + 24, `m̂₁ (${snap.proj1_xy[0].toFixed(2)}, ${snap.proj1_xy[1].toFixed(2)})`, {
+      drawPill(ctx, proj1.x + 48, proj1.y + 26, `V2 反推 (${snap.proj1_xy[0].toFixed(2)}, ${snap.proj1_xy[1].toFixed(2)})`, {
         bg: "#e6f5f2",
         border: "#86efac",
         color: "#115e59",
         font: `650 9.5px ${MONO}`,
       });
-      drawPill(ctx, proj2.x + 12, proj2.y + 24, `m̂₂ (${snap.proj2_xy[0].toFixed(2)}, ${snap.proj2_xy[1].toFixed(2)})`, {
+      drawPill(ctx, proj2.x + 12, proj2.y + 24, `V33 反推 (${snap.proj2_xy[0].toFixed(2)}, ${snap.proj2_xy[1].toFixed(2)})`, {
         bg: "#fff3ed",
         border: "#fdba74",
         color: "#9a3412",
         font: `650 9.5px ${MONO}`,
       });
 
-      // Red tear vector e = m2_hat - m1_hat
+      // Red tear vector
       drawArrowScreen(ctx, proj1.x, proj1.y, proj2.x, proj2.y, C.tension, 3.0);
       drawPill(
         ctx,
         (proj1.x + proj2.x) / 2 - 78,
         (proj1.y + proj2.y) / 2 - 4,
-        `撕裂残差 ||e|| = ${snap.e_norm.toFixed(2)}m`,
+        `两落点裂口 = ${snap.e_norm.toFixed(2)}m`,
         { bg: "#fff1f0", border: "#f2c1bc", color: "#b42318", font: `700 10px ${MONO}` }
       );
     } else {
@@ -737,16 +737,16 @@
         ctx,
         proj2.x - 16,
         proj2.y + 28,
-        `m̂₁ ≈ m̂₂ 合拢! ||e|| = ${snap.e_norm.toFixed(3)}m`,
+        `两落点合拢! 仅差 ${snap.e_norm.toFixed(3)}m`,
         { bg: "#eaf8f1", border: "#047857", color: "#065f46", font: `700 10px ${MONO}` }
       );
     }
 
-    // Bottom-left equation inset card in open space [-1.4..4.5, -8..-6]
+    // Bottom-left plain-language rule inset card in open space [-1.4..4.5, -8..-6]
     const bx = view.left + 10;
     const by = view.top + view.height - 80;
     ctx.save();
-    roundRectPath(ctx, bx, by, 248, 70, 11);
+    roundRectPath(ctx, bx, by, 256, 70, 11);
     ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
     ctx.fill();
     ctx.strokeStyle = "#cbd6e4";
@@ -756,11 +756,11 @@
     ctx.font = `750 9.5px ${FONT}`;
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
-    ctx.fillText("calc_edge 虚拟测量边公式：", bx + 10, by + 8);
-    ctx.font = `700 9px ${MONO}`;
+    ctx.fillText("不存路标的连边法则：", bx + 10, by + 8);
+    ctx.font = `650 9px ${FONT}`;
     ctx.fillStyle = C.ink;
-    ctx.fillText("e₁₂ = (x₂ + d₂u₂) - (x₁ + d₁u₁)", bx + 10, by + 28);
-    ctx.fillText("Ω₁₂ = (R₁ΣR₁ᵀ + R₂ΣR₂ᵀ)⁻¹", bx + 10, by + 47);
+    ctx.fillText("裂口 = V33 指出的路标 − V2 指出的路标", bx + 10, by + 28);
+    ctx.fillText("硬度 = 1 / (V2 误差方差 + V33 误差方差)", bx + 10, by + 47);
     ctx.restore();
 
     drawPill(
@@ -768,8 +768,8 @@
       view.left + view.width / 2,
       view.top + 16,
       state.stage === "before"
-        ? `优化前撕裂态：同一颗 LM#0 反投分裂 ${snap.e_norm.toFixed(3)}m · 单边势能 eᵀΩe = ${snap.cost.toFixed(1)}`
-        : `优化后合拢态：V33 被拉回正轨，两束视线交汇 · 残差缩至 ${snap.e_norm.toFixed(3)}m (eᵀΩe = ${snap.cost.toFixed(3)})`,
+        ? `优化前撕裂态：同一颗 LM#0 反推落点分裂 ${snap.e_norm.toFixed(3)}m · 单根能量 = ${snap.cost.toFixed(1)}`
+        : `优化后合拢态：V33 被拉回正轨，两束视线交汇 · 裂口缩至 ${snap.e_norm.toFixed(3)}m (能量 ${snap.cost.toFixed(3)})`,
       {
         bg: state.stage === "before" ? "#fff1f0" : "#e6f5f2",
         border: state.stage === "before" ? "#f2c1bc" : "#86efac",
@@ -802,25 +802,25 @@
         blockKind[v][v] = "loop_diag";
         blockKind[u][v] = "loop_off";
         blockKind[v][u] = "loop_off";
-        blockTag[u][v] = "AᵀΩB";
-        blockTag[v][u] = "BᵀΩA";
-        blockTag[u][u] = "+AᵀΩA";
-        blockTag[v][v] = "+BᵀΩB";
+        blockTag[u][v] = "回环";
+        blockTag[v][u] = "回环";
+        blockTag[u][u] = "自+环";
+        blockTag[v][v] = "自+环";
       } else {
         if (blockKind[u][u] === "zero") blockKind[u][u] = "local_diag";
         if (blockKind[v][v] === "zero") blockKind[v][v] = "local_diag";
         blockKind[u][v] = "local_off";
         blockKind[v][u] = "local_off";
-        blockTag[u][v] = "AᵀΩB";
-        blockTag[v][u] = "BᵀΩA";
-        if (!blockTag[u][u]) blockTag[u][u] = "AᵀΩA";
-        if (!blockTag[v][v]) blockTag[v][v] = "BᵀΩB";
+        blockTag[u][v] = "互拉";
+        blockTag[v][u] = "互拉";
+        if (!blockTag[u][u]) blockTag[u][u] = "自端";
+        if (!blockTag[v][v]) blockTag[v][v] = "自端";
       }
     });
 
     if (state.anchorOrigin) {
       blockKind[0][0] = blockKind[0][0] === "loop_diag" ? "loop_diag" : "anchor_diag";
-      blockTag[0][0] = blockTag[0][0] ? "+I₃锚" : "+I₃";
+      blockTag[0][0] = blockTag[0][0] ? "+起点钉" : "起点钉";
     }
 
     let nonZeroBlocks = 0;
@@ -834,7 +834,7 @@
     ctx.font = `800 12px ${FONT}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("全局信息矩阵 H (18×18 = 6×6 个 3×3 分块)", box.x + box.w / 2, box.y + 28);
+    ctx.fillText("总刚度方格表 H（6×6 个 3×3 节点格 = 18×18）", box.x + box.w / 2, box.y + 28);
 
     const gridAvailW = box.w - 64;
     const gridAvailH = box.h - 118;
@@ -909,7 +909,7 @@
         ctx.lineWidth = lw;
         ctx.strokeRect(x + 0.5, y + 0.5, cell - 1, cell - 1);
 
-        ctx.font = k === "zero" ? `600 10px ${MONO}` : `750 9.5px ${MONO}`;
+        ctx.font = k === "zero" ? `600 10px ${MONO}` : `700 9.5px ${FONT}`;
         ctx.fillStyle = textCol;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
@@ -1004,11 +1004,11 @@
 
       const off = nodeOffsets[idx];
       ctx.save();
-      ctx.font = `700 10px ${MONO}`;
+      ctx.font = `700 10px ${FONT}`;
       ctx.fillStyle = isOrigin ? "#1e40af" : C.inkSoft;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(isOrigin ? "V0 (+I₃锚)" : `V${idx}`, p.x + off.dx, p.y + off.dy);
+      ctx.fillText(isOrigin ? "V0 (起点钉)" : `V${idx}`, p.x + off.dx, p.y + off.dy);
       ctx.restore();
     });
 
@@ -1016,7 +1016,7 @@
       ctx,
       view.left + view.width / 2,
       view.top + 16,
-      `左图激活 ${state.activeKeys.length} 条边 → 右图同步点亮四宫格`,
+      `左图挂上 ${state.activeKeys.length} 根橡皮筋 → 右图同步点亮四宫格`,
       {
         bg: "#eaf8f1",
         border: "#86efac",
@@ -1182,8 +1182,8 @@
       const off = candOffsets[cand.id];
       const txt = revealed
         ? cand.co_visible
-          ? `${cand.id}: 张力 eᵀΩe = ${cand.tension_cost.toFixed(1)}`
-          : `${cand.id}: 超出测程无共视 (0)`
+          ? `${cand.id}: 张力 = ${cand.tension_cost.toFixed(1)}`
+          : `${cand.id}: 圈外未见 (0)`
         : `点击候选 ${cand.id} (t=${cand.node_idx * 2}s)`;
       drawPill(ctx, p.x + off.dx, p.y + off.dy, txt, {
         bg,
@@ -1229,7 +1229,7 @@
     ctx.textAlign = "left";
     ctx.textBaseline = "bottom";
     ctx.fillText(
-      "Gauss-Newton 迭代总势能 χ²(itr) 对数收敛曲线 (dx = -H⁻¹b · 收敛阈值 ||dx||² < 10⁻⁵)",
+      "逐轮微调弹簧网总能量对数下降曲线（第 0 轮 298 万 → 第 6 轮 599.4 收敛停机）",
       plotX,
       plotY - 6
     );
@@ -1275,12 +1275,12 @@
       ctx,
       toX(curObj.iter),
       Math.max(plotY + 15, toY(curObj.cost) - 18),
-      `itr=${curObj.iter}: χ²=${curObj.cost >= 10000 ? Math.round(curObj.cost).toLocaleString() : curObj.cost.toFixed(1)}`,
+      `第${curObj.iter}轮: 能量=${curObj.cost >= 10000 ? Math.round(curObj.cost).toLocaleString() : curObj.cost.toFixed(1)}`,
       {
         bg: "#fff1f0",
         border: "#f2c1bc",
         color: "#b42318",
-        font: `700 9.5px ${MONO}`,
+        font: `700 9.5px ${FONT}`,
         height: 18,
         minX: plotX + 6,
         maxX: plotX + plotW - 6,
@@ -1346,7 +1346,7 @@
       const pGhost = view.toPt([3.2, 9.6]);
       const pArc = view.toPt(ghostPoses[8]);
       drawArrowScreen(ctx, pGhost.x + 56, pGhost.y, pArc.x - 4, pArc.y, C.purple, 1.5, [3, 3]);
-      drawPill(ctx, pGhost.x, pGhost.y, "未锚定漂移副本 (χ² 完全相同!)", {
+      drawPill(ctx, pGhost.x, pGhost.y, "未钉起点平移旋转副本 (总能量一模一样!)", {
         bg: "#f5f3ff",
         border: "#c4b5fd",
         color: "#5b21b6",
@@ -1362,7 +1362,7 @@
       halo: true,
     });
     drawPoseNodes(ctx, view, snap.poses, state.iterIdx === 0 ? C.dr : C.opt, 3.0, 2);
-    drawAnchorPin(ctx, view, snap.poses[0], "V0: H[0:3,0:3]+=I₃");
+    drawAnchorPin(ctx, view, snap.poses[0], "V0 起点锚钉");
 
     DATA.meta.rfid.forEach(([lx, ly], idx) => {
       drawTrueRfid(ctx, view, lx, ly, `LM#${idx}`, true, RFID_OFFSETS[idx]);
@@ -1381,7 +1381,7 @@
       ctx,
       view.left + view.width / 2,
       view.top + 15,
-      `Gauss-Newton 第 ${snap.iter} 轮：总势能 χ² = ${snap.cost >= 10000 ? Math.round(snap.cost).toLocaleString() : snap.cost.toFixed(2)} · 轨迹 RMSE = ${curRmse.toFixed(3)}m`,
+      `第 ${snap.iter} 轮微调：弹簧网总能量 = ${snap.cost >= 10000 ? Math.round(snap.cost).toLocaleString() : snap.cost.toFixed(2)} · 全历史误差 = ${curRmse.toFixed(3)}m`,
       {
         bg: state.iterIdx === 0 ? "#fff7ed" : "#e6f5f2",
         border: state.iterIdx === 0 ? "#fdba74" : "#86efac",
@@ -1408,7 +1408,7 @@
     ctx.textAlign = "left";
     ctx.textBaseline = "bottom";
     ctx.fillText(
-      "分段触发窗口全历史 RMSE 对照：注意 t=60s 首圈 360° 闭合时 RMSE 断崖跌至 0.031m!",
+      "分段平差全历史平均误差对照：注意 t=60s 首圈合龙时误差断崖跌至 0.031m (3.1厘米)!",
       plotX,
       plotY - 6
     );
@@ -1507,10 +1507,10 @@
 
     const msg =
       win.key === "t_60"
-        ? `★ t=60s 首圈闭合奇观：31 个历史节点一口气反向压平至 RMSE = ${win.opt_rmse.toFixed(3)}m (仅 3.1 厘米)!`
+        ? `★ t=60s 首圈合龙奇观：全部 31 个旧脚印一口气反向压平至平均误差 ${win.opt_rmse.toFixed(3)}m (仅 3.1 厘米)!`
         : win.time_s < 60
-          ? `t=${win.time_s}s (${win.n_nodes} 节点 · 尚未闭合回环)：初值 ${win.dr_rmse.toFixed(3)}m vs 局部图解 ${win.opt_rmse.toFixed(3)}m`
-          : `t=${win.time_s}s (${win.n_nodes} 节点 · ${win.n_edges} 条边)：初值 ${win.dr_rmse.toFixed(3)}m → 全局图优化 ${win.opt_rmse.toFixed(3)}m`;
+          ? `t=${win.time_s}s (${win.n_nodes} 个脚印 · 半圆未封口)：轮子初值 ${win.dr_rmse.toFixed(3)}m vs 局部图解 ${win.opt_rmse.toFixed(3)}m`
+          : `t=${win.time_s}s (${win.n_nodes} 个脚印 · ${win.n_edges.toLocaleString()} 根筋)：轮子初值 ${win.dr_rmse.toFixed(3)}m → 全局图平差 ${win.opt_rmse.toFixed(3)}m`;
 
     drawPill(ctx, view.left + view.width / 2, view.top + 15, msg, {
       bg: win.key === "t_60" ? "#eaf8f1" : "#e6f5f2",
