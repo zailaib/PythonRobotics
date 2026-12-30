@@ -57,7 +57,7 @@
           <li>
             <a href="#step-2">
               <span class="station-number">02</span>
-              <span class="station-text"><strong>按住中间人就拆开</strong><small>条件独立：斩断唯一的共同原因</small></span>
+              <span class="station-text"><strong>给定共同原因就拆开</strong><small>条件独立：斩断唯一的共同原因</small></span>
             </a>
           </li>
           <li>
@@ -131,8 +131,8 @@
       <header class="step-head">
         <span class="step-index" aria-hidden="true">02</span>
         <div>
-          <p class="eyebrow">第 2 组图 · 按住中间那个人</p>
-          <h2 id="step-2-title">一旦假定立足点已知，两颗目标的误差立刻断开</h2>
+          <p class="eyebrow">第 2 组图 · 先用一次站位</p>
+          <h2 id="step-2-title">先用一次站位：共同原因给定后，两颗目标的误差立刻断开</h2>
           <p class="step-question">把“立足点未知”切换成“假定立足点固定”，右边那团斜着的联合误差会发生什么变化？</p>
         </div>
       </header>
@@ -149,6 +149,12 @@
             <p class="formula-sub">给定立足点 x 后：P(A, B | x) = P(A | x) · P(B | x)</p>
           </div>
 
+          <div class="inline-note">
+            <strong>先说明一个简化：</strong>这里先画“一次站位 x”，是为了看清共同原因。
+            在完整 SLAM 里，共同原因要给定的是<strong>整条路线 x<sub>1:t</sub></strong>，不是只看当前一帧位置；
+            只固定当前位姿，不能保证过去累积的误差耦合都被切断。第 3 组图才把它变成“路线”，第 11 课用粒子群表示路线的多种可能。
+          </div>
+
           <p>
             点右边按钮切换看看：当立足点不确定时，A 的横向误差和 B 的横向误差排成一条斜椭圆——改 A 必须跟着改 B；
             一旦假定“当时我就站在 <code>x₀</code>”，共同漂移归零，斜椭圆立刻缩成端正的小圆，A 和 B 再也不需要互相传话。
@@ -159,7 +165,7 @@
               A. 把跨目标的连线删掉，只是为了省算力做的粗糙近似
             </button>
             <button class="quiz-option" type="button" data-quiz="exact">
-              B. 在“立足点已经给定”的前提下不是近似：唯一的共同漂移没了，剩下的传感器手抖本来就互不相关
+              B. 在“共同原因（完整 SLAM 里是整条路线）已经给定”的前提下不是近似：唯一的共同漂移没了，剩下的传感器手抖本来就互不相关
             </button>
           </div>
           <div class="bridge-feedback" id="cond-quiz-feedback" hidden></div>
@@ -213,6 +219,10 @@
             <p class="formula-sub">分身只采样低维“路线”；每个分身手里，N 颗目标变成 N 张互不牵连的 2×2 小卡</p>
           </div>
 
+          <div class="inline-note">
+            <strong>“车路已知”是什么：</strong>不是机器人知道了真实轨迹，也不是所有分身共用一条路线；它只表示<strong>某一个分身</strong>假设的整条路线在该分身内部被当作已知条件。不同分身有不同车路，真实路线仍然未知。
+          </div>
+
           <ul class="plain-list">
             <li><strong>不再高维盲猜：</strong>分身只需要猜车自己的平面位置与朝向（3 个数），不管地图里有 10 颗还是 10,000 颗目标，分身空间的维度都不变。</li>
             <li><strong>看一眼只改一张卡：</strong>某个分身看到 3 号目标时，只需更新自己手里第 3 张 <code>2×2</code> 小卡片（4 个数），其余 9,999 张小卡一字不动。</li>
@@ -254,20 +264,42 @@
       <header class="step-head">
         <span class="step-index" aria-hidden="true">04</span>
         <div>
-          <p class="eyebrow">第 4 组图 · 前提与代价</p>
-          <h2 id="step-4-title">这种拆账什么时候不灵？又换来了什么新代价？</h2>
-          <p class="step-question">把大表拆成小卡片并不是免费的午餐，它依赖什么前提？</p>
+          <p class="eyebrow">第 4 组图 · 前提对照与代价</p>
+          <h2 id="step-4-title">两课前提并不一样；拆账什么时候会不灵？</h2>
+          <p class="step-question">EKF-SLAM 与 FastSLAM 1.0 的前提有哪些相同、哪些不同？10.5 又只搭了哪一步桥？</p>
         </div>
       </header>
+
+      <div class="premise-card" aria-label="EKF-SLAM 与 FastSLAM 1.0 的前提对照">
+        <p class="premise-kicker">先回答：两课前提并不完全相同</p>
+        <div class="premise-grid">
+          <article>
+            <h3>共同前提</h3>
+            <p>起点位置与朝向已知；路标是静止的点特征；运动/观测模型与噪声模型已知；都是在线估计。</p>
+          </article>
+          <article>
+            <h3>EKF-SLAM · 第 10 课</h3>
+            <p>维护一张联合高斯；联合运动/观测需要局部线性化；本课用马氏距离处理<strong>未知路标编号</strong>，并保留跨路标互协方差。</p>
+          </article>
+          <article>
+            <h3>FastSLAM 1.0 · 第 11 课</h3>
+            <p>粒子采样<strong>整条路线</strong>；在单个粒子内部，给定路线后路标条件独立，各自用 2×2 局部 EKF；仓库基础版直接给出路标编号（未知编号时可在每个粒子内另做马氏关联）。</p>
+          </article>
+        </div>
+        <p class="premise-note">
+          10.5 只桥接“条件独立与拆账”这一步，不代表两课前提相同。真正被给定的是整条路线 <code>x<sub>1:t</sub></code>，不是当前一帧位置；路标编号的处理方式也不同。
+          两者都不知道路标的真实坐标；FastSLAM 1.0 基础版知道的只是编号，坐标仍从首次观测反投影并在小卡片里估计。
+        </p>
+      </div>
 
       <div class="step-body">
         <div class="step-copy">
           <p>
-            拆账之所以精确成立，全靠“除了观测者位置之外，各目标之间再没有别的共同变数”。一旦这个前提破了，或者分身没撒对地方，小卡片也会出问题：
+            拆账之所以精确成立，全靠“除了车走过的整条路线之外，各目标之间再没有别的共同变数”。一旦这个前提破了，或者分身没撒对地方，小卡片也会出问题：
           </p>
           <ul class="plain-list">
             <li><strong>目标之间不能另有隐形纽带：</strong>如果两盏灯装在同一辆移动推车上一起走，哪怕你自己的脚印钉得死死的，两盏灯的位置误差依然绑在一起，拆不成独立卡片。</li>
-            <li><strong>分身群必须盖住真路线：</strong>每张小卡片算的都是“<em>假如我站在这儿</em>，目标在哪”。如果所有分身都撒窄了、没一个站在真位置附近，再精致的小卡片也会整本偏掉。</li>
+            <li><strong>分身群必须盖住真路线：</strong>每张小卡片算的都是“<em>假如这条路线成立</em>，目标在哪”。如果所有分身的路线假设都偏了，再精致的小卡片也会整本偏掉。</li>
             <li><strong>相关性转存到了“分身与账本的绑定”里：</strong>虽然单个分身内部没有跨目标连线，但不同分身拿着不同的整套卡片；按分数复制分身时，必须<strong>把整套卡片独立复制一份</strong>，多次复制后早期老卡片的多样性也会逐渐同源。</li>
           </ul>
         </div>

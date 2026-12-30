@@ -480,6 +480,9 @@
 
     let html = questionHtml(index);
     html += purposeBlock("切换探索过程中的 4 个扩维时刻，观察状态向量如何从 3 维长到 11 维，以及协方差矩阵的分块结构。");
+    html += whyBlock(
+      `<p><strong>“反投影”是什么：</strong>传感器给的是相对车头的距离和方位；用发现路标那一刻的车体位姿，把它换算成世界坐标 <code>m_x = x + d·cos(θ + φ)</code>、<code>m_y = y + d·sin(θ + φ)</code>。这不是再扫一次，而是把同一次观测从“车头坐标”换到“地图坐标”；所以新路标会继承当时车体的位置误差。</p>`
+    );
 
     const tabs = [
       { key: "step_0", title: "第 0 拍 (0.0s)", sub: "0 路标 · 3×3 矩阵" },

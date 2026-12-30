@@ -130,7 +130,7 @@ EKF-SLAM 给出的破局之道简洁而深刻：**把机器人位姿 `[x, y, θ]
 ### 3.2 先修与下一步
 
 - **先修**：强烈建议先学 [第 7 课：EKF 扩展卡尔曼滤波定位](wireframes/ekf/index.html)（掌握预测/更新与协方差椭圆）、[第 9 课：激光雷达占据栅格建图](wireframes/lidar-to-grid-map/index.html) 以及 [第 9.5 课：马氏距离](mahalanobis-distance-bridge-lesson.md)；前序规划与控制课（[Dijkstra](wireframes/dijkstra/index.html)、[A*](wireframes/a-star/index.html)、[Pure Pursuit](wireframes/pure-pursuit/index.html)、[Stanley](wireframes/stanley/index.html)、[RRT](wireframes/rrt/index.html)、[RRT*](wireframes/rrt-star/index.html)、[粒子滤波](wireframes/particle-filter/index.html)）均已上线。
-- **下一步**：如果对“为什么按住车的位置就能把大矩阵拆成独立小卡片”还没有直觉，先过 [第 10.5 课：条件独立与拆账](conditional-independence-bridge-lesson.md)，再进入 [第 11 课：FastSLAM 1.0](wireframes/fastslam1/index.html)；后续可继续进入 [第 12 课：FastSLAM 2.0](wireframes/fastslam2/index.html) 与 [第 13 课：图优化 SLAM](wireframes/graph-slam/index.html)。
+- **下一步**：如果对“为什么给定整条路线就能把大矩阵拆成独立小卡片”还没有直觉，先过 [第 10.5 课：条件独立与拆账](conditional-independence-bridge-lesson.md)，再进入 [第 11 课：FastSLAM 1.0](wireframes/fastslam1/index.html)；后续可继续进入 [第 12 课：FastSLAM 2.0](wireframes/fastslam2/index.html) 与 [第 13 课：图优化 SLAM](wireframes/graph-slam/index.html)。
 
 ### 3.3 术语速查
 
@@ -181,6 +181,8 @@ EKF-SLAM 给出的破局之道简洁而深刻：**把机器人位姿 `[x, y, θ]
 **本步目的**
 
 > 切换第 `0 → 1 → 115 → 116` 拍关键帧，同屏观察极坐标反投影几何与联合协方差矩阵从 `3×3` 扩充至 `11×11` 的结构。
+
+> **“反投影”是什么**：传感器给的是相对车头的距离和方位；用发现路标那一刻的车体位姿，把它们换算成世界坐标 `m_x = x + d·cos(θ + φ)`、`m_y = y + d·sin(θ + φ)`。这不是再扫一次，只是把同一次观测从“车头坐标”换到“地图坐标”，所以新路标会继承当时车体的位置误差。
 
 **画面与操作**
 
