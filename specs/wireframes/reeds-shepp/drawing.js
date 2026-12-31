@@ -706,7 +706,7 @@
 
     ctx.fillStyle = "#115e59";
     ctx.font = `750 11.5px ${FONT}`;
-    ctx.fillText("换向尖点 (Cusp ◆) 与角度规整对比", rx, ry);
+    ctx.fillText("零速换挡尖点 (◆) 与 ±180° 短弧法则", rx, ry);
 
     ry += 12;
     roundRectPath(ctx, rx, ry, cw, 114, 10);
@@ -717,17 +717,17 @@
 
     ctx.fillStyle = "#9a3412";
     ctx.font = `750 11px ${FONT}`;
-    ctx.fillText("◆ 尖点为何物理可行驶？（对比折线拐角）", rx + 10, ry + 20);
+    ctx.fillText("◆ 换挡尖点为何真车能开？（对比折线尖角）", rx + 10, ry + 20);
     ctx.fillStyle = C.inkSoft;
     ctx.font = `500 10.5px ${FONT}`;
-    ctx.fillText("• 速度过零：车辆先减速至 v=0 停稳，再切挡起步", rx + 10, ry + 42);
-    ctx.fillText("• 航向连续：前后两段圆弧在尖点共享同一切线角！", rx + 10, ry + 62);
+    ctx.fillText("• 零速换挡：先刹停到车速=0，再挂挡反打舵起步", rx + 10, ry + 42);
+    ctx.fillText("• 朝向连续：前后两段圆弧在尖点共享同一车头角！", rx + 10, ry + 62);
     ctx.fillStyle = C.rev;
-    ctx.font = `700 10.5px ${MONO}`;
-    ctx.fillText("• mod2pi ∈ [-π, π]：杜绝 >180° 单段傻绕圈！", rx + 10, ry + 84);
+    ctx.font = `700 10.5px ${FONT}`;
+    ctx.fillText("• 对称短弧 [-180°, +180°]：告别超半圈傻绕弯！", rx + 10, ry + 84);
     ctx.fillStyle = C.inkSoft;
     ctx.font = `500 10px ${FONT}`;
-    ctx.fillText("  (正向绕 +270° 不如挂倒挡反向退 -90° 省 3 倍!)", rx + 10, ry + 103);
+    ctx.fillText("  (往前正绕 +270° 不如挂倒挡退 -90°，立省 3 倍!)", rx + 10, ry + 103);
 
     ry += 132;
     ctx.fillStyle = "#115e59";
@@ -846,11 +846,18 @@
       labelDy: -28,
     });
 
+    const symLabels = [
+      "① 原样直算",
+      "② 倒放录像 (正↔退)",
+      "③ 左右照镜 (L↔R)",
+      "④ 双镜同开 ★",
+    ];
+
     drawPill(
       ctx,
       view.left + view.width * 0.5,
       view.top + 18,
-      `${curVar.title} ⇒ ${curVar.word} (总长 ${f2(curVar.total_len)}m)`,
+      `${symLabels[state.symIdx] || symLabels[0]} ⇒ ${curVar.word} (总长 ${f2(curVar.total_len)}m)`,
       { bg: "#f0fdfa", border: "#0f766e", color: "#115e59", font: `750 10.5px ${FONT}` }
     );
 
@@ -870,7 +877,7 @@
 
     ctx.fillStyle = "#115e59";
     ctx.font = `750 11.5px ${FONT}`;
-    ctx.fillText("单函数 left_x_right_x_left 四元群对称展开", rx, ry);
+    ctx.fillText("单套公式 × 双魔镜（倒放 + 照镜）= 一变四", rx, ry);
     ry += 10;
 
     ch2.variants.forEach((v, idx) => {
@@ -885,7 +892,7 @@
 
       ctx.fillStyle = act ? "#115e59" : C.ink;
       ctx.font = `750 11px ${FONT}`;
-      ctx.fillText(idx === 3 ? "④ 时空双反 (both)" : v.title, rx + 10, ry + 18);
+      ctx.fillText(symLabels[idx] || v.title, rx + 10, ry + 18);
 
       ctx.fillStyle = C.rev;
       ctx.font = `750 11.5px ${MONO}`;
@@ -907,7 +914,7 @@
     ry += 8;
     ctx.fillStyle = "#115e59";
     ctx.font = `750 11.5px ${FONT}`;
-    ctx.fillText("六大家族总表：12 个基函数 × 4 对称 = 48 槽位", rx, ry);
+    ctx.fillText("六大几何家族：12 套基础式 × 4 对称 = 48 槽位", rx, ry);
     ry += 10;
 
     const tblH = rightReg.y + rightReg.h - ry - 12;
@@ -925,11 +932,15 @@
 
       ctx.fillStyle = "#0f766e";
       ctx.font = `700 10px ${MONO}`;
-      ctx.fillText(`${f.base_count}×4=${f.total_slots}`, rx + 64, ty);
+      ctx.fillText(`${f.base_count}×4=${f.total_slots}`, rx + 62, ty);
 
+      const compactNote = f.note
+        .replace("首尖点接 90° 直段", "首尖点 90°")
+        .replace("直段接 90° 末尖点", "末尖点 90°")
+        .replace("双 90° 五段封顶", "双 90° 封顶");
       ctx.fillStyle = C.inkSoft;
-      ctx.font = `500 10px ${FONT}`;
-      ctx.fillText(`${f.pattern} (${f.note})`, rx + 114, ty);
+      ctx.font = `500 9.6px ${FONT}`;
+      ctx.fillText(`${f.pattern} (${compactNote})`, rx + 108, ty);
       ty += 23;
     });
     ctx.restore();
@@ -1121,9 +1132,9 @@
             "累加，仅滚过 π=3.14m 就原地掉头 180°！",
           ]
         : [
-            "CCCC 侧移要求中间两段倒车弧严格等长：",
+            "四圆弧侧移要求中间两段倒车弧严格等长：",
             "L⁻(-1.07m) 与 R⁻(-1.07m) 组成对称 S 弯，",
-            "完美化解车轮无法横向螃蟹平移的非完整约束！",
+            "巧妙化解车轮不能横着平移的转向几何限制！",
           ];
     let ny = ry + 42;
     ctx.fillStyle = C.inkSoft;
@@ -1388,10 +1399,10 @@
     };
 
     const pillOffsets = {
-      "R-L+R+": { dx: -40, dy: -16 },
-      "R+L-R-L+": { dx: -16, dy: -16 },
-      "L-R-L+": { dx: 12, dy: -14 },
-      "L+R+L-R-": { dx: 14, dy: 20 },
+      "R-L+R+": { dx: -44, dy: 4 },
+      "R+L-R-L+": { dx: -26, dy: -6 },
+      "L-R-L+": { dx: 12, dy: -22 },
+      "L+R+L-R-": { dx: 18, dy: 24 },
       "R+L-R+": { dx: -10, dy: 14 },
     };
 
@@ -1493,7 +1504,7 @@
 
     ctx.fillStyle = "#115e59";
     ctx.font = `750 12px ${FONT}`;
-    ctx.fillText("calc_paths 五强候选账单 (实线D / 虚线R)", rx, ry);
+    ctx.fillText("五条正倒候选比短榜 (实线前进 / 虚线倒车)", rx, ry);
     ry += 17;
     ctx.fillStyle = C.inkSoft;
     ctx.font = `500 10.5px ${FONT}`;
@@ -1772,12 +1783,12 @@
 
     ctx.fillStyle = "#115e59";
     ctx.font = `750 11.5px ${FONT}`;
-    ctx.fillText("综合泊车代价 J = L_fwd + w_b·L_rev + w_c·N_cusp", rx, ry);
+    ctx.fillText("综合泊车账单 = 前进米 + 倒车权重 + 换挡罚分", rx, ry);
     ry += 16;
     ctx.fillStyle = C.inkSoft;
-    ctx.font = `600 10.5px ${MONO}`;
+    ctx.font = `600 10.5px ${FONT}`;
     ctx.fillText(
-      `当前权重: w_back=${curCase.back_weight}, w_cusp=${curCase.cusp_penalty}m/次`,
+      `当前权重: 倒车×${curCase.back_weight}, 每次换挡+${curCase.cusp_penalty}m`,
       rx,
       ry
     );
@@ -1841,10 +1852,10 @@
     ctx.font = `750 11px ${FONT}`;
     ctx.fillText("下一课终章预告：第 20 课 Hybrid A* 自动泊车", rx + 10, ry + 20);
     ctx.fillStyle = C.inkSoft;
-    ctx.font = `500 10.5px ${FONT}`;
-    ctx.fillText("• 3D (x, y, yaw) 栅格搜索绕过邻车与立柱障碍", rx + 10, ry + 42);
-    ctx.fillText("• 内置 BACK_COST=5, SB_COST=100 惩罚频繁换挡", rx + 10, ry + 62);
-    ctx.fillText("• 近库调用 rs.calc_paths 解析冲刺一击精准入位！", rx + 10, ry + 82);
+    ctx.font = `500 10px ${FONT}`;
+    ctx.fillText("• 三维 (x, y, 朝向) 网格搜索绕过邻车与立柱", rx + 10, ry + 42);
+    ctx.fillText("• 内置倒车与换挡罚分，告别原地来回搓方向盘", rx + 10, ry + 62);
+    ctx.fillText("• 近库调用本课正倒曲线一击精准入位！", rx + 10, ry + 82);
     ctx.restore();
   }
 

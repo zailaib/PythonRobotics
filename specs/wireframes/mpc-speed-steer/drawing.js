@@ -516,7 +516,7 @@
     ctx.font = `750 11.5px ${FONT}`;
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
-    ctx.fillText("前瞻参考矩阵 xref (4×6 · t = 0..5)", rightX + 12, card1Y + 10);
+    ctx.fillText("前方 5 步参考珠串表 (4×6 · 第 0..5 拍)", rightX + 12, card1Y + 10);
 
     const cols = 6;
     const labelW = 46;
@@ -586,14 +586,14 @@
     ctx.font = `750 11.5px ${FONT}`;
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
-    ctx.fillText("smooth_yaw 航向解卷绕对比", rightX + 12, card2Y + 10);
+    ctx.fillText("360° 航向接缝熨平对比", rightX + 12, card2Y + 10);
 
     ctx.font = `700 10px ${FONT}`;
     ctx.textAlign = "right";
     ctx.fillStyle = C.best;
-    ctx.fillText("— 解卷绕后", rightX + rightW - 86, card2Y + 11);
+    ctx.fillText("— 熨平后连续", rightX + rightW - 86, card2Y + 11);
     ctx.fillStyle = C.fwd;
-    ctx.fillText("-- 原始 cyaw", rightX + rightW - 12, card2Y + 11);
+    ctx.fillText("-- 原始跳变", rightX + rightW - 12, card2Y + 11);
 
     const pL = rightX + 44;
     const pR = rightX + rightW - 16;
@@ -705,7 +705,7 @@
         ctx,
         pNoC.x,
         pNoC.y - 16,
-        `漏掉 +C：1秒飞偏 ${ch2.no_c_end_err.toFixed(2)}m!`,
+        `漏掉截距：1秒飞偏 ${ch2.no_c_end_err.toFixed(2)}m!`,
         {
           bg: "#fef2f2",
           border: "#fca5a5",
@@ -719,7 +719,7 @@
         ctx,
         pAff.x - 12,
         pAff.y - 46,
-        `Az+Bu+C：与真实非线性仅差 1mm!`,
+        `保留过切点截距：与真弯路仅差 1mm!`,
         {
           bg: "#ecfdf5",
           border: "#6ee7b7",
@@ -747,8 +747,8 @@
         ctx,
         view.left + view.width / 2,
         region.y + 16,
-        `第 ${curLg.iter} 轮重线性化：控制变化量 du = ${curLg.du.toFixed(3)} ${
-          curLg.du <= 0.1 ? "≤ 0.10 (收敛!)" : "> 0.10"
+        `第 ${curLg.iter} 轮重描切线：动作微调量 = ${curLg.du.toFixed(3)} ${
+          curLg.du <= 0.1 ? "≤ 0.10 (达标收工!)" : "> 0.10"
         }`,
         {
           bg: "#eff6ff",
@@ -781,11 +781,11 @@
     ctx.stroke();
 
     ctx.fillStyle = C.ink;
-    ctx.font = `750 11.5px ${FONT}`;
+    ctx.font = `750 11.2px ${FONT}`;
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
     ctx.fillText(
-      `泰勒展开矩阵 z_{t+1} = A·z_t + B·u_t + C  (φ̄=${ch2.phi_bar_deg.toFixed(0)}°)`,
+      `切线预测表：状态A + 动作B + 琥珀截距列C (朝向${ch2.phi_bar_deg.toFixed(0)}°)`,
       rightX + 12,
       card1Y + 10
     );
@@ -932,10 +932,10 @@
     drawHorizonBeads(ctx, view, ch3.xref_xy, C.xref, 4.4);
 
     const styles = {
-      Cand_A: { color: "#dc2626", dash: [5, 3], tag: "A · 超限强拐", dy: -16 },
-      Cand_B: { color: "#0f766e", dash: [], tag: "B · 减速渐转", dy: -16 },
-      Cand_C: { color: "#d97706", dash: [6, 4], tag: "C · 加速外漂", dy: 16 },
-      Cand_D: { color: "#7c3aed", dash: [3, 3], tag: "D · 锯齿拧舵", dy: 16 },
+      Cand_A: { color: "#dc2626", dash: [5, 3], tag: "方案 A · 急刹猛拐", dy: -16 },
+      Cand_B: { color: "#0f766e", dash: [], tag: "方案 B · 渐刹顺转", dy: -16 },
+      Cand_C: { color: "#d97706", dash: [6, 4], tag: "方案 C · 轻转快冲", dy: 16 },
+      Cand_D: { color: "#7c3aed", dash: [3, 3], tag: "方案 D · 交替摆舵", dy: 16 },
     };
 
     ch3.candidates.forEach((cand) => {
@@ -954,7 +954,7 @@
       const tipScreen = view.toPt(cand.tip);
       const badgeLabel = revealed
         ? cand.feasible
-          ? `${cand.id.slice(-1)}: J=${cand.j_total.toFixed(2)}${isBest ? " ★" : ""}`
+          ? `${cand.id.slice(-1)}: 总分=${cand.j_total.toFixed(2)}${isBest ? " ★" : ""}`
           : `${cand.id.slice(-1)}: ✗越界淘汰`
         : `点选 ${st.tag}`;
 
@@ -1000,14 +1000,14 @@
     ctx.font = `750 12px ${FONT}`;
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
-    ctx.fillText("硬约束审查 + 四项二次型代价 J", region.x + 24, botY + 10);
+    ctx.fillText("硬围栏审查 + 平方账单拆解", region.x + 24, botY + 10);
 
     const segs = [
-      { key: "j_track", label: "跟踪 Q+Qf", color: "#0284c7" },
-      { key: "j_r", label: "能耗 R", color: "#f59e0b" },
-      { key: "j_rd", label: "平滑 Rd(Δu²)", color: "#7c3aed" },
+      { key: "j_track", label: "跟线偏差", color: "#0284c7" },
+      { key: "j_r", label: "动作能耗", color: "#f59e0b" },
+      { key: "j_rd", label: "防抖柔顺费", color: "#7c3aed" },
     ];
-    let lx = region.x + region.w - 290;
+    let lx = region.x + region.w - 276;
     segs.forEach((sg) => {
       ctx.fillStyle = sg.color;
       ctx.fillRect(lx, botY + 12, 10, 10);
@@ -1030,12 +1030,13 @@
       const ry = rowTop + idx * rowH;
       const isBest = cand.id === ch3.best_id;
       const isPicked = state.pickedId === cand.id;
+      const rowLabel = revealed ? cand.label : styles[cand.id].tag;
 
       ctx.fillStyle = isPicked || (revealed && isBest) ? C.ink : C.inkSoft;
       ctx.font = `${isPicked || (revealed && isBest) ? 750 : 600} 11.2px ${FONT}`;
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
-      ctx.fillText(cand.label, region.x + 24, ry + rowH / 2);
+      ctx.fillText(rowLabel, region.x + 24, ry + rowH / 2);
 
       if (!revealed) {
         roundRectPath(ctx, barLeft, ry + 4, barMaxW * 0.5, rowH - 9, 6);
@@ -1208,7 +1209,7 @@
     ctx.font = `750 11.5px ${FONT}`;
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
-    ctx.fillText("5 步联合控制解 [a₀..₄, δ₀..₄]", rightX + 12, card1Y + 10);
+    ctx.fillText("5 步油门与转向联合计划 [加减速, 转角]", rightX + 12, card1Y + 10);
 
     const rowTop = card1Y + 38;
     const rowStep = Math.floor((card1H - 48) / 5);
@@ -1278,19 +1279,19 @@
     ctx.font = `750 11.5px ${FONT}`;
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
-    ctx.fillText("倒车无需写 if-else 的秘密：雅可比 B[3,1]", rightX + 12, card2Y + 10);
+    ctx.fillText("倒车无需写分支的秘密：转向传递系数乘车速", rightX + 12, card2Y + 10);
 
     const b31 = (0.2 * snap.v) / 2.5;
     drawPill(
       ctx,
       rightX + rightW / 2,
       card2Y + 52,
-      `B[3,1] = DT·v̄ / (WB·cos²δ̄) ≈ ${b31 >= 0 ? "+" : ""}${b31.toFixed(3)}`,
+      `转向传递系数 ≈ (0.2×车速)/2.5 = ${b31 >= 0 ? "+" : ""}${b31.toFixed(3)}`,
       {
         bg: b31 < 0 ? "#f5f3ff" : "#ecfdf5",
         border: b31 < 0 ? "#c4b5fd" : "#6ee7b7",
         color: b31 < 0 ? C.rev : "#065f46",
-        font: `750 10.8px ${MONO}`,
+        font: `750 10.5px ${FONT}`,
         minX: rightX + 10,
         maxX: rightX + rightW - 10,
       }
@@ -1300,9 +1301,9 @@
     ctx.font = `550 11px ${FONT}`;
     ctx.textAlign = "left";
     const lines = [
-      "• 前进 v̄ > 0 时：B[3,1] > 0，左打正角 δ → 车头逆时针左转 (+Δφ)",
-      "• 倒车 v̄ < 0 时：B[3,1] < 0，左打正角 δ → 车尾左摆、车头顺时针右转 (-Δφ)",
-      "• 物理运动学雅可比自动变号，QP 原生通吃前进与倒车!",
+      "• 前进车速 > 0：系数为正，左打舵 → 车头逆时针左转 (+)",
+      "• 倒车车速 < 0：系数变负，左打舵 → 车尾左摆、车头右转 (-)",
+      "• 物理方程随车速自动翻号，一套算账盒原生通吃前进与倒车!",
     ];
     lines.forEach((ln, i) => {
       ctx.fillText(ln, rightX + 12, card2Y + 84 + i * 24, rightW - 24);

@@ -836,7 +836,7 @@
         <p class="next-lesson">
           <strong>衔接与下一步：</strong><br>
           • 回看概念桥：<a class="inline-link" href="../optimal-feedback/index.html">第 15.5 课：阻尼刹车、平方总账与前馈扛弯</a> · 局部避障对照：<a class="inline-link" href="../dwa/index.html" data-external="true">第 15 课：DWA 动态窗口法</a><br>
-          • 直接下一步：<a class="inline-link" href="../mpc-speed-steer/index.html" data-external="true">第 17 课：MPC 模型预测速度与转向控制 →</a>（看带未来 5 步视野与硬上限的控制器，怎样在同一道 25km/h 发卡弯把 6.76m 脱轨压回 22.1cm 稳稳完赛！）<br>
+          • 下一站先走概念桥：<a class="inline-link" href="../horizon-constraints/index.html">第 16.5 课：前瞻珠串、切线截距与硬围栏</a> → 再进 <a class="inline-link" href="../mpc-speed-steer/index.html" data-external="true">第 17 课：MPC 模型预测速度与转向控制 →</a>（看带未来 5 步远光灯与硬围栏的控制器，怎样在同一道 25km/h 发卡弯把 6.76m 脱轨压回 22.1cm 稳稳完赛！）<br>
           • 全局总览：返回 <a class="inline-link" href="../index.html">20 门算法学习地图</a>
         </p>
         <div class="action-row" style="margin-top: 12px;">

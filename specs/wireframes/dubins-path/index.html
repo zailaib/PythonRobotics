@@ -11,7 +11,7 @@
 
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="#" data-action="go-overview" aria-label="返回概览">
+      <a class="brand" href="../index.html" aria-label="返回算法地图">
         <span class="brand-mark" aria-hidden="true">PR</span>
         <span class="brand-text">
           <strong>PythonRobotics</strong>
@@ -25,7 +25,7 @@
       </nav>
 
       <div class="topbar-meta">
-        <span class="wire-badge">交互线框 v0.1</span>
+        <span class="wire-badge">交互线框 v0.2</span>
       </div>
     </div>
   </header>
@@ -34,11 +34,11 @@
     <section id="overview-view" class="overview-view" aria-labelledby="overview-title">
       <div class="hero">
         <div class="hero-copy">
-          <p class="eyebrow">第 18 课 · 非完整运动学曲线规划三部曲首篇 (Dubins 1957)</p>
-          <h1 id="overview-title"><span>Dubins 最短曲线规划：</span><span>四颗伴生圆与六个三字母词包揽天下</span></h1>
-          <p class="hero-question">“A* 和 RRT 连出的折线拐角要求车轮瞬间原地拧转，真车根本开不上去——如果汽车只能往前开、且方向盘有最小转弯半径限制，连接任意起止位置和朝向的最短光滑曲线长什么样？”</p>
+          <p class="eyebrow">第 18 课 · 光滑运动学曲线与自动泊车三部曲首篇</p>
+          <h1 id="overview-title"><span>Dubins 最短前向曲线：</span><span>四颗贴身转弯圆与六种走法一步到位</span></h1>
+          <p class="hero-question">“第 16、17 课把路线跟踪练得再稳，也得地上先有一条不拐死角的光滑路线；而早期网格与采样规划连出的折线拐角真车根本掰不过去——如果小车方向盘有最小转弯半径、且只能往前开，连接任意起止车位与朝向的最短光滑路线怎么画？”</p>
           <p class="hero-lead">
-            无需网格搜索或迭代优化！<strong>Dubins 1957 完备定理</strong>证明：曲率受限（<code>|&kappa;| &le; &kappa;_max</code>）的单向前进最短路径，必由<strong>左满舵圆弧 <code>L</code>、公切直线 <code>S</code>、右满舵圆弧 <code>R</code></strong> 拼成，且只可能出自 <code>LSL, RSR, LSR, RSL, RLR, LRL</code> 六种词组之一，<code>O(1)</code> 三角公式微秒级精确锁定！
+            根本不用铺网格搜索或反复迭代！任意车姿左右两边各贴着一颗方向盘打满画出的<strong>最小转弯圆</strong>；按“田径场最内道最省路”的直觉，单向前进的最短光滑路线必定只由<strong>左满舵圆弧 <code>L</code>、直行切线 <code>S</code>、右满舵圆弧 <code>R</code></strong> 三种积木拼成，而且永远逃不出 <strong>4 种拉皮带公切线（<code>LSL, RSR, LSR, RSL</code>）</strong>与 <strong>2 种三圆外切相吻（<code>RLR, LRL</code>）</strong>共 6 种走法——把 6 套中学三角几何算一遍挑最短，微秒级就能一步画准！
           </p>
           <div class="hero-actions">
             <button class="button primary" type="button" data-action="start-lesson">开始导学</button>
@@ -47,18 +47,18 @@
           <p class="hero-note">不保存学习进度；可随时跳到任何一章，刷新后回到概览。</p>
         </div>
 
-        <div class="hero-visual" aria-label="Dubins 四颗伴生相切圆与 LSL 最短曲线几何演示">
+        <div class="hero-visual" aria-label="Dubins 四颗贴身最小转弯圆与 LSL 最短曲线几何演示">
           <div class="visual-card">
             <div class="visual-head">
-              <span>基准考题 (1, 1, +45&deg;) &rarr; (-3, -3, -45&deg;)：四圆公切择优</span>
-              <span>最优 LSL = 9.48m</span>
+              <span>基准考题 (1, 1, +45&deg;) &rarr; (-3, -3, -45&deg;)：四圆搭桥择优</span>
+              <span>最短 LSL = 9.48m</span>
             </div>
-            <canvas id="hero-canvas" aria-label="Dubins 路径示例：起点与终点各自悬挂左右伴生最小转弯圆，最优 LSL 曲线沿起点左圆掉头、走外公切直线、再沿终点左圆精准切入 -45 度朝向"></canvas>
+            <canvas id="hero-canvas" aria-label="Dubins 路径示例：起点与终点左右两侧各贴一颗最小转弯圆，最短 LSL 曲线沿起点左圆掉头、走外公切直线、再沿终点左圆顺滑切入 -45 度朝向"></canvas>
             <div class="visual-foot">
               <span class="legend-dot seg-l"></span> 左满舵圆弧 L
               <span class="legend-dot seg-s"></span> 公切直线 S
               <span class="legend-dot seg-r"></span> 右满舵圆弧 R
-              <span class="legend-dot circle-ring"></span> 最小转弯伴生圆
+              <span class="legend-dot circle-ring"></span> 最小转弯贴身圆
             </div>
           </div>
         </div>
@@ -67,84 +67,89 @@
       <div class="overview-grid">
         <article class="info-card">
           <p class="card-label">解决什么问题</p>
-          <h2>给定起止二维位姿 (x, y, yaw) 与最大曲率 &kappa;，求最短前向可行驶路径</h2>
+          <h2>给定起止“位置 + 车头朝向”与最小转弯半径，画出最短前向光滑路线</h2>
           <p>
-            阿克曼底盘汽车、固定翼无人机与水下潜航器既不能横向平移、也不能原地零半径自转；Dubins 直接生成两端切线精准对齐且处处满足最小转弯半径 <code>R = 1/&kappa;</code> 的光滑曲线。
+            前轮转向汽车、固定翼无人机与水下潜航器既不能横着螃蟹走，也不能原地零半径自转；本课直接生成首尾朝向严丝合缝且处处不超最小转弯半径 <code>R</code> 的可行驶曲线。
           </p>
         </article>
 
         <article class="info-card">
           <p class="card-label">算法目标</p>
-          <h2>在无穷维曲率受限前向曲线空间中以 O(1) 时间求全局最短弧长</h2>
+          <h2>在所有只准前进且不超最大弯曲度的光滑曲线里，一步锁定最短总长</h2>
           <p>
-            把无限维泛函变分问题精确化约为 <strong>6 个三段式闭合三角公式</strong>的长度比大小，选出 <code>|d₁| + |d₂| + |d₃|</code> 最小的可行词组并按步长插值输出。
+            无需网格离散或数值迭代，把看似无穷多种弯法精确浓缩成 <strong>6 套三段式几何公式</strong>比大小，挑出三段总长最短的可行走法并按固定步长采样输出。
           </p>
         </article>
 
         <article class="info-card accent-card">
           <p class="card-label">核心思想</p>
-          <h2>局部单位圆归一化 + CSC 四公切线 &amp; CCC 三圆外切相吻</h2>
+          <h2>缩回半径 1 标准圆 + 四条皮带公切线 &amp; 两种三圆外切相吻</h2>
           <p>
-            先将起点旋移至 <code>(0, 0, 0&deg;)</code> 并乘 <code>&kappa;</code> 缩成单位圆极角 <code>(d, &theta;, &alpha;, &beta;)</code>；远距靠内外公切线（<code>CSC</code>），近距调头靠第三颗反向满舵圆搭桥相切（<code>CCC</code>）。
+            先把起点搬回 <code>(0, 0, 0&deg;)</code> 并除以最小半径 <code>R</code> 统一成单位圆标准题；常规与远距靠内外公切线搭直线桥（<code>CSC</code>），近距急调头靠第三颗反向圆同时外切相吻（<code>CCC</code>）。
           </p>
         </article>
 
         <article class="info-card">
-          <p class="card-label">前提与边界</p>
-          <h2>微秒级解析算子，但不支持倒车且需上游规划器配合避障</h2>
+          <p class="card-label">前提、假设与边界</p>
+          <h2>认清“只准前进 + 空旷无障碍”硬前提，与微秒级局部连边定位</h2>
           <p>
-            纯前向约束使“正后方退 1 米”也得绕出 <code>2&pi; + 1 = 7.28m</code> 跑道圈，且本身不检测障碍物——加入倒车换向即升级为 <strong>Reeds-Shepp</strong>，结合栅格避障搜索即构成 <strong>Hybrid A*</strong>！
+            <strong>硬前提与假设：</strong>车辆<strong>严禁挂倒车挡</strong>（圆弧转角只取非负正转），全程转弯半径不小于最小极限 <code>R</code>，且默认在<strong>空旷无障碍平面</strong>连接两点（算法本身不检测墙壁与障碍物）。
+          </p>
+          <p>
+            <strong>性能与适用范围（不是硬前提）：</strong>仅算 6 个固定三角公式，耗时恒定在微秒级，极适合给采样树高频连边或为固定翼无人机规划航线；但因无倒挡，往正后方退 <code>1 m</code> 也得绕 <code>7.28 m</code> 大圈——解锁倒挡请进下一课 <strong>Reeds-Shepp</strong>，加上避障搜索即成 <strong>Hybrid A*</strong>！
           </p>
         </article>
       </div>
 
       <div class="overview-strip">
         <div class="strip-item">
-          <span class="strip-label">先修与关联</span>
+          <span class="strip-label">先修与递进承接</span>
           <p>
-            承接采样规划
-            <a class="inline-link" href="../rrt/index.html" data-external="true">5. RRT</a>、
-            <a class="inline-link" href="../rrt-star/index.html" data-external="true">6. RRT*</a>
-            的局部连边需求，并为路径跟踪四重奏（<a class="inline-link" href="../pure-pursuit/index.html" data-external="true">Pure Pursuit</a>、<a class="inline-link" href="../stanley/index.html" data-external="true">Stanley</a>、<a class="inline-link" href="../lqr-steer/index.html" data-external="true">LQR</a>、<a class="inline-link" href="../mpc-speed-steer/index.html" data-external="true">MPC</a>）提供满足曲率硬边界的上游参考曲线。
+            建议先读
+            <a class="inline-link" href="../tangent-circles/index.html">第 17.5 课：贴身转弯圆、皮带公切线与三圆相吻</a>，再回想
+            <a class="inline-link" href="../rrt-star/index.html" data-external="true">第 6 课：RRT*</a> 为什么折线拐不过弯、以及
+            <a class="inline-link" href="../mpc-speed-steer/index.html" data-external="true">第 17 课：MPC</a> 追随的平滑参考线从何而来（全图见
+            <a class="inline-link" href="../index.html">20 课算法地图</a>）。
           </p>
         </div>
         <div class="strip-item">
-          <span class="strip-label">自动泊车三部曲</span>
+          <span class="strip-label">下一步</span>
           <p>
-            本课开启非完整运动学规划三连章：<strong>18. Dubins 前向曲线（本课）</strong> &rarr;
-            <a class="inline-link" href="../reeds-shepp/index.html" data-external="true">19. Reeds-Shepp 前进+倒车曲线</a> &rarr;
+            开启光滑运动学与自动泊车三部曲：<strong>18. Dubins 前向曲线（本课）</strong> &rarr;
+            先读 <a class="inline-link" href="../reverse-cusp/index.html">第 18.5 课：倒车尖点、双魔镜对称与三把揉库</a> &rarr;
+            <a class="inline-link" href="../reeds-shepp/index.html" data-external="true">19. Reeds-Shepp 前进+倒车最短曲线</a>（加装倒车挡，把 <code>7.28m</code> 缩成直退 <code>1.00m</code>） &rarr;
             <a class="inline-link" href="../hybrid-a-star/index.html" data-external="true">20. Hybrid A* 有障碍自动泊车规划</a>。
           </p>
         </div>
       </div>
 
-      <section class="glossary-section" aria-label="术语速查">
+      <section class="glossary-section" aria-label="第二遍源码对照速查">
         <details class="overview-glossary">
-          <summary>术语速查：最大曲率 &kappa;、左右伴生圆 C_L/C_R、CSC 公切家族、CCC 相吻家族、归一化距离 d、非完整约束</summary>
+          <summary>第二遍读源码对照速查（plan_dubins_path、rot_mat_2d、_mod2pi、CSC 四函数、_RLR/_LRL 与插值还原）</summary>
           <dl class="glossary-grid">
             <div>
-              <dt>最大曲率 <code>curvature &kappa; = 1 / R_min</code></dt>
-              <dd>前轮打死时的圆周曲率 <code>tan(&delta;_max) / WB</code>；<code>&kappa;</code> 越大最小转弯半径越小，车身越灵巧。</dd>
+              <dt>最大弯曲度 <code>curvature &kappa; = 1 / R_min</code></dt>
+              <dd>前轮打满时的圆周曲率 <code>tan(&delta;_max) / WB</code>；<code>&kappa;</code> 越大最小转弯半径 <code>R</code> 越小，掉头越灵巧。</dd>
             </div>
             <div>
-              <dt>左右伴生相切圆 <code>C_L, C_R</code></dt>
-              <dd>在位姿左右法线方向距离 <code>R</code> 处各取圆心画出的两颗满舵圆，是一切 Dubins 曲线的起降跑道。</dd>
+              <dt>局部单位圆化归 <code>plan_dubins_path + rot_mat_2d</code></dt>
+              <dd>将终点相对起点的位移乘旋转矩阵变到起点车头系，再乘 <code>curvature</code> 化为无量纲极坐标 <code>(d, &theta;, &alpha;, &beta;)</code>。</dd>
             </div>
             <div>
-              <dt>CSC 路径家族 <code>LSL / RSR / LSR / RSL</code></dt>
-              <dd>先沿起点圆转至公切点，沿外公切线（同向）或交叉内公切线（异向）直行切入终点圆。</dd>
+              <dt>单向前进角度规整 <code>_mod2pi &isin; [0, 2&pi;)</code></dt>
+              <dd>把每段圆弧圆心角强制映射到非负区间，从代数上锁死只准顺着 <code>L</code>（逆时针）或 <code>R</code>（顺时针）往前开。</dd>
             </div>
             <div>
-              <dt>CCC 路径家族 <code>RLR / LRL</code></dt>
-              <dd>起止距离极近时借第三颗反向满舵圆同时外切起止圆完成急调头，中间弧角必超 <code>180&deg;</code>。</dd>
+              <dt>皮带公切四函数 <code>_LSL / _RSR / _LSR / _RSL</code></dt>
+              <dd>同侧外公切 <code>p&sup2; &ge; 0</code> 恒成立；异侧交叉内公切当两圆中心距 <code>&lt; 2R</code> 重叠时出现 <code>p_squared &lt; 0</code> 返回 <code>None</code>。</dd>
             </div>
             <div>
-              <dt>无量纲距离 <code>d = dist &middot; &kappa;</code></dt>
-              <dd>以最小转弯半径 <code>R</code> 为标尺量出的起止距离；<code>d &gt; 4</code> 时三圆无法外切，<code>CCC</code> 自动轮空。</dd>
+              <dt>三圆相吻双函数 <code>_RLR / _LRL</code></dt>
+              <dd>仅当圆心距 <code>&le; 4R</code>（<code>|tmp| &le; 1</code>）时存在，并用 <code>2&pi; - acos(tmp)</code> 选出大于 <code>180&deg;</code> 的中间优弧。</dd>
             </div>
             <div>
-              <dt>正模角规整 <code>_mod2pi &isin; [0, 2&pi;)</code></dt>
-              <dd>将所有圆弧转角映射至非负区间，保证车辆严格顺着 <code>L</code>（逆时针）或 <code>R</code>（顺时针）单向前进。</dd>
+              <dt>弧长还原与采样 <code>generate_local_course</code></dt>
+              <dd>选出 <code>|d₁|+|d₂|+|d₃|</code> 最小词组后除以 <code>curvature</code> 还原米数，按 <code>step_size = 0.1m</code> 递推采样转回世界坐标。</dd>
             </div>
           </dl>
         </details>
@@ -156,11 +161,11 @@
           <h2 id="outcomes-title">你应该能够</h2>
         </div>
         <ul class="outcome-list">
-          <li>绘出任意车姿的左右最小转弯伴生圆，说明为何最短路径转弯段必取满舵极限曲率。</li>
-          <li>复述 <code>plan_dubins_path</code> 从世界系到起点局部单位圆系的三级归一化与还原流程。</li>
-          <li>用圆心距 <code>&lt; 2R</code> 解释内公切线 <code>LSR / RSL</code> 出现 <code>p&sup2; &lt; 0</code> 几何消失的原因。</li>
-          <li>用 <code>2R-2R-D</code> 等腰三角形余弦定理解释 <code>RLR / LRL</code> 的存在边界与 <code>&gt; 180&deg;</code> 优弧铁律。</li>
-          <li>在画布上预判六词比武胜出者，说清无倒挡绕圈痛点如何引出 Reeds-Shepp 与 Hybrid A*。</li>
+          <li>画出任意车姿身边的左右最小转弯圆，用“田径场最内道”解释为何最短转弯必打满方向盘。</li>
+          <li>说清如何把任意起止位置、朝向与转弯半径三步折算成“起点在原点、半径等于 1”的标准几何题。</li>
+          <li>用两只滑轮叠肚子（圆心距小于 <code>2R</code>）解释交叉内公切线 <code>LSR / RSL</code> 为什么会突然消失。</li>
+          <li>解释近距急调头时借第三颗圆外切相吻为何要求圆心距不超过 <code>4R</code>，且中间圆弧必须超过 <code>180&deg;</code>。</li>
+          <li>根据起止贴身圆几何线索在零剧透画布上预判 6 种走法的最短冠军，并指出无倒挡边界如何引出第 19~20 课。</li>
         </ul>
       </section>
 
@@ -177,20 +182,20 @@
     <section id="lesson-view" class="lesson-view is-hidden" aria-label="Dubins 路径规划导学">
       <aside class="chapter-rail" aria-label="课程章节">
         <div class="rail-header">
-          <p class="eyebrow">Dubins 最短曲线</p>
+          <p class="eyebrow">Dubins 最短前向曲线</p>
           <h2>六章导学</h2>
           <p class="rail-subtitle">随时重看，也可以直接跳到后面。</p>
         </div>
         <ol id="chapter-list" class="chapter-list"></ol>
         <div class="rail-note">
-          本线框不记录完成状态。全部 6 种 <code>CSC / CCC</code> 词组、局部变换与分段弧长均与仓库 <code>dubins_path_planner.py</code> 核对零误差（<code>0.000e+00</code>）。
+          本线框不记录完成状态。全部 6 种圆弧与直线组合、三级坐标折算及分段弧长均与仓库 <code>dubins_path_planner.py</code> 实跑核对零误差（<code>0.000e+00</code>）。
         </div>
       </aside>
 
       <div class="lesson-main">
         <header class="lesson-head">
           <div>
-            <p class="eyebrow">Dubins 路径规划 · 伴生相切圆—单位圆化归—公切与相吻—六词比武</p>
+            <p class="eyebrow">Dubins 路径规划 · 贴身转弯圆—标准圆折算—皮带公切与三圆相吻—六式比短</p>
             <h1 id="lesson-title">—</h1>
           </div>
           <div class="lesson-meta">
@@ -225,7 +230,7 @@
   </main>
 
   <footer class="app-footer">
-    <span>交互线框 · 数据按仓库 <code>PathPlanning/DubinsPath/dubins_path_planner.py</code> 全六类闭合式核对生成（逐点误差 0.000e+00），生产实现将由 Python 后端实时提供教学事实。</span>
+    <span>交互线框 · 数据按仓库 <code>PathPlanning/DubinsPath/dubins_path_planner.py</code> 全六类闭合几何核对生成（逐点误差 0.000e+00），生产实现将由 Python 后端实时提供教学事实。</span>
     <span>本线框仅使用中文，不保存学习进度。</span>
   </footer>
 

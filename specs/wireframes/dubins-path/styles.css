@@ -462,10 +462,14 @@ code {
   letter-spacing: -0.02em;
 }
 
-.info-card p:last-child {
+.info-card p {
   margin: 0;
   color: var(--ink-2);
   line-height: 1.85;
+}
+
+.info-card p + p {
+  margin-top: 8px;
 }
 
 .overview-section {

@@ -1,5 +1,5 @@
-/* Interactive 6-chapter guided lesson state machine for Dubins Path Planning.
- * Strictly stateless across reloads (zero localStorage / sessionStorage writes).
+/* Interactive 6-chapter first-principles guided lesson for Dubins Path Planning.
+ * Strictly stateless across reloads (no browser storage writes).
  */
 (() => {
   "use strict";
@@ -9,125 +9,125 @@
   const f2 = (v) => (Math.round((Number(v) + 1e-9) * 100) / 100).toFixed(2);
 
   const RULE_STEPS = [
-    "旋移至起点局部单位圆 (d, α, β)",
-    "解 CSC 四公切词与 CCC 双相吻词",
-    "选 |d₁|+|d₂|+|d₃| 最短可行词",
-    "除 κ 还原并按 step_size 插值全局点",
+    "搬回起点并缩成半径 1 标准圆",
+    "算 4 条皮带公切线与 2 种三圆相吻",
+    "在可行走法里挑三段总长最短",
+    "乘回真实半径并按步长采样轨迹点",
   ];
 
   const CHAPTERS = [
     {
-      title: "最小转弯半径 R=1/κ 与四颗伴生相切圆",
-      short: "为什么汽车开不上折线？位姿身边的两颗满舵圆是什么？",
+      title: "贴身最小转弯圆与“田径场最内道”",
+      short: "为什么真车开不上尖角折线？身边那两颗打满方向盘的圆怎么定？",
       question:
-        "从 (1, 1, +45°) 到 (-3, -3, -45°) 直线距离只有 5.66 m，为什么最小转弯半径 R = 1.0 m 的小车非要绕出一条 9.48 m 的 LSL 曲线？",
-      hint: "看起点 (1, 1) 车头朝向右上 (+45°)，而红虚线朝向左下 (-135°)——如果转弯用比 R_min 更大的缓圆，掉转同样 180° 角度所花的弧长 s = R·Δθ 会变短还是变长？",
+        "从 (1, 1, +45°) 到 (-3, -3, -45°) 直线距离只有 5.66 m，为什么最小转弯半径 R = 1.0 m 的小车开不上这条直线，反而要沿着贴身圆走出 9.48 m 的 LSL 路线？",
+      hint: "看起点 (1, 1) 车头朝右上 (+45°)，红虚线却朝左下 (-135°)——车轮不能原地零半径拧过 180°！若想尽快掉过这 180°，走半径 R=1m 的最小圆和走半径 R=2m 的缓圆，哪条弧长更短？",
       check: {
         prompt:
-          "已知一辆无人小车轴距 WB = 2.0 m、前轮最大允许转角 δ_max = 45°（tan 45° = 1）。调用 plan_dubins_path(..., curvature) 时，最大曲率 curvature 与最小转弯半径 R 分别是多少？",
+          "一辆无人小车轴距为 2.0 m，前轮向左或向右打到机械尽头时最大转角为 45°（tan 45° = 1）。它的最大弯曲度（曲率）和贴身最小转弯圆半径 R 各是多少？",
         options: [
-          "curvature = 2.0 m⁻¹，R = 2.0 m",
-          "curvature = tan(45°) / 2.0 = 0.5 m⁻¹，最小转弯半径 R = 1 / curvature = 2.0 m",
-          "curvature = 0.0 m⁻¹，R = ∞",
+          "最大弯曲度 = 2.0 m⁻¹，最小转弯半径 R = 2.0 m",
+          "最大弯曲度 = tan(45°) / 2.0 = 0.5 m⁻¹，最小转弯半径 R = 1 / 0.5 = 2.0 m",
+          "最大弯曲度 = 0，最小转弯半径无限大",
         ],
         answer: 1,
         explanation:
-          "自行车运动学给出曲率 κ = tan(δ) / WB；前轮打死 45° 时 κ_max = 1 / 2.0 = 0.5 m⁻¹，对应最小转弯圆半径正好是 R = 2.0 m！",
+          "前轮转向几何给出弯曲度 = tan(前轮转角) / 轴距 = 1 / 2.0 = 0.5 m⁻¹；弯曲度的倒数就是最小转弯圆半径 R = 2.0 m！",
       },
     },
     {
-      title: "坐标归一化魔法：化归原点单位圆",
-      short: "全平面千变万化的起止位姿，怎样用 3 步统一成同一道标准题？",
+      title: "三级变形：把任意考题缩成“半径 1 标准圆”",
+      short: "车停在任意角落、转弯半径各不相同，怎样用 3 步变成同一张标准图纸？",
       question:
-        "起点可能在任意坐标、朝向任意角度，转弯半径 R 也各不相同——plan_dubins_path 前 20 行施了什么魔法，只用一套极简三角公式就通吃全平面？",
-      hint: "切换上方“① 全局系 → ② 起点车体系 → ③ 单位圆极角系”，观察起点坐标和转弯圆半径如何一步步变成 (0, 0, 0°) 和 R = 1！",
+        "起点可能在地图任意坐标、朝向任意角度，不同车型的最小转弯半径 R 也大小不一——怎样不用为每种车型重写几何公式，只靠一套标准算式通吃所有情况？",
+      hint: "依次点按上方“① 真实地面系 → ② 起点车头系 → ③ 半径 1 标准圆”，观察起点怎样归零到 (0, 0, 0°)、半径 R=1.25m 的圆怎样缩成单位圆 R=1！",
       check: {
         prompt:
-          "源码 _dubins_path_planning_from_origin 用单位圆算出无量纲段长 [b_d1, b_d2, b_d3] 后，第 230 行 lengths = [length / curvature for length in lengths] 为什么要除以 curvature？",
+          "在“半径 = 1”的标准圆图纸上算出三段无量纲长度 [3.42, 3.67, 1.29]（合计 8.38）后，如果真实车辆的最小转弯半径是 R = 1.25 m（最大弯曲度 κ = 0.8 m⁻¹），怎样还原出真实地面米数？",
         options: [
-          "因为单位圆上的圆弧长等于圆心角弧度 Δφ，真实物理弧长为 s = R · Δφ = Δφ / curvature；直线段同样放大 R = 1 / curvature 倍还原为米制长度",
-          "为了把米转换成千米",
-          "除以 curvature 会改变最优词组的字母类型",
+          "把每段标准长度统一乘以 R = 1.25（等价于除以 κ = 0.8），得到 [4.27, 4.58, 1.62] m（总长 10.47 m），且最短走法的字母组合保持不变",
+          "直接加上 1.25 m",
+          "乘回半径后，原本最短的 LSL 会变成最长的路线",
         ],
         answer: 0,
         explanation:
-          "曲率 κ 是半径 R 的倒数（R = 1/κ）：所有候选段同步乘以 R 只做等比例几何放缩，既不改变谁最短，又能一键还原真实物理米数！",
+          "就像把地图按比例尺放大 1.25 倍：所有圆弧与公切直线同步放大同样倍数，谁最短的排名毫不动摇，乘以 R（或除以 κ）即可一键还原真实米数！",
       },
     },
     {
-      title: "CSC 四兄弟与内公切线重叠死区 p² < 0",
-      short: "为什么外公切线永远存在，而交叉内公切线 LSR/RSL 会突然凭空消失？",
+      title: "四条皮带公切线与“叠肚子断桥”",
+      short: "为什么同侧外公切线永远拉得通，而异侧交叉内切线靠太近会凭空消失？",
       question:
-        "从起点左/右圆连向终点左/右圆正好凑出 LSL, RSR, LSR, RSL 四条“圆—直—圆”路线。为什么源码里 _LSR 和 _RSL 必须先检查 if p_squared < 0: return None？",
-      hint: "切到“② 近距重叠死区 (x_g = 0.8m)”并选中 RSL：看画布中央被标红的两颗异向圆 C_SR 与 C_GL，当两圆肚子相交叠在一起时，还能在它们中间画出交叉公切线吗？",
+        "起点左/右圆连向终点左/右圆，刚好搭出 LSL、RSR、LSR、RSL 四条“圆—直—圆”皮带桥。为什么当终点拉近到 x_g = 0.8 m 时，RSL 突然断桥无解，LSL 和 RSR 却稳稳健在？",
+      hint: "切到“② 近距叠肚子 (x_g = 0.8m)”并点选 RSL：看画布中间被涂红重叠区的起点右圆 C_SR 与终点左圆 C_GL——两只滑轮肚子叠在一起时，中间还有缝隙穿交叉皮带吗？",
       check: {
         prompt:
-          "在异向内公切路径 _LSR 与 _RSL 中，满足什么几何条件时会出现 p_squared < 0 导致该路径不存在（返回 None）？",
+          "对于异侧旋转的交叉内切走法（LSR 或 RSL），满足什么几何条件时这条交叉公切直线会彻底消失无解？",
         options: [
-          "只要起点和终点距离大于 100 米就会无解",
-          "当起点选定圆与终点反向选定圆的圆心距离 D 小于 2R（两圆相交重叠）时，直角三角形斜边小于直角边 2R，勾股定理给出 p² = D² - (2R)² < 0",
-          "LSL 和 RSR 也会因为两圆太近而出现 p_squared < 0",
+          "只要起点和终点相隔超过 50 米就会消失",
+          "当起点选定圆与终点异侧圆的圆心距离 D 小于 2R（两圆相交重叠）时，勾股定理中切线长平方 D² - (2R)² 变成负数，无法画出实数交叉切线",
+          "同侧旋转的 LSL 和 RSR 在 D < 2R 时也会一起消失",
         ],
         answer: 1,
         explanation:
-          "同向外公切线（LSL/RSR）斜边配直角边 R - R = 0，p² = D² ≥ 0 永远有实根；而异向交叉内公切线直角边为 R + R = 2R，一旦圆心距 D < 2R 必然无实数切线！",
+          "同侧外切（LSL/RSR）走两圆外缘平行线，半径差 R - R = 0，哪怕两圆完全重合也有解；异侧内切（LSR/RSL）要斜跨两份半径 R + R = 2R，一旦圆心距 D < 2R 必然断桥！",
       },
     },
     {
-      title: "CCC 双子星：三圆相吻与 >180° 优弧铁律",
-      short: "近距急调头时 RLR 如何击败所有直线方案？中间弧为何必超 180°？",
+      title: "近距三圆外切相吻与“过半圈铁律”",
+      short: "窄距离急调头时 RLR 怎样反超所有拉直线走法？中间圆弧为何必超 180°？",
       question:
-        "既然走直线最干脆，什么情况下全程不走直线的 RLR / LRL 反而比所有 CSC 都短？为什么源码第 174 行非要写 d2 = 2π - acos(tmp) 让中间弧超过 180°？",
-      hint: "想象把一根橡皮筋绷在三颗相吻圆外侧：如果中间圆 C₂ 上贴合的弧角还不到 180°，橡皮筋会老老实实贴着内侧凹弧走，还是直接拉直绷成外公切线 CSC？",
+        "既然两点之间直线最短，什么情况下全程不走直线的“三圆外切相吻”（RLR / LRL）反而比所有拉切线方案都省路？中间那颗圆上的贴合弧为什么必须超过半圈（180°）？",
+      hint: "看左图紫色虚线连成的 (2R, 2R, D) 等腰三角形：起止距离只有 1.25 m 却要大角度调头，借下方中间左圆 C₂ 外切兜过 260.1° 直接顺向接通；若只蹭不到 180° 的小凹弧，绷紧橡皮筋会发生什么？",
       check: {
         prompt:
-          "查看源码 _RLR 第 171–173 行：tmp = (6.0 - d² + ...) / 8.0; if abs(tmp) > 1.0: return None。为什么当起止距离较远（如第 1 章 d = 5.66 > 4R）时，RLR 和 LRL 必然返回 None？",
+          "为什么在远距离场景（例如第 1 章起止相距 5.66 m、最小半径 R = 1.0 m）里，“三圆相吻”走法 RLR 和 LRL 一定会双双轮空无解？",
         options: [
-          "因为起止两颗半径 R 的圆要靠第三颗半径 R 的中间圆同时外切搭桥，圆心构成边长 2R, 2R, D 的等腰三角形；一旦圆心距 D > 4R，中间圆够不着同时相切两边，余弦值 |tmp| > 1 无解！",
-          "因为距离远时 Python 算不出三角函数",
-          "因为 RLR 只能在直线跑道上使用",
+          "因为中间过渡圆半径也是 R，它与起止两圆外切时两边圆心距各为 2R，最大跨度只有 2R + 2R = 4R（4.0 m）；一旦首尾圆心隔超 4R，中间圆两头悬空根本够不着！",
+          "因为距离超过 4 米后方向盘就打不动了",
+          "因为 RLR 只能在原地打转，不能移动位置",
         ],
         answer: 0,
         explanation:
-          "两段桥臂各长 2R，最大跨度只有 2R + 2R = 4R！因此 CCC 是纯粹的“近距离急调头特技演员”，远距离场景自动轮空交棒给 CSC。",
+          "两节各长 2R 的折尺拉到最直也就 4R！所以 CCC 是专治 4R 以内近距急调头的特技选手，远途舞台则完全交给 4 条 CSC 皮带切线。",
       },
     },
     {
-      title: "六词同台比武：画布直接点选最短冠军",
-      short: "回到仓库默认考题，直接在画布上点击曲线找出全局最短胜出者！",
+      title: "六种走法同台比短：画布点选最短冠军",
+      short: "回到基准考题，观察起止贴身圆几何线索，直接在画布上点出全局最短路线！",
       question:
-        "仓库默认考题 (1, 1, +45°) → (-3, -3, -45°), R = 1.0 m：画布已绘出全部可行候选路线——直接点击画布上的曲线或徽章，预测哪一个词组夺得全局最短冠军？",
-      hint: "观察起点车头朝右上 (+45°)、终点朝右下 (-45°)：顺着哪两个圆转弯既不用在起点多绕一整圈，也不用绕到终点左下方的大远弧？",
+        "回到仓库默认考题 (1, 1, +45°) → (-3, -3, -45°)，最小半径 R = 1.0 m：画布已画出全部可行的候选路线——先看下方几何线索，再直接点击画布曲线选出全场最短冠军！",
+      hint: "看终点 (-3, -3, -45°)：左贴身圆 C_GL 在 (-2.29, -2.29)，从左上方切入只需顺转一小段就能对准 -45°；而右贴身圆 C_GR 在 (-3.71, -3.71)，切过去后得绕大半圈才能转回 -45°！再比起点左转和右转谁更顺路？",
       check: {
         prompt:
-          "默认调用 plan_dubins_path(..., selected_types=None) 完整评估全部 6 类 Dubins 词组求最短解时，核心决策阶段的时间复杂度是多少？",
+          "面对任意给定的起止车姿，这套算法完整跑完 6 种走法挑出全局最短光滑曲线，它的核心计算耗时随起止距离增长吗？",
         options: [
-          "随起止距离呈指数级 O(2^N) 爆炸",
-          "严格 O(1) 常数时间！仅需计算固定的 6 个闭合三角公式并取最小值（微秒级完成），因此 RRT* 与 Hybrid A* 能在成千上万次循环中高频调用它",
-          "需要梯度下降迭代几千次",
+          "距离越远，搜索网格呈指数级爆炸，耗时几秒钟",
+          "完全不随距离增长（恒定常数级耗时）！无论相隔 3 米还是 300 米，永远只算固定的 6 套三角几何公式取最小值，几微秒就能算完",
+          "需要跑几千轮随机试探才能碰运气找到",
         ],
         answer: 1,
         explanation:
-          "用解析几何定理把无穷维曲线空间精准坍缩为 6 个常数级公式比大小——这正是 Dubins 1957 论文历经近七十年仍是自动驾驶工业基石的原因！",
+          "把无穷多种弯曲线精确归结为 6 个常数级公式比大小——正因为它微秒级就能算完，第 6 课 RRT* 和第 20 课 Hybrid A* 才能在成千上万次循环里放心高频调用它！",
       },
     },
     {
-      title: "曲率 κ 权衡与无倒挡痛点：迈向 Reeds-Shepp",
-      short: "目标就在车屁股正后方 1 米，没有倒挡的 Dubins 竟要开 7.28 米？",
+      title: "转弯半径缩放与“无倒挡绕大圈”：迈向第 19 课",
+      short: "目标车位就在正后方短短 1 米，不准挂倒挡的小车竟要绕出 7.28 米跑道圈？",
       question:
-        "把最小转弯半径放大到 2.38 m 会怎样？更扎心的一幕：如果目标车位就在正后方短短 1.0 m 处 (0,0,0°) → (-1,0,0°)，禁止倒车的 Dubins 会走出什么路线？",
-      hint: "小车在 (0,0) 车头朝东，想停到 (-1,0) 同样车头朝东且只能往前开：先打死方向盘掉头 180°（半圆周长 πR）、向西开 1m、再掉头 180°（πR）回正朝东，一共多少米？",
+        "如果换一辆最小转弯半径 2.38 m 的大车，路线会膨胀多少？更扎心的是：目标就在车屁股正后方 1.0 m 处 (0,0,0°) → (-1,0,0°)，严禁倒车的 Dubins 得兜多大一个圈？",
+      hint: "小车停在 (0,0) 朝正右，想停到正后方 (-1,0) 同样朝正右且不准倒车：先打满左舵转 180° 半圆（弧长 πR = 3.14m）掉头朝左、直开 1m、再转 180° 半圆（3.14m）掉回朝右，加起来多少米？",
       check: {
         prompt:
-          "对比本课 Dubins 曲线、下一课 Reeds-Shepp 曲线与第 20 课 Hybrid A*，三者在工程实践中如何分工配合？",
+          "把本课（第 18 课 Dubins）、下一课（第 19 课 Reeds-Shepp）和收官课（第 20 课 Hybrid A*）串成一条线，它们各自补上了哪块拼图？",
         options: [
-          "三者完全一样没有任何区别",
-          "Dubins 适合不能倒车的固定翼无人机、潜航器及高速前向连边；Reeds-Shepp 引入前进/倒车换向尖点解决窄空间揉库；Hybrid A* 将最小转弯半径搜索、栅格避障与 RS 解析冲刺结合攻克有障碍自动泊车！",
-          "固定翼飞机在空中可以随时停下挂倒挡走 Reeds-Shepp 曲线",
+          "三门课算出的路线在任何场景下都一模一样",
+          "第 18 课解决“只准前进 + 无障碍”最短光滑曲线（适合固定翼飞机与前向连边）；第 19 课加上“倒车挡换向”解决窄空间揉库调头；第 20 课再融进“三维车姿避障搜索”，彻底拿捏有墙有邻车的地库自动泊车！",
+          "固定翼无人机在空中遇到窄弯也可以随时刹停挂倒挡走 Reeds-Shepp 曲线",
         ],
         answer: 1,
         explanation:
-          "看清每代算法的物理边界：不能倒车用 Dubins → 允许倒车无障碍用 Reeds-Shepp → 允许倒车还要躲车位柱子与邻车就上 Hybrid A*！",
+          "递进脉络一清二楚：先立住最小转弯圆几何（18. Dubins）→ 解锁倒车挡消除大绕圈（19. Reeds-Shepp）→ 接上障碍物地图搜索完成自动泊车（20. Hybrid A*）！",
       },
     },
   ];
@@ -270,7 +270,7 @@
         ? callout("correct", `<strong>回答正确！</strong>${check.explanation}`)
         : callout(
             "wrong",
-            "<strong>再想一想：</strong>结合左侧相切圆与弧长公式提示重试一次，也可直接查看解析。"
+            "<strong>再想一想：</strong>结合左侧贴身相切圆与弧长几何提示再试一次，也可点“先看解析”。"
           );
     }
 
@@ -305,7 +305,7 @@
     return `<div class="hint-block"><strong>提示：</strong>${CHAPTERS[index].hint}</div>`;
   }
 
-  function footerHtml(index) {
+  function footerHtml(index, state) {
     const prevBtn =
       index > 0
         ? `<button class="button ghost" type="button" data-action="prev-chapter">← 上一章</button>`
@@ -318,7 +318,7 @@
     return `
       <footer class="chapter-footer">
         ${prevBtn}
-        <button class="text-button" type="button" data-action="toggle-hint">提示</button>
+        <button class="text-button" type="button" data-action="toggle-hint">${state && state.hintOpen ? "收起提示" : "提示"}</button>
         <span class="spacer"></span>
         ${nextBtn}
       </footer>`;
@@ -333,35 +333,35 @@
     DRAW.drawChapter1(ctx, { x: 0, y: 0, w: width, h: height }, state);
 
     setScene({
-      kicker: "非完整运动学约束 · 最小转弯半径 R = 1/κ 与左右伴生相切圆 (C_L, C_R)",
-      title: "欧氏折线 5.66m (违背车头朝向!) vs 伴生圆公切 LSL = 9.48m",
-      caption: "青绿 L 为左满舵逆时针圆弧，琥珀 S 为公切直线，宝蓝 R 为右满舵圆弧。",
+      kicker: "第一性几何起点 · 方向盘机械极限与左右贴身最小转弯圆 (C_L, C_R)",
+      title: "尖角直线 5.66m (车头掰不过去!) vs 贴身圆公切 LSL = 9.48m",
+      caption: "青绿 L 为左打满逆时针圆弧，琥珀 S 为公切直线，宝蓝 R 为右打满顺时针圆弧。",
       legend: [
         { swatch: "swatch-l", label: "左满舵圆弧 L" },
         { swatch: "swatch-s", label: "公切直线 S" },
-        { swatch: "swatch-circle", label: "最小转弯伴生圆" },
-        { swatch: "swatch-warn", label: "不可行驶欧氏折线" },
+        { swatch: "swatch-circle", label: "最小转弯贴身圆" },
+        { swatch: "swatch-warn", label: "不可行驶尖角直线" },
       ],
     });
 
     let html = questionHtml(index);
     html += purposeBlock(
-      "切换对比欧氏直线与四颗最小转弯伴生圆，理解为什么最短可行驶路径的转弯段必然紧贴满舵极限圆。"
+      "切换对比尖角直线与四颗最小转弯贴身圆，理解为什么最短前向光滑曲线的转弯段必定把方向盘打满到最小转弯半径。"
     );
 
     html += `
       <div class="toggle-row">
-        <button class="toggle-pill ${state.viewMode === "both" ? "is-active" : ""}" type="button" data-action="ch1-view" data-mode="both">① 同屏对比折线与 LSL</button>
-        <button class="toggle-pill ${state.viewMode === "line_only" ? "is-active" : ""}" type="button" data-action="ch1-view" data-mode="line_only">② 仅看欧氏硬折线</button>
-        <button class="toggle-pill ${state.viewMode === "dubins_only" ? "is-active" : ""}" type="button" data-action="ch1-view" data-mode="dubins_only">③ 仅看四圆与 LSL</button>
+        <button class="toggle-pill ${state.viewMode === "both" ? "is-active" : ""}" type="button" data-action="ch1-view" data-mode="both">① 同屏对比折线与光滑线</button>
+        <button class="toggle-pill ${state.viewMode === "line_only" ? "is-active" : ""}" type="button" data-action="ch1-view" data-mode="line_only">② 只看尖角直线</button>
+        <button class="toggle-pill ${state.viewMode === "dubins_only" ? "is-active" : ""}" type="button" data-action="ch1-view" data-mode="dubins_only">③ 只看四颗贴身圆与 LSL</button>
       </div>
 
       <section class="panel-block">
-        <p class="panel-label">物理极值直觉判断</p>
-        <p class="prompt">Dubins 1957 定理指出：前向最短路径上的所有转弯段，必定全部把方向盘打死在<strong>最小转弯半径 <code>R_min = 1/κ_max</code></strong>，绝不会半打方向盘走大缓圆。为什么？</p>
+        <p class="panel-label">用田径场直觉判断</p>
+        <p class="prompt">为什么在只准往前开的最短光滑路径里，所有转弯段都必定<strong>把方向盘打满紧贴最小转弯圆 <code>R = 1.0 m</code></strong>，而绝不会半打方向盘慢吞吞绕一个半径 <code>2.0 m</code> 的大缓圆？</p>
         <div class="choice-row stacked">
-          <button class="choice ${state.answer === "bang_bang" ? "is-correct" : ""}" type="button" data-action="ch1-answer" data-value="bang_bang">就像田径场最内道永远比外道短！转过同样航向角 Δφ 时弧长 s = R·Δφ 与半径成正比，用最小允许半径打满舵掉头最省路，对准切线后立刻回正走直线最划算！</button>
-          <button class="choice ${state.answer === "gentle_short" ? "is-wrong" : ""}" type="button" data-action="ch1-answer" data-value="gentle_short">因为半径 R 越大，转过 180° 的半圆弧长 πR 反而越短</button>
+          <button class="choice ${state.answer === "bang_bang" ? "is-correct" : ""}" type="button" data-action="ch1-answer" data-value="bang_bang">就像田径跑道最内圈永远最短！转过同样车头角度 Δφ 时，圆弧长 s = R·Δφ 跟半径成正比——用最小允许半径最快把车头掰正，对准后立刻回正方向盘走直线，总路程一定最省！</button>
+          <button class="choice ${state.answer === "gentle_short" ? "is-wrong" : ""}" type="button" data-action="ch1-answer" data-value="gentle_short">因为转弯圆半径 R 越大，转过 180° 的半圆弧长 πR 反而越短</button>
         </div>
       </section>`;
 
@@ -372,20 +372,25 @@
         </div>`;
     } else {
       const msg =
-        "在最优控制理论中这叫<strong>开关极值控制（Bang-Bang / Bang-Singular Control）</strong>：曲率只取 <code>{+κ_max, 0, -κ_max}</code> 三个离散档位（即 <code>L, S, R</code>），从而把无穷维曲线搜索神奇地化归为有限个圆弧与公切线拼接！";
+        "一句话就把无穷多种曲线收服了：既然要拐就打满最内圈（<code>L</code> 或 <code>R</code>）、不拐就走直线（<code>S</code>），那么我们根本不用在茫茫平面上乱搜，只要把起点左右两颗贴身圆和终点左右两颗贴身圆画出来，在它们之间找相切搭桥即可！";
       if (state.answer === "bang_bang") {
         html += state.helpUsed
-          ? callout("neutral", `<strong>最短路径必由满舵极限圆弧 L/R 与零曲率直线 S 构成。</strong>${msg}`)
-          : callout("correct", `<strong>直击本质！</strong>${msg}`);
+          ? callout("neutral", `<strong>最短前向路径只由左满舵圆弧 L、公切直线 S、右满舵圆弧 R 三种积木拼成。</strong>${msg}`)
+          : callout("correct", `<strong>直击第一性原理！</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>半圆周长是 πR，半径越大绕得越远！只有紧贴最小内圈 R_min 才最省弧长！</strong>${msg}`);
+        html += callout("wrong", `<strong>半圆周长等于 πR，半径翻倍弧长也翻倍！只有紧贴最小内圈 R 才最省路！</strong>${msg}`);
       }
+
+      html += deepDiveHtml(
+        "第二遍对照源码与理论：Dubins 1957 完备定理与开关控制",
+        "数学家 Lester Dubins 在 1957 年严格证明（后也可由庞特里亚金极大值原理导出）：曲率受限 <code>|κ| ≤ κ_max</code> 的单向前进最短曲线属于<strong>开关极值控制（Bang-Singular Control）</strong>，曲率只取 <code>{+κ_max, 0, -κ_max}</code> 三档，且最多只需三段（<code>CSC</code> 或 <code>CCC</code> 共 6 种字母组合）即可覆盖全局最优解。仓库 <code>dubins_path_planner.py</code> 输入参数 <code>curvature</code> 正是 <code>κ_max = 1 / R_min</code>。"
+      );
 
       html += checkHtml(index, state);
     }
 
     html += hintHtml(index, state);
-    html += footerHtml(index);
+    html += footerHtml(index, state);
     dom.coachContent.innerHTML = html;
   }
 
@@ -398,49 +403,49 @@
     DRAW.drawChapter2(ctx, { x: 0, y: 0, w: width, h: height }, state);
 
     const stepTitles = [
-      "阶段 ① 全局世界系：(1, 1, +45°) → (-3, -3, -45°), R = 1.25m",
-      "阶段 ② 起点车体系：平移旋转后起点钉在 (0, 0, 0°)，终点 (-5.66, 0, -90°)",
-      "阶段 ③ 单位圆极角系：乘 κ=0.8 缩为单位圆 R=1，d=4.525, α=180°, β=90°",
+      "阶段 ① 真实地面系：(1, 1, +45°) → (-3, -3, -45°), 转弯半径 R = 1.25m",
+      "阶段 ② 搬回起点车头系：起点归零到 (0, 0, 0°)，终点变为 (-5.66, 0, -90°)",
+      "阶段 ③ 缩成半径 1 标准圆：距离除以 R=1.25 得 d=4.525，转弯圆全变成 R=1！",
     ];
 
     setScene({
-      kicker: "三级刚体与尺度归一化 · rot_mat_2d(s_yaw) 与无量纲极坐标 (d, θ, α, β)",
+      kicker: "化繁为简三步折算 · 平移旋转归零 + 按转弯半径缩成单位圆",
       title: stepTitles[state.frameStep] || stepTitles[2],
-      caption: "右侧高亮卡片同步展示当前坐标系下的精确代数变换。",
+      caption: "右侧卡片同步展示三级坐标变形与乘回半径 R 还原米数的过程。",
       legend: [
-        { swatch: "swatch-l", label: "当前坐标系最优轨迹" },
-        { swatch: "swatch-s", label: "无量纲圆心弦长 d" },
-        { swatch: "swatch-circle", label: "归一化伴生圆" },
+        { swatch: "swatch-l", label: "当前参考系下最短路线" },
+        { swatch: "swatch-s", label: "折算后无量纲距离 d" },
+        { swatch: "swatch-circle", label: "等比缩放后的贴身圆" },
       ],
     });
 
     let html = questionHtml(index);
     html += purposeBlock(
-      "逐步切换三级坐标系，看清 plan_dubins_path 如何消除起点位置、朝向与转弯半径差异。"
+      "依次切换三级参考系，看清如何把任意起点位置、任意朝向与任意转弯半径折算成“起点在原点、圆半径等于 1”的同一道标准题。"
     );
 
     html += `
       <div class="preset-tabs three">
         <button class="preset-tab ${state.frameStep === 0 ? "is-active" : ""}" type="button" data-action="ch2-step" data-step="0">
-          <span class="preset-tab-title">① 全局世界系</span>
+          <span class="preset-tab-title">① 真实地面系</span>
           <span class="preset-tab-sub">R = 1.25m</span>
         </button>
         <button class="preset-tab ${state.frameStep === 1 ? "is-active" : ""}" type="button" data-action="ch2-step" data-step="1">
-          <span class="preset-tab-title">② 起点车体系</span>
+          <span class="preset-tab-title">② 起点车头系</span>
           <span class="preset-tab-sub">起点=(0,0,0°)</span>
         </button>
         <button class="preset-tab ${state.frameStep === 2 ? "is-active" : ""}" type="button" data-action="ch2-step" data-step="2">
-          <span class="preset-tab-title">③ 单位圆极角</span>
+          <span class="preset-tab-title">③ 半径 1 标准圆</span>
           <span class="preset-tab-sub">R=1 · d=4.53</span>
         </button>
       </div>
 
       <section class="panel-block">
-        <p class="panel-label">读源码角度规整函数并判断</p>
-        <p class="prompt">源码在全部 6 个求解器里反复调用 <code>_mod2pi(theta)</code> 将圆弧转角强制规整到<strong>非负区间 <code>[0, 2π)</code></strong>（而不是像跟踪误差那样规整到 <code>[-π, π)</code>）。这体现了什么关键物理限制？</p>
+        <p class="panel-label">思考“只准前进”在角度上怎么体现</p>
+        <p class="prompt">在标准圆上计算每段圆弧转过的角度时，算法把所有圆弧角都强制规整到<strong>非负区间 <code>0° ~ 360°</code>（<code>[0, 2π)</code>）</strong>，而绝不允许像跟踪误差那样取 <code>-180° ~ +180°</code> 的负角度。这守住了哪条物理底线？</p>
         <div class="choice-row stacked">
-          <button class="choice ${state.answer === "forward_only" ? "is-correct" : ""}" type="button" data-action="ch2-answer" data-value="forward_only">因为 Dubins 车辆严禁倒车！圆弧转角非负保证车辆严格顺着 L（逆时针前进）或 R（顺时针前进）单向行驶，哪怕目标就在身后 10° 也必须正转 350° 绕过去！</button>
-          <button class="choice ${state.answer === "just_habit" ? "is-wrong" : ""}" type="button" data-action="ch2-answer" data-value="just_habit">纯粹是作者个人习惯，改成 [-π, π) 允许负弧长结果也一模一样</button>
+          <button class="choice ${state.answer === "forward_only" ? "is-correct" : ""}" type="button" data-action="ch2-answer" data-value="forward_only">守住了“严禁挂倒挡、只准单向前进”！角度非负意味着车轮只能顺着左圆（逆时针）或右圆（顺时针）单向往前滚——哪怕切点就在身后 10°，也必须往前正转 350° 绕过去！</button>
+          <button class="choice ${state.answer === "just_habit" ? "is-wrong" : ""}" type="button" data-action="ch2-answer" data-value="just_habit">纯粹是习惯写法，改成允许负角度（比如 -20°）车也不会倒退</button>
         </div>
       </section>`;
 
@@ -451,20 +456,25 @@
         </div>`;
     } else {
       const msg =
-        "一针见血！如果允许负弧长（<code>[-π, π)</code>），负号在运动学插值里就变成了<strong>挂倒挡往回退</strong>——那正是下一课 <strong>Reeds-Shepp 曲线</strong>才解锁的能力；而在纯前向 Dubins 中，<code>_mod2pi ∈ [0, 2π)</code> 就是捍卫单向前进的代数门神！";
+        "太透彻了！一旦允许负弧长（<code>-20°</code>），车轮在圆周上往回退就是<strong>挂倒车挡</strong>——那恰恰是下一课 <strong>Reeds-Shepp 曲线</strong>把角度改规整到 <code>[-180°, +180°]</code> 才解锁的新本领！在本课纯前向规则下，非负角规整就是守住单向前进的阀门。";
       if (state.answer === "forward_only") {
         html += state.helpUsed
-          ? callout("neutral", `<strong>[0, 2π) 非负角度规整保证了每段圆弧严格单向前进。</strong>${msg}`)
-          : callout("correct", `<strong>洞察入微！</strong>${msg}`);
+          ? callout("neutral", `<strong>非负角度规整 [0, 2π) 从几何上锁死了每段圆弧严格单向前进。</strong>${msg}`)
+          : callout("correct", `<strong>一眼看穿关键！</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>一旦出现负弧长，小车就会在圆周上倒车退行！_mod2pi 正是为了锁死单向前进！</strong>${msg}`);
+        html += callout("wrong", `<strong>弧长带负号在插值里就是顺着圆弧倒车后退！锁死 0°~360° 非负正角正是为了禁止倒车！</strong>${msg}`);
       }
+
+      html += deepDiveHtml(
+        "第二遍对照源码：plan_dubins_path、rot_mat_2d 与 _mod2pi",
+        "对应仓库 <code>dubins_path_planner.py</code> 第 48–62 行与第 207–238 行：先算终点减起点的位移向量乘 <code>rot_mat_2d(s_yaw)</code> 变到起点局部系，再在 <code>_dubins_path_planning_from_origin</code> 中令 <code>d = hypot(dx, dy) * curvature</code>，通过 <code>theta = _mod2pi(atan2(dy, dx))</code> 将起点与终点朝向变成极角差 <code>alpha = _mod2pi(-theta)</code>、<code>beta = _mod2pi(e_yaw - theta)</code>；算完最优无量纲段长后，第 230 行用 <code>lengths = [length / curvature for length in lengths]</code> 乘回真实半径还原米数。"
+      );
 
       html += checkHtml(index, state);
     }
 
     html += hintHtml(index, state);
-    html += footerHtml(index);
+    html += footerHtml(index, state);
     dom.coachContent.innerHTML = html;
   }
 
@@ -481,22 +491,22 @@
     const selObj = curCase.words[state.wordKey];
 
     setScene({
-      kicker: "CSC 公切家族 · 同侧外公切 (LSL/RSR) vs 异侧交叉内公切 (LSR/RSL)",
+      kicker: "圆—直—圆皮带公切家族 (CSC) · 同侧平行外切 vs 异侧穿缝交叉内切",
       title: selObj.feasible
-        ? `${curCase.title.split(" (")[0]} · ${state.wordKey} 总长 ${selObj.total_len.toFixed(2)}m`
-        : `${curCase.title.split(" (")[0]} · ${state.wordKey} 两圆重叠 < 2R 无实根!`,
-      caption: "切换远距/近距与四种 CSC 词组，观察异侧圆重叠时内公切线消失。",
+        ? `${curCase.key === "far_all4" ? "① 远距宽敞现场" : "② 近距叠肚子现场"} · ${state.wordKey} 总长 ${selObj.total_len.toFixed(2)}m`
+        : `② 近距叠肚子现场 · ${state.wordKey} 异侧两圆重叠 (1.87m < 2R)，交叉切线消失！`,
+      caption: "切换远距/近距两现场与四种皮带桥，观察两圆相交重叠时交叉内切线如何断桥。",
       legend: [
         { swatch: "swatch-l", label: "左圆弧 L" },
         { swatch: "swatch-s", label: "公切直线 S" },
         { swatch: "swatch-r", label: "右圆弧 R" },
-        { swatch: "swatch-warn", label: "重叠死区 D < 2R" },
+        { swatch: "swatch-warn", label: "两圆重叠区 D < 2R" },
       ],
     });
 
     let html = questionHtml(index);
     html += purposeBlock(
-      "切换远距与近距两组现场并点按 LSL/RSR/LSR/RSL，直观验证内公切线 p² < 0 几何消失现象。"
+      "切换远距宽敞与近距叠肚子两组现场并点按 LSL / RSR / LSR / RSL，直观验证“外切恒通、内切防叠”的滑轮皮带规律。"
     );
 
     html += `
@@ -505,8 +515,8 @@
           .map(
             (c, i) => `
           <button class="preset-tab ${c.key === "close_overlap" ? "is-warn" : ""} ${state.caseIdx === i ? "is-active" : ""}" type="button" data-action="ch3-case" data-idx="${i}">
-            <span class="preset-tab-title">${c.key === "far_all4" ? "① 远距宽敞 (x_g=4.6m)" : "② 近距重叠 (x_g=0.8m)"}</span>
-            <span class="preset-tab-sub">${c.key === "far_all4" ? "圆心距 > 2R，四种 CSC 齐备" : "异侧圆 D=1.87m < 2R，RSL 消失!"}</span>
+            <span class="preset-tab-title">${c.key === "far_all4" ? "① 远距宽敞 (x_g=4.6m)" : "② 近距叠肚子 (x_g=0.8m)"}</span>
+            <span class="preset-tab-sub">${c.key === "far_all4" ? "圆心距 > 2R，四条切线桥齐备" : "异侧圆 D=1.87m < 2R，RSL 消失!"}</span>
           </button>`
           )
           .join("")}
@@ -516,17 +526,17 @@
         ${["LSL", "RSR", "LSR", "RSL"]
           .map((w) => {
             const feas = curCase.words[w].feasible;
-            return `<button class="toggle-pill ${state.wordKey === w ? "is-active" : ""}" type="button" data-action="ch3-word" data-word="${w}">${w} ${feas ? `(${curCase.words[w].total_len.toFixed(1)}m)` : "(✗ 无解)"}</button>`;
+            return `<button class="toggle-pill ${state.wordKey === w ? "is-active" : ""}" type="button" data-action="ch3-word" data-word="${w}">${w} ${feas ? `(${curCase.words[w].total_len.toFixed(1)}m)` : "(✗ 叠肚子无解)"}</button>`;
           })
           .join("")}
       </div>
 
       <section class="panel-block">
-        <p class="panel-label">对比四条公式并判断</p>
-        <p class="prompt">为什么在 <code>x_g = 0.8 m</code> 近距现场，交叉内公切线 <code>RSL</code> 因圆心距 <code>1.867m &lt; 2R</code> 直接报错返回 <code>None</code>，而外公切线 <code>LSL</code> 和 <code>RSR</code> 却依然稳稳有解？</p>
+        <p class="panel-label">对比滑轮皮带位置并判断</p>
+        <p class="prompt">在 <code>x_g = 0.8 m</code> 近距现场，穿缝交叉内切线 <code>RSL</code> 因为起点右圆与终点左圆中心距只有 <code>1.87 m &lt; 2.00 m</code> 相交重叠而彻底消失；为什么同侧旋转的 <code>LSL</code> 和 <code>RSR</code> 却一点不受影响、照样有解？</p>
         <div class="choice-row stacked">
-          <button class="choice ${state.answer === "outer_always" ? "is-correct" : ""}" type="button" data-action="ch3-answer" data-value="outer_always">两颗等半径圆无论靠得多近（哪怕完全重合 D=0），外侧永远能搭出平行外公切线（p² = D² ≥ 0）；而穿过两圆夹缝的交叉内公切线要求两圆互不相交（D ≥ 2R）！</button>
-          <button class="choice ${state.answer === "bug" ? "is-wrong" : ""}" type="button" data-action="ch3-answer" data-value="bug">因为 _LSL 忘了写 if p_squared < 0 判断</button>
+          <button class="choice ${state.answer === "outer_always" ? "is-correct" : ""}" type="button" data-action="ch3-answer" data-value="outer_always">因为两颗半径相等的同向圆在外缘拉平行公切线（半径差 R - R = 0），哪怕两圆叠在一起甚至完全重合，外侧永远拉得出切线；只有斜穿夹缝的交叉内切线才要求两圆互不相交（D ≥ 2R）！</button>
+          <button class="choice ${state.answer === "bug" ? "is-wrong" : ""}" type="button" data-action="ch3-answer" data-value="bug">只是巧合，再靠近到 0.5 米时 LSL 和 RSR 也会一起无解消失</button>
         </div>
       </section>`;
 
@@ -537,25 +547,25 @@
         </div>`;
     } else {
       const msg =
-        "源码细节拉满：<code>_LSL</code> 与 <code>_RSR</code> 同样写了 <code>if p_squared &lt; 0: return None</code> 防浮点舍入下溢（代数上 <code>p² = (d ± (sin α - sin β))² + (cos β - cos α)²</code> 恒为两个平方和 <code>≥ 0</code>）；而 <code>_LSR / _RSL</code> 的 <code>p² = D² - 4</code> 则在 <code>D &lt; 2</code>（单位圆）时真真正正小于零！";
+        "这就是本课<strong>“百分百有解保底定理”</strong>的来源：因为 <code>LSL</code> 和 <code>RSR</code> 走外缘平行切线永远不断桥，所以面对平面上任意一对起止车姿，6 种候选走法里至少有 2 条一定存在可行解！";
       if (state.answer === "outer_always") {
         html += state.helpUsed
-          ? callout("neutral", `<strong>等半径两圆外公切线恒存，交叉内公切线要求圆心距 D ≥ 2R。</strong>${msg}`)
+          ? callout("neutral", `<strong>等半径两圆外公切线恒存，穿缝交叉内公切线要求圆心距 D ≥ 2R。</strong>${msg}`)
           : callout("correct", `<strong>几何直觉满分！</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>源码 _LSL 第 116 行也写了判断，但两个实数平方和永远非负，绝不是漏写！</strong>${msg}`);
+        html += callout("wrong", `<strong>两颗一样大的滑轮不管叠得多近，外圈顶边和底边永远能拉出平行切线，绝不会无解！</strong>${msg}`);
       }
 
       html += deepDiveHtml(
-        "再深入一点：源码 _LSR / _RSL 返回值局部变量顺序小彩蛋",
-        "翻开仓库 <code>dubins_path_planner.py</code> 第 140–165 行你会注意到一个有趣细节：作者在 <code>_LSR</code> 和 <code>_RSL</code> 内部把中间直线段长赋给了局部变量 <code>d1 = sqrt(p_squared)</code>、把第一段圆弧赋给了 <code>d2</code>，但在最后一行写了 <code>return d2, d1, d3, mode</code>，依然严格按照“<strong>首弧、中直、末弧</strong>”的正确顺序返回！"
+        "第二遍对照源码：_LSL / _RSR / _LSR / _RSL 里的 p_squared 与变量顺序",
+        "翻开 <code>dubins_path_planner.py</code> 第 111–165 行：在单位圆（<code>R=1</code>）下，<code>_LSL</code> 与 <code>_RSR</code> 的切线长平方 <code>p_squared = 2 + d² - 2cos(α-β) ± 2d(sin α - sin β)</code> 恒等于两个实数的平方和 <code>≥ 0</code>；而 <code>_LSR</code> 与 <code>_RSL</code> 中 <code>p_squared = -2 + d² + 2cos(α-β) ± 2d(sin α + sin β) = D² - 4</code>，当异侧圆心距 <code>D &lt; 2</code> 时触发 <code>if p_squared &lt; 0: return None</code>！另外留心一个小彩蛋：作者在 <code>_LSR / _RSL</code> 内部把直线长暂存进局部变量 <code>d1</code>、首段圆弧存进 <code>d2</code>，末尾写 <code>return d2, d1, d3, mode</code>，依然严格按“首弧、中直、末弧”顺序返回。"
       );
 
       html += checkHtml(index, state);
     }
 
     html += hintHtml(index, state);
-    html += footerHtml(index);
+    html += footerHtml(index, state);
     dom.coachContent.innerHTML = html;
   }
 
@@ -571,19 +581,19 @@
     const curW = ch4.words.find((w) => w.word === state.wordKey) || ch4.words[4];
 
     setScene({
-      kicker: "CCC 相吻家族 (RLR / LRL) · 2R-2R-D 圆心等腰三角形与优弧铁律",
-      title: `${curW.word} 总长 ${curW.total_len.toFixed(2)}m ${curW.word === "RLR" ? "★ (比最短 CSC LSL 9.12m 省 2.31m!)" : ""}`,
-      caption: "琥珀圆点标出中间圆 C₂ 与起止右圆 C₁、C₃ 的两处外切相吻点。",
+      kicker: "三圆外切相吻家族 (CCC: RLR / LRL) · 近距急调头捷径与过半圈铁律",
+      title: `${curW.word} 总长 ${curW.total_len.toFixed(2)}m ${curW.word === "RLR" ? "★ (比最短拉直线 LSL 9.12m 省下 2.31m!)" : ""}`,
+      caption: "琥珀圆点标出下方中间左圆 C₂ 与起止右圆 C₁、C₃ 的两处外切相吻接力点。",
       legend: [
         { swatch: "swatch-r", label: "起止右圆弧 R" },
-        { swatch: "swatch-l", label: "中间相吻优弧 L (260.1°)" },
-        { swatch: "swatch-circle", label: "2R-2R-D 相切圆系" },
+        { swatch: "swatch-l", label: "中间相吻大弧 L (260.1°)" },
+        { swatch: "swatch-circle", label: "2R-2R-D 外切三圆系" },
       ],
     });
 
     let html = questionHtml(index);
     html += purposeBlock(
-      "在近距调头场景切换对比 RLR、LRL 与 LSL，理解三圆外切几何与中间弧必须大于 180° 的原因。"
+      "在近距急调头现场切换对比 RLR、LRL 与 LSL，看懂为什么借第三颗圆外切相吻能省 2.31 米，以及中间圆弧为何必超 180°。"
     );
 
     html += `
@@ -597,11 +607,11 @@
       </div>
 
       <section class="panel-block">
-        <p class="panel-label">最优控制几何铁律判断</p>
-        <p class="prompt">源码第 174 行写着 <code>d2 = _mod2pi(2.0 * pi - acos(tmp))</code>，强制选了<strong>大于 <code>180° (π)</code> 的优弧</strong>（本例 <code>260.1°</code>）。如果一条三圆相切路径的中间圆弧<strong>小于 <code>180°</code></strong>，它还可能是全局最短路径吗？</p>
+        <p class="panel-label">橡皮筋拉紧直觉判断</p>
+        <p class="prompt">本例中 <code>RLR</code> 在中间左圆 <code>C₂</code> 上足足兜了 <strong><code>260.1°</code>（超过半圈 <code>180°</code>）</strong>。假如有一条三圆外切路线的中间过渡圆弧<strong>还不到 <code>180°</code></strong>，它有资格成为全局最短路线吗？</p>
         <div class="choice-row stacked">
-          <button class="choice ${state.answer === "shortcut_s" ? "is-correct" : ""}" type="button" data-action="ch4-answer" data-value="shortcut_s">绝无可能！一旦中间圆弧不足 180°，直接把这段凹弧切掉、沿外侧拉一条公切直线段 S 抄近道（退化为 CSC），长度一定严格更短！</button>
-          <button class="choice ${state.answer === "also_opt" ? "is-wrong" : ""}" type="button" data-action="ch4-answer" data-value="also_opt">小于 180° 的劣弧一定更短，源码写 2π - acos 只是笔误</button>
+          <button class="choice ${state.answer === "shortcut_s" ? "is-correct" : ""}" type="button" data-action="ch4-answer" data-value="shortcut_s">绝无可能！就像第 17.5 课看到的橡皮筋原理：一旦中间圆弧不足半圈（< 180°），直接剪掉这段向内凹的弧线、沿外侧拉一条公切直线段 S 抄近道，一定严格更短！</button>
+          <button class="choice ${state.answer === "also_opt" ? "is-wrong" : ""}" type="button" data-action="ch4-answer" data-value="also_opt">不足 180° 的小弧反而更短，选 260.1° 只是随便挑的</button>
         </div>
       </section>`;
 
@@ -612,20 +622,25 @@
         </div>`;
     } else {
       const msg =
-        "这是 Dubins 1957 论文与庞特里亚金极大值原理最精彩的推论之一：<strong>任何最优 <code>CCC</code> 路径的中间段弧角 <code>d₂</code> 必然落在 <code>(π, 2π)</code> 区间</strong>！也正因如此，两颗同侧圆周围虽然对称存在上下两颗公切相吻圆，只需算优弧那一颗即可锁定最优候选！";
+        "非常漂亮！正因为<strong>任何最优 <code>CCC</code> 路线的中间圆弧角都必然落在 <code>180° ~ 360°</code> 之间</strong>，起止同侧两圆周围虽然对称存在上下两颗外切圆，我们根本不用犹豫，直接算能兜出大于 <code>180°</code> 顺向优弧的那一颗就够了！";
       if (state.answer === "shortcut_s") {
         html += state.helpUsed
-          ? callout("neutral", `<strong>CCC 最优路径的中间过渡圆弧角必然严格大于 180° (π)。</strong>${msg}`)
-          : callout("correct", `<strong>太漂亮了！</strong>${msg}`);
+          ? callout("neutral", `<strong>最优三圆相吻路径的中间段圆弧角必定严格大于 180°。</strong>${msg}`)
+          : callout("correct", `<strong>一击即中！</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>若走 C₂ 上方不足 180° 的劣弧，两端的切向根本对不准反向圆周前进方向（会变成倒车尖点）！单向前进相切必须绕下半圈 260.1° 优弧！</strong>${msg}`);
+        html += callout("wrong", `<strong>如果走上方不足 180° 的短弧，切向跟单向前进方向完全顶牛（除非挂倒挡）；单向前进顺滑接力必须绕下半圈 260.1° 大弧！</strong>${msg}`);
       }
+
+      html += deepDiveHtml(
+        "第二遍对照源码：_RLR 与 _LRL 的余弦定理公式",
+        "看仓库 <code>dubins_path_planner.py</code> 第 168–194 行：三颗单位圆（<code>R=1</code>）圆心构成边长 <code>(2, 2, D)</code> 的等腰三角形，由余弦定理得顶角余弦 <code>tmp = (8 - D²) / 8 = (6 - d² + 2cos(α-β) + 2d(sin α - sin β)) / 8</code>；若 <code>abs(tmp) &gt; 1.0</code>（即 <code>D &gt; 4</code>）直接返回 <code>None</code>，否则用 <code>d2 = _mod2pi(2.0 * pi - acos(tmp))</code> 精准取出大于 <code>π</code> 的优弧长！"
+      );
 
       html += checkHtml(index, state);
     }
 
     html += hintHtml(index, state);
-    html += footerHtml(index);
+    html += footerHtml(index, state);
     dom.coachContent.innerHTML = html;
   }
 
@@ -641,28 +656,39 @@
     const best = ch5.candidates.find((c) => c.id === ch5.best_id);
 
     setScene({
-      kicker: "六词同台比武 · plan_dubins_path 枚举择优 (仓库默认考题)",
+      kicker: "六种走法同台比短 · 仓库默认考题零剧透画布点选",
       title: picked
-        ? `已选 ${picked.id}：总长 ${f2(picked.total_len)}m ${picked.id === ch5.best_id ? "★ 全场最短胜出!" : `(比冠军 LSL 长 ${f2(picked.total_len - best.total_len)}m)`}`
-        : "直接点击画布上的可行候选曲线 LSL / RSL / RSR / LSR，找出全局最短路径！",
-      caption: "右侧同步展示全部 6 种词组可行性与三段弧长 [d₁, d₂, d₃] 账单。",
+        ? `已选 ${picked.id}：总长 ${f2(picked.total_len)}m ${picked.id === ch5.best_id ? "★ 全场最短冠军!" : `(比冠军 LSL 多绕 ${f2(picked.total_len - best.total_len)}m)`}`
+        : "对照贴身圆位置与朝向线索，直接点击画布上的可行曲线选出全局最短路径！",
+      caption: "点选前不剧透任何长度；点击曲线或徽章后揭晓三段分项账单。",
       legend: [
         { swatch: "swatch-l", label: "左满舵 L" },
         { swatch: "swatch-s", label: "公切直线 S" },
         { swatch: "swatch-r", label: "右满舵 R" },
-        { swatch: "swatch-circle", label: "最小转弯伴生圆" },
+        { swatch: "swatch-circle", label: "最小转弯贴身圆" },
       ],
     });
 
     let html = questionHtml(index);
     html += purposeBlock(
-      "直接在画布上点选候选曲线，核对全部 6 个词组的分段长度构成与胜出原因。"
+      "先阅读公开的贴身圆坐标与朝向几何线索排除绕远圈方案，再直接在画布上点选候选曲线揭晓全部 6 种走法的精确长度。"
     );
+
+    html += `
+      <div class="inspect-card">
+        <p class="inspect-title">点选前公开几何线索（无长度剧透）</p>
+        <dl class="inspect-grid">
+          <div><dt>起点 (1, 1, +45°) 双贴身圆</dt><dd>C_SL=(0.29,1.71) | C_SR=(1.71,0.29)</dd></div>
+          <div><dt>终点 (-3, -3, -45°) 双贴身圆</dt><dd>C_GL=(-2.29,-2.29) | C_GR=(-3.71,-3.71)</dd></div>
+          <div><dt>起止跨度 vs 三圆相吻上限</dt><dd>5.66 m &gt; 4R (4.00 m) ⇒ RLR/LRL 轮空</dd></div>
+          <div><dt>终点入弯观察重点</dt><dd>看切入 C_GL 与 C_GR 谁不用绕大半圈！</dd></div>
+        </dl>
+      </div>`;
 
     const feasibleCands = ch5.candidates.filter((c) => c.feasible);
     html += `
       <section class="panel-block">
-        <p class="panel-label">直接点击画布曲线或下方按钮选择</p>
+        <p class="panel-label">直接点击画布曲线或下方候选按钮</p>
         <div class="choice-row">
           ${feasibleCands
             .map((c) => {
@@ -682,24 +708,29 @@
           <button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button>
         </div>`;
     } else {
-      const detail = `看右侧揭晓的六词成绩单：<strong><code>LSL</code> 以 <code>3.35 + 4.76 + 1.36 = 9.48 m</code> 夺冠</strong>！亚军 <code>RSL (10.33 m)</code> 虽然内切直线段略短（<code>4.32 m</code>），但起点右转与终点左转圆弧多绕了弯路，总长惜败 <code>0.85 m</code>；<code>RSR (14.59 m)</code> 与 <code>LSR (15.18 m)</code> 在终点右圆 <code>C_GR</code> 上被迫绕大半圈才对准 <code>-45°</code>；而 <code>RLR / LRL</code> 因距离 <code>5.66 m &gt; 4R</code> 直接轮空！`;
+      const detail = `核对右侧揭晓的六式成绩单：<strong><code>LSL</code> 以 <code>3.35 + 4.76 + 1.36 = 9.48 m</code> 稳夺全场最短冠军</strong>！亚军 <code>RSL（10.33 m）</code>虽然斜穿直线段略短（<code>4.32 m</code>），但起点右转与终点左转两头多绕了圆弧，总长多出 <code>0.85 m</code>；而收尾走终点右圆的 <code>RSR（14.59 m）</code>与 <code>LSR（15.18 m）</code>为了在 <code>C_GR</code> 上对准 <code>-45°</code> 被迫多兜大半圈（末段弧长超 <code>4.5 m</code>）！`;
 
       if (picked.id === ch5.best_id) {
         html += state.helpUsed
           ? callout("neutral", `<strong>揭晓全局最短冠军：LSL（总长 9.48 m）。</strong>${detail}`)
-          : callout("correct", `<strong>慧眼识珠！</strong>${detail}`);
+          : callout("correct", `<strong>眼力精准！一眼看穿哪两颗贴身圆顺向最省弧长！</strong>${detail}`);
       } else {
         html += callout(
           "wrong",
-          `<strong>你选的 ${picked.id} 总长为 ${picked.total_len.toFixed(2)} m，比冠军 LSL（${best.total_len.toFixed(2)} m）多走了 ${(picked.total_len - best.total_len).toFixed(2)} m！</strong>${detail}`
+          `<strong>你点的 ${picked.id} 总长为 ${picked.total_len.toFixed(2)} m，比冠军 LSL（${best.total_len.toFixed(2)} m）多走了 ${(picked.total_len - best.total_len).toFixed(2)} m！</strong>${detail}`
         );
       }
+
+      html += deepDiveHtml(
+        "第二遍对照源码：_PATH_TYPE_MAP 遍历择优与 generate_local_course 步长采样",
+        "仓库 <code>dubins_path_planner.py</code> 第 216–228 行遍历 <code>_PATH_TYPE_MAP</code> 中的 6 个函数，以 <code>cost = abs(d1) + abs(d2) + abs(d3)</code> 选出最小总代价 <code>b_cost</code>；随后 <code>generate_local_course</code> 按步长 <code>step_size = 0.1 m</code> 在每段上推进（<code>S</code> 段沿朝向直走，<code>L/R</code> 段用弦切圆弧公式精确更新 <code>x, y, yaw</code>），最后乘反向旋转矩阵加回起点坐标，完美输出世界系轨迹点列。"
+      );
 
       html += checkHtml(index, state);
     }
 
     html += hintHtml(index, state);
-    html += footerHtml(index);
+    html += footerHtml(index, state);
     dom.coachContent.innerHTML = html;
   }
 
@@ -708,33 +739,30 @@
   function summaryCardHtml() {
     return `
       <section class="summary-card" aria-labelledby="summary-title">
-        <p class="eyebrow">非完整运动学规划首篇收官 · Dubins 规则卡</p>
-        <h2 id="summary-title">Dubins 最短曲线的四句话</h2>
+        <p class="eyebrow">光滑运动学曲线首篇收官 · Dubins 规则卡</p>
+        <h2 id="summary-title">Dubins 最短前向曲线的四句话</h2>
         <ol class="summary-list">
-          <li><strong>满舵圆配直线：</strong>曲率受限（<code>|κ| ≤ κ_max</code>）的前向最短路，必由左满舵圆 <code>L</code>、直线 <code>S</code>、右满舵圆 <code>R</code> 三种积木拼成。</li>
-          <li><strong>三级坐标化归：</strong>先旋移至起点 <code>(0,0,0°)</code> 再乘 <code>κ</code> 缩为单位圆极角 <code>(d, α, β)</code>，用 <code>_mod2pi ∈ [0, 2π)</code> 锁死单向前进。</li>
-          <li><strong>六词包揽天下：</strong>远距靠 <code>CSC</code> 四公切线（内切 <code>D &lt; 2R</code> 消失），近距调头靠 <code>CCC</code> 三圆外切相吻（中弧必超 <code>180°</code>），<code>O(1)</code> 取最短。</li>
-          <li><strong>看清无倒挡边界：</strong>禁倒车使后退 <code>1m</code> 被迫绕行 <code>2π + 1 = 7.28m</code> 且不感知障碍——解锁倒挡即入 <strong>Reeds-Shepp</strong>，融合搜索即成 <strong>Hybrid A*</strong>！</li>
+          <li><strong>贴身圆配直尺：</strong>有最小转弯半径且只准前进的最短路，必由左打满圆弧 <code>L</code>、公切直线 <code>S</code>、右打满圆弧 <code>R</code> 三种积木拼成。</li>
+          <li><strong>三步缩回单位圆：</strong>平移旋转让起点站回 <code>(0,0,0°)</code>，再除以半径 <code>R</code> 统一成标准单位圆，非负圆心角 <code>0°~360°</code> 锁死单向前进。</li>
+          <li><strong>4+2 六式包圆：</strong>4 条皮带公切线管常规与远途（异侧圆重叠 <code>&lt; 2R</code> 时内切线消失），2 种三圆外切相吻管 <code>4R</code> 内急调头（中弧必超 <code>180°</code>）。</li>
+          <li><strong>认清无倒挡痛点：</strong>禁止倒车让“正后方退 1 米”被迫兜出 <code>7.28 m</code> 大跑道圈且不识障碍——加装倒挡即入下一课 <strong>Reeds-Shepp</strong>！</li>
         </ol>
 
-        <table class="compare-table" aria-label="非完整运动学规划三部曲对比">
+        <table class="compare-table" aria-label="光滑运动学与自动泊车规划三部曲对比">
           <thead>
-            <tr><th>课程</th><th>运动学档位</th><th>核心求解机制</th><th>典型应用</th></tr>
+            <tr><th>课程</th><th>允许挡位与环境</th><th>核心机制</th><th>最擅长的工程舞台</th></tr>
           </thead>
           <tbody>
-            <tr><td><strong>18. Dubins (本课)</strong></td><td>仅前进 <code>v &gt; 0</code></td><td>6 词闭合几何 <code>O(1)</code></td><td><strong>固定翼无人机、潜航器、前向 RRT* 连边</strong></td></tr>
-            <tr><td><a class="inline-link" href="../reeds-shepp/index.html" data-external="true">19. Reeds-Shepp (下课)</a></td><td>前进 + 倒车换向</td><td>48/9 族带尖点闭合曲线</td><td>窄巷原地揉库、泊车解析末端冲刺</td></tr>
-            <tr><td>20. Hybrid A*</td><td>前进 + 倒车 + 避障</td><td>3D 连续车姿栅格搜索 + RS</td><td>地库垂直/侧方有障碍全自动泊车</td></tr>
+            <tr><td><strong>18. Dubins（本课）</strong></td><td>只准前进 · 空旷无障</td><td>4 公切 + 2 相吻共 6 式直算</td><td><strong>固定翼无人机、潜航器、前向采样树连边</strong></td></tr>
+            <tr><td><a class="inline-link" href="../reeds-shepp/index.html" data-external="true">19. Reeds-Shepp（下课）</a></td><td>前进 + 倒车 · 空旷无障</td><td>对称群展开带换向尖点曲线</td><td>窄巷三点掉头、侧方揉库、末端解析冲刺</td></tr>
+            <tr><td><a class="inline-link" href="../hybrid-a-star/index.html" data-external="true">20. Hybrid A*</a></td><td>前进 + 倒车 + 障碍地图</td><td>三维连续车姿避障搜索 + RS</td><td>地库垂直/侧方有墙有邻车全自动泊车</td></tr>
           </tbody>
         </table>
 
         <p class="next-lesson">
-          <strong>下一步：</strong>进入非完整曲线三部曲第 2 篇——<a class="inline-link" href="../reeds-shepp/index.html" data-external="true">第 19 课 Reeds-Shepp 前进+倒车最短路径规划 →</a>（解锁倒车尖点换向，把 <code>7.28 m</code> 大绕圈一刀缩回 <code>1.00 m</code>！）。<br>
-          <strong>平台已上线 19 门课程总览：</strong><br>
-          • 路径与运动学曲线规划：<a class="inline-link" href="../dijkstra/index.html" data-external="true">1. Dijkstra</a> → <a class="inline-link" href="../a-star/index.html" data-external="true">2. A*</a> · <a class="inline-link" href="../rrt/index.html" data-external="true">5. RRT</a> → <a class="inline-link" href="../rrt-star/index.html" data-external="true">6. RRT*</a> · <a class="inline-link" href="../dwa/index.html" data-external="true">15. DWA</a> · <strong>18. Dubins（本课）</strong> → <a class="inline-link" href="../reeds-shepp/index.html" data-external="true">19. Reeds-Shepp</a><br>
-          • 路径跟踪与最优控制：<a class="inline-link" href="../pure-pursuit/index.html" data-external="true">3. Pure Pursuit</a> → <a class="inline-link" href="../stanley/index.html" data-external="true">4. Stanley</a> → <a class="inline-link" href="../lqr-steer/index.html" data-external="true">16. LQR</a> → <a class="inline-link" href="../mpc-speed-steer/index.html" data-external="true">17. MPC</a><br>
-          • 概率定位与栅格建图：<a class="inline-link" href="../ekf/index.html" data-external="true">7. EKF</a> → <a class="inline-link" href="../particle-filter/index.html" data-external="true">8. 粒子滤波</a> → <a class="inline-link" href="../lidar-to-grid-map/index.html" data-external="true">9. 激光雷达栅格建图</a><br>
-          • SLAM 全家桶：<a class="inline-link" href="../ekf-slam/index.html" data-external="true">10. EKF-SLAM</a> → <a class="inline-link" href="../fastslam1/index.html" data-external="true">11. FastSLAM 1.0</a> → <a class="inline-link" href="../fastslam2/index.html" data-external="true">12. 2.0</a> → <a class="inline-link" href="../graph-slam/index.html" data-external="true">13. 图优化 SLAM</a> → <a class="inline-link" href="../icp-matching/index.html" data-external="true">14. ICP 配准</a>
+          <strong>丝滑递进 · 下一站去哪：</strong><br>
+          • <strong>带着痛点去升级：</strong>刚才亲眼看到“没倒车挡退 1 米竟要绕 7.28 米撞墙大圈”——先用 3 分钟过一遍 <a class="inline-link" href="../reverse-cusp/index.html">第 18.5 课：倒车尖点、双魔镜对称与三把揉库</a>，再进入 <a class="inline-link" href="../reeds-shepp/index.html" data-external="true">第 19 课：Reeds-Shepp 前进+倒车最短路径规划 →</a><br>
+          • 回看前置桥与上下游关联：<a class="inline-link" href="../tangent-circles/index.html">第 17.5 课：贴身转弯圆、皮带公切线与三圆相吻</a> · <a class="inline-link" href="../mpc-speed-steer/index.html" data-external="true">第 17 课：MPC 预测跟踪</a> · <a class="inline-link" href="../rrt-star/index.html" data-external="true">第 6 课：RRT*</a> · <a class="inline-link" href="../index.html">20 门算法学习地图</a>
         </p>
         <div class="action-row" style="margin-top: 12px;">
           <button class="button ghost small" type="button" data-action="go-overview">回到概览</button>
@@ -754,30 +782,30 @@
       ch6.cases.find((c) => c.key === state.caseKey) || ch6.cases[3];
 
     setScene({
-      kicker: "曲率尺度实验与无倒挡代价 · R = 0.67~2.38m 与“退后 1 米”泊车盲区",
+      kicker: "转弯半径缩放与无倒挡边界 · R = 0.67~2.38m 与“退后 1 米”泊车痛点",
       title: revealed
-        ? `${cur.title} → 最优 ${cur.word} 总长 ${cur.total_len.toFixed(2)}m`
-        : "目标就在车正后方 1.0 米 (0,0,0°) → (-1,0,0°)：纯前进 Dubins 得绕多远？",
-      caption: "切换 ①~③ 观察转弯半径膨胀，切到 ④ 直观感受引入倒挡 Reeds-Shepp 的必要性。",
+        ? `${cur.title} → 最短 ${cur.word} 总长 ${cur.total_len.toFixed(2)}m`
+        : "目标就在车屁股正后方 1.0 米 (0,0,0°) → (-1,0,0°)：禁止倒车的 Dubins 得绕多远？",
+      caption: "先预测再切换 ①~④ 四组对照实验，亲眼见证为什么自动泊车必须升级到下一课 Reeds-Shepp。",
       legend: [
-        { swatch: "swatch-l", label: "左满舵半圆弧 L" },
+        { swatch: "swatch-l", label: "左满舵圆弧 L" },
         { swatch: "swatch-s", label: "公切直线 S" },
-        { swatch: "swatch-warn", label: "窄巷侧墙碰撞区" },
+        { swatch: "swatch-warn", label: "窄车库侧墙碰撞区" },
       ],
     });
 
     let html = questionHtml(index);
     html += purposeBlock(
-      "先预测“正后方退 1 米”时纯前向 Dubins 的绕圈代价，再切换 4 组曲率与泊车对照实验。"
+      "先用半圆周长心算“正后方挪 1 米”的无倒挡绕圈代价，再切换 4 组实验对比转弯半径膨胀与下一课倒车直退反差。"
     );
 
     html += `
       <section class="panel-block">
         <p class="panel-label">先预测再验证</p>
-        <p class="prompt">车辆停在 <code>(0, 0, 0°)</code> 车头朝东，想挪到正后方仅 <code>1.0 m</code> 的 <code>(-1, 0, 0°)</code>（同样车头朝东），最小转弯半径 <code>R = 1.0 m</code>。严禁挂倒挡的 Dubins 最短要开多少米？</p>
+        <p class="prompt">小车停在 <code>(0, 0, 0°)</code> 车头朝东，想挪到正后方仅 <code>1.0 m</code> 的 <code>(-1, 0, 0°)</code>（同样车头朝东），最小转弯半径 <code>R = 1.0 m</code>。严禁挂倒车挡的 Dubins 最短要开多少米？</p>
         <div class="choice-row stacked">
           <button class="choice ${state.prediction === "just_1m" ? "is-wrong" : ""}" type="button" data-action="ch6-predict" data-value="just_1m">只需要 1.00 米，直接往后退一步就到了</button>
-          <button class="choice ${state.prediction === "loop_728" ? "is-correct" : ""}" type="button" data-action="ch6-predict" data-value="loop_728">足足 2π + 1 ≈ 7.28 米！因为它没有倒挡，只能打死方向盘绕 180° 半圆 (3.14m) 掉头朝西、直开 1m、再绕 180° 半圆 (3.14m) 转回朝东，画出一个大跑道圈！</button>
+          <button class="choice ${state.prediction === "loop_728" ? "is-correct" : ""}" type="button" data-action="ch6-predict" data-value="loop_728">足足 2π + 1 ≈ 7.28 米！因为它没有倒车挡，只能打满左舵绕 180° 半圆 (3.14m) 掉头朝西、直走 1m、再绕 180° 半圆 (3.14m) 掉回朝东，兜出一个大跑道圈！</button>
         </div>
       </section>`;
 
@@ -788,13 +816,13 @@
         </div>`;
     } else {
       const msg =
-        "看左图第 ④ 组实算轨迹：明明倒车只需 <strong><code>1.00 m</code></strong>，纯前向 Dubins 却被迫横向甩出 <code>2.0 m</code> 宽、总长 <strong><code>7.28 m</code></strong> 的操场跑道圈——旁边只要有一堵 <code>y = 1.4 m</code> 的车库墙就会直接撞穿！再切换 ①②③ 还能看到：当轿车最小转弯半径从 <code>0.67 m</code> 增大到 <code>2.38 m</code> 时，基准路径从 <code>8.18 m</code> 暴涨至 <strong><code>15.27 m</code></strong>！";
+        "看左图第 ④ 组实算路线：明明挂倒挡直退只需 <strong><code>1.00 m</code></strong>，纯前向 Dubins 却被迫往侧方甩出 <code>2.0 m</code> 宽、总长 <strong><code>7.28 m</code></strong> 的操场跑道圈——旁边只要有一堵 <code>y = 1.4 m</code> 的车库墙就会当场撞穿！再切 ①②③ 还能直观看到：当轿车最小转弯半径从 <code>0.67 m</code> 增大到 <code>2.38 m</code> 时，同一道题的最短路线从 <code>8.18 m</code> 暴涨至 <strong><code>15.27 m</code></strong>！";
       if (state.prediction === "loop_728") {
         html += state.helpUsed
-          ? callout("neutral", `<strong>无倒挡约束使近距后退被迫付出 2πR 掉头绕圈代价。</strong>${msg}`)
-          : callout("correct", `<strong>完全算准！</strong>${msg}`);
+          ? callout("neutral", `<strong>无倒挡硬前提使近距后退被迫付出整圈 2πR 掉头代价。</strong>${msg}`)
+          : callout("correct", `<strong>心算完全命中！下一课升级的动机就在眼前！</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>Dubins 没有倒车挡！想退 1 米也只能老老实实往前绕出 7.28 米大跑道圈！</strong>${msg}`);
+        html += callout("wrong", `<strong>Dubins 严禁挂倒车挡！想往后退 1 米也只能老老实实往前兜出 7.28 米大跑道圈！</strong>${msg}`);
       }
 
       html += `
@@ -813,12 +841,12 @@
         <div class="inspect-card">
           <p class="inspect-title">${cur.title} 实算账单</p>
           <dl class="inspect-grid">
-            <div><dt>最大曲率 κ / 最小半径 R</dt><dd>${cur.curvature} m⁻¹ / ${cur.radius.toFixed(2)} m</dd></div>
-            <div><dt>胜出词组 / 路径总长</dt><dd><strong>${cur.word}</strong> / ${cur.total_len.toFixed(2)} m</dd></div>
-            <div><dt>三段分项弧长 [d₁, d₂, d₃]</dt><dd>[${cur.lengths.map((v) => v.toFixed(2)).join(", ")}] m</dd></div>
-            <div><dt>${cur.scene === "back_1m" ? "对比挂倒挡直线后退" : "相比 R=1.0m 默认基准"}</dt><dd>${
+            <div><dt>最大弯曲度 κ / 最小半径 R</dt><dd>${cur.curvature} m⁻¹ / ${cur.radius.toFixed(2)} m</dd></div>
+            <div><dt>胜出走法 / 路线总长</dt><dd><strong>${cur.word}</strong> / ${cur.total_len.toFixed(2)} m</dd></div>
+            <div><dt>三段分项长度 [首, 中, 末]</dt><dd>[${cur.lengths.map((v) => v.toFixed(2)).join(", ")}] m</dd></div>
+            <div><dt>${cur.scene === "back_1m" ? "对比第 19 课挂倒挡直退" : "相比 R=1.0m 默认基准"}</dt><dd>${
               cur.scene === "back_1m"
-                ? "1.00 m (省 6.28m!)"
+                ? "1.00 m (立省 6.28m!)"
                 : `${cur.total_len - 9.475 >= 0 ? "+" : ""}${(cur.total_len - 9.475).toFixed(2)} m`
             }</dd></div>
           </dl>
@@ -833,7 +861,7 @@
     }
 
     html += hintHtml(index, state);
-    html += footerHtml(index);
+    html += footerHtml(index, state);
     dom.coachContent.innerHTML = html;
   }
 

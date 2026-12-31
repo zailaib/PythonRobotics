@@ -460,10 +460,14 @@ code {
   letter-spacing: -0.02em;
 }
 
-.info-card p:last-child {
+.info-card p {
   margin: 0;
   color: var(--ink-2);
   line-height: 1.85;
+}
+
+.info-card p + p {
+  margin-top: 8px;
 }
 
 .overview-section {
@@ -508,6 +512,30 @@ code {
 
 .glossary-section {
   margin-top: 14px;
+}
+
+.archify-figure {
+  margin: 2px 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.archify-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.archify-caption {
+  margin: 0;
+  padding: 9px 14px 11px;
+  border-top: 1px solid var(--line);
+  background: #f8fafc;
+  color: var(--ink-3);
+  font-size: 12px;
+  line-height: 1.65;
 }
 
 .overview-glossary {

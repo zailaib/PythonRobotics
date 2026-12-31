@@ -675,16 +675,16 @@
 
     ctx.fillStyle = "#115e59";
     ctx.font = `750 11.5px ${FONT}`;
-    ctx.fillText("阿克曼最小转弯几何约束", rx, ry);
+    ctx.fillText("方向盘打满 = 左右两颗贴身转弯圆", rx, ry);
 
     ry += 22;
     ctx.fillStyle = C.ink;
-    ctx.font = `700 12.5px ${MONO}`;
-    ctx.fillText("κ_max = tan(δ_max) / WB", rx, ry);
+    ctx.font = `700 12px ${FONT}`;
+    ctx.fillText("最大弯曲度 κ = tan(最大转角) / 轴距", rx, ry);
     ry += 19;
     ctx.fillStyle = C.inkSoft;
     ctx.font = `600 11.5px ${MONO}`;
-    ctx.fillText(`R_min = 1 / κ = ${f2(ch1.radius)} m`, rx, ry);
+    ctx.fillText(`最小转弯半径 R = 1 / κ = ${f2(ch1.radius)} m`, rx, ry);
 
     ry += 14;
     const boxH = 104;
@@ -721,12 +721,12 @@
     ctx.textAlign = "left";
     ctx.fillStyle = C.inkSoft;
     ctx.font = `600 10.5px ${FONT}`;
-    ctx.fillText("车姿左右法线 ±90° 各悬一颗伴生圆", rx + 10, ry + 16);
+    ctx.fillText("车头正左/正右 90° 各贴一颗最小转弯圆", rx + 10, ry + 16);
 
     ry += boxH + 22;
     ctx.fillStyle = "#115e59";
     ctx.font = `750 11.5px ${FONT}`;
-    ctx.fillText(`最优词组 ${ch1.winner_word} 三段弧长拆解`, rx, ry);
+    ctx.fillText(`最短走法 ${ch1.winner_word} 三段长度拆解`, rx, ry);
 
     const segMeta = [
       {
@@ -786,8 +786,8 @@
     ctx.fillText("为什么不能走 5.66m 直线？", rx + 10, ry + 18);
     ctx.fillStyle = C.inkSoft;
     ctx.font = `500 10.5px ${FONT}`;
-    ctx.fillText("起点 +45° 与连线 -135° 反向 180°，", rx + 10, ry + 36);
-    ctx.fillText("终点还需原地硬折 90° (要求 κ → ∞)！", rx + 10, ry + 52);
+    ctx.fillText("起点朝 +45° 连线却朝 -135°（反向 180°），", rx + 10, ry + 36);
+    ctx.fillText("终点还要原地硬折 90°，车轮根本掰不过去！", rx + 10, ry + 52);
     ctx.restore();
   }
 
@@ -899,7 +899,7 @@
         ctx,
         view.left + view.width * 0.5,
         view.top + 20,
-        "② 起点车体系：平移减 (s_x, s_y) 再乘 rot_mat_2d(45°)",
+        "② 搬回起点车头系：平移旋转让起点站回 (0, 0, 0°)",
         { bg: "#ffffff", border: "#0f766e", color: "#115e59", font: `700 10.5px ${FONT}` }
       );
     } else {
@@ -912,8 +912,9 @@
       drawTangentCircle(ctx, view, [0, 1], 1.0, "L", {
         alpha: 0.82,
         fill: "rgba(15,118,110,0.09)",
-        label: "单位圆 R=1",
-        labelDy: -16,
+        label: "R=1",
+        labelDx: -18,
+        labelDy: -8,
       });
       drawTangentCircle(ctx, view, [0, -1], 1.0, "R", {
         alpha: 0.35,
@@ -962,7 +963,7 @@
         ctx,
         view.left + view.width * 0.5,
         view.top + 20,
-        "③ 单位圆标准题：坐标乘 κ=0.8，转弯圆缩为 R=1！",
+        "③ 缩成半径 1 标准圆：距离除以半径 R=1.25，圆全缩成 R=1！",
         { bg: "#f0fdfa", border: "#0f766e", color: "#115e59", font: `700 10.5px ${FONT}` }
       );
     }
@@ -983,26 +984,26 @@
 
     ctx.fillStyle = "#115e59";
     ctx.font = `750 11.5px ${FONT}`;
-    ctx.fillText("plan_dubins_path 三级坐标化归流水线", rx, ry);
+    ctx.fillText("三级坐标折算：把任意车姿变成同一道标准题", rx, ry);
 
     const stages = [
       {
         idx: 0,
-        title: "阶段 ① 全局世界系输入",
+        title: "阶段 ① 地面真实起止车姿",
         line1: "起点 s = (1.0, 1.0, +45°)",
         line2: "终点 g = (-3.0, -3.0, -45°), R=1.25m",
       },
       {
         idx: 1,
-        title: "阶段 ② 旋移至起点车体局部系",
-        line1: "le_xy = Δxy @ rot_mat_2d(s_yaw)",
+        title: "阶段 ② 平移旋转，让起点归零朝正右",
+        line1: "连人带路刚体搬移，形状分毫不差",
         line2: `s'=(0, 0, 0°) | g'=(${f2(ch2.local_goal[0])}, 0, -90°)`,
       },
       {
         idx: 2,
-        title: "阶段 ③ 乘曲率 κ 缩为单位圆极角",
-        line1: `d = hypot·κ = ${ch2.polar.d.toFixed(3)}, θ = ${ch2.polar.theta_deg.toFixed(0)}°`,
-        line2: `α = ${ch2.polar.alpha_deg.toFixed(0)}°, β = ${ch2.polar.beta_deg.toFixed(0)}° (规整至 [0, 2π))`,
+        title: "阶段 ③ 除以半径 R，统一缩成单位圆 R=1",
+        line1: `标准距 d = 距离 / R = ${ch2.polar.d.toFixed(3)}, 方向 ${ch2.polar.theta_deg.toFixed(0)}°`,
+        line2: `α = ${ch2.polar.alpha_deg.toFixed(0)}°, β = ${ch2.polar.beta_deg.toFixed(0)}° (单向正角 0°~360°)`,
       },
     ];
 
@@ -1038,17 +1039,17 @@
 
     ctx.fillStyle = "#115e59";
     ctx.font = `750 11.5px ${FONT}`;
-    ctx.fillText("还原公式：物理长度 = 单位圆长度 ÷ κ", rx + 11, ry + 21);
+    ctx.fillText("还原米数：真实长度 = 标准圆长度 × R", rx + 11, ry + 21);
 
     ctx.fillStyle = C.ink;
     ctx.font = `650 10.5px ${MONO}`;
     ctx.fillText(
-      `单位圆: [${ch2.norm_lengths.map((v) => f2(v)).join(", ")}] (总 8.38)`,
+      `标准圆: [${ch2.norm_lengths.map((v) => f2(v)).join(", ")}] (总 8.38)`,
       rx + 11,
       ry + 46
     );
     ctx.fillStyle = C.segS;
-    ctx.fillText(`÷ κ (${ch2.curvature})  ↓↓↓  等比放大 R=1.25 倍`, rx + 11, ry + 68);
+    ctx.fillText(`× R (${f2(ch2.radius)}m)  ↓↓↓  等比放大还原`, rx + 11, ry + 68);
     ctx.fillStyle = C.green;
     ctx.font = `750 11px ${MONO}`;
     ctx.fillText(
@@ -1058,7 +1059,7 @@
     );
     ctx.fillStyle = C.inkSoft;
     ctx.font = `500 10.5px ${FONT}`;
-    ctx.fillText("圆弧 s = R·Δφ = Δφ/κ，最优词字母保持不变！", rx + 11, ry + 113);
+    ctx.fillText("等比例缩放不改变谁长谁短，最短走法字母不变！", rx + 11, ry + 113);
     ctx.restore();
   }
 
@@ -1211,7 +1212,7 @@
         ctx,
         view.left + view.width * 0.5,
         view.top + 20,
-        `✗ ${selWord} 无内公切线! p² = D² - 4R² = -0.51 < 0`,
+        `✗ ${selWord} 交叉内切线消失！两圆叠肚子 D=1.87m < 2R(2.00m)`,
         { bg: "#fff1f0", border: "#dc2626", color: C.red, font: `700 10.5px ${FONT}` }
       );
     }
@@ -1245,7 +1246,7 @@
 
     ctx.fillStyle = "#115e59";
     ctx.font = `750 11.5px ${FONT}`;
-    ctx.fillText("同向外公切 vs 异向交叉内公切勾股几何", rx, ry);
+    ctx.fillText("拉皮带几何：同侧外搭桥 vs 异侧穿缝交叉带", rx, ry);
 
     ry += 12;
     roundRectPath(ctx, rx, ry, cw, 118, 10);
@@ -1256,20 +1257,20 @@
 
     ctx.fillStyle = C.segL;
     ctx.font = `700 11px ${FONT}`;
-    ctx.fillText("• 外公切 (LSL / RSR · 同侧圆 R-R = 0)：", rx + 10, ry + 20);
+    ctx.fillText("• 同侧平行外切 (LSL / RSR · 两圆半径相抵)：", rx + 10, ry + 20);
     ctx.fillStyle = C.inkSoft;
-    ctx.font = `600 10.5px ${MONO}`;
-    ctx.fillText("  p² = D² ≥ 0  (无论多近永远有解!)", rx + 10, ry + 39);
+    ctx.font = `600 10.5px ${FONT}`;
+    ctx.fillText("  切线长² = 圆心距 D² ≥ 0（靠多近都拉得通！）", rx + 10, ry + 39);
 
     ctx.fillStyle = C.warn;
     ctx.font = `700 11px ${FONT}`;
-    ctx.fillText("• 内公切 (LSR / RSL · 异侧圆 R+R = 2R)：", rx + 10, ry + 66);
+    ctx.fillText("• 异侧穿缝内切 (LSR / RSL · 斜跨两份半径 2R)：", rx + 10, ry + 66);
     ctx.fillStyle = C.inkSoft;
     ctx.font = `600 10.5px ${MONO}`;
-    ctx.fillText("  p² = D² - (2R)² = D² - 4R²", rx + 10, ry + 85);
+    ctx.fillText("  切线长² = D² - (2R)² = D² - 4R²", rx + 10, ry + 85);
     ctx.fillStyle = C.red;
     ctx.font = `700 10.5px ${FONT}`;
-    ctx.fillText("  当 D < 2R 两圆相交 ⇒ p² < 0 返回 None!", rx + 10, ry + 105);
+    ctx.fillText("  当 D < 2R 两圆叠肚子 ⇒ 平方变负，切线消失！", rx + 10, ry + 105);
 
     ry += 136;
     ctx.fillStyle = "#115e59";
@@ -1329,8 +1330,8 @@
         );
       } else {
         ctx.fillStyle = C.red;
-        ctx.font = `700 10.5px ${MONO}`;
-        ctx.fillText("✗ p² = -0.514 < 0  ⇒  return None!", rx + 10, ry + 40);
+        ctx.font = `700 10.5px ${FONT}`;
+        ctx.fillText("✗ 两圆重叠 (D=1.87m < 2.00m) · 无交叉内切线", rx + 10, ry + 40);
       }
       ry += rowH + 8;
     });
@@ -1507,7 +1508,7 @@
 
     ctx.fillStyle = "#115e59";
     ctx.font = `750 11.5px ${FONT}`;
-    ctx.fillText("三圆外切余弦定理 (_RLR / _LRL)", rx, ry);
+    ctx.fillText("近距急调头捷径：借第三颗圆外切相吻", rx, ry);
 
     ry += 10;
     roundRectPath(ctx, rx, ry, cw, 98, 10);
@@ -1517,15 +1518,15 @@
     ctx.stroke();
 
     ctx.fillStyle = C.purple;
-    ctx.font = `700 10.5px ${MONO}`;
-    ctx.fillText("tmp = (8R² - D²) / 8R² = cos(2π - d₂)", rx + 10, ry + 21);
+    ctx.font = `700 10.5px ${FONT}`;
+    ctx.fillText("三颗圆心组成边长 (2R, 2R, D) 的等腰三角形", rx + 10, ry + 21);
     ctx.fillStyle = C.inkSoft;
     ctx.font = `500 10.5px ${FONT}`;
-    ctx.fillText("• 存在边界: |tmp| ≤ 1 ⇔ 圆心距 D ≤ 4R", rx + 10, ry + 43);
-    ctx.fillText("• 优弧铁律: d₂ = 2π - acos(tmp) > 180°", rx + 10, ry + 63);
+    ctx.fillText("• 够得着条件: 首尾圆心距 D ≤ 4R（两节 2R 折尺）", rx + 10, ry + 43);
+    ctx.fillText("• 过半圈铁律: 中间圆弧必超 180°（否则切直线更短）", rx + 10, ry + 63);
     ctx.fillStyle = "#115e59";
     ctx.font = `700 10.5px ${FONT}`;
-    ctx.fillText(`  本例 d₂ = 260.1° (4.54m)，6.81m 夺冠！`, rx + 10, ry + 83);
+    ctx.fillText(`  本例中圆兜了 260.1° (4.54m)，总长 6.81m 夺冠！`, rx + 10, ry + 83);
 
     ry += 116;
     ctx.fillStyle = "#115e59";
@@ -1734,14 +1735,14 @@
 
     ctx.fillStyle = "#115e59";
     ctx.font = `750 12px ${FONT}`;
-    ctx.fillText("六词闭合式并行枚举榜 (_PATH_TYPE_MAP)", rx, ry);
+    ctx.fillText("六种“圆弧+直线”走法同台比长短", rx, ry);
     ry += 18;
     ctx.fillStyle = C.inkSoft;
     ctx.font = `500 11px ${FONT}`;
     ctx.fillText(
       revealed
-        ? "已揭晓全部候选三段弧长 [d₁, d₂, d₃] 与总长排序："
-        : "点选左侧任一候选曲线后，揭晓精确三段弧长账单：",
+        ? "已揭晓全部候选三段长度与总长排序："
+        : "点选左侧任一候选曲线后，揭晓精确三段长度账单：",
       rx,
       ry
     );
@@ -2140,17 +2141,17 @@
 
     ctx.fillStyle = C.purple;
     ctx.font = `750 11.5px ${FONT}`;
-    ctx.fillText("非完整运动学规划三部曲演进路线", rx + 10, ry + 21);
+    ctx.fillText("光滑运动学与自动泊车三部曲演进", rx + 10, ry + 21);
 
     const steps = [
-      "18. Dubins (本课)：纯前进 + 最小半径 R，6 词 O(1)",
-      "19. Reeds-Shepp：解锁倒挡换向，7.28m 缩回 1.00m!",
-      "20. Hybrid A*：车姿栅格搜索 + 避障 + RS 入库!",
+      "18. 本课 Dubins：只准前进 + 贴身圆，6 式直算",
+      "19. 下课 Reeds-Shepp：加倒挡，7.28m 缩回 1m！",
+      "20. 第 20 课 Hybrid A*：车姿避障 + 曲线入库！",
     ];
     let sy = ry + 44;
     steps.forEach((line, i) => {
       ctx.fillStyle = i === 0 ? "#115e59" : C.ink;
-      ctx.font = `${i === 0 ? "700" : "550"} 10.5px ${FONT}`;
+      ctx.font = `${i === 0 ? "700" : "550"} 10px ${FONT}`;
       ctx.fillText(line, rx + 10, sy);
       sy += 24;
     });
