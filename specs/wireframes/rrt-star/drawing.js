@@ -841,7 +841,7 @@
     ctx.font = `650 11px ${FONT}`;
     ctx.textAlign = "left";
     ctx.textBaseline = "bottom";
-    ctx.fillText("终点最佳路径代价曲线 best_cost(iter) [m]（点击圆点可定位阶段）", botBox.x + 2, botBox.y - 6);
+    ctx.fillText("终点最佳路径代价曲线（按迭代） [m]（点击圆点可定位阶段）", botBox.x + 2, botBox.y - 6);
 
     // Lower bound 17.10m line
     const yRef = toY(SCENE.shortest_reference.length);

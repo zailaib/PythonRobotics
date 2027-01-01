@@ -34,11 +34,11 @@
     <section id="overview-view" class="overview-view" aria-labelledby="overview-title">
       <div class="hero">
         <div class="hero-copy">
-          <p class="eyebrow">第 17 课 · 路径跟踪四重奏收官 · 前瞻视野与物理硬围栏纵横协同</p>
-          <h1 id="overview-title"><span>MPC 模型预测控制：</span><span>看远五步、锁住硬红线，油门方向盘同桌寻优</span></h1>
-          <p class="hero-question">“上一课 25 km/h 冲向急发卡弯时，只看脚下一点且不管机械死区的 LQR 直接甩出赛道 6.76 米——怎样把第 15 课‘看远几步只走一步’的远光灯装进第 16 课的‘平方总账单’，让刹车提前帮方向盘减速、并且绝不越过任何物理红线？”</p>
+          <p class="eyebrow">第 17 课 · 路径跟踪四课 · 前瞻视野与物理硬围栏</p>
+          <h1 id="overview-title"><span>MPC 模型预测控制：</span><span>看远五步，在物理硬围栏内联合优化油门与方向盘</span></h1>
+          <p class="hero-question">“上一课 25 km/h 冲向急发卡弯时，只看脚下一点且不考虑 ±45° 限幅的 LQR 冲出赛道 6.76 米——怎样把第 15 课‘看远几步只走一步’的滚动视野用于第 16 课的‘平方总账单’，让刹车提前参与减速，并满足物理硬围栏？”</p>
           <p class="hero-lead">
-            每隔 <code>0.2 秒</code> 沿着路线往前摸出未来 <strong>5 步</strong>连续无跳变的参考珠串，围绕预测轨迹画带<strong>过切点截距</strong>的切线（单拍连修 <strong>3 轮</strong>贴合弯道），把<strong>油门刹车与方向盘</strong>放进同一张算账桌：在严守车速、加减速、<code>&plusmn;45&deg;</code> 最大转角与<strong><code>&plusmn;6&deg;/拍</code> 拧舵限速</strong>硬围栏的前提下挑出最低分动作，连<strong>尖点刹停挂倒挡</strong>都能一气呵成！
+            每隔 <code>0.2 秒</code> 沿路线向前取出未来 <strong>5 步</strong>连续无跳变的参考珠串，围绕预测轨迹画带<strong>过切点截距</strong>的切线（单拍最多迭代 <strong>3 轮</strong>以贴合弯道），把<strong>油门刹车与方向盘</strong>放进同一个优化问题：在车速、加减速、<code>&plusmn;45&deg;</code> 最大转角与<strong><code>&plusmn;6&deg;/拍</code> 拧舵限速</strong>硬围栏内选择最低分动作，连<strong>尖点刹停挂倒挡</strong>也能完成。
           </p>
           <div class="hero-actions">
             <button class="button primary" type="button" data-action="start-lesson">开始导学</button>
@@ -67,9 +67,9 @@
       <div class="overview-grid">
         <article class="info-card">
           <p class="card-label">解决什么问题</p>
-          <h2>补齐上一课“只盯脚下、油门转向分家、不认机械死区”三大短板</h2>
+          <h2>补齐上一课“只盯脚下、油门转向分家、不认转向上限”三大短板</h2>
           <p>
-            真实车辆受最大加减速（<code>&plusmn;1 m/s&sup2;</code>）、最大转角（<code>&plusmn;45&deg;</code>）与最快拧舵转速（<code>&plusmn;30&deg;/s</code>）刚性限制；本课把速度与转向合进同一算账盒，提前预判急弯降速与泊车折返换挡。
+            真实车辆受最大加减速（<code>&plusmn;1 m/s&sup2;</code>）、最大转角（<code>&plusmn;45&deg;</code>）与最快拧舵转速（<code>&plusmn;30&deg;/s</code>）刚性限制；本课把速度与转向合进同一个优化问题，提前预判急弯降速与泊车折返换挡。
           </p>
         </article>
 
@@ -77,7 +77,7 @@
           <p class="card-label">算法目标</p>
           <h2>在全部物理硬围栏之内，拿到“跟得准 + 省力 + 少抖动”最低总账单</h2>
           <p>
-            凡是越过角度、转速或加减速硬围栏的方案一律淘汰；在合法围栏内同时压低未来 5 步的位置/车速/朝向偏差、控制能耗与<strong>相邻两拍急拧方向盘的拉锯罚分</strong>。
+            凡是越过角度、转速或加减速硬围栏的方案一律淘汰；在合法围栏内同时减小未来 5 步的位置/车速/朝向偏差、控制能耗与<strong>相邻两拍打舵变化量的罚分</strong>。
           </p>
         </article>
 
@@ -85,7 +85,7 @@
           <p class="card-label">核心思想</p>
           <h2>五步参考珠串 + 带截距三轮切线展开 + 算五步只走首拍热启动</h2>
           <p>
-            先熨平罗盘 <code>360&deg;</code> 角度接缝摸出未来参考珠串，围绕上一拍好答案推演出的曲线画带截距切线（单拍叠修 3 轮），解出未来 5 步最佳油门与转角后<strong>只执行第 1 步</strong>，余下留给下拍垫底。
+            先熨平罗盘 <code>360&deg;</code> 角度接缝取出未来参考珠串，围绕上一拍解推演出的曲线画带截距切线（单拍最多迭代 3 轮），解出未来 5 步最佳油门与转角后<strong>只执行第 1 步</strong>，其余留给下一拍作为初值。
           </p>
         </article>
 
@@ -93,7 +93,7 @@
           <p class="card-label">前提、假设与边界</p>
           <h2>量产自动驾驶纵横控制主力，但需上游给好平滑路线且在线算力更高</h2>
           <p>
-            <strong>硬前提与假设：</strong>需上游预先提供满足车辆转弯物理的平滑参考路线（含换挡点速度设定），且实时位姿与车速已知；单拍预测窗内用“围绕预测轨画切线”近似弯曲运动（仓库基础版未接入障碍物避让，且仅锁死预测窗内部相邻拍拧舵限速）。
+            <strong>硬前提与假设：</strong>需上游预先提供满足车辆转弯物理的平滑参考路线（含换挡点速度设定），且实时位姿与车速已知；单拍预测窗内用“围绕预测轨画切线”近似弯曲运动（仓库基础版未接入障碍物避让，且只约束预测窗内部相邻拍拧舵限速）。
           </p>
           <p>
             <strong>性能与适用范围（不是硬前提）：</strong>每拍需在线求解带 38 条不等式围栏的二次规划题（最多叠修 3 轮），算力开销高于第 16 课 LQR 的 <code>4&times;4</code> 小表；极限高速轮胎漂移工况则需进一步升级非线性预测控制（NMPC）。
@@ -108,9 +108,9 @@
             建议先过一遍
             <a class="inline-link" href="../horizon-constraints/index.html">第 16.5 课：前瞻珠串、切线截距与硬围栏</a>，看清本课如何把
             <a class="inline-link" href="../dwa/index.html" data-external="true">第 15 课：DWA</a> 的“看远走近”与
-            <a class="inline-link" href="../lqr-steer/index.html" data-external="true">第 16 课：LQR</a> 的“平方总账单”合二为一，圆满收官
+            <a class="inline-link" href="../lqr-steer/index.html" data-external="true">第 16 课：LQR</a> 的“平方总账单”结合起来，完成
             <a class="inline-link" href="../pure-pursuit/index.html" data-external="true">第 3 课</a> &rarr;
-            <a class="inline-link" href="../stanley/index.html" data-external="true">第 4 课</a> &rarr; 第 16 课 &rarr; 第 17 课路径跟踪四部曲（全图见
+            <a class="inline-link" href="../stanley/index.html" data-external="true">第 4 课</a> &rarr; 第 16 课 &rarr; 第 17 课路径跟踪四课（全图见
             <a class="inline-link" href="../index.html">20 课算法地图</a>）。
           </p>
         </div>
@@ -119,7 +119,7 @@
           <p>
             第 16、17 课都默认“地上已经画好了一条尊重转弯半径的光滑参考线”——可如果只给你起点和终点的车位与车头朝向，<strong>这条不拐死角的最短光滑路线本身该怎么画出来？</strong>先过
             <a class="inline-link" href="../tangent-circles/index.html">第 17.5 课：贴身转弯圆、皮带公切线与三圆相吻</a>，再进入
-            <a class="inline-link" href="../dubins-path/index.html" data-external="true">第 18 课：Dubins 最小转弯半径路径规划</a>，开启自动泊车曲线三部曲！
+            <a class="inline-link" href="../dubins-path/index.html" data-external="true">第 18 课：Dubins 最小转弯半径路径规划</a>，进入自动泊车曲线规划。
           </p>
         </div>
       </div>
@@ -134,7 +134,7 @@
             </div>
             <div>
               <dt>航向接缝熨平 <code>smooth_yaw(cyaw)</code></dt>
-              <dd>消除 <code>&plusmn;180&deg;</code> 边界的 <code>360&deg;</code> 周期断崖，防止凸二次规划把微小转角误判成巨额误差而原地转圈。</dd>
+              <dd>消除 <code>&plusmn;180&deg;</code> 边界的 <code>360&deg;</code> 周期跳变，防止凸二次规划把微小转角误判成很大误差而原地转圈。</dd>
             </div>
             <div>
               <dt>仿射泰勒展开截距 <code>z_{t+1} = Az_t + Bu_t + C</code></dt>
@@ -162,11 +162,11 @@
           <h2 id="outcomes-title">你应该能够</h2>
         </div>
         <ul class="outcome-list">
-          <li>解释未来 5 步参考珠串怎样按实时车速向前采样，说明进平方账单前不熨平 <code>360&deg;</code> 接缝会闯什么祸。</li>
+          <li>解释未来 5 步参考珠串怎样按实时车速向前采样，说明进平方账单前不熨平 <code>360&deg;</code> 接缝会有什么问题。</li>
           <li>对比上一课零点展开与本课非零姿态切线展开，说出尾巴上“过切点截距”的几何含义与单拍 3 轮精化过程。</li>
-          <li>对照预公开线索在零剧透画布上审查 <code>&plusmn;45&deg;</code> 转角与 <code>&plusmn;6&deg;/拍</code> 拧舵限速，选出围栏内最低扣分序列。</li>
-          <li>说明油门刹车与方向盘同桌寻优如何提前满刹换倒挡，以及为什么负车速会自动翻转倒车转向方向。</li>
-          <li>复盘 <code>25 km/h</code> 发卡急弯 LQR 脱轨 vs MPC 完赛的正面对决，建立路径跟踪四代算法选型图谱并衔接第 18 课。</li>
+          <li>对照预公开线索在画布上审查 <code>&plusmn;45&deg;</code> 转角与 <code>&plusmn;6&deg;/拍</code> 拧舵限速，选出围栏内最低扣分序列。</li>
+          <li>说明油门刹车与方向盘联合优化如何提前满刹换倒挡，以及为什么负车速会自动翻转倒车转向方向。</li>
+          <li>对比 <code>25 km/h</code> 发卡急弯 LQR 脱轨与 MPC 完赛的结果，建立路径跟踪四代算法选型图谱并衔接第 18 课。</li>
         </ul>
       </section>
 

@@ -744,7 +744,7 @@
         ctx,
         region.x + w * 0.5,
         region.y + 22,
-        "继续弹出 B(f=3.0) 后：G 被更新为 3.0 并作为最小 f 弹出！",
+        "继续弹出 B(f=3.0) 后：G 被更新为 3.0 并作为最小 f 弹出",
         { bg: "#ecfdf5", border: "rgba(4,120,87,0.45)", color: "#047857", font: `600 11.5px ${FONT}` }
       );
     }
@@ -826,7 +826,7 @@
           ctx,
           layout.left + layout.width / 2,
           layout.top + layout.height / 2,
-          "预测后揭晓 w = 2.5",
+          "预测后显示 w = 2.5",
           { bg: "#fffbeb", border: "rgba(217,119,6,0.5)", color: "#92400e", font: `650 11.5px ${FONT}` }
         );
       }

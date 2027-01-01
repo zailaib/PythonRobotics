@@ -17,12 +17,12 @@
   const CHAPTERS = [
     {
       id: "chicken_and_egg_deadlock",
-      shortTitle: "鸡生蛋死锁与联合破局",
+      shortTitle: "鸡生蛋死锁与联合估计",
       title: "“鸡生蛋”死锁：既无地图也无 GPS 时会发生什么？",
       question: "没有第 7 课的已知信标表，也没有第 9 课的精准位姿——直接用里程计把沿途看到的路标画在纸上，50 秒后地图长什么样？",
       hint: "对比橙色散乱重影点云（用纯航迹推算直接画路标）与绿色十字（EKF-SLAM 联合收敛后的 4 颗路标）。",
       check: {
-        prompt: "对比第 7 课 EKF 定位与本课 EKF-SLAM，两者最本质的区别是什么？",
+        prompt: "对比第 7 课 EKF 定位与本课 EKF-SLAM，两者的主要区别是什么？",
         options: [
           "EKF-SLAM 的状态向量更短，只保留机器人的线速度",
           "EKF 定位只估计机器人自身位姿（路标坐标作为已知常量输入）；EKF-SLAM 把机器人位姿与所有已发现的路标坐标拼进同一个联合向量同步估计",
@@ -30,7 +30,7 @@
         ],
         answer: 1,
         explanation:
-          "把未知路标升格为待估状态变量，正是 SLAM 同时解开“我在哪”和“路标在哪”互锁方程的关键一步。",
+          "把未知路标作为待估状态变量加入，是 SLAM 同时估计“我在哪”和“路标在哪”的关键一步。",
       },
     },
     {
@@ -54,9 +54,9 @@
     {
       id: "mahalanobis_association",
       shortTitle: "老路标还是新路标",
-      title: "数据关联：眼前的观测是“老朋友重逢”还是“新地标登场”？",
-      question: "传感器只报回距离和夹角，没有贴路标编号！为什么不能只按直线距离找最近的那颗，而要看它自己的“不确定椭圆”？",
-      hint: "看两颗候选路标的置信椭圆：谁的椭圆自然罩住了红色新测点 z？直接点击画布上的那颗路标！",
+      title: "数据关联：眼前的观测对应已知路标还是新路标？",
+      question: "传感器只报回距离和夹角，没有贴路标编号。为什么不能只按直线距离找最近的那颗，而要看它自己的“不确定椭圆”？",
+      hint: "看两颗候选路标的置信椭圆：谁的椭圆自然罩住了红色新测点 z？直接点击画布上的那颗路标。",
       check: {
         prompt: "给所有已知路标算完“置信度加权距离”后，算法在列表末尾再放一个门槛值 2.0，然后取最小。这个末尾门槛什么时候会被选中？",
         options: [
@@ -72,8 +72,8 @@
     {
       id: "cross_covariance_spring",
       shortTitle: "互协方差“弹簧网”纠偏",
-      title: "看不见的“弹簧网”：为什么看一眼老地标，能隔空修好远处的盲区地标？",
-      question: "机器人在漂移时画歪了远处的 LM#1；下一拍它只观测起点旁的 LM#0（完全没看 LM#1），为什么 10 米外的 LM#1 也会自动跳回真值？",
+      title: "看不见的“弹簧网”：为什么看一眼老地标，能联动修正远处的盲区地标？",
+      question: "机器人在漂移时画歪了远处的 LM#1；下一拍它只观测起点旁的 LM#0（完全没看 LM#1），为什么 10 米外的 LM#1 也会跟着被修正？",
       hint: "来回切换“完整 EKF-SLAM 更新”与“反例：抹零非对角块”，对比右侧 7×7 矩阵里的紫色互协方差块与左图 LM#1 跳变。",
       check: {
         prompt: "只观测一颗路标时，为什么车的位置修正会顺带改变远处根本未观测到的路标？",
@@ -84,17 +84,17 @@
         ],
         answer: 1,
         explanation:
-          "互协方差 Σ_{m_i, x} 忠实记录了“当初建这座路标时车偏了多少”；车一旦被老锚点拉正，所有曾与车共患难的路标按相关比例同步归位！",
+          "互协方差 Σ_{m_i, x} 记录了“当初建这座路标时车偏了多少”；车一旦被老锚点拉正，所有曾与车一起漂移的路标按相关比例同步归位。",
       },
     },
     {
       id: "loop_closure_collapse",
-      shortTitle: "回环闭合：一拍坍缩",
-      title: "回环闭合（Loop Closure）：阔别重逢时的一拍坍缩",
+      shortTitle: "回环闭合：一拍收缩",
+      title: "回环闭合（Loop Closure）：绕一圈后再认出起点路标",
       question: "机器人顶着 14m 有限视野绕大圆一整圈：在西侧盲区越走越没底，直到第 59.1s 重新认出起点旁的 LM#0 时会发生什么？",
-      hint: "先点“59.0s 回环前夕峰值”看橙色大圆，再点“59.1s 重逢回环瞬间”看青色小圆与底部断崖下跌曲线！",
+      hint: "先点“59.0s 回环前夕峰值”看橙色大圆，再点“59.1s 回环闭合”看青色小圆与底部不确定度曲线的下降。",
       check: {
-        prompt: "为什么回环闭合（重新关联上出发早期定准的 LM#0）比沿途新建一颗新路标，能带来剧烈得多的不确定度下降？",
+        prompt: "为什么回环闭合（重新关联上出发早期定准的 LM#0）比沿途新建一颗新路标，能带来明显得多的不确定度下降？",
         options: [
           "早期老路标在里程计尚未累积漂移时就已入库，世界坐标方差极小，相当于全局高精度锚点；而漂移区新建的路标自身就背负着巨大的车体漂移方差",
           "因为 0 号路标反射的信号强度比其他路标大 10 倍",
@@ -102,14 +102,14 @@
         ],
         answer: 0,
         explanation:
-          "新路标只能提供“相对未来的局部增量约束”，唯有与低方差历史锚点重逢（Loop Closure）才能闭合整条误差链！",
+          "新路标只能提供“相对未来的局部增量约束”，只有与低方差历史锚点重逢（Loop Closure）才能闭合整条误差链。",
       },
     },
     {
       id: "mdist_threshold_and_on2",
       shortTitle: "关联门槛与算力边界",
-      title: "认错一次会怎样？路标越多为什么越算不动？",
-      question: "认领门槛设得太严（0.45）或太宽（25.0）会引发什么灾难？路标上万颗时为什么 EKF-SLAM 算不动了？",
+      title: "认错一次会怎样？路标越多为什么计算越慢？",
+      question: "认领门槛设得太严（0.45）或太宽（25.0）会引发什么灾难？路标上万颗时 EKF-SLAM 的计算量为什么难以承受？",
       hint: "揭示预测后，依次对比 0.45（分裂 17 颗重影）、2.0（默认 4 颗精准）与 25.0（错认合并全图飞散）的绿十字和误差曲线。",
       check: {
         prompt: "当环境路标数量增长到 N 颗（例如 N = 10,000）时，标准 EKF-SLAM 每步更新联合协方差矩阵的代价怎样增长？",
@@ -120,7 +120,7 @@
         ],
         answer: 1,
         explanation:
-          "成也稠密互协方差，困也稠密互协方差：平方级的存储与更新开销，加上单高斯无法撤回错误数据关联，构成了经典 EKF-SLAM 的两大历史边界。",
+          "稠密互协方差带来平方级的存储与更新开销；单高斯又无法撤回一次错误的数据关联，这两点构成了经典 EKF-SLAM 的边界。",
       },
     },
   ];
@@ -399,7 +399,7 @@
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("开关对比“用航迹推算直接画路标”与“EKF-SLAM 联合估计”，观察无 GPS 下如何锁死漂移。");
+    html += purposeBlock("开关对比“用航迹推算直接画路标”与“EKF-SLAM 联合估计”，观察无 GPS 下如何限制漂移。");
 
     html += `
       <div class="toggle-row">
@@ -427,8 +427,8 @@
         <p class="panel-label">自洽锚点判断</p>
         <p class="prompt">既没有外部 GPS 也没有现成地图，EKF-SLAM 凭什么能把里程计高达 <code>3.98 m</code> 的漂移压回到 <code>0.20 m</code>？</p>
         <div class="choice-row stacked">
-          <button class="choice ${state.answer === "magic_u" ? "is-wrong" : ""}" type="button" data-action="ch1-answer" data-value="magic_u">因为程序偷偷读取了无噪声的真实速度</button>
-          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch1-answer" data-value="static_landmarks">因为环境路标静止不动！只要机器人在不同时刻反复观测同一批静止路标，相对距离与夹角的几何一致性就反过来锁住了车体漂移</button>
+          <button class="choice ${state.answer === "magic_u" ? "is-wrong" : ""}" type="button" data-action="ch1-answer" data-value="magic_u">因为程序使用了无噪声的真实速度</button>
+          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch1-answer" data-value="static_landmarks">因为环境路标静止不动。只要机器人在不同时刻反复观测同一批静止路标，相对距离与夹角的几何一致性就反过来锁住了车体漂移</button>
         </div>
       </section>`;
 
@@ -436,13 +436,13 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "就像蒙眼在陌生屋里摸着同一张桌子走：虽然一开始不知道桌子绝对坐标，但只要手一直搭在静止桌角上，你就绝不会越走越偏到门外去！";
+        "就像在陌生屋里一直摸着同一张固定的桌子走：桌子的绝对坐标一开始并不知道，但反复摸到它，就能把你走偏的估计拉回来；这并不会告诉你整张桌子的绝对位置。";
       if (state.answer === "static_landmarks") {
         html += state.helpUsed
           ? callout("neutral", `<strong>静止路标提供自洽几何锚定。</strong>${msg}`)
-          : callout("correct", `<strong>太精准了！</strong>${msg}`);
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>算法拿到的只有带大噪声的 ud！</strong>${msg}`);
+        html += callout("wrong", `<strong>算法拿到的只有带噪声的轮速计与陀螺仪输入。</strong>${msg}`);
       }
       html += whyBlock(
         "<p>注意一个重要物理事实：因为出发在 <code>(0, 0, 0)</code> 没有任何外部绝对参考系，整张 SLAM 地图的原点与朝向完全锚定在<strong>出发那一刻的初始坐标系</strong>上。</p>"
@@ -468,7 +468,7 @@
       DATA.chapter2_augmentation.snapshots.step_116;
 
     setScene({
-      kicker: "动态状态扩维 · 边走边长大的矩阵",
+      kicker: "动态状态扩维 · 边走边扩展的矩阵",
       title: "左：极坐标反投影新路标 · 右：联合协方差矩阵实时扩容",
       caption: "青色虚线大圆表示传感器的最大探测半径 20m。",
       legend: [
@@ -488,7 +488,7 @@
       { key: "step_0", title: "第 0 拍 (0.0s)", sub: "0 路标 · 3×3 矩阵" },
       { key: "step_1", title: "第 1 拍 (0.1s)", sub: "首见 3 颗 · 扩至 9×9" },
       { key: "step_115", title: "第 115 拍 (11.5s)", sub: "逼近西北角 · 仍 9×9" },
-      { key: "step_116", title: "第 116 拍 (11.6s)", sub: "首见 LM#3 · 扩至 11×11!" },
+      { key: "step_116", title: "第 116 拍 (11.6s)", sub: "首见 LM#3 · 扩至 11×11" },
     ];
 
     html += `
@@ -521,7 +521,7 @@
         <p class="prompt">在第 116 拍刚把西北角新路标 <code>LM#3</code> 反投影加入地图时，它在世界坐标系下的初始不确定度由什么决定？</p>
         <div class="choice-row stacked">
           <button class="choice ${state.answer === "sensor_only" ? "is-wrong" : ""}" type="button" data-action="ch2-answer" data-value="sensor_only">只取决于测距测角传感器本身的测量误差，与机器人当时漂没漂移无关</button>
-          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch2-answer" data-value="robot_plus_sensor">既取决于传感器测距测角误差，更直接继承了发现它那一刻机器人自身的位姿与朝向不确定度（并在矩阵紫区种下互协方差）</button>
+          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch2-answer" data-value="robot_plus_sensor">既取决于传感器测距测角误差，更直接继承了发现它那一刻机器人自身的位姿与朝向不确定度（并在矩阵紫区产生互协方差）</button>
         </div>
       </section>`;
 
@@ -529,13 +529,13 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "看反投影公式 <code>m_x = x + d·cos(θ + φ)</code>：机器人自己的位置和朝向就在等号右边！新路标不是独立测量出来的，它刚加入时就继承了车当时的位置误差；这个相关性会被写进联合协方差，成为紫色非对角块。";
+        "看反投影公式 <code>m_x = x + d·cos(θ + φ)</code>：机器人自己的位置和朝向就在等号右边。新路标不是独立测量出来的，它刚加入时就继承了车当时的位置误差；这个相关性会被写进联合协方差，成为紫色非对角块。";
       if (state.answer === "robot_plus_sensor") {
         html += state.helpUsed
           ? callout("neutral", `<strong>反投影天然继承车体不确定度。</strong>${msg}`)
-          : callout("correct", `<strong>一语中的！</strong>${msg}`);
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>如果车自己偏了 1 米，反算出的路标必然也跟着偏 1 米！</strong>${msg}`);
+        html += callout("wrong", `<strong>如果车自己偏了 1 米，反算出的路标也会跟着偏 1 米。</strong>${msg}`);
       }
       html += checkHtml(index, state);
     }
@@ -598,7 +598,7 @@
     );
     html += whyBlock(
       `<p><strong>直接回答：不能只按直线距离找最近的候选。</strong>因为每个候选路标不是一个精确点，而是带着自己的不确定椭圆。LM_A 的不确定圆很小，观测离它 0.891m 已经落在圆外；LM_B 的椭圆又长又斜，1.159m 的观测仍在它的可接受范围里。直线更近，不一定解释得通。</p>
-       <p><strong>为什么用马氏距离：</strong>它拿每颗候选自己的不确定椭圆当尺子，把观测偏差换算成“这颗观测对这颗候选来说有多离谱”的 <code>d_M²</code>；相关性也一起算进去了。对所有已知路标取最小：若最小值低于门槛 2.0，就归给这颗老路标；若所有候选都高于门槛，才判定为谁都不像的新路标。</p>`
+       <p><strong>为什么用马氏距离：</strong>它拿每颗候选自己的不确定椭圆当尺子，把观测偏差换算成“这颗观测对这颗候选来说有多异常”的 <code>d_M²</code>；相关性也一起算进去了。对所有已知路标取最小：若最小值低于门槛 2.0，就归给这颗老路标；若所有候选都高于门槛，才判定为谁都不像的新路标。</p>`
     );
 
     const options = [
@@ -625,16 +625,16 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        `虽然尺子量 <code>LM_A</code> 更近（<code>${cA.euclid_dist.toFixed(2)}m &lt; ${cB.euclid_dist.toFixed(2)}m</code>），但 <code>LM_A</code> 早已定得很死（小圆），偏出 <code>0.89m</code> 折合马氏平方高达 <strong>${cA.mahal_sq.toFixed(2)} &gt; 2.0</strong>！相反 <code>LM_B</code> 沿倾斜长轴不确定度大，新测点稳稳落在椭圆内，马氏平方仅 <strong>${cB.mahal_sq.toFixed(2)} &lt; 2.0</strong>，最小胜出！`;
+        `虽然尺子量 <code>LM_A</code> 更近（<code>${cA.euclid_dist.toFixed(2)}m &lt; ${cB.euclid_dist.toFixed(2)}m</code>），但 <code>LM_A</code> 的不确定圆很小，偏出 <code>0.89m</code> 折合马氏平方达到 <strong>${cA.mahal_sq.toFixed(2)} &gt; 2.0</strong>。相反 <code>LM_B</code> 沿倾斜长轴不确定度大，新测点落在椭圆内，马氏平方仅 <strong>${cB.mahal_sq.toFixed(2)} &lt; 2.0</strong>，取最小值后胜出。`;
 
       if (state.pickedId === ch3.correct_id) {
         html += state.helpUsed
           ? callout("neutral", `<strong>马氏距离用不确定椭圆当尺子。</strong>${msg}`)
-          : callout("correct", `<strong>点选精准！</strong>${msg}`);
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else if (state.pickedId === "lm_0") {
-        html += callout("wrong", `<strong>掉进欧氏距离陷阱啦！LM_A 的小置信圆根本容不下这么大偏差。</strong><br>${msg}`);
+        html += callout("wrong", `<strong>这是只看欧氏距离的误判：LM_A 的小置信圆容不下这么大的偏差。</strong><br>${msg}`);
       } else {
-        html += callout("wrong", `<strong>不用新建！LM_B 的马氏距离平方 0.77 小于门槛 2.0，已经认出是老熟人 LM_B 了。</strong><br>${msg}`);
+        html += callout("wrong", `<strong>不用新建：LM_B 的马氏距离平方 0.77 小于门槛 2.0，应归给已登记的路标 LM_B。</strong><br>${msg}`);
       }
 
       html += `
@@ -642,7 +642,7 @@
           <p class="inspect-title">候选匹配实算对比（取最小值索引）</p>
           <dl class="inspect-grid">
             <div><dt>候选 0 (LM_A) 欧氏 / 马氏 d_M²</dt><dd>${cA.euclid_dist.toFixed(3)} m / ${cA.mahal_sq.toFixed(3)} (&gt;2.0 淘汰)</dd></div>
-            <div><dt>候选 1 (LM_B) 欧氏 / 马氏 d_M²</dt><dd>${cB.euclid_dist.toFixed(3)} m / ${cB.mahal_sq.toFixed(3)} (最小命中!)</dd></div>
+            <div><dt>候选 1 (LM_B) 欧氏 / 马氏 d_M²</dt><dd>${cB.euclid_dist.toFixed(3)} m / ${cB.mahal_sq.toFixed(3)} (取最小)</dd></div>
             <div><dt>候选 2 (末尾新路标门槛)</dt><dd>门槛值 = ${ch3.m_dist_th.toFixed(3)}</dd></div>
             <div><dt>最终返回 min_id</dt><dd>1（更新已知路标 LM_B）</dd></div>
           </dl>
@@ -650,7 +650,7 @@
 
       html += deepDiveHtml(
         "再深入一点：新息协方差 S = H · PEst · H^T + Cx[0:2, 0:2] 包含了哪三份不确定度？",
-        "展开分块乘法可见，<code>H · PEst · H^T</code> 同时把 ① 机器人当前位姿协方差 <code>Σ_xx</code>、② 候选路标自身协方差 <code>Σ_mm</code>、以及 ③ 车与该路标之间的互协方差 <code>Σ_xm</code> 一并投影到极坐标观测空间，再加上传感器噪声 <code>Cx</code>——哪怕车很飘，只要车和路标一起同向飘，相对距离照样很准！"
+        "展开分块乘法可见，<code>H · PEst · H^T</code> 同时把 ① 机器人当前位姿协方差 <code>Σ_xx</code>、② 候选路标自身协方差 <code>Σ_mm</code>、以及 ③ 车与该路标之间的互协方差 <code>Σ_xm</code> 一并投影到极坐标观测空间，再加上传感器噪声 <code>Cx</code>——哪怕车很飘，只要车和路标一起同向飘，相对距离仍然很准。"
       );
       html += checkHtml(index, state);
     }
@@ -670,8 +670,8 @@
 
     const ch4 = DATA.chapter4_spring;
     setScene({
-      kicker: "联合协方差的核心魔力 · 跨路标隔空联动修正",
-      title: "只看一眼近处老锚点 LM#0，10 米外未观测的 LM#1 自动跟着跳回真值！",
+      kicker: "联合协方差的作用 · 跨路标联动修正",
+      title: "只观测一次近处老锚点 LM#0，10 米外未观测的 LM#1 也被连带修正。",
       caption: "左图紫色波浪线代表车与 LM#1 高达 +0.93 的误差正相关弹簧。",
       legend: [
         { swatch: "swatch-rfid", label: "真实路标位置" },
@@ -681,7 +681,7 @@
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("切换对比“更新前漂移态”“完整 EKF-SLAM 更新”与“抹零非对角块反例”，看清紫色互协方差块如何隔空修图。");
+    html += purposeBlock("切换对比“更新前漂移态”“完整 EKF-SLAM 更新”与“抹零非对角块反例”，看清紫色互协方差块如何联动修正地图。");
 
     html += `
       <div class="preset-tabs three">
@@ -691,7 +691,7 @@
         </button>
         <button class="preset-tab ${state.stage === "coupled" ? "is-active" : ""}" type="button" data-action="ch4-stage" data-stage="coupled">
           <span class="preset-tab-title">② 完整联动更新</span>
-          <span class="preset-tab-sub">LM#1 隔空回正!</span>
+          <span class="preset-tab-sub">LM#1 跟着回正</span>
         </button>
         <button class="preset-tab is-warn ${state.stage === "decoupled" ? "is-active" : ""}" type="button" data-action="ch4-stage" data-stage="decoupled">
           <span class="preset-tab-title">③ 抹零非对角反例</span>
@@ -703,7 +703,7 @@
         <p class="inspect-title">本拍仅观测 LM#0 后，远端未见路标 LM#1 的状态对比</p>
         <dl class="inspect-grid">
           <div><dt>更新前 LM#1 坐标 / 误差</dt><dd>(${ch4.before.lm1_xy[0].toFixed(2)}, ${ch4.before.lm1_xy[1].toFixed(2)}) · ${ch4.before.lm1_err.toFixed(3)} m</dd></div>
-          <div><dt>完整 SLAM 更新后 LM#1 误差</dt><dd>${ch4.after_coupled.lm1_err.toFixed(3)} m（未观测自动降 48%！）</dd></div>
+          <div><dt>完整 SLAM 更新后 LM#1 误差</dt><dd>${ch4.after_coupled.lm1_err.toFixed(3)} m（未观测自动降 48%）</dd></div>
           <div><dt>抹零互协方差后 LM#1 误差</dt><dd>${ch4.after_decoupled.lm1_err.toFixed(3)} m（完全失联不动）</dd></div>
           <div><dt>LM#1 椭圆长半轴收缩</dt><dd>${ch4.before.lm1_ell.a.toFixed(2)} m → ${ch4.after_coupled.lm1_ell.a.toFixed(2)} m</dd></div>
         </dl>
@@ -716,7 +716,7 @@
         <p class="prompt">看右侧 <code>7×7</code> 热力图里的深紫色区块：为什么机器人位姿 <code>(x, y)</code> 与远端路标 <code>(m1x, m1y)</code> 之间会形成高达 <code>+0.93</code> 的强正相关？</p>
         <div class="choice-row stacked">
           <button class="choice ${state.answer === "random_fill" ? "is-wrong" : ""}" type="button" data-action="ch4-answer" data-value="random_fill">只是随机数巧合，正相关和负相关没有任何几何含义</button>
-          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch4-answer" data-value="shared_drift">因为 LM#1 是在机器人已经往右上漂移时反投影建出来的：车当时往右上偏了多少，LM#1 就分毫不差跟着往右上偏了多少（同源共生误差）</button>
+          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch4-answer" data-value="shared_drift">因为 LM#1 是在机器人已经往右上漂移时反投影建出来的：车当时往右上偏了多少，LM#1 就跟着偏了多少（同源误差）</button>
         </div>
       </section>`;
 
@@ -724,13 +724,13 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "一旦机器人回头看准了老锚点 <code>LM#0</code> 发现：“哎呀，我刚才其实往右上多算了 0.8 米！”，协方差矩阵里的 <code>+0.93</code> 弹簧立刻告诉滤波器：“那刚才在路上画的 <code>LM#1</code> 肯定也往右上多画了 0.8 米，快一起往左下撤回！”";
+        "一旦机器人通过老锚点 <code>LM#0</code> 发现自己刚才往右上多算了 0.8 米，协方差矩阵里的 <code>+0.93</code> 弹簧就会把这份修正按比例传给 <code>LM#1</code>：它同样往右上多画了 0.8 米，也一起被拉回。";
       if (state.answer === "shared_drift") {
         html += state.helpUsed
-          ? callout("neutral", `<strong>同源漂移铸就互协方差弹簧。</strong>${msg}`)
-          : callout("correct", `<strong>醍醐灌顶！</strong>${msg}`);
+          ? callout("neutral", `<strong>同源漂移形成互协方差弹簧。</strong>${msg}`)
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>+0.93 精确刻画了车与路标的同源漂移几何！</strong>${msg}`);
+        html += callout("wrong", `<strong>+0.93 刻画了车与路标的同源漂移关系。</strong>${msg}`);
       }
       html += checkHtml(index, state);
     }
@@ -754,7 +754,7 @@
 
     setScene({
       kicker: `受控完整绕圈回环实验（视野半径 14.0m，63.0s 走满 360°）· 第 ${kf.step} 拍`,
-      title: "盲区连续膨胀 (σ=6.78m) → 59.1s 重逢起点 LM#0 一拍断崖坍缩 (2.79m)！",
+      title: "盲区连续膨胀 (σ=6.78m) → 59.1s 重新认出起点 LM#0 后降到 2.79m",
       caption: "下方曲线实时跟踪机器人位置不确定度 σ_pos(t)。",
       legend: [
         { swatch: "swatch-slam", label: "EKF-SLAM 轨迹" },
@@ -764,15 +764,15 @@
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("切换绕圈关键帧，重点对比 59.0s 回环前夕峰值与 59.1s 重新认出 LM#0 瞬间的协方差悬崖坍缩。");
+    html += purposeBlock("切换绕圈关键帧，重点对比 59.0s 回环前夕峰值与 59.1s 重新认出 LM#0 后的下降。");
 
     const kfButtons = [
       { idx: 0, title: "0.1s 起步", sub: "首见 LM#0" },
       { idx: 2, title: "21.8s 北弧", sub: "收齐 4 路标" },
       { idx: 3, title: "48.0s 西弧", sub: "进入盲区前" },
-      { idx: 4, title: "59.0s 回环前夕", sub: "峰值 σ=6.78m!" },
-      { idx: 5, title: "59.1s 回环闭合!", sub: "骤降至 2.79m" },
-      { idx: 6, title: "60.0s 持续收紧", sub: "稳守 1.70m" },
+      { idx: 4, title: "59.0s 回环前夕", sub: "峰值 σ=6.78m" },
+      { idx: 5, title: "59.1s 回环闭合", sub: "骤降至 2.79m" },
+      { idx: 6, title: "60.0s 持续收紧", sub: "保持 1.70m" },
     ];
 
     html += `
@@ -809,8 +809,8 @@
         <p class="panel-label">回环失效推演</p>
         <p class="prompt">如果在 <code>t = 59.1 s</code> 重逢 <code>LM#0</code> 那一刻，数据关联不幸失手，把 <code>LM#0</code> 误判成了“从未见过的第 5 颗新路标 <code>LM#4</code>”，底部不确定度曲线会怎样走？</p>
         <div class="choice-row stacked">
-          <button class="choice ${state.answer === "still_drop" ? "is-wrong" : ""}" type="button" data-action="ch5-answer" data-value="still_drop">一样会断崖下降到 2.79m，因为只要看到任何东西都能消除漂移</button>
-          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch5-answer" data-value="missed_loop">彻底错失回环闭合！σ_pos 根本不会坍缩，反而继续往 7m+ 爬升，同时在起点同一个地方多造出一颗偏离数米的假重影路标</button>
+          <button class="choice ${state.answer === "still_drop" ? "is-wrong" : ""}" type="button" data-action="ch5-answer" data-value="still_drop">一样会明显下降到 2.79m，因为只要看到任何东西都能消除漂移</button>
+          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch5-answer" data-value="missed_loop">错失回环闭合：σ_pos 不会下降，反而继续往 7m+ 上升，同时在起点同一个地方多造出一颗偏离数米的假重影路标</button>
         </div>
       </section>`;
 
@@ -818,13 +818,13 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "建新路标只是“拿自己当前漂移的尺子量新点”，对消除自身累积误差毫无帮助；唯有<strong>认出阔别已久的老锚点</strong>，才能形成首尾咬合的闭环（Loop Closure）！";
+        "建新路标只是用当前带漂移的估计去量新点，不会消除已有的累积误差；只有重新认出旧锚点，才能形成首尾相接的回环（Loop Closure）。";
       if (state.answer === "missed_loop") {
         html += state.helpUsed
-          ? callout("neutral", `<strong>认出老熟人才能闭合误差环。</strong>${msg}`)
-          : callout("correct", `<strong>完全正确！</strong>${msg}`);
+          ? callout("neutral", `<strong>重新认出旧锚点才能闭合误差环。</strong>${msg}`)
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>新建路标无法消除历史累积漂移！</strong>${msg}`);
+        html += callout("wrong", `<strong>新建路标无法消除历史累积漂移。</strong>${msg}`);
       }
       html += checkHtml(index, state);
     }
@@ -842,13 +842,13 @@
         <p class="eyebrow">规则卡 · M4 SLAM 首课收束</p>
         <h2 id="summary-title">EKF-SLAM 的四句话</h2>
         <ol class="summary-list">
-          <li><strong>同舟破死锁：</strong>把车的位置和朝向、未知路标的位置合装进同一个不断扩大的估计，靠重复观测静止路标锁死漂移。</li>
-          <li><strong>椭圆当尺认亲：</strong>用马氏距离结合不确定椭圆的大小与倾角认出老路标，超出关联门槛则扩维建新标。</li>
-          <li><strong>弹簧网牵全图：</strong>非对角互协方差块记住车与路标的同源漂移，回环闭合认出老锚点即可一拍坍缩拉正全图。</li>
-          <li><strong>敬畏关联与复杂度：</strong>阈值过严生重影、过宽错认致崩溃，且稠密矩阵受限于平方级复杂度——大规模 SLAM 将由粒子分解与稀疏图优化接力。</li>
+          <li><strong>联合解互锁：</strong>把车的位置和朝向、未知路标的位置放进同一个不断扩大的估计，靠重复观测静止路标限制漂移。</li>
+          <li><strong>椭圆当尺关联：</strong>用马氏距离结合不确定椭圆的大小与倾角找出匹配的路标，超出关联门槛则扩维建新标。</li>
+          <li><strong>弹簧网牵全图：</strong>非对角互协方差块记住车与路标的同源漂移，回环闭合认出老锚点即可一拍收缩、修正全图。</li>
+          <li><strong>注意关联与复杂度：</strong>阈值过严生重影、过宽错认致崩溃，且稠密矩阵受限于平方级复杂度——大规模 SLAM 将由粒子分解与稀疏图优化接手。</li>
         </ol>
         <p class="next-lesson">
-          <strong>平台已上线 11 门交互课全地图：</strong><br>
+          <strong>平台已上线 11 门交互课总览：</strong><br>
           • 路径规划：<a class="inline-link" href="../dijkstra/index.html" data-external="true">1. Dijkstra</a> → <a class="inline-link" href="../a-star/index.html" data-external="true">2. A*</a> · <a class="inline-link" href="../rrt/index.html" data-external="true">5. RRT</a> → <a class="inline-link" href="../rrt-star/index.html" data-external="true">6. RRT*</a><br>
           • 路径跟踪：<a class="inline-link" href="../pure-pursuit/index.html" data-external="true">3. Pure Pursuit</a> → <a class="inline-link" href="../stanley/index.html" data-external="true">4. Stanley</a><br>
           • 定位与建图：<a class="inline-link" href="../ekf/index.html" data-external="true">7. EKF 定位</a> → <a class="inline-link" href="../particle-filter/index.html" data-external="true">8. 粒子滤波</a> → <a class="inline-link" href="../lidar-to-grid-map/index.html" data-external="true">9. 激光雷达栅格建图</a><br>
@@ -874,7 +874,7 @@
 
     setScene({
       kicker: "单变量受控实验 · 固定同一传感器噪声流只改关联门槛",
-      title: "过严克隆 17 颗重影 vs 默认 2.0 精准建图 vs 过宽张冠李戴全图崩溃",
+      title: "过严克隆 17 颗重影 vs 默认 2.0 正常建图 vs 过宽错认导致全图崩溃",
       caption: "下方同步对比定位误差曲线（切换 0.45 / 2.0 自动放大纵轴刻度）。",
       legend: [
         { swatch: "swatch-true", label: "真实圆弧" },
@@ -885,7 +885,7 @@
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("先预测把关联门槛粗暴放宽到 25.0 的后果，再切换三档门槛值对比路标数、矩阵规模与崩溃机制。");
+    html += purposeBlock("先预测把关联门槛大幅放宽到 25.0 的后果，再切换三档门槛值对比路标数、矩阵规模与崩溃机制。");
 
     if (!revealed) {
       html += `
@@ -893,8 +893,8 @@
           <p class="panel-label">先预测再揭示</p>
           <p class="prompt">如果为了“绝不多建重影路标”，把数据关联门槛从默认 <code>2.0</code> 大幅放宽到 <code>25.0</code>，50 秒运行会发生什么？</p>
           <div class="choice-row stacked">
-            <button class="choice" type="button" data-action="ch6-predict" data-value="cleaner">路标数量更干净，定位精度比默认参数还要稳</button>
-            <button class="choice" type="button" data-action="ch6-predict" data-value="false_merge">发生致命的“错误数据关联（指鹿为马）”：把相隔十多米的不同路标强行当成同一颗更新，整张地图与轨迹撕裂崩溃</button>
+            <button class="choice" type="button" data-action="ch6-predict" data-value="cleaner">路标数量更少，定位精度比默认参数更高</button>
+            <button class="choice" type="button" data-action="ch6-predict" data-value="false_merge">发生严重的错误数据关联：把相隔十多米的不同路标强行当成同一颗更新，整张地图与轨迹被破坏</button>
           </div>
         </section>
         <div class="hint-row">
@@ -902,13 +902,13 @@
         </div>`;
     } else {
       const msg =
-        "看左侧惊心动魄的红线：把关联门槛放宽到 <code>25.0</code> 后，不同方位的异地标被强行合并成同一颗，高达十多米的错误残差顺着互协方差弹簧网传遍全图，<strong>RMSE 暴涨 40 倍至 7.998 m（最大误差 11.88 m）</strong>！反之过严的 <code>0.45</code> 则把 4 颗真路标分裂成 <strong>17 颗重影</strong>（协方差矩阵膨胀 <strong>11.3 倍</strong>至 <code>1,369</code> 项）！";
+        "把关联门槛放宽到 <code>25.0</code> 后，不同位置的路标被合并成同一颗，十多米的错误残差顺着互协方差弹簧网传遍全图，<strong>RMSE 增到默认的 40 倍，达到 7.998 m（最大误差 11.88 m）</strong>。过严的 <code>0.45</code> 则把 4 颗真路标分裂成 <strong>17 颗重影</strong>（协方差矩阵增到 <strong>11.3 倍</strong>，共 <code>1,369</code> 项）。";
       if (state.prediction === "false_merge") {
         html += state.helpUsed
-          ? callout("neutral", `<strong>错误数据关联是单高斯 SLAM 的头号杀手。</strong>${msg}`)
-          : callout("correct", `<strong>判断一针见血！</strong>${msg}`);
+          ? callout("neutral", `<strong>单高斯 SLAM 对错误数据关联很敏感。</strong>${msg}`)
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>恰恰相反，一次张冠李戴就直接把滤波器拽崩溃了！</strong>${msg}`);
+        html += callout("wrong", `<strong>恰恰相反：一次错认就让滤波器崩溃了。</strong>${msg}`);
       }
 
       html += `
@@ -935,7 +935,7 @@
         </div>`;
 
       html += whyBlock(
-        "<p><strong>通往现代 SLAM 的桥梁：</strong>为了解决“一次错认终身无法反悔”，<strong>FastSLAM</strong> 用多粒子并行保留多种关联假设；为了打破稠密协方差的平方级算力墙，<strong>Graph-SLAM（图优化）</strong> 改用天然稀疏的信息矩阵/因子图并支持回环重线性化，支撑起今天城市级自动驾驶建图。</p>"
+        "<p><strong>通往现代 SLAM 的桥梁：</strong>为了解决“一次错认无法反悔”，<strong>FastSLAM</strong> 用多粒子并行保留多种关联假设；为了降低稠密协方差的平方级开销，<strong>Graph-SLAM（图优化）</strong> 改用天然稀疏的信息矩阵/因子图并支持回环重线性化。</p>"
       );
       html += checkHtml(index, state);
 

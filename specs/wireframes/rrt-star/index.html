@@ -97,7 +97,7 @@
 
         <article class="info-card">
           <p class="card-label">前提与边界</p>
-          <h2>默认会在首解处停下；继续比较和碰撞检查很费算力</h2>
+          <h2>默认会在首解处停下；继续比较和碰撞检查会增加计算量</h2>
           <p>
             仓库默认一找到第一条路就停，想看到路径继续变短，必须让搜索继续跑一段时间。
             每多比较一个候选接法，都要多做碰撞检查；样本越多、比较范围越大，计算量越高。
@@ -110,7 +110,7 @@
         <div class="strip-item">
           <span class="strip-label">先修</span>
           <p>
-            强烈建议先完成 <a class="inline-link" href="../rrt/index.html" data-external="true">第 5 课：RRT</a>（本课沿用同一场景与同一组随机抽样），并可借助
+            建议先完成 <a class="inline-link" href="../rrt/index.html" data-external="true">第 5 课：RRT</a>（本课沿用同一场景与同一组随机抽样），并可借助
             <a class="inline-link" href="../dijkstra/index.html" data-external="true">Dijkstra</a>、
             <a class="inline-link" href="../a-star/index.html" data-external="true">A*</a>
             中“比较更省路线”的思想，帮助理解后面的优化（跟踪课

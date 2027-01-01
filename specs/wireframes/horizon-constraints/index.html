@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>第 16.5 课 · 前瞻珠串、切线截距与硬围栏 · 怎样给平方总账单装上远光灯、刹车联动与机械硬红线？</title>
+  <title>第 16.5 课 · 前瞻珠串、切线截距与硬围栏 · 怎样给平方总账加入多步前瞻、刹车联动与方向盘限幅？</title>
   <link rel="stylesheet" href="../map-bridges.css">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -34,13 +34,13 @@
     <section class="warmup-hero" aria-labelledby="bridge-title">
       <div class="hero-copy">
         <p class="eyebrow">第 16.5 课（概念桥）· 把第 15 课滚动视野与第 16 课平方账单合二为一</p>
-        <h1 id="bridge-title">怎样给“平方总账单”装上远光灯、<br>刹车联动与方向盘硬围栏？</h1>
+        <h1 id="bridge-title">怎样给“平方总账单”加入多步前瞻、<br>刹车联动与方向盘硬围栏？</h1>
         <p class="hero-lead">
-          上一课结尾，高速小车在急发卡弯甩出了赛道——不是“平方总账单”不好用，而是它<strong>只低头看车轮正下方那一点</strong>、油门刹车不归它管，算账时还<strong>不知道方向盘拧到头会卡死</strong>。
-          现在把第 15 课<strong>“往前看几步、只迈第一步”</strong>的滚动远光灯借过来，把<strong>油门和方向盘</strong>拉到同一张桌子上商量，并在<strong>物理硬围栏里面</strong>挑最低分——四个小台阶走完，第 17 课就顺理成章了。
+          上一课结尾，高速小车在急发卡弯冲出赛道。原因在于“平方总账单”<strong>只看车辆当前位置</strong>、不包含油门和刹车，计算时也没有<strong>限制方向盘的最大转角</strong>。
+          把第 15 课<strong>“往前看几步、只执行第一步”</strong>的滚动前瞻用过来，同时决定<strong>油门和方向盘</strong>，并在<strong>物理硬围栏内</strong>选择最低代价，就为第 17 课做好了准备。
         </p>
         <div class="hero-actions">
-          <a class="button primary" href="#step-1">先看远光灯怎样照见前方急弯</a>
+          <a class="button primary" href="#step-1">先看多步前瞻怎样照见前方急弯</a>
         </div>
         <p class="hero-note">概念桥，不保存学习进度；不计入 20 门算法课程。</p>
       </div>
@@ -51,25 +51,25 @@
           <li>
             <a href="#step-1">
               <span class="station-number">01</span>
-              <span class="station-text"><strong>前瞻珠串与角度接缝熨平</strong><small>提前看弯道换挡，防 360° 假断崖</small></span>
+              <span class="station-text"><strong>前瞻珠串与角度接缝熨平</strong><small>提前看弯道换挡，避免 360° 角度跳变</small></span>
             </a>
           </li>
           <li>
             <a href="#step-2">
               <span class="station-number">02</span>
-              <span class="station-text"><strong>斜走画切线必带“过切点截距”</strong><small>为什么漏掉常数尾巴会当场飞偏</small></span>
+              <span class="station-text"><strong>斜走画切线必带“过切点截距”</strong><small>为什么漏掉常数项会明显偏离</small></span>
             </a>
           </li>
           <li>
             <a href="#step-3">
               <span class="station-number">03</span>
-              <span class="station-text"><strong>硬围栏内寻优 + 防锯齿柔顺费</strong><small>告别事后一刀切，锁住单拍拧舵速度</small></span>
+              <span class="station-text"><strong>硬围栏内寻优 + 防锯齿柔顺费</strong><small>事先约束代替事后裁剪，限制单拍转向变化</small></span>
             </a>
           </li>
           <li>
             <a href="#step-4">
               <span class="station-number">04</span>
-              <span class="station-text"><strong>两课前提对照、自动倒车与热启动</strong><small>车速变负天然反打舵，算多步走一步</small></span>
+              <span class="station-text"><strong>两课前提对照、自动倒车与热启动</strong><small>车速为负时转向自动反号，算多步走一步</small></span>
             </a>
           </li>
         </ol>
@@ -80,49 +80,49 @@
       <header class="step-head">
         <span class="step-index" aria-hidden="true">01</span>
         <div>
-          <p class="eyebrow">第 1 组图 · 接上上一课的断桥</p>
-          <h2 id="step-1-title">只看脚下一点为什么来不及？向前摸出几颗参考珠子要注意什么陷阱？</h2>
-          <p class="step-question">怎样让刹车提前帮方向盘分担急弯压力？为什么进平方账单前必须先把角度跳变熨平？</p>
+          <p class="eyebrow">第 1 组图 · 前瞻参考点</p>
+          <h2 id="step-1-title">只看当前一点为什么来不及？向前取几颗参考珠子时要注意什么？</h2>
+          <p class="step-question">怎样让刹车提前配合方向盘的急弯转向？为什么进平方账单前必须先把角度跳变熨平？</p>
         </div>
       </header>
 
       <div class="step-copy scene-lead">
         <p>
-          老司机过急弯从不等进了弯才手忙脚乱，而是<strong>老远看见弯心就提前收油踩刹、顺势入弯</strong>。给控制器装上同样的“前方参考珠串”，只需留心一个罗盘数字小陷阱：
+          开车过急弯时，不会等进了弯才减速，而是<strong>远处看到弯道就提前收油、踩刹车</strong>。给控制器准备同样的“前方参考珠串”，只需注意一个角度表示上的问题：
         </p>
       </div>
 
       <div class="scene-grid">
         <article class="scene-card">
-          <p class="scene-kicker">场景 1 · 第 16 课留下的遗憾</p>
-          <h3>只盯正下方 + 油门方向各管各的</h3>
-          <svg id="scene-blind-svg" class="scene-svg" viewBox="0 0 360 250" role="img" aria-label="高速小车只低头看前轮正下方的平直路面，油门保持高速冲入急弯，方向盘瞬间拧满死区仍甩出弯外"></svg>
+          <p class="scene-kicker">场景 1 · 第 16 课的局限</p>
+          <h3>只看当前位置，油门与转向各自独立</h3>
+          <svg id="scene-blind-svg" class="scene-svg" viewBox="0 0 360 250" role="img" aria-label="高速小车只看前轮正下方的平直路面，油门保持高速冲入急弯，方向盘转到最大转角仍冲出弯道"></svg>
           <p class="scene-caption">
-            入弯前 1 秒看脚下还是直道，定速巡航照常猛冲；等一头扎进急弯，哪怕把方向盘拧到机械死区也拐不过来了。
+            入弯前 1 秒，车轮下方仍是直道，定速巡航继续保持高速；等进入急弯，即使把方向盘转到最大转角也转不过来。
           </p>
         </article>
 
         <article class="scene-card">
-          <p class="scene-kicker">场景 2 · 向前摸出一串参考珠</p>
+          <p class="scene-kicker">场景 2 · 向前取一串参考珠</p>
           <h3>提前看清急弯与停车换挡点</h3>
-          <svg id="scene-beads-svg" class="scene-svg" viewBox="0 0 360 250" role="img" aria-label="从车身沿路线按车速向前摸出5颗绿色与紫色参考珠子，第4、5颗珠子已探入急弯与倒车折返段，提前通知刹车降速"></svg>
+          <svg id="scene-beads-svg" class="scene-svg" viewBox="0 0 360 250" role="img" aria-label="从车身沿路线按车速向前取出 5 颗绿色与紫色参考珠子，第 4、5 颗珠子已进入急弯与倒车折返段，提前通知刹车降速"></svg>
           <p class="scene-caption">
-            顺着路线按当前车速往前摸出未来几拍该去的<strong>位置、车速与朝向珠串</strong>——车还在直道，末梢珠子已经探进急弯甚至折返倒车点，立刻通知刹车提前减速！
+            顺着路线按当前车速向前取出未来几拍的<strong>位置、车速与朝向珠串</strong>：车还在直道，末尾的珠子已经进入急弯甚至折返倒车点，可以提前通知刹车减速。
           </p>
         </article>
 
         <article class="scene-card">
-          <p class="scene-kicker">场景 3 · 罗盘 ±180° 接缝陷阱</p>
-          <h3>不熨平 360° 假跳变，车会原地转圈！</h3>
-          <svg id="scene-unwrap-svg" class="scene-svg" viewBox="0 0 360 250" role="img" aria-label="对比原始角度从负2度跳变到负357度的假断崖红虚线，与补回360度熨平到正3度的青色连续曲线"></svg>
+          <p class="scene-kicker">场景 3 · 罗盘 ±180° 接缝</p>
+          <h3>不处理 360° 角度跳变，车会原地转圈</h3>
+          <svg id="scene-unwrap-svg" class="scene-svg" viewBox="0 0 360 250" role="img" aria-label="对比原始角度从 -2 度跳到 -357 度的红色虚线，与补回 360 度后连续到 +3 度的青色曲线"></svg>
           <p class="scene-caption">
-            车头从 <code>-2°</code> 轻轻偏到 <code>+3°</code>，若角度表记成 <code>-357°</code>，只会算减法平方的账本会吓得以为歪了 <code>355°</code>，逼车原地打转一整圈！进账本前必须先把相邻跳变熨平。
+            车头从 <code>-2°</code> 偏到 <code>+3°</code>，若角度记成 <code>-357°</code>，按差值平方算账的账本就会把它当成 <code>355°</code>，车辆会因此原地旋转一圈。进账本前必须先把相邻跳变熨平。
           </p>
         </article>
       </div>
 
       <p class="takeaway">
-        <strong>先抓第一性原理：</strong>沿着路线按车速摸出未来几颗连续无断崖的参考珠子，油门刹车和方向盘就有了提前协同预判的眼睛。
+        <strong>沿着路线按车速取未来几颗连续的参考珠子：</strong>这样油门、刹车和转向可以提前一起调整。
       </p>
     </section>
 
@@ -131,7 +131,7 @@
         <span class="step-index" aria-hidden="true">02</span>
         <div>
           <p class="eyebrow">第 2 组图 · 斜走弯道画切线</p>
-          <h2 id="step-2-title">上一课预测方程没有常数尾巴，为什么这一课漏掉“过切点截距”会当场飞偏？</h2>
+          <h2 id="step-2-title">上一课预测方程没有常数项，为什么这里漏掉“切点处的截距”会明显偏离？</h2>
           <p class="step-question">围绕非零的车头角度和转角把弯曲线近似成直线时，多出来的那一项到底是什么？</p>
         </div>
       </header>
@@ -139,14 +139,14 @@
       <div class="step-body">
         <div class="step-copy">
           <p>
-            带硬围栏的极速算账器有个硬规矩：<strong>预测等式里只准有加减和常数倍乘法，不准直接塞进正弦、余弦曲线</strong>。怎么把弯曲的汽车运动变成直线方程？<strong>画切线！</strong>
+            带硬围栏的算账器有一条规则：<strong>预测等式里只能有加法和常数倍乘法，不能直接包含正弦、余弦</strong>。把弯曲的车辆运动变成直线方程的方法是<strong>画切线</strong>。
           </p>
 
           <div class="formula-card" aria-label="原点切线与非零点切线对比">
-            <p class="formula-label">为什么多了一块“切线垫脚石（常数截距）”？</p>
-            <p class="formula-main">• 第 16 课在 (0, 0) 原点画切线：直线 y = 斜率 × x 天生过原点，截距 = 0</p>
-            <p class="formula-sub">• 本课围绕斜走弯道上的真实参考点 x₀ 画切线：y = 斜率 × x + 截距！漏掉截距就等于强行把切线拽回原点，连当前车身自己都对不上！</p>
-            <p class="formula-sub">• 单拍连描 2~3 轮：用刚算出的动作重新走一遍弯路当新切点，再画一次切线，毫米级贴合真曲线！</p>
+            <p class="formula-label">为什么多了一个常数截距？</p>
+            <p class="formula-main">• 第 16 课在 (0, 0) 原点画切线：直线 y = 斜率 × x 过原点，截距 = 0</p>
+            <p class="formula-sub">• 本课围绕弯道上的真实参考点 x₀ 画切线：y = 斜率 × x + 截距。漏掉截距，切线就会经过原点，连当前车身位置都对不上。</p>
+            <p class="formula-sub">• 单拍内重描 2~3 轮：用刚算出的动作重新走一遍弯路作为新切点，再画一次切线，逐步贴近真实曲线。</p>
           </div>
 
           <p>
@@ -155,10 +155,10 @@
 
           <div class="quiz-row" id="tangent-quiz" aria-label="快速自检">
             <button class="quiz-option" type="button" data-quiz="wrong">
-              A. 预测等式尾巴上的常数项只是为了模拟地面打滑加进去的随机误差，删掉反而更干净
+              A. 预测等式中的常数项只是为模拟地面打滑加入的随机误差，删掉反而更简单
             </button>
             <button class="quiz-option" type="button" data-quiz="right">
-              B. 它是让线性切线准确穿过当前非零工作点的几何截距！删掉它切线就会脱离车身，哪怕走 1 秒钟也会预测飞偏几米远
+              B. 它是让线性切线准确经过当前非零工作点的截距。删掉它，切线就会偏离车身，走 1 秒也会产生几米的预测偏差
             </button>
           </div>
           <div class="bridge-feedback" id="tangent-quiz-feedback" hidden></div>
@@ -166,12 +166,12 @@
 
         <div class="demo-card" aria-label="非零工作点切线保留截距、漏掉截距与三轮迭代重描切线对比">
           <div class="demo-top">
-            <span class="demo-label">对比弯曲运动曲线、带截距切线近似与漏截距飞偏</span>
+            <span class="demo-label">对比弯曲运动曲线、带截距切线近似与漏截距偏离</span>
             <span class="demo-hint">切线线性化</span>
           </div>
           <div class="demo-actions">
-            <button class="button ghost small is-active" type="button" data-tan="with_c">① 保留过切点截距 ★</button>
-            <button class="button ghost small" type="button" data-tan="drop_c">② 漏掉截距（当场横飞！）</button>
+            <button class="button ghost small is-active" type="button" data-tan="with_c">① 保留切点截距 ★</button>
+            <button class="button ghost small" type="button" data-tan="drop_c">② 漏掉截距（明显偏离）</button>
             <button class="button ghost small" type="button" data-tan="iter_3">③ 单拍重描 3 轮切线精化</button>
           </div>
           <svg id="tan-svg" class="bridge-svg scene-svg" viewBox="0 0 620 310" role="img" aria-label="展示非零工作点处带截距的切线紧密贴合真实弯曲轨迹，而漏掉截距的直线直接斜飞偏离，以及三轮重选切点逐步贴合最优曲线的过程"></svg>
@@ -181,7 +181,7 @@
       </div>
 
       <p class="takeaway">
-        <strong>一句话吃透切线展开：</strong>在半山腰画切线，必须垫上山腰高度截距才踩得稳；每拍内重描两三次切线，直线算账器也能算准大转弯！
+        <strong>切线展开的要点：</strong>在半山腰画切线，要带上该点的高度截距；每拍内重描两三次切线，直线算账器也能跟上大转弯。
       </p>
     </section>
 
@@ -190,30 +190,30 @@
         <span class="step-index" aria-hidden="true">03</span>
         <div>
           <p class="eyebrow">第 3 组图 · 硬围栏里挑碗底 + 防锯齿柔顺费</p>
-          <h2 id="step-3-title">“算完再硬砍”和“先立硬围栏再找碗底”差在哪？怎么管住方向盘别乱抖？</h2>
-          <p class="step-question">当方向盘既有最大角度死区、又有单拍最快拧动速度限制时，聪明的控制器会怎么配合刹车？</p>
+          <h2 id="step-3-title">“算完再裁剪”和“先立硬围栏再找碗底”差在哪？怎么限制方向盘抖动？</h2>
+          <p class="step-question">当方向盘既有最大转角限制，又有单拍最快转动速度限制时，控制器会怎样配合刹车？</p>
         </div>
       </header>
 
       <div class="step-body">
         <div class="step-copy">
           <p>
-            真实底盘不仅有<strong>最大车速、最大加减速、最大转角</strong>红线，转向电机还有<strong>“相邻两拍最多只能拧几度”的转速红线</strong>：
+            真实底盘不仅有<strong>最大车速、最大加减速、最大转角</strong>红线，转向电机还有<strong>“相邻两拍最多只能转几度”的转速红线</strong>：
           </p>
           <ul class="plain-list">
-            <li><strong>先立硬围栏（一票否决越界方案）：</strong>上一课不管围栏先算碗底（幻想能打 <code>55°</code> 高速过弯），结果上车被卡在 <code>40°</code> 甩飞；现在把所有物理上限立成<strong>硬围栏</strong>，优化器一眼看穿“不减速 <code>40°</code> 绝对拐不过去”，就会主动<strong>提前收油踩刹 + 提早渐进打方向</strong>，稳稳贴在合法围栏内过弯！</li>
-            <li><strong>加上“相邻两拍动作差”平方柔顺费：</strong>光不越过硬红线还不够——如果方向盘在合法范围内一左一右锯齿乱抖，坐车的人照样头晕。给<strong>“这一拍动作 − 上一拍动作”的平方</strong>也记上劳累费，方向盘立刻变得如丝般顺滑！</li>
+            <li><strong>先立硬围栏（越界方案直接排除）：</strong>上一课不考虑围栏先算碗底，得到 <code>55°</code> 的高速过弯解，实际车辆受 <code>40°</code> 转角限制就会冲出弯道；现在把所有物理上限立成<strong>硬围栏</strong>，优化器在计算时就能发现“不减速、转角 <code>40°</code> 转不过来”，从而<strong>提前收油刹车、提前逐步打方向</strong>，在合法范围内过弯。</li>
+            <li><strong>加上“相邻两拍动作差”的平方柔顺费：</strong>不越过硬约束还不够，如果方向盘在合法范围内左右抖动，乘坐感受会变差。把<strong>“这一拍动作 − 上一拍动作”的平方</strong>也计入代价，方向盘的变化就会更平缓。</li>
           </ul>
         </div>
 
-        <div class="demo-card" aria-label="事后硬砍脱轨、围栏内无柔顺费锯齿抖舵与带柔顺费联合减速过弯对比">
+        <div class="demo-card" aria-label="事后裁剪导致冲出弯道、围栏内无柔顺费时出现锯齿抖动，与加入柔顺费后联合减速过弯的对比">
           <div class="demo-top">
             <span class="demo-label">切换对比急弯前三种控制策略的轨迹与方向盘波形</span>
             <span class="demo-hint">硬围栏与柔顺费</span>
           </div>
           <div class="demo-actions">
-            <button class="button ghost small" type="button" data-fence="clip_after">① 算完再硬砍（高速甩飞！）</button>
-            <button class="button ghost small" type="button" data-fence="no_smooth">② 守围栏但缺柔顺费（锯齿抖舵）</button>
+            <button class="button ghost small" type="button" data-fence="clip_after">① 算完再裁剪（高速冲出弯道）</button>
+            <button class="button ghost small" type="button" data-fence="no_smooth">② 满足围栏但缺柔顺费（锯齿抖动）</button>
             <button class="button ghost small is-active" type="button" data-fence="full_mpc">③ 硬围栏 + 刹车联动 + 柔顺费 ★</button>
           </div>
           <svg id="fence-svg" class="bridge-svg scene-svg" viewBox="0 0 620 315" role="img" aria-label="左侧对比急弯轨迹，右侧对比方向盘角度波形在最大转角红线内的平顺度与锯齿抖动差异"></svg>
@@ -223,7 +223,7 @@
       </div>
 
       <p class="takeaway">
-        <strong>记住“硬围栏 + 软账单”黄金法则：</strong>硬不等式围栏守住物理安全底线（越界直接淘汰），围栏里面的四笔平方账单（跟得准、终点准、省力气、少抖动）挑出最舒服的唯一谷底。
+        <strong>硬围栏与软代价的分工：</strong>硬约束守住物理安全底线（越界直接排除），围栏内的四项平方代价（跟得准、终点准、省力气、少抖动）共同决定唯一的最低点。
       </p>
     </section>
 
@@ -232,13 +232,13 @@
         <span class="step-index" aria-hidden="true">04</span>
         <div>
           <p class="eyebrow">第 4 组图 · 前提演进对照、自动倒车与热启动</p>
-          <h2 id="step-4-title">从第 16 课升级到第 17 课，哪些前提没变、哪些彻底变了？</h2>
-          <p class="step-question">为什么同一套方程一行正倒挡判断都不用写，就能在折返尖点自己刹停挂倒挡反打舵？</p>
+          <h2 id="step-4-title">从第 16 课升级到第 17 课，哪些前提没变、哪些变了？</h2>
+          <p class="step-question">为什么同一套方程不需要写正倒挡判断，就能在折返点停稳并挂倒挡、转向反向？</p>
         </div>
       </header>
 
       <div class="premise-card" aria-label="第 16 课 LQR 与第 17 课 MPC 的前提与机制对照">
-        <p class="premise-kicker">丝滑递进核对：从第 16 课到第 17 课，变与不变</p>
+        <p class="premise-kicker">前提核对：从第 16 课到第 17 课，变与不变</p>
         <div class="premise-grid">
           <article>
             <h3>两课共同前提</h3>
@@ -246,38 +246,38 @@
           </article>
           <article>
             <h3>第 16 课 · 单点最优转向</h3>
-            <p>只管<strong>方向盘单旋钮</strong>（只朝前开，车速另管）；按相对赛道的“偏离与变化快慢”在零点展开（无截距）；只看脚下当前一点，算完再硬切转角上限。</p>
+            <p>只管<strong>方向盘单旋钮</strong>（只朝前开，车速另管）；按相对赛道的“偏离与变化快慢”在零点展开（无截距）；只看当前一点，算完再裁剪转角上限。</p>
           </article>
           <article>
             <h3>第 17 课 · 多步带围栏联合预测</h3>
-            <p>同时管<strong>油门刹车 + 方向盘双旋钮</strong>（可提前减速与折返倒车！）；按世界坐标与车速在非零预测轨展开（必带截距）；往前看多步并在全部物理硬围栏内在线求解。</p>
+            <p>同时管<strong>油门刹车 + 方向盘双旋钮</strong>（可提前减速与折返倒车）；按世界坐标与车速在非零预测轨展开（必带截距）；往前看多步并在全部物理硬围栏内在线求解。</p>
           </article>
         </div>
         <p class="premise-note">
-          第 17 课把第 15 课的“看远几步、只迈首拍”与第 16 课的“平方总账单”真正合体了；代价是每拍都要在线解一次带围栏的二次规划题，计算开销高于第 16 课的 4×4 小表递推。
+          第 17 课结合了第 15 课的“看远几步、只迈首拍”与第 16 课的“平方总账单”；代价是每拍都要在线解一次带围栏的二次规划，计算开销高于第 16 课的 4×4 小表递推。
         </p>
       </div>
 
       <div class="step-body">
         <div class="step-copy">
           <p>
-            进第 17 课前，再把最后两颗工程彩蛋装进口袋：
+            进第 17 课前，再看最后两条工程处理：
           </p>
           <ul class="plain-list">
-            <li><strong>车速变负，倒车转向天然自动反号：</strong>学车时最怕倒车打反方向盘；但在物理预测表里，“转角对车头朝向的影响”天生乘着<strong>当前车速</strong>——前进时车速为正，左打舵车头左转；折返挂倒挡车速变负，乘法系数<strong>自动变负</strong>，算账器不用写一行分支代码就天然懂得倒车反打舵！</li>
-            <li><strong>算多步只走第 1 步，余下留作下拍草稿（热启动）：</strong>每拍解出未来几步的最佳油门和转角后，脚下只执行开头第 1 拍，剩下的好答案原封不动传给下一拍当“初始切线底座”——相邻两拍路况极像，下一拍只需微调一两轮就飞快收敛！</li>
+            <li><strong>车速变负时，倒车转向自动反号：</strong>物理预测关系中，“转角对车头朝向的影响”与<strong>当前车速</strong>相乘。前进时车速为正，左打方向车头左转；折返倒车时车速为负，乘法结果<strong>自动变号</strong>，算账器不需要单独的分支就能得到倒车时反向的转向效果。</li>
+            <li><strong>算多步只执行第 1 步，余下留作下一拍的初值（热启动）：</strong>每拍解出未来几步的最佳油门和转角后，只执行开头第 1 拍，剩下的解传给下一拍作为初值。相邻两拍路况接近，下一拍只需少量迭代就能收敛。</li>
           </ul>
         </div>
 
         <div class="demo-card" aria-label="车速正负号自动翻转倒车转向与滚动热启动两个实战图解">
           <div class="demo-top">
-            <span class="demo-label">倒车天然反打舵与上一拍草稿热启动</span>
+            <span class="demo-label">倒车时转向自动反号与上一拍结果热启动</span>
             <span class="demo-hint">教学示意</span>
           </div>
           <div class="cost-grid">
             <figure class="cost-card">
               <figcaption><strong>倒车免写分支：车速变负自动反号</strong><span>转头快慢 ∝ 车速 × 转角，正倒挡一式通吃</span></figcaption>
-              <svg id="cost-reverse-svg" class="cost-svg scene-svg" viewBox="0 0 300 220" role="img" aria-label="上下对比前进正车速左打舵车头左转，与倒车负车速左打舵车尾左摆车头右转，公式中车速符号自动翻转转向效果"></svg>
+              <svg id="cost-reverse-svg" class="cost-svg scene-svg" viewBox="0 0 300 220" role="img" aria-label="上下对比前进正车速左打方向车头左转，与倒车负车速左打方向车尾左摆车头右转，公式中车速符号自动翻转转向效果"></svg>
             </figure>
             <figure class="cost-card">
               <figcaption><strong>滚动只走首拍 + 留草稿热启动</strong><span>上拍剩余序列垫底，下拍首轮切线即贴合</span></figcaption>
@@ -285,21 +285,21 @@
             </figure>
           </div>
           <p class="demo-caption">
-            上左：第一性物理方程写准了，连尖点刹停换倒挡都自动涌现；上右：沿用上拍好答案热启动，大幅省下车载电脑算力。
+            上左：物理方程写对后，尖点处的刹停和换倒挡会出现；上右：用上一拍的结果热启动，可以减少计算量。
           </p>
         </div>
       </div>
 
       <p class="takeaway">
-        <strong>四句话过桥：</strong>摸出珠串熨接缝，斜画切线垫截距；围栏锁边配柔顺，正倒同炉滚动行！
+        <strong>回顾：</strong>沿路线取参考珠串并处理角度接缝，斜向画切线时带上截距；用硬围栏限制动作并加柔顺代价，前进和倒车共用同一套滚动计算。
       </p>
     </section>
 
     <section class="warmup-finish" aria-labelledby="finish-title">
       <p class="eyebrow">概念桥 · 下一步</p>
-      <h2 id="finish-title">带着这套完整武器库，走进路径跟踪收官大课：第 17 课 MPC</h2>
+      <h2 id="finish-title">带着这四组图，走进第 17 课 MPC</h2>
       <p>
-        进了第 17 课，你会亲手查看前进转倒车的 5 步参考珠串与 <code>-356°</code> 角度接缝熨平、验证漏掉切线截距 1 秒飞偏近 8 米的震撼反差、在画布上点选急弯候选序列审查 38 条硬围栏、拆解尖点自动刹停挂倒挡，并重返上一课那道 25 km/h 发卡急弯见证从 6.76 米脱轨到 22 厘米稳稳完赛的翻身仗！
+        进了第 17 课，你会亲手查看前进转倒车的 5 步参考珠串与 <code>-356°</code> 角度接缝熨平、验证漏掉切线截距 1 秒偏离近 8 米的对比、在画布上点选急弯候选序列查看 38 条硬围栏、查看尖点自动刹停挂倒挡，并回到上一课那道 25 km/h 发卡急弯，看到从 6.76 米脱轨到 22 厘米完成的变化。
       </p>
       <p class="finish-note">
         这座桥不保存学习进度，也不替代第 17 课的精确凸二次规划实跑；跨课入口在页面顶栏。

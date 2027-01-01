@@ -127,9 +127,9 @@
           </p>
         </div>
         <div class="strip-item">
-          <span class="strip-label">全栈闭环与下一步</span>
+          <span class="strip-label">后续与下一步</span>
           <p>
-            完成本课即打通 M1–M3“<strong>定位 → 建图 → 规划 → 控制</strong>”闭环！下一步可进入 M4 同时定位与建图首课：<a class="inline-link" href="../ekf-slam/index.html" data-external="true">第 10 课：EKF-SLAM 同时定位与建图</a>；
+            完成本课即串起 M1–M3“<strong>定位 → 建图 → 规划 → 控制</strong>”流程。下一步可进入 M4 同时定位与建图首课：<a class="inline-link" href="../ekf-slam/index.html" data-external="true">第 10 课：EKF-SLAM 同时定位与建图</a>；
             如果对数据关联里的“马氏距离”还没有直觉，先过 <a class="inline-link" href="../mahalanobis-distance/index.html">第 9.5 课：马氏距离</a>。
           </p>
         </div>
@@ -174,7 +174,7 @@
         </div>
         <ul class="outcome-list">
           <li>解释占据栅格为何需要第三种状态“未知 <code>0.5</code>”，说明前景遮挡阴影对安全规划的意义。</li>
-          <li>根据激光束 <code>(angle, dist)</code>、边界留白与分辨率算出非负矩阵下标 <code>(ix, iy)</code>。</li>
+          <li>根据激光束的角度与距离、边界留白与分辨率算出非负的地图行列号。</li>
           <li>在网格上预测并解释 Bresenham 斜线算法的整数误差跨格条件及终点 <code>2×2</code> 膨胀作用。</li>
           <li>说明远端“轮辐未知条纹”的成因，对比逐束射线投射与轮廓泛洪填充的工作机制。</li>
           <li>权衡分辨率对内存与连通性的影响，并诊断极细网格下未闭合首尾轮廓引发的泛洪决堤故障。</li>
@@ -200,7 +200,7 @@
           <div class="formal-summary">
             <p>
               将极坐标测距点平移量化为二维网格索引 <code>(ix, iy)</code>：用 <strong>Bresenham 整数直线算法</strong>
-              擦亮激光穿过的空闲格 <code>0.0</code>（或用<strong>轮廓围栏 + 队列泛洪</strong>消除远端射线条纹），
+              标出激光穿过的空闲格 <code>0.0</code>（或用<strong>轮廓围栏 + 队列泛洪</strong>消除远端射线条纹），
               将反射表面膨胀标为占据格 <code>1.0</code>，并把障碍背后的遮挡盲区保留为未知格 <code>0.5</code>。
             </p>
             <p>

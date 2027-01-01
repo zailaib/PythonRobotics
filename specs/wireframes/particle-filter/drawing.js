@@ -426,7 +426,7 @@
           ctx,
           wc.x,
           wc.y + 30,
-          `单椭圆均值 (${modeObj.wrong_ekf_center[0].toFixed(0)}, ${modeObj.wrong_ekf_center[1].toFixed(0)}) 落在空心处！`,
+          `单椭圆均值 (${modeObj.wrong_ekf_center[0].toFixed(0)}, ${modeObj.wrong_ekf_center[1].toFixed(0)}) 落在空心处。`,
           { color: "#92400e", bg: "#fffbeb", border: "rgba(217,119,6,0.5)" }
         );
       }
@@ -759,7 +759,7 @@
       view.left + view.width / 2,
       view.top + 18,
       revealed
-        ? "气泡越大，越吻合读数：P_A 离读数只差 -0.013m，占了 91.8% 的得分！"
+        ? "气泡越大，越吻合读数：P_A 离读数只差 -0.013m，占了 91.8% 的得分。"
         : "真身先走一步，信标才测得 8.20m；再点候选分身看谁最吻合",
       { color: C.ink, bg: "rgba(255,255,255,0.96)" }
     );
@@ -888,7 +888,7 @@
     ctx.textAlign = "left";
     ctx.textBaseline = "bottom";
     ctx.fillText(
-      "③ 复制输出新粒子库：P3 与 P5 各克隆 3 份，4 个低分位置没有副本，全员权重重置为 1/8 = 0.125",
+      "③ 复制输出新粒子库：P3 与 P5 各克隆 3 份，4 个低分位置没有副本，所有分身的权重重置为 1/8 = 0.125",
       left,
       outY - 14
     );
@@ -926,7 +926,7 @@
       ctx,
       region.x + region.w / 2,
       region.y + region.h - 32,
-      `重采样后有效粒子数 N_eff: ${comb.n_eff_before.toFixed(2)} → ${comb.n_eff_after.toFixed(2)}（算力 100% 重新聚焦在高似然区域！）`,
+      `重采样后有效粒子数 N_eff: ${comb.n_eff_before.toFixed(2)} → ${comb.n_eff_after.toFixed(2)}（名额集中到高似然区域）`,
       { color: C.teal, bg: "#e6f5f2", border: "rgba(15,118,110,0.45)" }
     );
     ctx.restore();
@@ -1116,7 +1116,7 @@
       worldView.left + worldView.width / 2,
       worldView.top + 16,
       showResample
-        ? `按需复制：平均误差 ${ch4.rmse_with_resample.toFixed(3)}m；只打分、不复制：${ch4.rmse_no_resample.toFixed(3)}m（误差暴涨 15.7 倍！）`
+        ? `按需复制：平均误差 ${ch4.rmse_with_resample.toFixed(3)}m；只打分、不复制：${ch4.rmse_no_resample.toFixed(3)}m（约为复制时的 15.7 倍）`
         : `只打分、不复制：平均位置误差 ${ch4.rmse_no_resample.toFixed(3)}m（蓝色虚线为真实圆弧）`,
       { color: C.ink, bg: "rgba(255,255,255,0.95)" }
     );
@@ -1335,7 +1335,7 @@
         : state.phase === 2
           ? `t=${cur.t.toFixed(1)}s [② 测距似然打分] · 融合 ${cur.z.length} 颗信标，算得 N_eff = ${cur.n_eff.toFixed(2)}`
           : cur.did_resample
-            ? `t=${cur.t.toFixed(1)}s [③ 触发重采样！] · N_eff=${cur.n_eff.toFixed(2)} < 50 → 优胜克隆并重置均权 0.01`
+            ? `t=${cur.t.toFixed(1)}s [③ 触发重采样] · N_eff=${cur.n_eff.toFixed(2)} < 50 → 优胜克隆并重置均权 0.01`
             : `t=${cur.t.toFixed(1)}s [③ 跳过重采样] · N_eff=${cur.n_eff.toFixed(2)} ≥ 50 → 保留当前粒子与非均匀权重`;
 
     drawPill(ctx, worldView.left + worldView.width / 2, worldView.top + 16, phaseBanner, {

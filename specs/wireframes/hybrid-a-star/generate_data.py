@@ -1230,9 +1230,9 @@ def build_all_chapters() -> dict:
     # 3 concrete car poses for interactive Stage-1 Bubble vs Stage-2 Rect inspection
     collision_poses = []
     for key, label, px, py, pyaw_d in [
-        ("bubble_pass", "① 过道宽敞处 (气泡圆无障碍 · O(1) 秒放行!)", 7.5, 14.8, 15.0),
-        ("rect_rescue", "② 贴近隔墙角 (气泡报警，但矩形精检安全放行!)", 7.7, 9.6, 82.0),
-        ("rect_hit", "③ 擦碰隔墙角 (气泡报警 + 局部矩形框内命中障碍!)", 8.5, 8.8, 45.0),
+        ("bubble_pass", "① 过道宽敞处（气泡圆无障碍）", 7.5, 14.8, 15.0),
+        ("rect_rescue", "② 贴近隔墙角（气泡报警，矩形精检通过）", 7.7, 9.6, 82.0),
+        ("rect_hit", "③ 擦碰隔墙角（气泡报警，矩形框命中障碍）", 8.5, 8.8, 45.0),
     ]:
         yw = math.radians(pyaw_d)
         bcx = px + BUBBLE_DIST * math.cos(yw)
@@ -1446,7 +1446,7 @@ def build_all_chapters() -> dict:
         (
             "greedy_h_overshoot",
             "③ 强贪心过冲失真 (H_COST=15 · BACK=5 · SB=100)",
-            "启发权重过大迫使小车过早斜扑库口，入库角恶化被迫大圈拉远再倒车 (暴涨至 44.36m!)",
+            "启发权重过大，小车过早切入库口，入库角变差，被迫绕远再倒车（增至 44.36m）",
             5.0,
             100.0,
             15.0,
@@ -1486,7 +1486,7 @@ def build_all_chapters() -> dict:
         {
             "key": "warehouse_main",
             "scene": "warehouse_60x60",
-            "title": "④ 仓库 60×60m 双挡板迷宫通关 (main 基准)",
+            "title": "④ 仓库 60×60m 双挡板迷宫（默认基准）",
             "sub_note": "32 节点长距离 S 形绕障巡航 (116.73m) + 终点解析倒车摆正 -90° (6.27m)",
             "start": [10.0, 10.0, 90.0],
             "goal": [50.0, 50.0, -90.0],

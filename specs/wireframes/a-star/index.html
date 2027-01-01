@@ -39,7 +39,7 @@
           <p class="hero-question">“在已知栅格地图里，怎样找到总代价最小的路径？”</p>
           <p class="hero-lead">
             在 Dijkstra 的搜索骨架上，给每个候选节点补上一笔朝终点的距离估计 <code>h</code>，
-            用 <code>f = g + h</code> 决定先展开谁——大幅减少盲目扩展，又不丢掉最短路保证。
+            用 <code>f = g + h</code> 决定先展开谁——减少无关扩展，又不丢掉最短路保证。
           </p>
           <div class="hero-actions">
             <button class="button primary" type="button" data-action="start-lesson">开始导学</button>
@@ -76,7 +76,7 @@
 
         <article class="info-card">
           <p class="card-label">算法目标</p>
-          <h2>让路径总移动代价最小，而不是“最快撞见终点”</h2>
+          <h2>让路径总移动代价最小，而不是“最快到达终点”</h2>
           <p>
             路径的优劣由所有移动边的代价总和衡量，而不是步数。
             默认 A* 的首要目标是保证找到总代价最小的最优路径，在此前提下尽量少展开无关节点。
@@ -99,7 +99,7 @@
           <p>
             地图离散且已知，边代价必须非负。只有当 <code>h</code> 不高估真实剩余代价（可采纳）时，
             终点被弹出才保证最优。<code>h</code> 太弱会退化成类似 Dijkstra 的大量扩展；
-            把 <code>h</code> 强行放大虽能减少扩展，却可能牺牲最优性。
+            放大 <code>h</code> 虽能减少扩展，却可能牺牲最优性。
           </p>
         </article>
       </div>

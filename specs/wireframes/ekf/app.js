@@ -37,14 +37,14 @@
       id: "covariance_ellipse",
       shortTitle: "用椭圆画不确定度",
       title: "用椭圆画“我有多不确定”",
-      question: "只记一个坐标 (x, y) 分不清“十拿九稳”还是“心里没底”——EKF 用什么表达不确定度的大小与方向？",
+      question: "只记一个坐标 (x, y) 分不清把握有多大——EKF 用什么表达不确定度的大小与方向？",
       hint: "切到“状态 C”，看当 x 与 y 的误差会一起偏时，椭圆的主轴发生了什么变化。",
       check: {
         prompt: "如果 x 方向的误差和 y 方向的误差会一起偏，位置椭圆会有什么特征？",
         options: [
           "椭圆缩成一个点",
           "椭圆主轴倾斜，不再和坐标轴平行",
-          "椭圆中心瞬间跳回原点",
+          "椭圆中心跳回原点",
         ],
         answer: 1,
         explanation:
@@ -92,11 +92,11 @@
       shortTitle: "闭环呼吸与隧道遮挡",
       title: "两拍合体闭环：膨胀—收缩的呼吸循环",
       question: "把“预测膨胀”与“更新收缩”交替串成闭环会怎样？如果途中穿过一段丢失 GPS 的隧道呢？",
-      hint: "开启“模拟隧道丢失 GPS (8.0s~9.2s)”，点“跳到隧道出口 (t=9.2s)”，然后再点一次下一步看 t=9.3s 重获 GPS 的瞬间！",
+      hint: "开启“模拟隧道丢失 GPS (8.0s~9.2s)”，点“跳到隧道出口 (t=9.2s)”，然后再点一次下一步看 t=9.3s 重获 GPS 后的变化。",
       check: {
         prompt: "机器人在隧道内丢失 GPS 期间，只按 0.1 s 周期连续执行预测步，状态估计与协方差椭圆怎样演化？",
         options: [
-          "退化为航迹推算（位置逐渐漂移），同时置信椭圆随每步叠加噪声像吹气球一样持续膨胀",
+          "退化为航迹推算（位置逐渐漂移），同时置信椭圆随每步叠加噪声持续膨胀",
           "估计位置停在隧道口不动，椭圆保持不变",
           "椭圆会自动越缩越小",
         ],
@@ -110,7 +110,7 @@
       shortTitle: "Q/R 信任天平与算法边界",
       title: "调参 Q 与 R 的信任天平",
       question: "滤波器里的过程协方差 Q 和观测协方差 R 设偏了会出现什么病症？标准 EKF 在什么场景下会失效？",
-      hint: "在实验一里对比 R = 0.15²（迷信 GPS 锯齿乱跳）与 R = 4.5²（怀疑 GPS 转弯滞后）的红线形态与下方误差曲线。",
+      hint: "在实验一里对比 R = 0.15²（过信 GPS 会跟着噪声抖动）与 R = 4.5²（过度排斥 GPS 会转弯滞后）的红线形态与下方误差曲线。",
       check: {
         prompt: "EKF 依赖“单峰高斯椭圆 + 一阶雅可比线性化”。在下列哪种场景下标准 EKF 最容易失效、需换用粒子滤波？",
         options: [
@@ -445,13 +445,13 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "机器人不可能在 <code>0.1 s</code> 内瞬间瞬移半米！里程计提供短时连续性过滤 GPS 的单点毛刺，而 GPS 提供绝对锚点拉住里程计的长期漂移——两份独立带噪信息结合后，信息量大于任一单源。";
+        "机器人不可能在 <code>0.1 s</code> 内瞬移半米。里程计提供短时连续性过滤 GPS 的单点毛刺，而 GPS 提供绝对锚点拉住里程计的长期漂移——两份独立带噪信息结合后，信息量大于任一单源。";
       if (state.answer === "smooth") {
         html += state.helpUsed
           ? callout("neutral", `<strong>时空互补降噪。</strong>${msg}`)
-          : callout("correct", `<strong>对！</strong>${msg}`);
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>EKF 的输入里完全没有真实轨迹！</strong>${msg}`);
+        html += callout("wrong", `<strong>EKF 的输入里完全没有真实轨迹。</strong>${msg}`);
       }
       html += whyBlock(
         "<p>这就是概率状态估计与前六门规划/控制课的分工：规划与跟踪负责“假设知道在哪之后怎么走”，而 EKF 负责从充满噪声的真实传感器流里实时算出“我现在究竟在哪、朝哪”。</p>"
@@ -503,9 +503,9 @@
       <div class="inspect-card">
         <p class="inspect-title">${item.label}</p>
         <dl class="inspect-grid">
-          <div><dt>方差 P_xx / P_yy</dt><dd>${ell.pxx.toFixed(2)} / ${ell.pyy.toFixed(2)} m²</dd></div>
-          <div><dt>协方差 P_xy</dt><dd>${ell.pxy >= 0 ? "+" : ""}${ell.pxy.toFixed(2)} m²</dd></div>
-          <div><dt>椭圆长半轴 a / 短半轴 b</dt><dd>${ell.a.toFixed(2)} m / ${ell.b.toFixed(2)} m</dd></div>
+          <div><dt>x、y 方向的方差</dt><dd>${ell.pxx.toFixed(2)} / ${ell.pyy.toFixed(2)} m²</dd></div>
+          <div><dt>x、y 方向的协方差</dt><dd>${ell.pxy >= 0 ? "+" : ""}${ell.pxy.toFixed(2)} m²</dd></div>
+          <div><dt>椭圆长半轴 / 短半轴</dt><dd>${ell.a.toFixed(2)} m / ${ell.b.toFixed(2)} m</dd></div>
           <div><dt>主轴旋转倾角</dt><dd>${ell.angle_deg.toFixed(1)}°</dd></div>
         </dl>
       </div>`;
@@ -525,13 +525,13 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "协方差矩阵 <code>P</code> 就是滤波器的“自知之明账本”：椭圆小代表心里有底、不怕偶发噪点干扰；椭圆大代表心里没底、急需外部观测拉一把！";
+        "协方差矩阵 <code>P</code> 就是滤波器的“不确定度账本”：椭圆小代表把握大，不太受偶发噪点影响；椭圆大代表把握小，更需要外部观测修正。";
       if (state.answer === "uncertain") {
         html += state.helpUsed
           ? callout("neutral", `<strong>椭圆大小就是不确定度账本。</strong>${msg}`)
-          : callout("correct", `<strong>对！</strong>${msg}`);
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>恰恰相反，椭圆越大越没把握！</strong>${msg}`);
+        html += callout("wrong", `<strong>恰恰相反：椭圆越大，把握越小。</strong>${msg}`);
       }
       html += whyBlock(
         "<p>仓库状态有 4 维 <code>[x, y, yaw, v]^T</code>，因此完整的 <code>PEst</code> 是 <code>4×4</code> 矩阵：左上角 <code>2×2</code> 画出位置椭圆，而右上角的跨维协方差则记录着“位置偏差与航向/速度偏差的关联”。</p>"
@@ -608,12 +608,12 @@
       if (state.answer === "nonlinear") {
         html += state.helpUsed
           ? callout("neutral", `<strong>用当前车头朝向取局部斜率。</strong>${msg}`)
-          : callout("correct", `<strong>太准了！</strong>${msg}`);
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>时间步长固定，但车头朝向会改变误差传递的方向！</strong>${msg}`);
+        html += callout("wrong", `<strong>时间步长固定，但车头朝向会改变误差传递的方向。</strong>${msg}`);
       }
       html += whyBlock(
-        "<p>看画布上的红虚线小圆：如果不用 <code>J_f</code> 把航向角不确定度投影过来，滤波器就会严重低估横向跑偏风险！<code>J_f</code> 不但撑大了侧向宽度，还在 <code>PPred</code> 里种下了“位置偏左 ↔ 航向角偏左”的非零相关性，为下一章埋下伏笔。</p>"
+        "<p>看画布上的红虚线小圆：如果不用 <code>J_f</code> 把航向角不确定度投影过来，滤波器就会严重低估横向跑偏风险。<code>J_f</code> 不但放大了侧向宽度，还在 <code>PPred</code> 里产生了“位置偏左 ↔ 航向角偏左”的非零相关性，下一章会用到。</p>"
       );
       html += checkHtml(index, state);
     }
@@ -664,13 +664,13 @@
           <button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "这个在预测和观测之间决定“信谁多一点”的权重，叫<strong>卡尔曼增益 <code>K</code></strong>。在 <code>K = PPred·H^T·(H·PPred·H^T + R)^(-1)</code> 中，<code>R</code> 在分母位置：<code>R = 2.5²</code> 时 <code>K ≈ 0.06</code>（约 94% 信预测）；换成高精 <code>R = 0.3²</code> 时 <code>K ≈ 0.81</code>（约 81% 信 GPS）！";
+        "这个在预测和观测之间决定“信谁多一点”的权重，叫<strong>卡尔曼增益 <code>K</code></strong>。在 <code>K = PPred·H^T·(H·PPred·H^T + R)^(-1)</code> 中，<code>R</code> 在分母位置：<code>R = 2.5²</code> 时 <code>K ≈ 0.06</code>（约 94% 信预测）；换成高精 <code>R = 0.3²</code> 时 <code>K ≈ 0.81</code>（约 81% 信 GPS）。";
       if (state.prediction === "stay_pred") {
         html += state.helpUsed
           ? callout("neutral", `<strong>谁不确定度小就听谁的。</strong>${msg}`)
-          : callout("correct", `<strong>预测准确！</strong>${msg}`);
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>观测越吵越不能盲信！</strong>${msg}`);
+        html += callout("wrong", `<strong>观测越吵，越不能只信它。</strong>${msg}`);
       }
 
       html += `
@@ -697,7 +697,7 @@
         </div>`;
 
       html += whyBlock(
-        "<p><strong>惊喜发现：GPS 根本没有指南针，为什么航向角 yaw 也被自动修正了？</strong><br>因为上一章 <code>J_f</code> 让预测协方差 <code>PPred</code> 记住了“位置偏左上 ↔ 航向角偏大”的跨维相关性，所以 <code>4×2</code> 增益矩阵 <code>K</code> 的第 3 行非零，位置残差 <code>y</code> 直接帮隐藏的航向角完成了纠偏！</p>"
+        "<p><strong>一个问题：GPS 根本没有指南针，为什么航向角 yaw 也被自动修正了？</strong><br>因为上一章 <code>J_f</code> 让预测协方差 <code>PPred</code> 记住了“位置偏左上 ↔ 航向角偏大”的跨维相关性，所以 <code>4×2</code> 增益矩阵 <code>K</code> 的第 3 行非零，位置残差 <code>y</code> 直接帮隐藏的航向角完成了纠偏。</p>"
       );
       html += checkHtml(index, state);
     }
@@ -733,7 +733,7 @@
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("按“预测 → 更新”双微步推进闭环，并体验隧道遮挡期间椭圆持续膨胀与重获信号瞬间的自动大增益拉回。");
+    html += purposeBlock("按“预测 → 更新”双微步推进闭环，并体验隧道遮挡期间椭圆持续膨胀与重获信号时的自动大增益拉回。");
 
     html += `
       <section class="panel-block">
@@ -785,13 +785,13 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "这就是维护协方差矩阵 <code>P</code> 最美妙的回报：传感器断流多久、不确定度涨了多少全记在 <code>P</code> 里，信号一恢复，<code>K</code> 的权重自动拉满完成自愈！";
+        "这就是维护协方差矩阵 <code>P</code> 的直接结果：传感器断流多久、不确定度涨了多少都记在 <code>P</code> 里，信号一恢复，<code>K</code> 就自动变大，完成修正。";
       if (state.answer === "auto_k") {
         html += state.helpUsed
           ? callout("neutral", `<strong>协方差驱动自动增益调节。</strong>${msg}`)
-          : callout("correct", `<strong>完全正确！</strong>${msg}`);
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>完全没有手动重置！</strong>${msg}`);
+        html += callout("wrong", `<strong>并没有手动重置。</strong>${msg}`);
       }
       html += checkHtml(index, state);
     }
@@ -842,8 +842,8 @@
       kicker: "单变量受控调参 · 固定同一传感器噪声序列",
       title:
         state.expGroup === "r"
-          ? "实验一 · 只改观测协方差 R（对比迷信 GPS 抖动 vs 怀疑 GPS 滞后）"
-          : "实验二 · 只改过程协方差倍率 Q（对比迷信运动模型 vs 怀疑运动模型）",
+          ? "实验一 · 只改观测协方差 R（R 过小会跟着 GPS 抖动，R 过大则转弯滞后）"
+          : "实验二 · 只改过程协方差倍率 Q（Q 过小会过信运动模型，Q 过大则跟着 GPS 抖动）",
       caption: "上方看融合轨迹平滑度，下方同步对比每拍真实定位误差。",
       legend: [
         { swatch: "swatch-true", label: "真实圆弧" },
@@ -859,10 +859,10 @@
       html += `
         <section class="panel-block">
           <p class="panel-label">先预测再揭示</p>
-          <p class="prompt">如果工程师过度迷信普通 GPS，把滤波器参数设成极小的 <code>R = 0.15²</code>（告诉滤波器“GPS 几乎没误差”），融合出的红线 <code>xEst</code> 会变成什么样？</p>
+          <p class="prompt">如果工程师过于相信普通 GPS，把滤波器参数设成极小的 <code>R = 0.15²</code>（告诉滤波器“GPS 几乎没误差”），融合出的红线 <code>xEst</code> 会变成什么样？</p>
           <div class="choice-row stacked">
             <button class="choice" type="button" data-action="ch6-predict" data-value="smooth">变得比默认参数还要光滑平直</button>
-            <button class="choice" type="button" data-action="ch6-predict" data-value="jitter">卡尔曼增益 K 过大，红线几乎每拍跟着绿色 GPS 噪点来回锯齿乱跳，平滑度恶化</button>
+            <button class="choice" type="button" data-action="ch6-predict" data-value="jitter">卡尔曼增益 K 过大，红线几乎每拍跟着绿色 GPS 噪点锯齿抖动，平滑度恶化</button>
           </div>
         </section>
         <div class="hint-row">
@@ -870,13 +870,13 @@
         </div>`;
     } else {
       const msg =
-        "<code>R = 0.15²</code> 时轨迹呈明显锯齿状（最大误差升至 <strong>0.683 m</strong>，RMSE <code>0.249 m</code>）；反过来设成过大的 <code>R = 4.5²</code> 又过于排斥 GPS，转弯严重滞后外飘（RMSE <code>0.395 m</code>）；只有匹配的默认 <code>R = 1.0²</code> 取得最优 <strong>0.207 m</strong>！";
+        "<code>R = 0.15²</code> 时轨迹呈明显锯齿状（最大误差升至 <strong>0.683 m</strong>，RMSE <code>0.249 m</code>）；反过来设成过大的 <code>R = 4.5²</code> 又过于排斥 GPS，转弯严重滞后外飘（RMSE <code>0.395 m</code>）；只有匹配的默认 <code>R = 1.0²</code> 取得最优 <strong>0.207 m</strong>。";
       if (state.prediction === "jitter") {
         html += state.helpUsed
-          ? callout("neutral", `<strong>过信噪点必生锯齿。</strong>${msg}`)
-          : callout("correct", `<strong>判断精准！</strong>${msg}`);
+          ? callout("neutral", `<strong>过信 GPS 会跟着噪声抖动。</strong>${msg}`)
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>恰恰相反，轨迹剧烈锯齿抖动！</strong>${msg}`);
+        html += callout("wrong", `<strong>恰恰相反：轨迹会出现明显锯齿。</strong>${msg}`);
       }
 
       html += `
@@ -914,7 +914,7 @@
         </div>`;
 
       html += whyBlock(
-        "<p>调参看的是<strong>相对比值 Q / R</strong>：<code>Q</code> 大或 <code>R</code> 小代表“更信观测”（响应快但易抖动）；<code>Q</code> 小或 <code>R</code> 大代表“更信模型”（曲线光滑但转弯滞后）。同时谨记 EKF 的结构边界——它只能维护<strong>单个椭圆</strong>，无法表达多峰猜想。</p>"
+        "<p>调参看的是<strong>相对比值 Q / R</strong>：<code>Q</code> 大或 <code>R</code> 小代表“更信观测”（响应快但易抖动）；<code>Q</code> 小或 <code>R</code> 大代表“更信模型”（曲线光滑但转弯滞后）。同时要记住 EKF 的结构边界：它只能维护<strong>单个椭圆</strong>，无法表达多峰分布。</p>"
       );
       html += checkHtml(index, state);
 

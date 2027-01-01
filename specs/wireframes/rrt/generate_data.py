@@ -750,7 +750,7 @@ def build_dataset() -> dict:
             "bias_runs": [
                 pack_exp("bias_0", "偏置 0", "几乎纯均匀采样", False, exp_bias_zero),
                 pack_exp("bias_5", "偏置 5（默认）", "适度牵引 + 充分探索", True, exp_bias_default),
-                pack_exp("bias_80", "偏置 80（过强）", "反复猛撞斜障 327 次", False, exp_bias_high),
+                pack_exp("bias_80", "偏置 80（过强）", "反复撞到斜障 327 次", False, exp_bias_high),
             ],
         },
         "chapter5_path": {

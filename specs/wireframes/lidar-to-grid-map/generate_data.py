@@ -498,7 +498,7 @@ def build_dataset() -> dict:
         },
         {
             "key": "ff_001_leak",
-            "label": "0.01 m + 泛洪填充（1格裂缝决堤！）",
+            "label": "0.01 m + 泛洪填充（1 格裂缝决堤）",
             "sub": f"首尾落点 {tuple(b_last_001)} 与 {tuple(b_first_001)} 裂开 (99,153)，全图 99% 被淹为空地",
             "is_default": False,
             "meta": m_ff_001,

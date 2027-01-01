@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>第 9.5 课 · 马氏距离 · 同样远，为什么一个正常、一个离谱？</title>
+  <title>第 9.5 课 · 马氏距离 · 同样远，为什么一个正常、一个异常？</title>
   <link rel="stylesheet" href="../map-bridges.css">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -34,7 +34,7 @@
     <section class="warmup-hero" aria-labelledby="bridge-title">
       <div class="hero-copy">
         <p class="eyebrow">第 9.5 课（概念桥）· 在第 9 课与第 10 课之间</p>
-        <h1 id="bridge-title">同样离中心那么远，<br>为什么一个正常、一个离谱？</h1>
+        <h1 id="bridge-title">同样离中心那么远，<br>为什么一个正常、一个异常？</h1>
         <p class="hero-lead">
           欧氏距离只拿一把直尺：横着量、竖着量、加减平方。真实数据却有单位、有相关性、有椭圆的形状。
           马氏距离换成数据分布自己的尺子，量的是“在数据里偏离了多远”，而不是“几何上隔了多远”。
@@ -92,7 +92,7 @@
           真实数据往往恰好相反。
         </p>
         <p>
-          下面三张图不是说欧氏距离“永远错”，而是说它有一个常被忽略的前提：<strong>各方向的尺子和分布形状一样</strong>。
+          下面三张图不是要说欧氏距离“永远错”；它有一个常被忽略的前提：<strong>各方向的尺子和分布形状一样</strong>。
         </p>
       </div>
 
@@ -129,7 +129,7 @@
       </div>
 
       <p class="takeaway">
-        <strong>先记住：</strong>欧氏距离回答“几何上隔多远”；它默认所有方向同样宽。真实数据有单位、有相关方向、有椭圆形状，所以需要一把会跟着分布形状改变的尺子。
+        <strong>带走：</strong>欧氏距离回答“几何上隔多远”；它默认所有方向同样宽。真实数据有单位、有相关方向、有椭圆形状，所以需要一把会跟着分布形状改变的尺子。
       </p>
     </section>
 
@@ -274,7 +274,7 @@
         <span class="step-index" aria-hidden="true">04</span>
         <div>
           <p class="eyebrow">第 4 组图 · 代价与条件</p>
-          <h2 id="step-4-title">这把尺子什么时候会不靠谱？</h2>
+          <h2 id="step-4-title">这把尺子什么时候会失效？</h2>
           <p class="step-question">为什么不能在任何数据上都直接套用马氏距离？</p>
         </div>
       </header>
@@ -282,7 +282,7 @@
       <div class="step-body">
         <div class="step-copy">
           <p>
-            马氏距离不是“安装即用”的万能尺。它依赖从数据里估计出的协方差矩阵；估计不好，尺子本身就会变形。
+            马氏距离也不是拿来就能用的万能尺。它依赖从数据里估计出的协方差矩阵；估计不好，尺子本身就会变形。
           </p>
           <ul class="plain-list">
             <li><strong>需要估计协方差：</strong>样本数通常要远多于特征维度，否则 <code>Σ<sup>−1</sup></code> 不稳定。</li>
@@ -290,7 +290,7 @@
             <li><strong>假设近似椭球：</strong>它只用一个均值和一张协方差矩阵描述分布；多峰、非线性结构会被抹平。</li>
           </ul>
           <p>
-            所以它不是替代欧氏距离的“更高级版本”，而是换了一种问题：从“几何上多远”换成“在这片数据的分布里多远”；
+            所以它并不替代欧氏距离，也不是“更高级版本”；它换的是问题：从“几何上多远”换成“在这片数据的分布里多远”。
             代价是必须先相信这片数据可以用一个椭圆来概括。
           </p>
         </div>
@@ -317,20 +317,20 @@
       </div>
 
       <p class="takeaway">
-        <strong>一句话总结：</strong>欧氏距离回答“几何上隔多远”，马氏距离回答“在数据分布的意义上偏离多远”。当各维尺度不同、彼此相关、分布呈椭球状时，马氏距离才给出统计上合理的距离。
+        <strong>带走：</strong>欧氏距离回答“几何上隔多远”，马氏距离回答“在数据分布的意义上偏离多远”。当各维尺度不同、彼此相关、分布呈椭球状时，马氏距离才给出统计上合理的距离。
       </p>
     </section>
 
     <section class="warmup-finish" aria-labelledby="finish-title">
       <p class="eyebrow">概念桥 · 下一步</p>
-      <h2 id="finish-title">不是换一把更复杂的尺子，而是换一个问题</h2>
+      <h2 id="finish-title">它回答的是另一个问题</h2>
       <p>
         欧氏距离问“两点之间隔多远”；马氏距离问“这个点相对于当前数据分布，偏离了多少”。
         到了第 10 课的数据关联，每颗候选路标都会带着自己的不确定椭圆——同一颗观测对不同路标，
         会有不同的 <code>d<sub>M</sub><sup>2</sup></code>，而不是只有一个距离。
       </p>
       <p class="finish-note">
-        这座桥不保存学习进度，也不替代第 8 课、第 10 课的实验；它只负责把“为什么需要马氏距离”这件事先看明白。
+        这座桥不保存学习进度，也不替代第 10 课的数据关联实验；它只负责把“为什么需要马氏距离”这件事先看明白。
       </p>
     </section>
   </main>

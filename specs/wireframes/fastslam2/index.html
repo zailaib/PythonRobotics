@@ -35,11 +35,11 @@
       <div class="hero">
         <div class="hero-copy">
           <p class="eyebrow">第 12 课（M4 里程碑第 3 课）· 观测引导分身拆账 SLAM</p>
-          <h1 id="overview-title"><span>FastSLAM 2.0：</span><span>先看一眼当拍读数，把每个分身主动拉回靠谱位置</span></h1>
-          <p class="hero-question">“当轮子里程计很飘、而激光传感器很准时，上一课盲撒出去的分身十有八九都掉在窄靶带外浪费了——能不能让每个分身先看一眼这一拍的读数，自己主动挪到靠谱的位置上？”</p>
+          <h1 id="overview-title"><span>FastSLAM 2.0：</span><span>结合当拍读数，把每个分身拉向读数吻合区</span></h1>
+          <p class="hero-question">“当里程计漂移大、而激光传感器很准时，上一课盲撒出去的分身往往落在窄靶带外而浪费——能不能让每个分身先结合这一拍的读数，自己移动到更吻合的位置上？”</p>
           <p class="hero-lead">
-            上一课里，每个分身只听里程计盲目试走，看到老路标时只改路标的 <code>2×2</code> 小账本、绝不挪动自己的车位。一旦传感器很准或算力只够开寥寥几个分身，盲撒分身就会大面积脱靶作废。
-            本课在上一课骨架上只加一步：给每个分身记一张自己的 <code>3×3</code> 车位不确定范围，看到老路标时按<strong>双方把握度比例</strong>（范围越窄，把握度越大）把分身的车位和车头主动拉向读数吻合区——哪怕只用 <code>5</code> 个分身，也能把轨迹误差压低 <strong>60.4%</strong>！
+            上一课里，每个分身只按里程计盲撒，看到老路标时只改路标的 <code>2×2</code> 小账本、不挪动自己的车位。一旦传感器很准或算力只够开少量分身，盲撒分身就会大量落在读数吻合区之外而浪费。
+            本课在上一课骨架上只加一步：给每个分身记一张自己的 <code>3×3</code> 车位不确定范围，看到老路标时按<strong>双方把握度比例</strong>（范围越窄，把握度越大）把分身的车位和车头主动拉向读数吻合区——哪怕只用 <code>5</code> 个分身，也能把轨迹误差降低 <strong>60.4%</strong>。
           </p>
           <div class="hero-actions">
             <button class="button primary" type="button" data-action="start-lesson">开始导学</button>
@@ -51,10 +51,10 @@
         <div class="hero-visual" aria-label="FastSLAM 1.0 与 FastSLAM 2.0 少分身极限对照">
           <div class="visual-card">
             <div class="visual-head">
-              <span>仅用 5 个分身同台：FastSLAM 1.0 (1.55m) → 2.0 (0.61m)</span>
-              <span>误差直降 60.4%</span>
+              <span>仅用 5 个分身对比：FastSLAM 1.0 (1.55m) → 2.0 (0.61m)</span>
+              <span>误差降低 60.4%</span>
             </div>
-            <canvas id="hero-canvas" aria-label="FastSLAM 2.0 示例：仅使用 5 个分身时，FastSLAM 1.0 橙线严重偏航走样，而 FastSLAM 2.0 青绿线依靠读数主动牵引紧咬蓝色真实圆弧"></canvas>
+            <canvas id="hero-canvas" aria-label="FastSLAM 2.0 示例：仅使用 5 个分身时，FastSLAM 1.0 橙线偏离真实轨迹，而 FastSLAM 2.0 青绿线依靠读数主动牵引贴近蓝色真实圆弧"></canvas>
             <div class="visual-foot">
               <span class="legend-dot true-line"></span> 真实圆弧
               <span class="legend-dot fs1-line"></span> 1.0 轨迹 (5 分身)
@@ -68,15 +68,15 @@
       <div class="overview-grid">
         <article class="info-card">
           <p class="card-label">解决什么问题</p>
-          <h2>轮子糙、传感器准，或分身很少时，盲目试走太浪费</h2>
+          <h2>里程计噪声大、传感器准，或分身很少时，盲撒太浪费</h2>
           <p>
-            上一课只靠里程计扰动盲撒候选车位；当高精度传感器只允许一条极窄的合格弧带，或嵌入式设备只够开几个分身时，盲撒分身十有八九掉进零分区，复制筛选很快枯竭。
+            上一课只靠里程计扰动盲撒候选车位；当高精度传感器只允许一条很窄的吻合弧带，或嵌入式设备只够运行几个分身时，盲撒分身往往落在吻合区之外，复制筛选很快失效。
           </p>
         </article>
 
         <article class="info-card">
           <p class="card-label">算法目标</p>
-          <h2>让每个分身都落在刀刃上，用极少分身稳住轨迹与地图</h2>
+          <h2>让每个分身都落在读数吻合区内，用极少分身保持跟踪</h2>
           <p>
             在同一组 50 秒读数下：只开 <code>5</code> 个分身时将位置误差从 1.0 的 <strong>1.551 m</strong> 压到 <strong>0.614 m</strong>（降低 <strong>60.4%</strong>）；换上 4 倍精度的传感器时从 <strong>0.580 m</strong> 压到 <strong>0.201 m</strong>（降低 <strong>65.3%</strong>）。
           </p>
@@ -84,17 +84,17 @@
 
         <article class="info-card accent-card">
           <p class="card-label">核心思想</p>
-          <h2>车图双修：既改路标的 2×2 小卡，又按把握度把车位拉回</h2>
+          <h2>车与路标一起修正：既改路标的 2×2 小卡，又按把握度把车位拉回</h2>
           <p>
-            看到已登记的老路标时，用“距离差”顺着视线拉远近、用“方向差”原地转车头；拉动幅度由<strong>分身原把握度</strong>与<strong>老路标读数把握度</strong>共同决定——锚点越准、自己越愿听劝，拉得越坚决。
+            看到已登记的老路标时，用“距离差”顺着视线拉远近、用“方向差”原地转车头；拉动幅度由<strong>分身原把握度</strong>与<strong>老路标读数把握度</strong>共同决定——锚点越准、自身范围越宽，拉回幅度越大。
           </p>
         </article>
 
         <article class="info-card">
           <p class="card-label">前提、假设与边界</p>
-          <h2>只有老路标能拉车；远古历史弯路仍需图优化拉直</h2>
+          <h2>只有老路标能拉回车位；历史轨迹仍需图优化修正</h2>
           <p>
-            <strong>硬前提与假设：</strong>承接上一课的已知起点、静止点路标与独立测量假设；<strong>只有重逢已登记的老路标才能拉回分身车位</strong>（首次见到的陌生新路标没有旧坐标对照，无法拉车）；一步内的旋转与距离变化需适合局部线性近似。
+            <strong>硬前提与假设：</strong>承接上一课的已知起点、静止点路标与独立测量假设；<strong>只有重逢已登记的老路标才能拉回分身车位</strong>（首次见到的陌生新路标没有旧坐标对照，无法拉回车位）；一步内的旋转与距离变化需适合局部线性近似。
           </p>
           <p>
             <strong>性能与适用范围（不是硬前提）：</strong>保留随路标数线性增长的拆账优势，每看一颗老路标仅多做一次 <code>3×3</code> 车位合成。但它仍是在线滤波，多轮复制后早期历史脚印早已同源定型；若要把整条历史轨迹全局绷直，下一站将进入<strong>图优化 SLAM</strong>。
@@ -114,22 +114,22 @@
         <div class="strip-item">
           <span class="strip-label">下一步</span>
           <p>
-            先过概念桥 <a class="inline-link" href="../spring-graph/index.html">第 12.5 课：橡皮筋网络、钉死起点与局部稀疏</a>，再进入现代 SLAM 后端收官课 <a class="inline-link" href="../graph-slam/index.html" data-external="true">第 13 课：图优化 SLAM (Graph-Based SLAM)</a>——不再边走边忘旧位置，把从出发到现在的每一个脚印全留成图节点，让回环观测一次性把整条历史轨迹绷直！
+            先过概念桥 <a class="inline-link" href="../spring-graph/index.html">第 12.5 课：橡皮筋网络、钉死起点与局部稀疏</a>，再进入现代 SLAM 后端收官课 <a class="inline-link" href="../graph-slam/index.html" data-external="true">第 13 课：图优化 SLAM (Graph-Based SLAM)</a>——图优化不再只保留当前位置，而是把从出发到现在的每个脚印都留成图节点，让回环观测修正整条历史轨迹。
           </p>
         </div>
       </div>
 
       <section class="glossary-section" aria-label="实验约定与术语速查">
         <details class="overview-glossary">
-          <summary>本课实验设定与第二遍源码对照（苹果对苹果同环境、self.P、Hv 与 proposal_sampling）</summary>
+          <summary>本课实验设定与第二遍源码对照（同一环境对比、self.P、Hv 与 proposal_sampling）</summary>
           <dl class="glossary-grid">
             <div>
-              <dt>与第 11 课严格同环境对决</dt>
+              <dt>与第 11 课严格同一环境对比</dt>
               <dd>沿用完全相同的 8 颗路标、随机种子（<code>5 / 16</code>）、前 3 秒原地预热与 <code>+0.01 rad/s</code> 持续偏航误差，确保 1.0 与 2.0 的每一项对比零外部干扰。</dd>
             </div>
             <div>
-              <dt>盲撒脱靶（提议分布失配）</dt>
-              <dd>里程计试走范围很宽，而高精度传感器允许的吻合区很窄，导致纯靠运动试走的分身绝大部分掉进零分区浪费。</dd>
+              <dt>盲撒落在吻合区外（提议分布失配）</dt>
+              <dd>里程计试走范围很宽，而高精度传感器允许的吻合区很窄，纯靠运动试走的分身绝大部分落在权重接近零的区域。</dd>
             </div>
             <div>
               <dt>车位变化率表 <code>Hv = ∂z/∂x</code></dt>
@@ -157,11 +157,11 @@
           <h2 id="outcomes-title">你应该能够</h2>
         </div>
         <ul class="outcome-list">
-          <li>解释为什么“轮子糙 + 传感器准”或分身数量极少时，上一课盲目试走会导致大批分身脱靶浪费。</li>
+          <li>解释为什么“里程计噪声大、传感器准”或分身数量极少时，上一课盲撒会导致大批分身落在读数吻合区之外而浪费。</li>
           <li>借助 <code>8-6-10</code> 直角三角形说清车向东、向北、左转时距离与夹角怎样变化，以及为什么车与路标的变化率正好反号。</li>
-          <li>用“把握度（精度）直接相加”解释单分身车位怎样同时被拉近并掰正车头，读懂融合后椭圆沿视线收紧的原因。</li>
-          <li>在画布上根据“自己有多固执、所看路标有多准、读数差多大”判断 4 个候选分身谁会被拉得最远。</li>
-          <li>说清为什么陌生新路标不能用来拉车，并结合 5 分身与准传感器对决曲线指出滤波 SLAM 通往图优化的边界。</li>
+          <li>用“把握度（精度）直接相加”解释单分身车位怎样同时被拉近并修正车头，读懂融合后椭圆沿视线收窄的原因。</li>
+          <li>在画布上根据自身范围、所看路标的范围与读数差判断 4 个候选分身谁会被拉得最远。</li>
+          <li>说清为什么陌生新路标不能用来拉回车位，并结合 5 分身与准传感器对比曲线指出滤波 SLAM 通往图优化的边界。</li>
         </ul>
       </section>
 
@@ -191,7 +191,7 @@
       <div class="lesson-main">
         <header class="lesson-head">
           <div>
-            <p class="eyebrow">FastSLAM 2.0 · 先看读数—把握度合成—车图双修</p>
+            <p class="eyebrow">FastSLAM 2.0 · 先看读数—把握度合成—车位修正</p>
             <h1 id="lesson-title">—</h1>
           </div>
           <div class="lesson-meta">

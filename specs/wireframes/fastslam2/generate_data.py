@@ -884,7 +884,7 @@ def build_chapter2_dual_jacobians() -> dict:
             "delta_pose": [0.0, 0.0, math.radians(15.0)],
             "dr": 0.0,
             "db_deg": -15.0,
-            "desc": "原地转头不改距离 (Hv[0,2]=0)，但相对夹角 1:1 反向减少 -15.0° (Hv[1,2]=-1)！",
+            "desc": "原地转头不改变距离，但相对夹角按 1:1 反向变化 -15.0°。",
         },
     ]
 
@@ -980,7 +980,7 @@ def build_chapter4_pull_hit_test() -> dict:
         },
         {
             "id": "P_C",
-            "label": "P_C（先验 P 宽 + 老锚点 Pf 极准！）",
+            "label": "P_C（自己范围宽，老锚点读数很准）",
             "pose": [14.20, 7.50, math.radians(-145.0)],
             "p_diag": [1.50, 1.50, math.radians(15.0) ** 2],
             "pf_diag": 0.15,

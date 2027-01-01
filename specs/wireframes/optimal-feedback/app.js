@@ -94,16 +94,16 @@
         `<path d="${polyPath(pts)}" fill="none" stroke="${C.orange}" stroke-width="2.8" />`,
         cartSvg(102, 140, -34, 0, C.orange),
         arrowSvg(102, 140, 134, 162, C.red, 2),
-        svgText(180, 34, "只看偏多远：压线时车头仍斜扎，反复穿线画龙！", {
+        svgText(180, 34, "只看偏多远：压线时车头仍斜向，反复穿线摆动", {
           cls: "chart-note",
           fill: C.red,
         }),
-        svgText(146, 178, "压线瞬间还在猛往下冲", {
+        svgText(146, 178, "压线时仍在向另一侧移动", {
           cls: "chart-soft",
           anchor: "start",
           fill: C.red,
         }),
-        svgText(180, 224, "没有“速度阻尼”提前收舵，弹簧就会来回摆动", {
+        svgText(180, 224, "没有“速度阻尼”提前收回转向，弹簧就会来回摆动", {
           cls: "chart-soft",
           fill: C.inkSoft,
         }),
@@ -120,13 +120,13 @@
         line(38, 114, 322, 114, "measure-line", `stroke="${C.red}"`),
         cartSvg(114, 88, 16, -24, C.blue),
         arrowSvg(114, 88, 156, 74, C.orange, 2),
-        svgText(40, 64, "车 A：偏左 1m 且正往路外飞", {
+        svgText(40, 64, "车 A：偏左 1m 且正向外偏", {
           cls: "point-label",
           anchor: "start",
           fill: C.orange,
           size: "9.8",
         }),
-        svgText(316, 92, "动作：重手向右打舵救车！", {
+        svgText(316, 92, "动作：用力向右转向", {
           cls: "point-label",
           anchor: "end",
           fill: C.blue,
@@ -138,20 +138,20 @@
         line(38, 198, 322, 198, "measure-line", `stroke="${C.red}"`),
         cartSvg(124, 166, -20, 14, C.green),
         arrowSvg(124, 166, 168, 183, C.teal, 2),
-        svgText(42, 152, "车 B：同样偏左 1m，但正猛扑回线", {
+        svgText(42, 152, "车 B：同样偏左 1m，但正快速回到线内", {
           cls: "point-label",
           anchor: "start",
           fill: C.teal,
           size: "9.8",
         }),
-        svgText(316, 172, "动作：提前向左收舵踩刹车！", {
+        svgText(316, 172, "动作：提前向左收回转向，起到制动作用", {
           cls: "point-label",
           anchor: "end",
           fill: C.green,
           size: "9.8",
         }),
 
-        svgText(180, 34, "同偏左 1 米：一个往外逃、一个往回扑，打舵全反！", {
+        svgText(180, 34, "同样偏左 1 米：一个向外偏、一个回到线内，转向方向相反", {
           cls: "chart-note",
           fill: C.teal,
         }),
@@ -174,23 +174,23 @@
         `<path d="${polyPath(pts)}" fill="none" stroke="${C.green}" stroke-width="3.2" />`,
         cartSvg(116, 126, -12, 8, C.green),
         `<rect x="164" y="54" width="164" height="68" rx="9" fill="#f5fbfa" stroke="#cbe5e0" />`,
-        svgText(174, 71, "四把尺子协同站岗：", {
+        svgText(174, 71, "四个量一起使用：", {
           cls: "point-label",
           anchor: "start",
           fill: C.teal,
           size: "9.8",
         }),
-        svgText(174, 88, "• 偏多远 + 车头歪多少 (管拉回)", {
+        svgText(174, 88, "• 偏多远 + 车头歪多少 (负责拉回)", {
           cls: "chart-soft",
           anchor: "start",
           fill: C.inkSoft,
         }),
-        svgText(174, 105, "• 横移快慢 + 转头快慢 (管刹稳)", {
+        svgText(174, 105, "• 横移快慢 + 转头快慢 (负责抑制摆动)", {
           cls: "chart-soft",
           anchor: "start",
           fill: C.green,
         }),
-        svgText(180, 34, "有拉有刹：快到中心线前提前回平，零过冲贴合！", {
+        svgText(180, 34, "有拉有刹：到中心线前提前回正，没有过冲", {
           cls: "chart-note",
           fill: C.green,
         }),
@@ -206,7 +206,7 @@
 
   const BILL_CASES = {
     balanced: {
-      title: "均衡账本（在乎压线 = 心疼打舵）：柔和切回，每拍乘 0.80 稳稳归零！",
+      title: "均衡账本（在乎压线 = 心疼转向）：柔和切回，每拍乘 0.80，逐步趋于 0",
       decay: 0.8,
       poles: [
         { re: 0.8, im: 0.0 },
@@ -215,12 +215,12 @@
       ],
       curveFn: (t) => (1 + 2.6 * t) * Math.exp(-3.8 * t),
       steerLabel: "适中平顺（峰值约 10°）",
-      settleLabel: "快而稳（零画龙过冲）",
-      factorLabel: "最大缩放倍数 0.80 < 1（圈内安全！）",
-      billNote: "倒推几十步后账本比例自动定格：既不赖在路外白交偏离费，也不猛甩方向盘交劳累费。",
+      settleLabel: "快而稳（零摆动过冲）",
+      factorLabel: "最大缩放倍数 0.80 < 1（在圈内）",
+      billNote: "倒推几十步后，账本给出的比例趋于稳定：既不会长期偏离路线，也不会大幅快速转动方向盘。",
     },
     heavy_err: {
-      title: "重罚偏离（40 倍在乎压线）：猛打方向闪电扑回，缩放倍数压到 0.56！",
+      title: "重罚偏离（40 倍在乎压线）：转向动作大、快速回到中心线，缩放倍数为 0.56",
       decay: 0.56,
       poles: [
         { re: 0.52, im: 0.21 },
@@ -228,13 +228,13 @@
         { re: 0.35, im: 0.0 },
       ],
       curveFn: (t) => (1 + 3.2 * t) * Math.exp(-6.8 * t),
-      steerLabel: "猛烈耗能（方向盘大幅急打）",
-      settleLabel: "闪电汇入中心线",
-      factorLabel: "最大缩放倍数 0.56 < 1（深缩圈心！）",
-      billNote: "当你告诉账本“偏离一丁点都重罚、打方向盘随便拧”，倒推出来的打舵比例就会自动变激进。",
+      steerLabel: "转向幅度大（方向盘大幅快速转动）",
+      settleLabel: "快速回到中心线",
+      factorLabel: "最大缩放倍数 0.56 < 1（在圈内）",
+      billNote: "当账本把偏离看得很重、把转向看得很轻时，倒推得到的转向比例就会偏大。",
     },
     heavy_steer: {
-      title: "心疼方向盘（500 倍心疼打舵）：打角极轻柔舒适，但慢吞吞贴回中心线",
+      title: "心疼方向盘（500 倍心疼转向）：转向幅度很小，但缓慢贴回中心线",
       decay: 0.93,
       poles: [
         { re: 0.93, im: 0.0 },
@@ -242,23 +242,23 @@
         { re: 0.84, im: -0.06 },
       ],
       curveFn: (t) => Math.exp(-1.45 * t),
-      steerLabel: "羽毛般轻柔（峰值不足 2°）",
+      steerLabel: "转向幅度很小（峰值不足 2°）",
       settleLabel: "缓慢漂回（长距离留偏）",
       factorLabel: "最大缩放倍数 0.93 < 1（贴近圈内边缘）",
-      billNote: "极度心疼方向盘时，缩放倍数贴近 0.93——虽然仍小于 1 终会归零，但每拍只肯缩一点点。",
+      billNote: "当转向权重很大时，缩放倍数接近 0.93。它仍小于 1，最终会趋于 0，但每拍缩小得很少。",
     },
     unstable: {
-      title: "反例：乱设比例导致每拍放大 1.12 倍（跑出半径 1 绿圈外），越摆越失控！",
+      title: "反例：把比例设错后每拍放大 1.12 倍（落在半径 1 绿圈外），摆动越来越大",
       decay: 1.12,
       poles: [
         { re: 0.98, im: 0.54 },
         { re: 0.98, im: -0.54 },
       ],
       curveFn: (t) => Math.cos(t * Math.PI * 3.2) * Math.exp(0.85 * t) * 0.48,
-      steerLabel: "左右乱甩越打越猛",
-      settleLabel: "发散冲出路面！",
-      factorLabel: "缩放倍数 1.12 > 1（跑出圈外失控！）",
-      billNote: "一旦每拍倍数大于 1（点跑到半径 1 圆圈外），1.12 连乘 20 拍就会放大近 10 倍当场脱轨！",
+      steerLabel: "左右摆动，转向幅度越来越大",
+      settleLabel: "发散并冲出路面",
+      factorLabel: "缩放倍数 1.12 > 1（落在圈外）",
+      billNote: "每拍倍数大于 1（点落在半径 1 的圆圈外）时，1.12 连乘 20 拍会放大近 10 倍，车辆会偏离路线。",
     },
   };
 
@@ -360,7 +360,7 @@
     out += svgText(
       cx,
       ry + rh - 12,
-      isBad ? "跑出圆外 (>1)：每拍越乘越大！" : `稳居圆内 (${c.decay.toFixed(2)})：连乘归零！`,
+      isBad ? "跑出圆外 (>1)：每拍越乘越大" : `位于圆内 (${c.decay.toFixed(2)})：连乘趋于 0`,
       { cls: "point-label", fill: isBad ? C.red : C.green, size: "9.5" }
     );
 
@@ -370,7 +370,7 @@
       <div class="readout-item"><span>方向盘劳累程度</span><strong>${c.steerLabel}</strong></div>
       <div class="readout-item"><span>回线收敛表现</span><strong>${c.settleLabel}</strong></div>
       <div class="readout-item"><span>每拍误差缩放倍数</span><strong>${c.factorLabel}</strong></div>
-      <div class="readout-item"><span>倒推账本需要手凑吗</span><strong>${isBad ? "人工乱填比例导致失稳" : "零手凑！倒推自动收敛"}</strong></div>`;
+      <div class="readout-item"><span>倒推账本需要手凑吗</span><strong>${isBad ? "人工设定错误比例导致失稳" : "不需要手工试凑，倒推自动收敛"}</strong></div>`;
 
     captionEl.textContent = c.billNote;
 
@@ -448,23 +448,23 @@
       out += svgText(
         402,
         244,
-        "入弯瞬间偏差=0 → 纯反馈打 0° 甩出弯外！",
+        "入弯时偏差=0 → 纯反馈给出 0°，车辆向外偏",
         { cls: "point-label", anchor: "start", fill: C.orange, size: "9.5" }
       );
       out += svgText(
         310,
         35,
-        "只靠偏差反馈：必须先被甩出弯道攒出大偏差，才能换来转弯打角！",
+        "只靠偏差反馈：必须先向外偏出并积累较大偏差，才能得到转弯所需的转向角",
         { cls: "chart-note", fill: C.orange }
       );
 
       readoutEl.innerHTML = `
-        <div class="readout-item"><span>刚压在弯心时打角</span><strong>0°（没偏就不肯打方向！）</strong></div>
-        <div class="readout-item"><span>怎么才能转过弯</span><strong>靠车身外甩攒出冤枉大偏差</strong></div>
-        <div class="readout-item"><span>过弯轨迹后果</span><strong>严重外漂滞后，急弯易脱轨</strong></div>
+        <div class="readout-item"><span>刚压在弯心时转向角</span><strong>0°（没有偏差就不会转向）</strong></div>
+        <div class="readout-item"><span>怎么才能转过弯</span><strong>靠车辆向外偏出、积累较大偏差</strong></div>
+        <div class="readout-item"><span>过弯轨迹后果</span><strong>明显向外偏且滞后，急弯容易冲出弯道</strong></div>
         <div class="readout-item"><span>缺失的那一块</span><strong>按已知弯道半径提前给“预打角”</strong></div>`;
       captionEl.textContent =
-        "纯反馈是“事后诸葛亮”：零误差时输出恒为零，面对持续弯曲的弯道天生慢半拍。";
+        "纯反馈只在出现偏差后才动作：零误差时输出恒为零，面对持续弯曲的弯道会滞后。";
     } else if (curCurveMode === "ff_only") {
       out += `<path d="${polyPath(bothPts)}" fill="none" stroke="rgba(15,118,110,0.22)" stroke-width="2" />`;
       out += `<path d="${polyPath(ffOnlyPts)}" fill="none" stroke="${C.purple}" stroke-width="3.2" stroke-dasharray="5 3" />`;
@@ -472,23 +472,23 @@
       out += svgText(
         366,
         228,
-        "起步稍偏一点无人拉回 → 一路平行越飘越远！",
+        "起步稍偏一点没有人拉回 → 偏差一路累积",
         { cls: "point-label", anchor: "start", fill: C.purple, size: "9.8" }
       );
       out += svgText(
         310,
         35,
-        "只靠弯道预打角（闭眼开环）：懂弯道几何，却对初始歪斜与打滑完全失明！",
+        "只靠弯道预打角（开环）：能算出弯道所需的转向角，但无法修正初始偏差与打滑",
         { cls: "chart-note", fill: C.purple }
       );
 
       readoutEl.innerHTML = `
         <div class="readout-item"><span>弯道主转角准确吗</span><strong>准（按轮距÷弯道半径算出）</strong></div>
-        <div class="readout-item"><span>遇到起步微偏或侧风</span><strong>完全不管，偏差一路累积放大</strong></div>
-        <div class="readout-item"><span>过弯轨迹后果</span><strong>整条轨迹歪到路外回不来</strong></div>
-        <div class="readout-item"><span>缺失的那一块</span><strong>四把尺子最优偏差反馈兜底</strong></div>`;
+        <div class="readout-item"><span>遇到起步微偏或侧风</span><strong>无法修正，偏差一路累积放大</strong></div>
+        <div class="readout-item"><span>过弯轨迹后果</span><strong>整条轨迹偏离路线</strong></div>
+        <div class="readout-item"><span>缺失的那一块</span><strong>需要四个量的最优偏差反馈</strong></div>`;
       captionEl.textContent =
-        "光有预打角就像闭着眼睛按背熟的角度拧方向盘，稍微磕碰一下就再也回不到正轨。";
+        "只有预打角就像开环执行：按预先算好的角度转向，出现初始偏差或扰动后无法把它拉回。";
     } else {
       out += `<path d="${polyPath(fbOnlyPts)}" fill="none" stroke="rgba(194,65,12,0.25)" stroke-width="1.9" stroke-dasharray="4 3" />`;
       out += `<path d="${polyPath(bothPts)}" fill="none" stroke="${C.green}" stroke-width="3.5" />`;
@@ -496,7 +496,7 @@
 
       // Mini geometric inset card on upper right
       out += `<rect x="394" y="58" width="194" height="86" rx="10" fill="#fffbeb" stroke="#f5d08a" />`;
-      out += svgText(406, 76, "黄金分工公式：", {
+      out += svgText(406, 76, "分工关系：", {
         cls: "point-label",
         anchor: "start",
         fill: C.amber,
@@ -512,7 +512,7 @@
         anchor: "start",
         fill: C.amber,
       });
-      out += svgText(406, 130, "• 反馈只修几厘米小残差！", {
+      out += svgText(406, 130, "• 反馈只修正几厘米的小残差", {
         cls: "chart-soft",
         anchor: "start",
         fill: C.green,
@@ -521,17 +521,17 @@
       out += svgText(
         310,
         35,
-        "预打角挑起九成过弯重担 + 最优反馈抚平微差 = 全程紧咬弯心不外甩！",
+        "预打角承担九成过弯转向 + 最优反馈修正小偏差 = 全程接近弯道中心",
         { cls: "chart-note", fill: C.green }
       );
 
       readoutEl.innerHTML = `
-        <div class="readout-item"><span>弯道预打角（前馈）</span><strong>主动承担 90%+ 已知弯道打角</strong></div>
-        <div class="readout-item"><span>最优偏差反馈</span><strong>只做 1°~2° 轻巧微调防跑偏</strong></div>
-        <div class="readout-item"><span>零偏差时能转弯吗</span><strong>能！预打角稳稳扶住过弯角度</strong></div>
-        <div class="readout-item"><span>最终跟踪效果</span><strong>消除急弯外甩，丝滑贴合红线</strong></div>`;
+        <div class="readout-item"><span>弯道预打角（前馈）</span><strong>承担 90%+ 的已知弯道转向角</strong></div>
+        <div class="readout-item"><span>最优偏差反馈</span><strong>只做 1°~2° 的微调</strong></div>
+        <div class="readout-item"><span>零偏差时能转弯吗</span><strong>能。预打角给出过弯所需的转向角</strong></div>
+        <div class="readout-item"><span>最终跟踪效果</span><strong>减少急弯时的外偏，贴合红色虚线</strong></div>`;
       captionEl.textContent =
-        "把“已知的道路弯曲”交给几何预打角，把“未知的实时偏差”交给平方账本反馈——这就是现代跟踪控制的标准双自由度架构。";
+        "把“已知的道路弯曲”交给几何预打角，把“未知的实时偏差”交给平方账本反馈，这就是跟踪控制中前馈与反馈的分工。";
     }
 
     svgEl.innerHTML = out;
@@ -548,9 +548,9 @@
     if (speedEl) {
       const bars = [
         { lbl: "停车 0 m/s", val: 0, tag: "自动归 0", col: "#94a3b8" },
-        { lbl: "慢速 1.5 m/s", val: 108, tag: "大比例灵巧纠偏", col: C.teal },
+        { lbl: "慢速 1.5 m/s", val: 108, tag: "较大比例纠偏", col: C.teal },
         { lbl: "巡航 3 m/s", val: 58, tag: "适中稳健", col: C.green },
-        { lbl: "高速 7 m/s", val: 26, tag: "自动调轻防画龙", col: C.blue },
+        { lbl: "高速 7 m/s", val: 26, tag: "自动减小比例防摆动", col: C.blue },
       ];
       const baseY = 176;
       const barHtml = bars
@@ -570,13 +570,13 @@
 
       speedEl.innerHTML = [
         `<rect x="10" y="10" width="280" height="200" rx="10" fill="#fbfdff" />`,
-        svgText(150, 29, "每拍代入实时车速：越快打舵比例自动越轻！", {
+        svgText(150, 29, "每拍代入实时车速：车速越快，转向比例越小", {
           cls: "chart-note",
           fill: C.teal,
         }),
         line(24, baseY, 278, baseY, "axis-line"),
         barHtml,
-        svgText(150, 204, "停车不除零报错，高速不猛甩方向盘", {
+        svgText(150, 204, "停车时比例为零，避免除零；高速时降低比例", {
           cls: "chart-soft",
           fill: C.muted,
         }),
@@ -587,7 +587,7 @@
     if (limEl) {
       limEl.innerHTML = [
         `<rect x="10" y="10" width="280" height="200" rx="10" fill="#fbfdff" />`,
-        svgText(150, 29, "高速冲急弯：脚下短视 + 拧满死区仍甩出界", {
+        svgText(150, 29, "高速冲急弯：只看当前 + 转角到上限仍冲出弯道", {
           cls: "chart-note",
           fill: C.red,
         }),
@@ -598,11 +598,11 @@
         // Blue preview trajectory (next lesson MPC teaser)
         `<path d="M 32 168 Q 108 166 154 142 Q 194 114 184 78 Q 174 54 132 54" fill="none" stroke="${C.blue}" stroke-width="2.1" stroke-dasharray="4 3" />`,
         cartSvg(124, 168, 0, 0, C.orange, 24, 12),
-        svgText(86, 185, "脚下还是直路，未提前减速", {
+        svgText(86, 185, "当前位置仍是直路，未提前减速", {
           cls: "chart-soft",
           fill: C.orange,
         }),
-        svgText(264, 86, "打满上限仍甩飞！", {
+        svgText(264, 86, "转到上限仍冲出弯道", {
           cls: "point-label",
           anchor: "end",
           fill: C.red,
@@ -650,8 +650,8 @@
           fb.hidden = false;
           fb.className = `bridge-feedback ${right ? "is-correct" : "is-wrong"}`;
           fb.innerHTML = right
-            ? "<strong>完全正确！</strong>平方一箭三雕：① 左右偏离全变正数绝不抵消；② 偏 3 米罚 9 分、偏 0.1 米只罚 0.01 分（严惩大出界、宽容小微差）；③ 碗状平方账单求最低点刚好是一道线性方程，不用网格穷举就能一步算出打舵比例！"
-            : "<strong>再想一下正负号陷阱：</strong>如果不平方直接相加，车在路左边偏 +3 米走十秒、再去路右边偏 -3 米走十秒，加起来竟然等于 0 分“满分”！所以必须用平方消除正负抵消并重罚大偏差。";
+            ? "<strong>正确。</strong>平方有三个作用：① 左右偏离都变成正数，不会抵消；② 偏 3 米罚 9 分，偏 0.1 米罚 0.01 分；③ 平方代价求最小值对应一个线性方程，不需要网格穷举就能求出转向比例。"
+            : "<strong>再想一下正负号：</strong>如果不平方直接相加，车在路左边偏 +3 米走十秒、再到路右边偏 -3 米走十秒，和等于 0 分。所以必须用平方消除正负抵消，并对大偏差给出更大的代价。";
         }
       }
     });

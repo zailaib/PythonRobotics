@@ -36,9 +36,9 @@
         <div class="hero-copy">
           <p class="eyebrow">第 13 课（M4 里程碑第 4 课 · 现代 SLAM 收官）· 留住全部脚印的全局图平差</p>
           <h1 id="overview-title"><span>Graph-Based SLAM：</span><span>留住全部历史脚印，让重逢橡皮筋绷直全图</span></h1>
-          <p class="hero-question">“前面的滤波 SLAM 走一步就忘掉一步的旧位置，早期留下的弯路再也改不回来了——如果我们把从出发到现在的每一个脚印全留成图节点，让重逢观测像橡皮筋一样把整条历史轨迹一次性绷直呢？”</p>
+          <p class="hero-question">“前面的滤波 SLAM 走一步就忘掉一步的旧位置，早期留下的弯路再也改不回来了——如果我们把从出发到现在的每一个脚印全留成图节点，让重逢观测像橡皮筋一样把整条历史轨迹绷直呢？”</p>
           <p class="hero-lead">
-            不再“边走边撕旧日历”，而是把 100 秒走过的全部 <strong>51 个历史脚印</strong>留作可微调的图节点，把共同看到同一颗静止路标的两次观测连成有硬度的<strong>橡皮筋</strong>；钉死起点防止整张网乱飘后，分 <strong>6 轮</strong>微调让弹簧网落到受力平衡态——连几十秒前走歪的早期弯路也一并拉直，全历史平均误差从 <strong>3.28 m</strong> 直降至 <strong>0.11 m（降幅 96.8%）</strong>！
+            本课把 100 秒走过的全部 <strong>51 个历史脚印</strong>留作可微调的图节点，把共同看到同一颗静止路标的两次观测连成有硬度的<strong>橡皮筋</strong>；钉死起点防止整张网整体平移旋转后，分 <strong>6 轮</strong>微调让弹簧网落到受力平衡态——连几十秒前已经偏离的早期轨迹也能拉直，全历史平均误差从 <strong>3.28 m</strong> 降到 <strong>0.11 m（降幅 96.8%）</strong>。
           </p>
           <div class="hero-actions">
             <button class="button primary" type="button" data-action="start-lesson">开始导学</button>
@@ -51,7 +51,7 @@
           <div class="visual-card">
             <div class="visual-head">
               <span>51 个历史脚印全局平差：只靠轮子初值 (3.28m) → 图优化平衡解 (0.11m)</span>
-              <span>误差直降 96.8%</span>
+              <span>误差降低 96.8%</span>
             </div>
             <canvas id="hero-canvas" aria-label="图优化 SLAM 示例：橙色轮子推算轨迹在双圈行驶中严重向南漂移 4.36 米，经紫色跨圈回环橡皮筋联合平差后，青色图优化轨迹紧贴蓝色真实圆"></canvas>
             <div class="visual-foot">
@@ -68,9 +68,9 @@
       <div class="overview-grid">
         <article class="info-card">
           <p class="card-label">解决什么问题</p>
-          <h2>打破在线滤波“改不了老皇历”的宿命，让未来的重逢修好过去的弯路</h2>
+          <h2>在线滤波改不了的早期轨迹，未来的重逢可以修正</h2>
           <p>
-            EKF-SLAM 每迈一步就抹掉旧车位，FastSLAM 经历多轮复制后早期脚印也会同源固化；图优化把从出发到现在的每一个关键帧位姿都留在待调整名单里，让后来的回环重逢顺藤摸瓜修直几十秒前的早期弯路。
+            EKF-SLAM 每走一步就消去旧车位，FastSLAM 经历多轮复制后早期脚印也会同源固化；图优化把从出发到现在的每一个关键帧位姿都留在待优化列表里，让后来的回环观测修正几十秒前的早期轨迹。
           </p>
         </article>
 
@@ -92,12 +92,12 @@
 
         <article class="info-card">
           <p class="card-label">前提、假设与边界</p>
-          <h2>工业界标准大规模后端，但硬前提是钉牢参考系且回环认亲不能指鹿为马</h2>
+          <h2>大规模后端常用的方法，但要求固定参考系且回环配对正确</h2>
           <p>
-            <strong>硬前提与假设：</strong>必须固定至少一个参考起点（否则纯相对橡皮筋网整体平移旋转不改边长，解不唯一）；共视路标静止不动；<strong>回环配对必须干净</strong>——平方能量会让一条认错地方的“假回环”产生碾压级怪力扯歪全图（工程上需配几何检验或抗异常封顶核）。
+            <strong>硬前提与假设：</strong>必须固定至少一个参考起点（否则纯相对橡皮筋网整体平移旋转不改边长，解不唯一）；共视路标静止不动；<strong>回环配对必须干净</strong>——平方能量会让一条认错地方的“假回环”产生很大的力，把全图拉偏（工程上需配几何检验或抗异常封顶核）。
           </p>
           <p>
-            <strong>性能与适用范围（不是硬前提）：</strong>局部视野下总刚度表绝大多数格子严格为 0，配合稀疏分解可秒解上万脚印，代价是需保留历史节点并多轮迭代。为聚焦平差主干，本课基础代码先直接给出路标编号且设 <code>30 m</code> 全场测程（第 3、4 章专门剖析局部稀疏与回环选型）。
+            <strong>性能与适用范围（不是硬前提）：</strong>局部视野下总刚度表绝大多数格子严格为 0，配合稀疏分解可以较快求解上万脚印，代价是需保留历史节点并多轮迭代。为聚焦平差主干，本课基础代码先直接给出路标编号且设 <code>30 m</code> 全场测程（第 3、4 章专门剖析局部稀疏与回环选型）。
           </p>
         </article>
       </div>
@@ -118,7 +118,7 @@
         <div class="strip-item">
           <span class="strip-label">下一步</span>
           <p>
-            先过概念桥 <a class="inline-link" href="../rigid-alignment/index.html">第 13.5 课：无名点配对、去重心解耦与一步旋转</a>，再进入感知前端课 <a class="inline-link" href="../icp-matching/index.html" data-external="true">第 14 课：ICP 点云配准 (Iterative Closest Point)</a>——当激光雷达扫回来的走廊墙壁只有无名坐标点、没有任何人工路标编号时，怎样把前后两帧点云严丝合缝拼在一起，为位姿图生成帧间橡皮筋约束！
+            先过概念桥 <a class="inline-link" href="../rigid-alignment/index.html">第 13.5 课：无名点配对、去重心解耦与一步旋转</a>，再进入感知前端课 <a class="inline-link" href="../icp-matching/index.html" data-external="true">第 14 课：ICP 点云配准 (Iterative Closest Point)</a>——当激光雷达扫回来的走廊墙壁只有无名坐标点、没有任何人工路标编号时，怎样把前后两帧点云对准，为位姿图生成帧间橡皮筋约束。
           </p>
         </div>
       </div>
@@ -161,7 +161,7 @@
           <h2 id="outcomes-title">你应该能够</h2>
         </div>
         <ul class="outcome-list">
-          <li>说清“边走边忘”的在线滤波与“留住全部历史脚印一起松手平衡”的全局图优化有什么根本区别。</li>
+          <li>说清“边走边忘”的在线滤波与“留住全部历史脚印、一起求平衡”的全局图优化有什么根本区别。</li>
           <li>看懂状态表里不存路标坐标时，怎样靠“同一颗静止路标两次指出的位置必须重合”拉起橡皮筋并扶正车头。</li>
           <li>解释为什么一根橡皮筋只点亮总刚度表里的四个 <code>3×3</code> 方格，以及真实局部视野下为什么上万个脚印依然算得飞快。</li>
           <li>在画布上区分“没共同看见”“相邻脚印一起歪（弱张力）”与“跨越一圈连回早期锚点（强回环）”。</li>

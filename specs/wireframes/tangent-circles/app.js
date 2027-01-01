@@ -140,19 +140,19 @@
         carPoseSvg(276, 134, -48, C.green),
         `<circle cx="74" cy="174" r="5" fill="${C.red}" />`,
         `<circle cx="276" cy="134" r="5" fill="${C.red}" />`,
-        svgText(78, 204, "起点硬折角（车轮拧不过去！）", {
+        svgText(78, 204, "起点硬折角（车轮转不过去）", {
           cls: "point-label",
           anchor: "start",
           fill: C.red,
           size: "9.5",
         }),
-        svgText(298, 178, "终点车头也对不上！", {
+        svgText(298, 178, "终点车头也对不上", {
           cls: "point-label",
           anchor: "end",
           fill: C.red,
           size: "9.5",
         }),
-        svgText(180, 34, "折线只管连坐标，完全不管车头朝向怎么过渡", {
+        svgText(180, 34, "折线只连接坐标，没有考虑车头朝向如何变化", {
           cls: "chart-note",
           fill: C.red,
         }),
@@ -186,11 +186,11 @@
           fill: C.blue,
           size: "9.2",
         }),
-        svgText(180, 34, "车头左右垂直 90° 各量半径 R，悬着两颗极限圆", {
+        svgText(180, 34, "车头左右两侧各量半径 R，得到两颗极限圆", {
           cls: "chart-note",
           fill: C.teal,
         }),
-        svgText(180, 224, "方向盘打到死区时，车身就紧贴这两颗圆周前进", {
+        svgText(180, 224, "方向盘打满时，车身就沿这两颗圆前进", {
           cls: "chart-soft",
           fill: C.inkSoft,
         }),
@@ -210,21 +210,21 @@
         `<line x1="126" y1="112" x2="292" y2="112" stroke="${C.amber}" stroke-width="3.5" />`,
         carPoseSvg(78, 160, 90, C.ink, 22, 12),
         carPoseSvg(292, 112, 0, C.green, 22, 12),
-        svgText(196, 68, "半打方向盘绕缓圆：白白多绕弯！", {
+        svgText(196, 68, "半打方向盘绕大圆：多走一段", {
           cls: "point-label",
           fill: C.orange,
           size: "9.5",
         }),
-        svgText(214, 132, "打满最内圈 + 立刻回正走直线 ★", {
+        svgText(214, 132, "打满最内圈 + 然后回正走直线 ★", {
           cls: "point-label",
           fill: C.teal,
           size: "9.5",
         }),
-        svgText(180, 34, "田径场最内道铁律：转同样角度，最小半径最省弧长", {
+        svgText(180, 34, "最内道规律：转同样角度，最小半径的弧长最短", {
           cls: "chart-note",
           fill: C.teal,
         }),
-        svgText(180, 226, "最短路只需三种积木：左满舵圆弧、直行直线、右满舵圆弧", {
+        svgText(180, 226, "最短路线只需三种元素：左满转圆弧、直行直线、右满转圆弧", {
           cls: "chart-soft",
           fill: C.inkSoft,
         }),
@@ -290,7 +290,7 @@
       out += `<circle cx="${t2.x.toFixed(1)}" cy="${t2.y.toFixed(1)}" r="4.2" fill="#fff" stroke="${C.teal}" stroke-width="2" />`;
 
       out += line(c1.x, c1.y + r + 22, c2.x, c2.y + r + 22, "measure-line", `stroke="${C.inkSoft}"`);
-      out += svgText((c1.x + c2.x) / 2, c1.y + r + 38, "圆心距 7.0m ≥ 两倍半径 4.0m（夹缝宽敞，交叉皮带顺畅穿过！）", {
+      out += svgText((c1.x + c2.x) / 2, c1.y + r + 38, "圆心距 7.0m ≥ 两倍半径 4.0m（两圆之间有空隙，交叉内切线存在）", {
         cls: "point-label",
         fill: C.green,
         size: "9.8",
@@ -298,17 +298,17 @@
       out += svgText(
         310,
         34,
-        "远距宽敞现场：两圆互不重叠，外侧平行切线与穿缝交叉内切线全部畅通！",
+        "远距：两圆不重叠，外侧平行切线与交叉内切线都存在",
         { cls: "chart-note", fill: C.teal }
       );
 
       readoutEl.innerHTML = `
         <div class="readout-item"><span>单圆最小半径 R</span><strong>2.0 米（两倍半径 = 4.0 米）</strong></div>
         <div class="readout-item"><span>当前两圆中心距</span><strong>7.0 米（大于 4.0 米，互不相交）</strong></div>
-        <div class="readout-item"><span>穿缝交叉内切线</span><strong>畅通有解（斜穿夹缝顺滑交接）</strong></div>
-        <div class="readout-item"><span>外侧平行外切线</span><strong>畅通有解（4 种切线桥全部可选）</strong></div>`;
+        <div class="readout-item"><span>交叉内切线</span><strong>有解（斜穿两圆之间）</strong></div>
+        <div class="readout-item"><span>外侧平行切线</span><strong>有解（4 种切线方案全部可选）</strong></div>`;
       captionEl.textContent =
-        "当起点圆和终点圆隔开超过两倍半径时，就像两只隔开很远的滑轮，不管平行拉外带还是交叉穿内带都顺畅无阻。";
+        "当起点圆和终点圆中心距超过两倍半径时，就像两只隔开的滑轮，外侧平行切线和交叉内切线都存在。";
     } else if (curBeltMode === "close_overlap") {
       // Center distance D = 3.0 m < 4.0 m => 96 px! Circles overlap!
       const c1 = { x: 262, y: 164 };
@@ -353,13 +353,13 @@
       out += `<line x1="${midX - 9}" y1="${c1.y - 9}" x2="${midX + 9}" y2="${c1.y + 9}" stroke="${C.red}" stroke-width="3" stroke-linecap="round" />`;
       out += `<line x1="${midX + 9}" y1="${c1.y - 9}" x2="${midX - 9}" y2="${c1.y + 9}" stroke="${C.red}" stroke-width="3" stroke-linecap="round" />`;
 
-      out += svgText(midX, c1.y - r - 14, "两圆肚子叠在一起，中间夹缝彻底消失！", {
+      out += svgText(midX, c1.y - r - 14, "两圆重叠，中间没有空隙", {
         cls: "point-label",
         fill: C.red,
         size: "10",
       });
       out += line(c1.x, c1.y + r + 22, c2.x, c2.y + r + 22, "measure-line", `stroke="${C.red}"`);
-      out += svgText(midX, c1.y + r + 40, "圆心距 3.0m < 两倍半径 4.0m ⇒ 勾股平方变负数，交叉内切线无解！", {
+      out += svgText(midX, c1.y + r + 40, "圆心距 3.0m < 两倍半径 4.0m ⇒ 根号内为负，交叉内切线无解", {
         cls: "point-label",
         fill: C.red,
         size: "9.8",
@@ -367,17 +367,17 @@
       out += svgText(
         310,
         34,
-        "近距叠肚子死区：异侧两圆相交重叠时，绝不可能画出同时顺向相切的交叉内切线！",
+        "近距异侧重叠：两圆相交重叠时，不存在同时顺向相切的交叉内切线",
         { cls: "chart-note", fill: C.red }
       );
 
       readoutEl.innerHTML = `
         <div class="readout-item"><span>单圆最小半径 R</span><strong>2.0 米（两倍半径 = 4.0 米）</strong></div>
-        <div class="readout-item"><span>当前异侧圆心距</span><strong>3.0 米（小于 4.0 米，相交重叠！）</strong></div>
-        <div class="readout-item"><span>穿缝交叉内切线</span><strong>彻底消失（无实数切线，直接淘汰！）</strong></div>
-        <div class="readout-item"><span>怎么办？</span><strong>点右侧按钮 ③ 看同侧外公切线！</strong></div>`;
+        <div class="readout-item"><span>当前异侧圆心距</span><strong>3.0 米（小于 4.0 米，相交重叠）</strong></div>
+        <div class="readout-item"><span>交叉内切线</span><strong>不存在（无实数切线）</strong></div>
+        <div class="readout-item"><span>怎么办？</span><strong>点右侧按钮 ③ 看同侧外公切线</strong></div>`;
       captionEl.textContent =
-        "这就是第 18 课第 3 章里交叉内切走法突然报错轮空的全部物理真相——两只滑轮叠在一起，交叉皮带根本穿不过去！";
+        "这就是第 18 课第 3 章里交叉内切方案无解的原因：两只滑轮重叠后，交叉皮带没有通道。";
     } else {
       // Same close distance D = 3.0 m (96 px), but SAME rotation sense (L -> S -> L), outer parallel tangent on bottom/top works effortlessly!
       const c1 = { x: 262, y: 164 };
@@ -417,12 +417,12 @@
       out += `<circle cx="${c1.x}" cy="${c1.y + r}" r="4.2" fill="#fff" stroke="${C.teal}" stroke-width="2" />`;
       out += `<circle cx="${c2.x}" cy="${c2.y + r}" r="4.2" fill="#fff" stroke="${C.teal}" stroke-width="2" />`;
 
-      out += svgText((c1.x + c2.x) / 2, c1.y - r - 14, "同向旋转两圆半径相抵：哪怕叠在一起，外侧平行带永远拉得通！", {
+      out += svgText((c1.x + c2.x) / 2, c1.y - r - 14, "同向旋转两圆：即使两圆重叠，外侧平行切线仍然存在", {
         cls: "point-label",
         fill: C.green,
         size: "9.8",
       });
-      out += svgText((c1.x + c2.x) / 2, c1.y + r + 32, "左圆弧 → 外公切直线 (3.0m) → 左圆弧 ★ 永远保底有解！", {
+      out += svgText((c1.x + c2.x) / 2, c1.y + r + 32, "左圆弧 → 外公切直线 (3.0m) → 左圆弧 ★ 始终有解", {
         cls: "point-label",
         fill: C.teal,
         size: "9.8",
@@ -430,17 +430,17 @@
       out += svgText(
         310,
         34,
-        "同侧外公切保底定理：左接左、右接右走外缘平行切线，任意距离都百分之百存在！",
+        "同侧外公切线：左接左、右接右走外缘平行线，任意距离都存在",
         { cls: "chart-note", fill: C.teal }
       );
 
       readoutEl.innerHTML = `
         <div class="readout-item"><span>当前同侧圆心距</span><strong>同样仅 3.0 米（两圆相交重叠）</strong></div>
-        <div class="readout-item"><span>外公切直线长度</span><strong>恰好等于圆心距 3.0 米（永不为负！）</strong></div>
-        <div class="readout-item"><span>为什么不怕重叠</span><strong>同侧切线绕在外缘，不穿中间夹缝</strong></div>
-        <div class="readout-item"><span>全局保底意义</span><strong>保证任意起止车姿至少有 2 条可行路！</strong></div>`;
+        <div class="readout-item"><span>外公切直线长度</span><strong>等于圆心距 3.0 米</strong></div>
+        <div class="readout-item"><span>为什么重叠仍可用</span><strong>同侧切线在外缘，不经过两圆之间</strong></div>
+        <div class="readout-item"><span>保底意义</span><strong>保证任意起止车姿至少有 2 条可行路径</strong></div>`;
       captionEl.textContent =
-        "正因为“左—直—左”和“右—直—右”永远有解，这套几何规划器面对任何起止位置和朝向都绝不会空手而归！";
+        "“左—直—左”和“右—直—右”始终有解，因此这套几何规划器对任何起止位置和朝向都至少有可行路径。";
     }
 
     svgEl.innerHTML = out;
@@ -501,7 +501,7 @@
         fill: C.blue,
         size: "9.8",
       });
-      out += svgText(c2.x, c2.y + 22, "相吻中间左圆", {
+      out += svgText(c2.x, c2.y + 22, "与两边相切的中间左圆", {
         cls: "point-label",
         fill: C.teal,
         size: "9.6",
@@ -533,7 +533,7 @@
       out += `<circle cx="${k1.x.toFixed(1)}" cy="${k1.y.toFixed(1)}" r="4.6" fill="${C.amber}" stroke="#fff" stroke-width="1.5" />`;
       out += `<circle cx="${k2.x.toFixed(1)}" cy="${k2.y.toFixed(1)}" r="4.6" fill="${C.amber}" stroke="#fff" stroke-width="1.5" />`;
 
-      out += svgText(310, 244, "中间圆兜过半圈以上大优弧 (>180°)，两端无缝相切调头 ★", {
+      out += svgText(310, 244, "中间圆走过半圈以上的大弧 (>180°)，两端相切 ★", {
         cls: "point-label",
         fill: C.teal,
         size: "9.8",
@@ -541,17 +541,17 @@
       out += svgText(
         310,
         34,
-        "近距三圆相吻（右—左—右）：借中间反向圆同时外切两边，比绕外侧大圈省下一大截！",
+        "近距三圆外切（右—左—右）：中间反向圆与两边同时外切，比绕外侧大圈更短",
         { cls: "chart-note", fill: C.teal }
       );
 
       readoutEl.innerHTML = `
         <div class="readout-item"><span>三圆半径 R</span><strong>均为 2.0 米（两边连心臂各 4.0 米）</strong></div>
-        <div class="readout-item"><span>首尾圆心跨度</span><strong>6.0 米（不超过 8.0 米，稳稳搭上桥）</strong></div>
-        <div class="readout-item"><span>中间圆贴合弧角</span><strong>约 263°（严格大于 180° 半圈铁律 ★）</strong></div>
-        <div class="readout-item"><span>方向盘动作</span><strong>右打满 → 切点瞬间左打满 → 右打满</strong></div>`;
+        <div class="readout-item"><span>首尾圆心跨度</span><strong>6.0 米（不超过 8.0 米，可以形成三圆外切）</strong></div>
+        <div class="readout-item"><span>中间圆贴合弧角</span><strong>约 263°（大于 180°）</strong></div>
+        <div class="readout-item"><span>方向盘动作</span><strong>右打满 → 切点处转为左打满 → 右打满</strong></div>`;
       captionEl.textContent =
-        "在狭窄距离内急调头时，这招“三圆外切相吻”完全不走直线，靠三次满舵圆弧丝滑衔接击败所有拉直线方案！";
+        "在较短距离内急调头时，“三圆外切”不经过直线段，用三段满转圆弧连接，长度短于走外侧直线的方案。";
     } else if (curKissMode === "minor_trap") {
       // Show why a <180 deg minor arc is NEVER optimal: stretching a straight tangent S across cuts off the concave dip!
       const r = 46;
@@ -568,12 +568,12 @@
       // Bold green/amber straight outer tangent cutting straight across at y = 196!
       out += arrowSvg(186, 196, 434, 196, C.green, 3.8);
 
-      out += svgText(310, 134, "✗ 不足 180° 的小凹弧：白白往里弯一截（甚至出现逆向尖点）！", {
+      out += svgText(310, 134, "✗ 不足 180° 的小弧：向内凹陷（甚至出现反向尖点）", {
         cls: "point-label",
         fill: C.red,
         size: "9.8",
       });
-      out += svgText(310, 222, "✓ 直接拉紧外公切直线抄近道，一定严格更短！", {
+      out += svgText(310, 222, "✓ 用外公切直线段连接，长度更短", {
         cls: "point-label",
         fill: C.green,
         size: "10",
@@ -581,17 +581,17 @@
       out += svgText(
         310,
         34,
-        "橡皮筋拉紧直觉：任何不足半圈 (<180°) 的中间过渡圆弧，都会被直切线直接淘汰！",
+        "橡皮筋拉紧：不足半圈 (<180°) 的中间过渡圆弧可以由直线段替代，路线更短",
         { cls: "chart-note", fill: C.teal }
       );
 
       readoutEl.innerHTML = `
-        <div class="readout-item"><span>假设中间弧 &lt; 180°</span><strong>轨迹向内凹陷绕弯，长度必定吃亏</strong></div>
+        <div class="readout-item"><span>假设中间弧 &lt; 180°</span><strong>向内凹陷，长度更长</strong></div>
         <div class="readout-item"><span>更短替代方案</span><strong>直接拉一条外公切直线段（圆—直—圆）</strong></div>
-        <div class="readout-item"><span>几何结论</span><strong>最优三圆相吻的中间弧必在 180°~360° 之间</strong></div>
-        <div class="readout-item"><span>计算红利</span><strong>不用纠结大小弧，只算大于 180° 那一段！</strong></div>`;
+        <div class="readout-item"><span>几何结论</span><strong>最优三圆外切的中间弧必在 180°~360° 之间</strong></div>
+        <div class="readout-item"><span>计算化简</span><strong>只需考虑大于 180° 的那一段</strong></div>`;
       captionEl.textContent =
-        "把一根橡皮筋绷在圆外侧一拉就明白：小于半圈的凹弧根本挂不住橡皮筋，一松手就会弹直成公切直线！";
+        "在圆外侧拉紧一根橡皮筋：小于半圈的凹弧挂不住橡皮筋，拉直后就是公切直线。";
     } else {
       // Too far: center distance D = 9.5m > 4R (8.0m) => middle circle of radius R cannot touch both!
       const r = 40; // R = 2.0m => 20 px/m; 4R = 160 px (8.0m). Set c1 = 148, c3 = 472 => D = 324 px? Let's make r = 42 (21 px/m, 4R = 168 px), c1 = 176, c3 = 444 => D = 268 px (> 168 px, ~ 12.8m > 8m)
@@ -611,19 +611,19 @@
       // Gap arrows on left and right of middle circle
       out += line(c1.x + r + 4, 156, c2.x - r - 4, 156, "measure-line", `stroke="${C.red}"`);
       out += line(c2.x + r + 4, 156, c3.x - r - 4, 156, "measure-line", `stroke="${C.red}"`);
-      out += svgText((c1.x + r + c2.x - r) / 2, 142, "悬空够不着！", {
+      out += svgText((c1.x + r + c2.x - r) / 2, 142, "中间圆无法同时相切", {
         cls: "point-label",
         fill: C.red,
         size: "9.2",
       });
-      out += svgText((c2.x + r + c3.x - r) / 2, 142, "悬空够不着！", {
+      out += svgText((c2.x + r + c3.x - r) / 2, 142, "中间圆无法同时相切", {
         cls: "point-label",
         fill: C.red,
         size: "9.2",
       });
 
       out += line(c1.x, 224, c3.x, 224, "measure-line", `stroke="${C.purple}"`);
-      out += svgText(310, 244, "首尾圆心距 10.0m > 4倍半径极限 (8.0m) ⇒ 三圆相吻自动淘汰，交棒给切线桥！", {
+      out += svgText(310, 244, "首尾圆心距 10.0m > 4 倍半径 (8.0m) ⇒ 三圆外切不存在，需要改用切线方案", {
         cls: "point-label",
         fill: C.purple,
         size: "9.6",
@@ -631,17 +631,17 @@
       out += svgText(
         310,
         34,
-        "4 倍半径跨度上限：隔得稍远时中间圆两头悬空，最短路百分百落在“圆—直—圆”里！",
+        "4 倍半径跨度上限：距离较远时中间圆无法同时与两边相切，最短路只能落在“圆—直—圆”里",
         { cls: "chart-note", fill: C.red }
       );
 
       readoutEl.innerHTML = `
         <div class="readout-item"><span>两边折尺最大总长</span><strong>2R + 2R = 4 倍半径（8.0 米）</strong></div>
-        <div class="readout-item"><span>当前首尾圆心距</span><strong>10.0 米（超出 8.0 米上限！）</strong></div>
-        <div class="readout-item"><span>三圆相吻状态</span><strong>无几何交点（两头悬空，自动轮空）</strong></div>
-        <div class="readout-item"><span>谁来接管</span><strong>4 种“圆弧—直线—圆弧”稳稳接管远途！</strong></div>`;
+        <div class="readout-item"><span>当前首尾圆心距</span><strong>10.0 米（超出 8.0 米上限）</strong></div>
+        <div class="readout-item"><span>三圆外切状态</span><strong>无几何交点（中间圆无法同时相切）</strong></div>
+        <div class="readout-item"><span>改用哪种方案</span><strong>4 种“圆弧—直线—圆弧”方案处理远距情况</strong></div>`;
       captionEl.textContent =
-        "所以在第 18 课远距离考题里，你会看到最后两项三圆相吻自动显示“超出 4 倍半径无相切解”，只剩 4 条切线桥同台竞技！";
+        "所以在第 18 课远距离情况下，最后两项三圆外切会显示“超出 4 倍半径无相切解”，只剩 4 种切线方案。";
     }
 
     svgEl.innerHTML = out;
@@ -659,13 +659,13 @@
       const cy = 118;
       const r = 56;
       // Car at bottom (270 deg) facing right (0 deg -> CCW L circle).
-      // Target exit point is at 245 deg (just 25 deg behind!).
-      // Backing up 25 deg is forbidden; must go forward CCW 335 deg!
+      // Target exit point is at 240 deg (30 deg behind).
+      // Backing up 30 deg is forbidden; must go forward CCW 330 deg.
       const posArc = arcPathWorldDeg(cx, cy, r, 270, 270 + 330, true, 40);
-      const negArc = arcPathWorldDeg(cx, cy, r, 270, 242, false, 10);
+      const negArc = arcPathWorldDeg(cx, cy, r, 270, 240, false, 10);
       const pExit = {
-        x: cx + r * Math.cos((242 * Math.PI) / 180),
-        y: cy - r * Math.sin((242 * Math.PI) / 180),
+        x: cx + r * Math.cos((240 * Math.PI) / 180),
+        y: cy - r * Math.sin((240 * Math.PI) / 180),
       };
       fwdEl.innerHTML = [
         `<rect x="10" y="10" width="280" height="200" rx="10" fill="#fbfdff" />`,
@@ -677,19 +677,19 @@
         `<path d="${negArc}" fill="none" stroke="${C.red}" stroke-width="2.6" stroke-dasharray="4 3" />`,
         `<circle cx="${pExit.x.toFixed(1)}" cy="${pExit.y.toFixed(1)}" r="4.8" fill="${C.amber}" stroke="#fff" stroke-width="1.5" />`,
         carPoseSvg(cx, cy + r, 0, C.ink, 22, 12),
-        svgText(cx - 64, cy + 40, "✗ 禁倒退 28°", {
+        svgText(cx - 64, cy + 40, "✗ 禁倒退 30°", {
           cls: "point-label",
           anchor: "end",
           fill: C.red,
           size: "9.2",
         }),
-        svgText(cx + 58, cy - 34, "✓ 只能正转 332° ★", {
+        svgText(cx + 58, cy - 34, "✓ 只能正转 330° ★", {
           cls: "point-label",
           anchor: "start",
           fill: C.teal,
           size: "9.2",
         }),
-        svgText(150, 200, "把角度规整到 0°~360°，就是锁死单向前进", {
+        svgText(150, 200, "把角度规整到 0°~360°，就是限制为单向前进", {
           cls: "chart-soft",
           fill: C.muted,
         }),
@@ -705,14 +705,14 @@
       const semi2 = arcPathWorldDeg(130, 122, 36, 90, 270, true, 24);
       nudgeEl.innerHTML = [
         `<rect x="10" y="10" width="280" height="200" rx="10" fill="#fbfdff" />`,
-        svgText(150, 28, "目标就在正后方 2 米：无倒挡被迫兜大圈！", {
+        svgText(150, 28, "目标在正后方 2 米：无倒挡时需要绕一大圈", {
           cls: "chart-note",
           fill: C.orange,
         }),
         // Garage wall at y = 100
         `<rect x="24" y="42" width="252" height="56" fill="rgba(220,38,38,0.08)" />`,
         `<line x1="24" y1="98" x2="276" y2="98" stroke="${C.red}" stroke-width="1.6" stroke-dasharray="5 4" />`,
-        svgText(32, 58, "窄巷侧墙（前向绕圈直接撞墙！）", {
+        svgText(32, 58, "窄巷侧墙（前向绕圈会发生碰撞）", {
           cls: "point-label",
           anchor: "start",
           fill: C.red,
@@ -725,7 +725,7 @@
         arrowSvg(178, 174, 136, 174, C.purple, 2.6, "4 3"),
         carPoseSvg(186, 158, 0, C.ink, 20, 11),
         carPoseSvg(130, 158, 0, C.green, 20, 11),
-        svgText(150, 196, "第 19 课解锁倒挡：直退 2 米即达！", {
+        svgText(150, 196, "第 19 课加入倒挡：可直接后退 2 米", {
           cls: "point-label",
           fill: C.purple,
           size: "9.5",
@@ -764,8 +764,8 @@
           fb.hidden = false;
           fb.className = `bridge-feedback ${right ? "is-correct" : "is-wrong"}`;
           fb.innerHTML = right
-            ? "<strong>完全正确！</strong>交叉内切线必须穿过两圆夹缝，所以一旦异侧圆心距小于两倍半径（叠肚子）就会消失；而同侧旋转的外公切线走外缘平行线，无论靠得多近都稳稳存在！"
-            : "<strong>点一下右图“③ 近距同侧外切”对比看看：</strong>同侧两圆半径一减刚好抵消，哪怕两圆叠在一起，外缘照样能拉出平行切线，只有穿夹缝的交叉内切线才会消失！";
+            ? "<strong>正确。</strong>交叉内切线必须穿过两圆之间，所以异侧圆心距小于两倍半径（两圆重叠）时不存在；同侧旋转的外公切线走外缘平行线，无论靠得多近都存在。"
+            : "<strong>点右图“③ 近距同侧外切”对比：</strong>同侧两圆的外公切线在外缘，即使两圆重叠也存在；只有穿过两圆之间的交叉内切线会消失。";
         }
       }
     });

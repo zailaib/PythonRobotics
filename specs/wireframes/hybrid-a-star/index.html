@@ -34,11 +34,11 @@
     <section id="overview-view" class="overview-view" aria-labelledby="overview-title">
       <div class="hero">
         <div class="hero-copy">
-          <p class="eyebrow">第 20 课 · 自动泊车三部曲终章 &amp; 20 课全栈收官 (Dolgov et al. 2008)</p>
-          <h1 id="overview-title"><span>Hybrid A* 自动泊车规划：</span><span>三维体素绕障寻路，Reeds-Shepp 解析一击入库</span></h1>
-          <p class="hero-question">“2D 栅格 A* 懂绕墙却走出无法拐弯的直角折线；Reeds-Shepp 懂揉库调头却看不见隔壁停着的车——怎样让实车在狭窄多障车库里安全绕过隔墙，再一把倒车精准泊入车位？”</p>
+          <p class="eyebrow">第 20 课 · 自动泊车第三课 · 20 课全栈总结 (Dolgov et al. 2008)</p>
+          <h1 id="overview-title"><span>Hybrid A* 自动泊车规划：</span><span>三维体素绕障寻路，Reeds-Shepp 解析直连入库</span></h1>
+          <p class="hero-question">“2D 栅格 A* 能绕墙，但会产生无法转弯的直角折线；Reeds-Shepp 能倒车调头，但不考虑周围障碍——怎样让实车在狭窄多障车库里安全绕过隔墙，再倒车泊入车位？”</p>
           <p class="hero-lead">
-            DARPA 城市挑战赛催生的 <strong>Hybrid A*</strong> 给出了现代自动泊车（APA/AVP）的标准答案：用三维网格 <code>(ix, iy, iyaw)</code> 给状态分桶去重，桶内始终保留<strong>连续真实车姿 <code>(x, y, &phi;)</code></strong> 沿 <code>42</code> 条圆弧生长；借<strong>反向 2D Dijkstra 势场 <code>h_dp</code></strong> 将双挡板迷宫展开数从 <code>3,736</code> 砍到 <strong><code>32</code></strong>（提速 <strong><code>116.8 倍</code></strong>），并在视野打通瞬间调用 <strong>Reeds-Shepp 解析冲刺</strong>零误差倒车入库！
+            DARPA 城市挑战赛催生的 <strong>Hybrid A*</strong> 是现代自动泊车（APA/AVP）的常用方法：用三维网格给状态分桶去重，桶内保留<strong>连续真实车姿</strong>，沿 <code>42</code> 条圆弧扩展；再用<strong>反向 2D Dijkstra 势场</strong>把双挡板迷宫的展开数从 <code>3,736</code> 降到 <strong><code>32</code></strong>（提速 <strong><code>116.8 倍</code></strong>），并在视野打开后调用 <strong>Reeds-Shepp 解析曲线</strong>倒车入库。
           </p>
           <div class="hero-actions">
             <button class="button primary" type="button" data-action="start-lesson">开始导学</button>
@@ -69,7 +69,7 @@
           <p class="card-label">解决什么问题</p>
           <h2>在多障碍狭窄车库中为真实矩形车体与最小转弯半径车辆规划正倒泊车轨迹</h2>
           <p>
-            同时满足整车几何轮廓防撞（<code>4.3m &times; 2.0m</code>）、前轮最大转角限幅（<code>R_min = 4.385m</code>）与入库终态朝向精确对齐（如车头朝外 <code>+90&deg;</code> 停放）。
+            同时满足整车几何轮廓防撞（<code>4.3m &times; 2.0m</code>）、前轮最大转角限幅（最小转弯半径 <code>4.385m</code>）与入库终态朝向精确对齐（如车头朝外 <code>+90&deg;</code> 停放）。
           </p>
         </article>
 
@@ -77,21 +77,21 @@
           <p class="card-label">算法目标</p>
           <h2>融合离散体素剪枝与连续运动学积分，高效求取少换挡、柔顺打舵的无碰撞路径</h2>
           <p>
-            在弧长基础上显式惩罚半途换向（<code>SB_COST = 100</code>）、倒车里程（<code>BACK_COST = 5</code>）与方向盘猛打（<code>STEER_CHANGE_COST = 5</code>），确保底层控制器丝滑跟踪。
+            在弧长基础上显式惩罚半途换向、倒车里程与方向盘转角变化，确保底层控制器平顺跟踪。
           </p>
         </article>
 
         <article class="info-card accent-card">
           <p class="card-label">核心思想</p>
-          <h2>离散体素存连续车姿 + 双级车体判碰 + 2D Dijkstra 势场 + RS 解析冲刺</h2>
+          <h2>离散体素存连续车姿 + 双级车体判碰 + 2D Dijkstra 势场 + Reeds-Shepp 解析冲刺</h2>
           <p>
-            <code>2m &times; 2m &times; 15&deg;</code> 体素防状态爆炸，<code>3.0m</code> 圆弧保跨格连续；气泡圆粗筛配局部矩形精筛提速十倍；<code>h_dp</code> 全局领路，末端 Reeds-Shepp 一击入库！
+            <code>2m &times; 2m &times; 15&deg;</code> 体素防状态爆炸，<code>3.0m</code> 圆弧保跨格连续；气泡圆粗筛配局部矩形精筛提速十倍；二维势场提供全局绕障引导，末端用 Reeds-Shepp 曲线直连入库。
           </p>
         </article>
 
         <article class="info-card">
           <p class="card-label">前提与边界</p>
-          <h2>自动泊车工业基石（分辨率完备与工程次优），下游无缝交棒 MPC 闭环控车</h2>
+          <h2>自动泊车工业基石（分辨率完备与工程次优），下游交由 MPC 闭环控车</h2>
           <p>
             同体素择优归并牺牲严格连续全局最优以换取毫秒级实时性；输出的带尖点正倒轨迹可直接送入第 17 课 <strong>MPC 速度与转向控制</strong>完成实车自动泊车闭环。
           </p>
@@ -100,11 +100,11 @@
 
       <div class="overview-strip">
         <div class="strip-item">
-          <span class="strip-label">自动泊车三部曲终章</span>
+          <span class="strip-label">自动泊车第三课</span>
           <p>
             <a class="inline-link" href="../dubins-path/index.html" data-external="true">18. Dubins 纯前向曲线</a> &rarr;
             <a class="inline-link" href="../reeds-shepp/index.html" data-external="true">19. Reeds-Shepp 正倒挡曲线</a> &rarr;
-            <strong>20. Hybrid A* 有障碍自动泊车规划（本课收官）</strong>。
+            <strong>20. Hybrid A* 有障碍自动泊车规划（本课）</strong>。
           </p>
         </div>
         <div class="strip-item">
@@ -113,7 +113,7 @@
             上游融合 <a class="inline-link" href="../lidar-to-grid-map/index.html" data-external="true">9. 栅格建图</a> /
             <a class="inline-link" href="../graph-slam/index.html" data-external="true">13. 图优化 SLAM</a> 与
             <a class="inline-link" href="../dijkstra/index.html" data-external="true">1. Dijkstra</a> 启发场；下游直连
-            <a class="inline-link" href="../mpc-speed-steer/index.html" data-external="true">17. MPC 闭环跟踪</a>！
+            <a class="inline-link" href="../mpc-speed-steer/index.html" data-external="true">17. MPC 闭环跟踪</a>。
           </p>
         </div>
       </div>
@@ -158,9 +158,9 @@
         <ul class="outcome-list">
           <li>阐明 Hybrid A* 用三维离散体素归并剪枝、同时传递连续浮点车姿杜绝网格折角的混合思想。</li>
           <li>推导基元弧长 <code>3.0m &gt; 2&radic;2</code> 的防自锁条件，并演练气泡圆粗筛 + 局部矩形框精筛流水线。</li>
-          <li>解释反向 2D Dijkstra 启发场 <code>h_dp</code> 相比欧氏直线启发式将展开节点从 <code>3,736</code> 降至 <code>32</code> 的机理。</li>
-          <li>在画布点选预测多维代价账本 <code>f = g + H_COST&middot;h_dp</code>（含 <code>SB_COST = 100</code> 换挡重罚）的优胜节点。</li>
-          <li>说清末端 Reeds-Shepp 解析冲刺原理、<code>H_COST</code> 贪心度权衡，以及平台 20 门核心算法的全栈闭环关系。</li>
+          <li>解释反向 2D Dijkstra 启发场相比欧氏直线启发式将展开节点从 <code>3,736</code> 降至 <code>32</code> 的机理。</li>
+          <li>在画布点选中根据弧长、换挡惩罚、打舵与启发式代价，选出优先队列下一个弹出的节点。</li>
+          <li>说清末端 Reeds-Shepp 解析冲刺原理、启发式权重的贪心度权衡，以及平台 20 门核心算法的全栈闭环关系。</li>
         </ul>
       </section>
 

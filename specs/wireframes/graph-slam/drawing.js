@@ -488,7 +488,7 @@
         ctx,
         (x20 + x40) / 2 + 86,
         plotY + 20,
-        "20~40s 早期旧位姿同步反向修平!",
+        "20~40s 早期旧位姿同步反向修平。",
         { bg: "#eaf8f1", border: "#86efac", color: "#065f46", font: `650 9.5px ${FONT}`, height: 18 }
       );
     }
@@ -560,7 +560,7 @@
       view.top + 15,
       state.viewStage === "before"
         ? `优化前（只靠轮子初值）：回环橡皮筋紧绷撕裂 · 总能量 2,976,505 · 平均误差 ${ch1.dr_rmse.toFixed(3)}m`
-        : `6 轮微调达平衡：弹簧网松弛归位 · 总能量暴跌至 ${ch1.final_cost.toFixed(1)} · 全历史误差 ${ch1.opt_rmse.toFixed(3)}m!`,
+        : `6 轮微调后达到平衡：弹簧网归位，总能量降到 ${ch1.final_cost.toFixed(1)}，全历史误差 ${ch1.opt_rmse.toFixed(3)}m。`,
       {
         bg: state.viewStage === "before" ? "#fff7ed" : "#e6f5f2",
         border: state.viewStage === "before" ? "#fdba74" : "#86efac",
@@ -737,7 +737,7 @@
         ctx,
         proj2.x - 16,
         proj2.y + 28,
-        `两落点合拢! 仅差 ${snap.e_norm.toFixed(3)}m`,
+        `两落点合拢。 仅差 ${snap.e_norm.toFixed(3)}m`,
         { bg: "#eaf8f1", border: "#047857", color: "#065f46", font: `700 10px ${MONO}` }
       );
     }
@@ -921,7 +921,7 @@
       ctx,
       box.x + box.w / 2,
       box.y + box.h - 26,
-      `非零 3×3 分块: ${nonZeroBlocks}/36 · 零分块: ${36 - nonZeroBlocks}/36 (${Math.round(((36 - nonZeroBlocks) / 36) * 100)}% 空白!)`,
+      `非零 3×3 分块: ${nonZeroBlocks}/36 · 零分块: ${36 - nonZeroBlocks}/36 (${Math.round(((36 - nonZeroBlocks) / 36) * 100)}% 空白。)`,
       {
         bg: "#f5f3ff",
         border: "#c4b5fd",
@@ -1198,7 +1198,7 @@
       view.left + view.width / 2,
       view.top + 16,
       revealed
-        ? "揭晓：早期低漂移 V1 爆发 1,706.3 强回环张力（相邻 V30 因共漂移张力仅 23.7）！"
+        ? "揭晓：早期低漂移节点 V1 产生 1,706.3 的回环张力（相邻 V30 因共同漂移，张力仅 23.7）。"
         : "直接点击画布上的历史节点 V1 / V10 / V18 / V30：连谁才能把整圈 4.14m 漂移拽回来？",
       { bg: "rgba(230, 245, 242, 0.96)", border: "#86efac", color: "#115e59" }
     );
@@ -1346,7 +1346,7 @@
       const pGhost = view.toPt([3.2, 9.6]);
       const pArc = view.toPt(ghostPoses[8]);
       drawArrowScreen(ctx, pGhost.x + 56, pGhost.y, pArc.x - 4, pArc.y, C.purple, 1.5, [3, 3]);
-      drawPill(ctx, pGhost.x, pGhost.y, "未钉起点平移旋转副本 (总能量一模一样!)", {
+      drawPill(ctx, pGhost.x, pGhost.y, "未固定起点时，平移/旋转副本的总能量相同", {
         bg: "#f5f3ff",
         border: "#c4b5fd",
         color: "#5b21b6",
@@ -1408,7 +1408,7 @@
     ctx.textAlign = "left";
     ctx.textBaseline = "bottom";
     ctx.fillText(
-      "分段平差全历史平均误差对照：注意 t=60s 首圈合龙时误差断崖跌至 0.031m (3.1厘米)!",
+      "分段平差全历史平均误差对照：t=60s 首圈闭合时，平均误差降到 0.031m（3.1 厘米）。",
       plotX,
       plotY - 6
     );
@@ -1507,7 +1507,7 @@
 
     const msg =
       win.key === "t_60"
-        ? `★ t=60s 首圈合龙奇观：全部 31 个旧脚印一口气反向压平至平均误差 ${win.opt_rmse.toFixed(3)}m (仅 3.1 厘米)!`
+        ? `★ t=60s 首圈闭合：全部 31 个旧节点被一起拉平，平均误差 ${win.opt_rmse.toFixed(3)}m（3.1 厘米）。`
         : win.time_s < 60
           ? `t=${win.time_s}s (${win.n_nodes} 个脚印 · 半圆未封口)：轮子初值 ${win.dr_rmse.toFixed(3)}m vs 局部图解 ${win.opt_rmse.toFixed(3)}m`
           : `t=${win.time_s}s (${win.n_nodes} 个脚印 · ${win.n_edges.toLocaleString()} 根筋)：轮子初值 ${win.dr_rmse.toFixed(3)}m → 全局图平差 ${win.opt_rmse.toFixed(3)}m`;

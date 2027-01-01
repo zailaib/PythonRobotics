@@ -1110,7 +1110,7 @@ def build_chapter4_weight_scoring() -> dict:
         },
         {
             "id": "P_B",
-            "label": "P_B（等距圆弧上但方位角差 -40°！）",
+            "label": "P_B（在等距圆弧上，但方位角差 -40°）",
             "pose": [6.10, 3.65, math.radians(42.0)],
             "lm0": [10.05, -1.96],
         },

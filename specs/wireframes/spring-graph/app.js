@@ -182,7 +182,7 @@
         springs,
         pins,
         line(lastTr.x, lastTr.y, lastDr.x, lastDr.y, "measure-line", `stroke="${C.red}"`),
-        svgText(180, 34, "只挂相邻橡皮筋：局部平滑，末端悬空越飘越远", {
+        svgText(180, 34, "只挂相邻橡皮筋：局部平滑，末端悬空越偏越远", {
           cls: "chart-note",
           fill: C.orange,
         }),
@@ -244,7 +244,7 @@
         pullArrows,
         springs,
         pins,
-        svgText(180, 34, "首尾挂上回环橡皮筋：全串旧脚印同步弹回正轨！", {
+        svgText(180, 34, "首尾挂上回环橡皮筋：全串旧脚印同步弹回正轨", {
           cls: "chart-note",
           fill: C.teal,
         }),
@@ -331,7 +331,7 @@
         });
       });
 
-      out += svgText(310, 36, "未钉死起点：整串左右随便滑，每根橡皮筋长度不变，无穷多组解能量全相等！", {
+      out += svgText(310, 36, "未钉死起点：整串左右随便滑，每根橡皮筋长度不变，无穷多组解能量全相等", {
         cls: "chart-note",
         fill: C.red,
       });
@@ -340,7 +340,7 @@
         <div class="readout-item"><span>起点状态</span><strong>未固定（自由滑动）</strong></div>
         <div class="readout-item"><span>相邻簧硬度 / 回环簧硬度</span><strong>1.0 / 10.0</strong></div>
         <div class="readout-item"><span>三组平移副本的总能量</span><strong>全等于 ${solA.energy.toFixed(3)}（并列最低）</strong></div>
-        <div class="readout-item"><span>直接解总刚度方程</span><strong>无唯一解（电脑报错卡壳！）</strong></div>`;
+        <div class="readout-item"><span>直接解总刚度方程</span><strong>无唯一解（需要先固定起点）</strong></div>`;
 
       captionEl.textContent =
         "所有橡皮筋只规定“两颗图钉相隔几米”。不钉死一颗参考图钉，整串链条平移到哪儿都同样平衡，这就是为什么解方程前必须先锁住起点。";
@@ -366,7 +366,7 @@
       out += svgText(
         (x0Px + x3Px) / 2,
         yMain + 52,
-        isStiff ? "硬回环橡皮筋（硬度 10.0 · 实测首尾 4.8m）" : "模糊软回环橡皮筋（硬度 0.2 · 话语权很轻）",
+        isStiff ? "硬回环橡皮筋（硬度 10.0 · 实测首尾 4.8m）" : "模糊软回环橡皮筋（硬度 0.2 · 权重很小）",
         { cls: "point-label", fill: C.purple, size: "10" }
       );
 
@@ -395,20 +395,20 @@
         310,
         36,
         isStiff
-          ? "钉死起点 P0 + 硬回环簧：唯一平衡解！-1.2m 累积误差按 1/3、2/3、3/3 均匀分摊回全链"
+          ? "钉死起点 P0 + 硬回环簧：唯一平衡解。-1.2m 累积误差按 1/3、2/3、3/3 均匀分摊回全链"
           : "钉死起点 P0 + 软回环簧：回环太模糊拉不动硬相邻链，末端只微调 -0.45m",
         { cls: "chart-note", fill: C.teal }
       );
 
       readoutEl.innerHTML = `
-        <div class="readout-item"><span>起点锚定状态</span><strong>P0 = 0.00 m（已钉死！）</strong></div>
+        <div class="readout-item"><span>起点锚定状态</span><strong>P0 = 0.00 m（已钉死）</strong></div>
         <div class="readout-item"><span>相邻簧硬度 / 回环簧硬度</span><strong>1.0 / ${kLoop.toFixed(1)}</strong></div>
         <div class="readout-item"><span>早期 P1 / 中段 P2 修正量</span><strong>${(sol.xs[1] - 2).toFixed(2)} m / ${(sol.xs[2] - 4).toFixed(2)} m</strong></div>
         <div class="readout-item"><span>终点 P3 位置（总能量）</span><strong>${sol.xs[3].toFixed(2)} m（能量 ${sol.energy.toFixed(3)}）</strong></div>`;
 
       captionEl.textContent = isStiff
-        ? "注意看早期脚印 P1 和 P2：明明回环橡皮筋只拴在 P0 和 P3 上，但松手平衡后，P1 自动往回缩了 0.39m、P2 缩了 0.77m、P3 缩了 1.16m——整条历史被平顺修直！"
-        : "把回环橡皮筋换成硬度只有 0.2 的软筋后，它抢不过硬度 1.0 的相邻里程计链，只把 P3 拉回 0.45m。谁硬听谁的，全自动完成！";
+        ? "注意看早期脚印 P1 和 P2：回环橡皮筋只拴在 P0 和 P3 上，但松手平衡后，P1 自动往回缩了 0.39m、P2 缩了 0.77m、P3 缩了 1.16m，整条历史被拉直。"
+        : "把回环橡皮筋换成硬度只有 0.2 的软筋后，它拉不过硬度 1.0 的相邻里程计链，只把 P3 拉回 0.45m。平衡位置由两根橡皮筋的硬度共同决定。";
     }
 
     svgEl.innerHTML = out;
@@ -578,9 +578,9 @@
     });
 
     const titleMap = {
-      single: "只挂 (1↔2) 一根橡皮筋 → 严格只点亮 4 个格子，其余 45 格全是纯白 0！",
-      chain: "挂上 6 根相邻链 → 只亮对角线细窄三格带，相隔两步以上的格子全为 0！",
-      loop: "再挂首尾回环簧 (0↔6) → 右上角 (0,6) 与左下角 (6,0) 钉上紫色铆钉，内部依然大片空白！",
+      single: "只挂 (1↔2) 一根橡皮筋 → 严格只点亮 4 个格子，其余 45 格全是纯白 0",
+      chain: "挂上 6 根相邻链 → 只亮对角线细窄三格带，相隔两步以上的格子全为 0",
+      loop: "再挂首尾回环簧 (0↔6) → 右上角 (0,6) 与左下角 (6,0) 变成紫色格子，内部依然大片空白",
     };
     out += svgText(310, 35, titleMap[curSparseMode], { cls: "chart-note", fill: C.teal });
 
@@ -590,14 +590,14 @@
       <div class="readout-item"><span>当前挂上的橡皮筋数</span><strong>${activeEdges.length} 根</strong></div>
       <div class="readout-item"><span>点亮的非零格子数</span><strong>${nonZero} / 49 格</strong></div>
       <div class="readout-item"><span>严格为 0 的空白格</span><strong>${zeroCount} / 49 格（占 ${Math.round((zeroCount / 49) * 100)}%）</strong></div>
-      <div class="readout-item"><span>若扩展到 1,000 个局部脚印</span><strong>约 99.6% 格子全为 0！</strong></div>`;
+      <div class="readout-item"><span>若扩展到 1,000 个局部脚印</span><strong>约 99.6% 格子全为 0</strong></div>`;
 
     captionEl.textContent =
       curSparseMode === "single"
-        ? "看清这四个格子：(1,1) 和 (2,2) 记录两个端点自己被拉住，(1,2) 和 (2,1) 记录两人互相拽。其他所有脚印跟这根橡皮筋毫无瓜葛！"
+        ? "看清这四个格子：(1,1) 和 (2,2) 记录两个端点自己被拉住，(1,2) 和 (2,1) 记录两人互相拽。其他所有脚印与这根橡皮筋无关。"
         : curSparseMode === "chain"
-          ? "整条相邻脚印链只沿着左上到右下的对角线排成一条窄窄的绿带，绝不会像滤波边缘化那样把所有格子的非对角线全部抹黑。"
-          : "首尾重逢只额外点亮右上角 (0,6) 和左下角 (6,0) 两格！保留了稀疏空白，又把头尾死死扣在了一起。";
+          ? "整条相邻脚印链只沿左上到右下的对角线形成一条窄绿带，不会像滤波边缘化那样把所有非对角线格子都填满。"
+          : "首尾重逢只额外点亮右上角 (0,6) 和左下角 (6,0) 两格，保留了稀疏空白，又把首尾连接在一起。";
 
     document.querySelectorAll("[data-sparse]").forEach((btn) => {
       btn.classList.toggle("is-active", btn.dataset.sparse === curSparseMode);
@@ -654,7 +654,7 @@
         `<circle cx="${x2}" cy="${y2}" r="6.2" fill="${C.green}" stroke="#fff" stroke-width="1.8" />`,
         svgText(x0 + 18, y0 - 10, "初值", { cls: "point-label", fill: C.red, size: "9.5" }),
         svgText(x1 - 14, y1 - 12, "第 1 轮切线步", { cls: "point-label", fill: C.amber, size: "9.5" }),
-        svgText(x2, y2 + 17, "重瞄收敛谷底!", { cls: "point-label", fill: C.green, size: "9.5" }),
+        svgText(x2, y2 + 17, "重瞄收敛谷底", { cls: "point-label", fill: C.green, size: "9.5" }),
         svgText(150, 199, "角度是弯的：每走一步重算切线，3~6 轮探底", {
           cls: "chart-soft",
           fill: C.inkSoft,
@@ -671,11 +671,11 @@
         // Warped hourglass loop pulled inward by a false loop spring across top-left & bottom-right
         `<path d="M 56 48 Q 132 96 238 48 Q 178 104 238 158 Q 142 112 56 158 Q 112 104 56 48" fill="none" stroke="${C.orange}" stroke-width="2.3" />`,
         springZigzagSvg(98, 76, 198, 130, C.red, 2.4, 6, 4.2),
-        svgText(150, 32, "蓝虚线 = 真实方走廊 · 橙线 = 被勒歪的地图", {
+        svgText(150, 32, "蓝虚线 = 真实方走廊 · 橙线 = 被拉歪的地图", {
           cls: "chart-soft",
           fill: C.inkSoft,
         }),
-        svgText(152, 95, "1 根假回环橡皮筋!", { cls: "point-label", fill: C.red, size: "9.5" }),
+        svgText(152, 95, "1 根假回环橡皮筋", { cls: "point-label", fill: C.red, size: "9.5" }),
         svgText(150, 199, "平方能量放大异常拉力，前端必须防错认", {
           cls: "chart-soft",
           fill: C.inkSoft,
@@ -713,13 +713,13 @@
         fb.hidden = false;
         fb.className = "bridge-feedback is-good";
         fb.innerHTML =
-          "<strong>完全正确！</strong>相对橡皮筋只能锁住内部形状，锁不住整张网在桌面上的绝对落点；往 <code>0</code> 号脚印钉下一颗图钉，方程立刻就有唯一解了。";
+          "<strong>正确。</strong>相对橡皮筋只能确定内部形状，确定不了整张网在桌面上的绝对位置；往 <code>0</code> 号脚印钉下一颗图钉，方程就有唯一解了。";
       } else {
         quizBtn.classList.add("is-wrong");
         fb.hidden = false;
         fb.className = "bridge-feedback is-bad";
         fb.innerHTML =
-          "<strong>再想一步：</strong>哪怕绑上一万根相对距离橡皮筋，把所有图钉同时往东挪 3 米，每根橡皮筋一毫米都没多拉！点右边“① 未钉起点”看看三串能量一模一样的副本。";
+          "<strong>再想一步：</strong>哪怕绑上一万根相对距离橡皮筋，把所有图钉同时往东挪 3 米，每根橡皮筋的长度都不变。点右边“① 未钉起点”看看三串能量相同的副本。";
       }
     }
   });

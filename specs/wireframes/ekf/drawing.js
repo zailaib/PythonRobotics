@@ -654,7 +654,7 @@
 
     const activeEll = state.phase === 1 ? cur.pred_ell : cur.post_ell;
     const statusTxt = cur.in_outage
-      ? `t = ${cur.t.toFixed(1)}s [隧道无 GPS！仅预测] · 椭圆长半轴膨胀至 a = ${activeEll.a.toFixed(2)} m`
+      ? `t = ${cur.t.toFixed(1)}s [隧道无 GPS。仅预测] · 椭圆长半轴膨胀至 a = ${activeEll.a.toFixed(2)} m`
       : state.phase === 1
         ? `t = ${cur.t.toFixed(1)}s [① 预测拍] · 椭圆膨胀 a: ${cur.before_ell.a.toFixed(2)} → ${cur.pred_ell.a.toFixed(2)} m`
         : `t = ${cur.t.toFixed(1)}s [② 更新拍] · 融合 GPS 后椭圆收紧 a: ${cur.pred_ell.a.toFixed(2)} → ${cur.post_ell.a.toFixed(2)} m`;

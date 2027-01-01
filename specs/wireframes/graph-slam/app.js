@@ -19,8 +19,8 @@
       id: "pose_graph_worldview",
       shortTitle: "留住全史脚印算总账",
       title: "从“边走边忘”到“全局算总账”：为什么未来的重逢能修好早期的弯路？",
-      question: "把 100 秒走过的 51 个历史脚印全留成活图钉，用共视路标织成橡皮筋网再松手平衡，连第 20~40 秒早就走歪的旧脚印也能被拉直吗？",
-      hint: "切换上方“① 优化前（只靠轮子推算）”与“② 图优化后（全网松弛平衡）”，重点盯住下方折线图中第 20~40 秒那段早期历史误差的变化！",
+      question: "把 100 秒走过的 51 个历史脚印全留成图节点，用共视路标连成橡皮筋网再求平衡，连第 20~40 秒早就偏离的旧脚印也能被修正吗？",
+      hint: "切换上方“① 优化前（只靠轮子推算）”与“② 图优化后（全网松弛平衡）”，重点看下方折线图中第 20~40 秒那段早期历史误差的变化。",
       check: {
         prompt: "对比前几课的在线滤波 SLAM（EKF-SLAM、FastSLAM）与本课的图优化 SLAM，两者对待“已经走过去的早期脚印”有什么根本不同？",
         options: [
@@ -30,25 +30,25 @@
         ],
         answer: 1,
         explanation:
-          "留住全部历史节点一起松手平衡，让“未来的重逢回头修正过去的弯路”真正落地，彻底打破了在线滤波改不了陈年旧账的宿命！",
+          "留住全部历史节点一起求平衡，未来的回环观测就能修正过去已经走过的弯路，这是图优化与在线滤波的区别。",
       },
     },
     {
       id: "virtual_measurement_edge",
       shortTitle: "不存路标怎样连橡皮筋",
-      title: "不存路标也能连边：同一颗静止路标，两次指出的位置必须重合！",
-      question: "状态表里只记了机器人的 51 个脚印，压根没存那 5 颗路标的坐标！那第 4 秒（V2）和第 66 秒（V33）是怎么隔空连上一根橡皮筋、算出 5.13 米裂口的？",
+      title: "不存路标也能连边：同一颗静止路标，两次指出的位置必须重合。",
+      question: "状态表里只记了机器人的 51 个脚印，没有存那 5 颗路标的坐标。那第 4 秒（V2）和第 66 秒（V33）是怎样连上一根橡皮筋、算出 5.13 米裂口的？",
       hint: "来回切换“① 优化前撕裂态”与“② 优化后合拢态”：同一颗钉在地上不动的路标 LM#0，从两个时刻各自伸出视线指过去，两个落点理应在哪？",
       check: {
-        prompt: "两束视线算出的裂口只有“东西差几米、南北差几米”两项位置差，并没有直接拿两个时刻的车头角度相减——那图优化还能把歪掉的车头朝向掰正吗？",
+        prompt: "两束视线算出的裂口只有“东西差几米、南北差几米”两项位置差，并没有直接拿两个时刻的车头角度相减——那图优化还能修正车头朝向吗？",
         options: [
           "完全不能，所有脚印的车头朝向永远停在轮子初值",
-          "能精准掰正！因为车头哪怕偏转 1°，顺着几米长的视线指出去，反推的路标落点就会横向甩偏一大截（视线越长力臂越长）；合拢位置裂口的过程会自动产生扭正车头的力矩",
+          "能。因为车头哪怕偏转 1°，顺着几米长的视线指出去，反推的路标落点就会横向偏移较大（视线越长力臂越长）；合拢位置裂口的过程会产生修正车头朝向的力矩",
           "会让程序因为缺少角度项直接报错",
         ],
         answer: 1,
         explanation:
-          "哪怕裂口只比对二维坐标，视线距离 d 就是一根天然旋转力臂——车头歪一点，远端落点就偏一大截，因此拉拢落点就会顺带把全图航向精准扶正！",
+          "哪怕裂口只比较二维坐标，视线距离 d 就是旋转力臂：车头有偏差时，远端落点会偏离，因此拉拢落点也会修正全图航向。",
       },
     },
     {
@@ -56,71 +56,71 @@
       shortTitle: "一根橡皮筋只填四格",
       title: "总刚度大表的积木拼装：为什么一根橡皮筋只点亮四个格子？",
       question: "如果机器人跑了 10,000 个历史脚印，为什么现代图优化不会像第 10 课 EKF-SLAM 那样被全填满的稠密大表压垮？",
-      hint: "依次点击“① 单根橡皮筋 (V1,V2)”“② 5 根相邻链”与“③ + 首尾回环簧 (V0,V5)”，数一数右侧 6×6 节点刚度表里有多少格子始终保持纯白 0！",
+      hint: "依次点击“① 单根橡皮筋 (V1,V2)”“② 5 根相邻链”与“③ + 首尾回环簧 (V0,V5)”，数一数右侧 6×6 节点刚度表里有多少格子始终保持纯白 0。",
       check: {
         prompt: "在真实城市激光或视觉 SLAM 中，传感器每拍只能看到身边局部几米到十几米的环境，此时成千上万个脚印拼出的总刚度表长什么样？",
         options: [
           "依然是 100% 塞满非零数字的稠密大表",
-          "绝大部分格子严格为 0 的高度稀疏表：非零格只集中在主对角线窄带（相邻脚印）和少数重返老地方的回环交叉处，配合稀疏求解器可在眨眼间解出上万节点",
+          "绝大部分格子严格为 0 的高度稀疏表：非零格只集中在主对角线窄带（相邻脚印）和少数重返老地方的回环交叉处，配合稀疏求解器可在较短时间内解出上万节点",
           "只有左上角一个格子非零，其余全为 0",
         ],
         answer: 1,
         explanation:
-          "“一根橡皮筋只管它拴住的两个脚印”造就了天然稀疏性：没直接连边的两个时刻在刚度表里的交叉格严格为 0，永远不会像滤波消元那样把所有历史状态糊成一锅粥！",
+          "“一根橡皮筋只管它拴住的两个脚印”造就了天然稀疏性：没直接连边的两个时刻在刚度表里的交叉格严格为 0，不会像滤波消元那样把历史状态全部耦合在一起。",
       },
     },
     {
       id: "loop_closure_hit_test",
       shortTitle: "画布点选：谁能拽回整圈漂移",
       title: "画布点选预测：站在漂移终点 V31，连哪颗历史脚印才能拽回整圈漂移？",
-      question: "第 62 秒机器人绕回起点区（V31，已漂移 4.14m）重逢 LM#0——对照下方线索卡并直接点击画布上的历史脚印 V1 / V10 / V18 / V30，预测谁能爆发上千量级的纠偏拉力！",
-      hint: "先看橙色 14.5m 视野圈里谁能同时看到 LM#0；再比一比：刚走过的前一拍邻居 V30 自己漂没漂？刚出发时的 V1 呢？",
+      question: "第 62 秒机器人绕回起点区（V31，已漂移 4.14m）重逢 LM#0——对照下方线索卡并直接点击画布上的历史脚印 V1 / V10 / V18 / V30，预测谁会产生上千量级的纠偏拉力。",
+      hint: "先看橙色 14.5m 视野圈里谁能同时看到 LM#0；比较刚走过的前一拍邻居 V30 与刚出发时的 V1 各自漂移了多少。",
       check: {
         prompt: "为什么在位姿图里，既需要连接前后相邻脚印的“局部连续橡皮筋”，又迫切需要连接第 2 秒与第 62 秒的“跨圈回环橡皮筋”？",
         options: [
-          "局部相邻橡皮筋像脊椎骨一样保证前后脚印平滑不断裂，但挡不住整根链条慢慢弯出去；跨圈回环橡皮筋首尾咬合锁死整圈累积漂移，再顺着相邻链把修正量均匀分摊给每一个旧脚印",
+          "局部相邻橡皮筋让前后脚印保持平滑，但挡不住整条轨迹慢慢弯出去；跨圈回环橡皮筋连接首尾、限制整圈累积漂移，再顺着相邻链把修正量分摊给每一个旧脚印",
           "只要留最后一根回环橡皮筋就够了，中间 30 个脚印一根筋不连也能自动排成圆弧",
           "回环橡皮筋只会把轨迹误差越拉越大",
         ],
         answer: 0,
         explanation:
-          "相邻筋管“前后顺滑”，回环筋管“首尾合拢”——两者装进同一张刚度表联立平衡，首尾的强拉力就会顺着一节节相邻筋优雅传遍整圈历史！",
+          "相邻筋负责前后平滑，回环筋负责首尾闭合；两者装进同一张刚度表联立平衡，首尾的拉力就会顺着相邻筋传给整圈历史。",
       },
     },
     {
       id: "gauge_freedom_and_gauss_newton",
       shortTitle: "钉死起点与多轮微调",
-      title: "为什么要先钉死起点、还要连调 6 轮？防整网乱飘与弯臂重瞄",
-      question: "哪怕挂上了 6,375 根相对橡皮筋，为什么不先把起点 V0 钉死在桌面上，方程就会当场卡壳？既然能解方程，为什么还要连调 6 轮？",
-      hint: "先点开“叠加未钉起点的平移旋转副本”看为什么解不唯一，再逐轮点击第 0 → 1 → 2 → 6 轮观察单步直线切线近似与重瞄收敛的差距！",
+      title: "为什么要先钉死起点、还要迭代 6 轮？防止整网平移旋转与弯臂重瞄",
+      question: "哪怕挂上了 6,375 根相对橡皮筋，不先把起点 V0 固定，方程为什么没有唯一解？既然能解方程，为什么还要迭代 6 轮？",
+      hint: "先点开“叠加未钉起点的平移旋转副本”看为什么解不唯一，再逐轮点击第 0 → 1 → 2 → 6 轮观察单步直线切线近似与重瞄收敛的差距。",
       check: {
         prompt: "为什么平面上带车头朝向角的轨迹图优化，不能只解一次线性方程就收工，而要“解一次、挪一步、重算切线”循环好几轮？",
         options: [
           "因为电脑算力太慢，一次算不完加法",
-          "因为车头转角带着弯弯的三角函数（视线转头走圆弧），单次线性方程只是沿着当前朝向的切线迈直线步；每挪动一次脚印和车头，切线方向都会变，需在新位置重新瞄准切线直到微调量趋近于 0",
+          "因为车头转角进入三角函数，视线随角度转动；单次线性方程只是沿当前朝向的切线走一步，每挪动一次脚印和车头，切线方向都会变，需要在新位置重新计算切线，直到微调量趋近于 0",
           "循环轮数越多，加进去的随机噪声就越大",
         ],
         answer: 1,
         explanation:
-          "本课实算数据一眼印证：只走第 1 轮切线步时总能量还剩 5,557.6（误差 0.164m）；在新航向上重瞄切线再微调到第 6 轮，总能量稳稳落底至 599.4（误差 0.106m）！",
+          "本课实算数据：只走第 1 轮切线步时总能量为 5,557.6（误差 0.164m）；在新航向上重新计算切线并迭代到第 6 轮，总能量降到 599.4（误差 0.106m）。",
       },
     },
     {
       id: "batch_windows_and_slam_finale",
-      shortTitle: "首圈合龙跃变与 SLAM 收官",
-      title: "第 60 秒首圈合龙奇观（误差骤降至 3.1 厘米）与四大 SLAM 流派收官",
-      question: "每隔 20 秒算一次全局平差：从半圆还没封口的第 40 秒，跨入刚刚绕满一圈回到起点的第 60 秒那一刻，整条历史轨迹会发生什么奇迹？",
-      hint: "先做出首圈合龙预测，再依次点击 20s → 40s → 60s → 80s → 100s 五个时间窗口，亲眼见证 31 个旧脚印一口气缩到 3.1 厘米的瞬间！",
+      shortTitle: "首圈闭合与 SLAM 收官",
+      title: "第 60 秒首圈闭合（误差降至 3.1 厘米）与四大 SLAM 流派收官",
+      question: "每隔 20 秒算一次全局平差：从半圆还没封口的第 40 秒，跨入刚刚绕满一圈回到起点的第 60 秒那一刻，整条历史轨迹会怎样变化？",
+      hint: "先做出首圈闭合预测，再依次点击 20s → 40s → 60s → 80s → 100s 五个时间窗口，观察 31 个旧脚印的误差怎样降到 3.1 厘米。",
       check: {
         prompt: "回顾本模块四门 SLAM 课（EKF-SLAM、FastSLAM 1.0、FastSLAM 2.0、Graph-Based SLAM），下列哪句话最准确地道出了从“滤波”走向“图优化”的演进脉络？",
         options: [
-          "EKF-SLAM 靠一张全员互牵连的大表破开死锁但路标多时算不动；FastSLAM 1.0/2.0 靠分身假定车路拆成独立 2×2 小账本并用当拍读数牵引落点；Graph-Based SLAM 留住全部历史脚印连成稀疏橡皮筋网，靠多轮全局平衡把整条历史轨迹一次性拉直",
+          "EKF-SLAM 用一张全体互连的大表，路标增多时计算量很大；FastSLAM 1.0/2.0 用分身假定车路、拆成独立 2×2 小账本，并用当拍读数牵引落点；Graph-Based SLAM 留住全部历史脚印连成稀疏橡皮筋网，靠多轮全局平衡修正整条历史轨迹",
           "四种算法骨子里一模一样，只是换了四个英文缩写",
           "越往后的算法越没法修正回环误差",
         ],
         answer: 0,
         explanation:
-          "恭喜通关 M4 全部四门 SLAM 核心课！从单椭圆大表、分身拆账、把握度牵引，到今天的全历史稀疏橡皮筋平差，你已经把现代 SLAM 的主干脉络彻底打通了！",
+          "到这里，M4 的四门 SLAM 核心课讲完了：从单椭圆大表、分身拆账、把握度牵引，到全历史稀疏橡皮筋平差。",
       },
     },
   ];
@@ -381,7 +381,7 @@
     const ch1 = DATA.chapter1_pose_graph;
     setScene({
       kicker: "全轨迹橡皮筋网 · 51 个历史脚印 × 6,375 根共视橡皮筋",
-      title: "留住全部旧脚印一起松手：连第 20~40 秒的陈年旧弯路也被反向拉平！",
+      title: "留住全部旧脚印一起求平衡：连第 20~40 秒的早期弯路也被修正。",
       caption: "上图为二维脚印轨迹与跨圈回环橡皮筋，下图为 0~100s 每个历史脚印的位置误差。",
       legend: [
         { swatch: "swatch-true", label: "真实轨迹" },
@@ -392,7 +392,7 @@
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("切换优化前初值与图优化平衡解，观察弹簧网总能量与全部 51 个历史脚印误差的同步坍缩。");
+    html += purposeBlock("切换优化前初值与图优化平衡解，观察弹簧网总能量与全部 51 个历史脚印误差的同步下降。");
 
     html += `
       <div class="preset-tabs">
@@ -402,7 +402,7 @@
         </button>
         <button class="preset-tab ${state.viewStage === "after" ? "is-active" : ""}" type="button" data-action="ch1-stage" data-stage="after">
           <span class="preset-tab-title">② 图优化后（全网平衡解）</span>
-          <span class="preset-tab-sub">总能量 ${ch1.final_cost.toFixed(1)} · 平均偏 ${ch1.opt_rmse.toFixed(3)}m!</span>
+          <span class="preset-tab-sub">总能量 ${ch1.final_cost.toFixed(1)} · 平均偏 ${ch1.opt_rmse.toFixed(3)}m</span>
         </button>
       </div>
 
@@ -425,11 +425,11 @@
     const answered = state.answer !== null;
     html += `
       <section class="panel-block">
-        <p class="panel-label">回溯修正洞察</p>
+        <p class="panel-label">回溯修正机制</p>
         <p class="prompt">看下方底部误差折线浅绿高亮区：为什么连第 <code>20s ~ 40s</code> 那些早就走过去的早期历史脚印，误差也从 <code>2.4 m</code> 降到了 <code>0.14 m</code>？</p>
         <div class="choice-row stacked">
           <button class="choice ${state.answer === "time_machine" ? "is-wrong" : ""}" type="button" data-action="ch1-answer" data-value="time_machine">机器人真的倒车退回了第 20 秒的位置重新测量了一遍</button>
-          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch1-answer" data-value="joint_solve">因为没有扔掉任何一个旧脚印！全部 51 个时刻的位置留在同一张橡皮筋网里联立求受力平衡，第 60~100 秒的首尾重逢拉力会顺着整条链条把早期脚印的累积偏差一并拉平！</button>
+          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch1-answer" data-value="joint_solve">因为保留了所有旧脚印：全部 51 个时刻的位置留在同一张橡皮筋网里联立求受力平衡，第 60~100 秒的首尾重逢拉力会顺着整条链把早期脚印的累积偏差一并拉平。</button>
         </div>
       </section>`;
 
@@ -437,13 +437,13 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "这就是“全轨迹图优化”相比“在线滤波”最震撼的跨越：在滤波器里过去已经盖棺定论，而在图优化里<strong>每一次未来的重逢都在顺着橡皮筋重新提纯整部历史</strong>！";
+        "这就是全轨迹图优化与在线滤波的区别：在线滤波中过去的位姿已被逐步消去，图优化中<strong>后来的回环观测仍能修正整条历史轨迹</strong>。";
       if (state.answer === "joint_solve") {
         html += state.helpUsed
           ? callout("neutral", `<strong>留住全部旧脚印一起求平衡就能反向修直早期弯路。</strong>${msg}`)
-          : callout("correct", `<strong>一眼看穿本质！</strong>${msg}`);
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>不用物理倒车！靠的是把全部旧脚印留在待优化列表里一起算受力平衡！</strong>${msg}`);
+        html += callout("wrong", `<strong>不需要真的倒车；靠的是把全部旧脚印留在待优化列表里一起求受力平衡。</strong>${msg}`);
       }
 
       html += deepDiveHtml(
@@ -471,27 +471,27 @@
 
     setScene({
       kicker: "同路标双视线合一 · 早期脚印 V2 (4s) 与次圈重逢脚印 V33 (66s)",
-      title: "不存路标照样连边：同一颗静止 LM#0，两次指出的落点必须合二为一！",
+      title: "不存路标照样连边：同一颗静止 LM#0，两次指出的落点必须合二为一。",
       caption: "红箭头为两次反推路标落点之间的裂口，虚线圆圈为单拍测量的 3σ 误差范围。",
       legend: [
         { swatch: "swatch-opt", label: "V2 早期视线与反推点" },
         { swatch: "swatch-dr", label: "V33 漂移视线与反推点" },
-        { swatch: "swatch-tension", label: "两落点撕裂缺口" },
+        { swatch: "swatch-tension", label: "两落点差异" },
         { swatch: "swatch-rfid", label: "真实 LM#0 (10, -2)" },
       ],
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("切换优化前撕裂态与优化后合拢态，看懂不存路标坐标时怎样直接在两个脚印之间拉起橡皮筋。");
+    html += purposeBlock("切换优化前（未对齐）与优化后（已对齐），看懂不存路标坐标时怎样直接在两个脚印之间拉起橡皮筋。");
 
     html += `
       <div class="preset-tabs">
         <button class="preset-tab is-warn ${state.stage === "before" ? "is-active" : ""}" type="button" data-action="ch2-stage" data-stage="before">
-          <span class="preset-tab-title">① 优化前撕裂态</span>
+          <span class="preset-tab-title">① 优化前（未对齐）</span>
           <span class="preset-tab-sub">裂口 ${ch2.before.e_norm.toFixed(3)}m · 能量 ${ch2.before.cost.toFixed(1)}</span>
         </button>
         <button class="preset-tab ${state.stage === "after" ? "is-active" : ""}" type="button" data-action="ch2-stage" data-stage="after">
-          <span class="preset-tab-title">② 优化后合拢态</span>
+          <span class="preset-tab-title">② 优化后（已对齐）</span>
           <span class="preset-tab-sub">裂口 ${ch2.after.e_norm.toFixed(3)}m · 能量 ${ch2.after.cost.toFixed(3)}</span>
         </button>
       </div>
@@ -519,7 +519,7 @@
         <p class="prompt">计算这根连接 <code>V2</code> 与 <code>V33</code> 的橡皮筋有多硬时，程序先把两次测量的误差方差<strong>加在一起</strong>，再取倒数当硬度。既然裂口是两次落点<strong>相减</strong>，为什么方差反而要<strong>相加</strong>？</p>
         <div class="choice-row stacked">
           <button class="choice ${state.answer === "sub_cov" ? "is-wrong" : ""}" type="button" data-action="ch2-answer" data-value="sub_cov">既然坐标相减，两次测量的误差也应该互相抵消相减，代码写反了</button>
-          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch2-answer" data-value="sum_cov">因为裂口同时混进了第 4 秒和第 66 秒两次独立测量的手抖误差！两份独立随机误差做减法时可能一正一负凑成更大偏差，总方差等于两次方差之和，取倒数才是这根合成橡皮筋的真实把握度（硬度）！</button>
+          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch2-answer" data-value="sum_cov">因为裂口包含第 4 秒和第 66 秒两次独立测量的噪声。两份独立随机误差做减法时可能一正一负，方差仍相加，总方差等于两次方差之和，取倒数才是这根合成橡皮筋的把握度（硬度）。</button>
         </div>
       </section>`;
 
@@ -527,18 +527,18 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "不管两个独立带噪读数是相加还是相减，不确定范围永远累加！如果其中任意一拍离路标很远导致横向晃动范围变大，求逆算出的橡皮筋硬度就会在横向自动变软，绝不盲目硬拽！";
+        "不管两个独立带噪读数是相加还是相减，不确定范围都按方差相加。如果其中任意一拍离路标很远、横向范围变大，求逆算出的橡皮筋硬度就会在横向变小，不会在该方向上产生过强的拉力。";
       if (state.answer === "sum_cov") {
         html += state.helpUsed
           ? callout("neutral", `<strong>两次独立测量之差的总方差等于两拍方差之和。</strong>${msg}`)
-          : callout("correct", `<strong>第一性原理抓得极稳！</strong>${msg}`);
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>独立手抖不会互相抵消！一正一负相减只会让不确定范围相加变宽！</strong>${msg}`);
+        html += callout("wrong", `<strong>独立噪声不会互相抵消；两次估计相减时，方差仍然相加，不确定范围更大。</strong>${msg}`);
       }
 
       html += deepDiveHtml(
         "再深入一点：源码 calc_edge / calc_jacobian 公式与舒尔补（Schur Complement）",
-        "仓库 <code>calc_edge</code> 计算残差 <code>edge.e = [x₂ + d₂cos(θ₂+φ₂) - x₁ - d₁cos(θ₁+φ₁), y₂ + d₂sin(θ₂+φ₂) - y₁ - d₁sin(θ₁+φ₁), 0]ᵀ</code>，刚度矩阵为 <code>edge.omega = inv(Rt1 @ sig @ Rt1.T + Rt2 @ sig @ Rt2.T)</code>；<code>calc_jacobian</code> 中 <code>A, B</code> 第 3 列为 <code>[±d·sin(θ+φ), ∓d·cos(θ+φ), 0]ᵀ</code>，借视线力臂同步优化车头角。在 g2o / Ceres 工业框架中，若同时保留路标与位姿顶点，求解线性方程时做一次<strong>舒尔补消元</strong>，同样会化归为纯位姿稀疏系统！"
+        "仓库 <code>calc_edge</code> 计算残差 <code>edge.e = [x₂ + d₂cos(θ₂+φ₂) - x₁ - d₁cos(θ₁+φ₁), y₂ + d₂sin(θ₂+φ₂) - y₁ - d₁sin(θ₁+φ₁), 0]ᵀ</code>，刚度矩阵为 <code>edge.omega = inv(Rt1 @ sig @ Rt1.T + Rt2 @ sig @ Rt2.T)</code>；<code>calc_jacobian</code> 中 <code>A, B</code> 第 3 列为 <code>[±d·sin(θ+φ), ∓d·cos(θ+φ), 0]ᵀ</code>，借视线力臂同步优化车头角。在 g2o / Ceres 工业框架中，若同时保留路标与位姿顶点，求解线性方程时做一次<strong>舒尔补消元</strong>，同样会化归为纯位姿稀疏系统。"
       );
       html += checkHtml(index, state);
     }
@@ -559,7 +559,7 @@
     const ch3 = DATA.chapter3_assembly;
     setScene({
       kicker: "总刚度方格表拼装沙盘 · 6 个历史脚印 (6×6 个 3×3 节点格)",
-      title: "每根橡皮筋 (i, j) 只点亮四个节点方格：对角细带 + 拐角紫色回环铆钉！",
+      title: "每根橡皮筋 (i, j) 只点亮四个节点方格：对角细带与拐角处的回环连接",
       caption: "点击右侧预设或单独开关任意一根橡皮筋，实时观察右侧 6×6 刚度方格表变化。",
       legend: [
         { swatch: "swatch-teal-box", label: "相邻橡皮筋点亮格" },
@@ -583,7 +583,7 @@
         </button>
         <button class="preset-tab is-purple ${state.preset === "loop_all" ? "is-active" : ""}" type="button" data-action="ch3-preset" data-preset="loop_all">
           <span class="preset-tab-title">③ + 回环 (V0,V5) ★</span>
-          <span class="preset-tab-sub">右上/左下拐角锁死!</span>
+          <span class="preset-tab-sub">右上/左下拐角锁定</span>
         </button>
       </div>
 
@@ -609,7 +609,7 @@
         <p class="prompt">只点选“① 单根筋 (V1, V2)”时，为什么拴在 <code>V1</code> 与 <code>V2</code> 之间的这根橡皮筋，<strong>绝不会</strong>改动右边总刚度表里 <code>V0, V3, V4, V5</code> 的任何一格？</p>
         <div class="choice-row stacked">
           <button class="choice ${state.answer === "if_filter" ? "is-wrong" : ""}" type="button" data-action="ch3-answer" data-value="if_filter">程序为了省内存，人为把别的格子四舍五入清零了（有损近似）</button>
-          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch3-answer" data-value="zero_partial">零近似的精确事实！因为这根橡皮筋只拴在 V1 和 V2 两个脚印上，动 V0、V3、V4、V5 分毫都不会拉伸它，直接作用力严格为 0，所以只写 (1,1)、(1,2)、(2,1)、(2,2) 四个方格！</button>
+          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch3-answer" data-value="zero_partial">这是零近似的精确事实：这根橡皮筋只拴在 V1 和 V2 两个脚印上，动 V0、V3、V4、V5 分毫都不会拉伸它，直接作用力严格为 0，所以只写 (1,1)、(1,2)、(2,1)、(2,2) 四个方格。</button>
         </div>
       </section>`;
 
@@ -617,13 +617,13 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "再看点亮 <code>跨圈回环边 (V0, V5)</code> 时的画面：原本隔了整整一圈的头尾两个脚印，只在表格右上角 <code>(0, 5)</code> 与左下角 <code>(5, 0)</code> 钉上了两颗紫色铆钉，其余空白格依然清清爽爽全为 0！";
+        "再看点亮 <code>跨圈回环边 (V0, V5)</code> 时的画面：原本隔了整整一圈的头尾两个脚印，只在表格右上角 <code>(0, 5)</code> 与左下角 <code>(5, 0)</code> 写入非零块，其余空白格仍为 0。";
       if (state.answer === "zero_partial") {
         html += state.helpUsed
           ? callout("neutral", `<strong>一根双端橡皮筋只牵动它连接的两个节点。</strong>${msg}`)
-          : callout("correct", `<strong>透彻！</strong>${msg}`);
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>没有任何人为截断！不沾边的节点对这根橡皮筋的变化率天然等于 0！</strong>${msg}`);
+        html += callout("wrong", `<strong>没有人为截断；不直接相连的节点对这根橡皮筋的变化率为 0。</strong>${msg}`);
       }
 
       html += deepDiveHtml(
@@ -693,16 +693,16 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        `跨越整整 60 秒连回出发早期脚印 <code>V1 (t=2s)</code> 的橡皮筋，揪出了 <code>${cV1.e_norm.toFixed(2)} m</code> 的真裂口，爆发 <strong>${cV1.tension_cost.toFixed(1)}</strong> 的强劲纠偏张力！而紧挨着的前一拍邻居 <code>V30 (t=60s)</code> 虽然也看见了 <code>LM#0</code>，但它和 <code>V31</code> 属于“难兄难弟一起歪”（各自都漂了约 4 米），两人互相一对账只差 <code>${cV30.e_norm.toFixed(2)} m</code>，张力仅 <code>${cV30.tension_cost.toFixed(1)}</code>（弱了 <strong>72 倍</strong>）；远处的 <code>V10 / V18</code> 没看见同一颗路标，连不上橡皮筋！`;
+        `跨过 60 秒连回早期脚印 <code>V1 (t=2s)</code> 的橡皮筋，给出 <code>${cV1.e_norm.toFixed(2)} m</code> 的裂口和 <strong>${cV1.tension_cost.toFixed(1)}</strong> 的纠偏张力。紧挨着的前一拍邻居 <code>V30 (t=60s)</code> 虽然也看到了 <code>LM#0</code>，但它和 <code>V31</code> 有相近的漂移（各自约 4 米），两者之间只差 <code>${cV30.e_norm.toFixed(2)} m</code>，张力仅 <code>${cV30.tension_cost.toFixed(1)}</code>（弱了 <strong>72 倍</strong>）。远处的 <code>V10 / V18</code> 没看见同一颗路标，不能直接连边。`;
 
       if (state.pickedId === ch4.best_id) {
         html += state.helpUsed
           ? callout("neutral", `<strong>跨时域连回早期低漂移脚印才能锁死整圈累积误差。</strong>${msg}`)
-          : callout("correct", `<strong>一击命中大回环锚点！</strong>${msg}`);
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else if (state.pickedId === "V30") {
-        html += callout("wrong", `<strong>踩中“相邻难兄难弟一起歪”经典陷阱啦！V30 自己也漂了 3.70m，它和 V31 相对几乎没分歧（张力仅 23.7），拉不回整圈漂移！</strong><br>${msg}`);
+        html += callout("wrong", `<strong>这里的问题是与 V31 漂移相近的 V30：V30 自己也漂了 3.70m，它和 V31 的相对偏差很小（张力仅 23.7），不能拉回整圈漂移。</strong><br>${msg}`);
       } else {
-        html += callout("wrong", `<strong>${state.pickedId} 远在橙色 14.5m 视野圈外，当时根本没看见 LM#0，没法直接连上共视橡皮筋！</strong><br>${msg}`);
+        html += callout("wrong", `<strong>${state.pickedId} 远在橙色 14.5m 视野圈外，当时没有看见 LM#0，不能直接连上共视橡皮筋。</strong><br>${msg}`);
       }
 
       html += `
@@ -742,7 +742,7 @@
 
     setScene({
       kicker: "钉死起点与逐轮切线微调 · 从 298 万紧绷能量落底至 599.4",
-      title: "先往 V0 钉下一颗图钉防整网乱飘 · 再经 6 轮重瞄把整条双圈轨迹拉回真值！",
+      title: "先钉死 V0 防止整网平移旋转 · 再经 6 轮重新计算切线把整条双圈轨迹拉回真值",
       caption: "上图展示当前微调轮次的 51 脚印轨迹，下图为弹簧网总能量对数下降曲线。",
       legend: [
         { swatch: "swatch-true", label: "真实圆弧" },
@@ -777,7 +777,7 @@
 
       <div class="toggle-row">
         <button class="toggle-pill is-purple ${state.showGaugeGhost ? "is-active" : ""}" type="button" data-action="ch5-gauge">
-          ${state.showGaugeGhost ? "✓ 叠加未钉起点的平移旋转副本（能量一模一样！）" : "叠加未钉起点的平移旋转副本（看为什么不钉起点解不唯一）"}
+          ${state.showGaugeGhost ? "✓ 叠加未钉起点的平移旋转副本（能量相同）" : "叠加未钉起点的平移旋转副本（看为什么不钉起点解不唯一）"}
         </button>
       </div>
 
@@ -787,7 +787,7 @@
           <div><dt>当前弹簧网总能量</dt><dd>${snap.cost >= 10000 ? Math.round(snap.cost).toLocaleString() : snap.cost.toFixed(3)}</dd></div>
           <div><dt>只调 1 轮 vs 调满 6 轮</dt><dd>${ch5.one_itr_rmse.toFixed(3)} m → <strong>${ch5.full_itr_rmse.toFixed(3)} m</strong></dd></div>
           <div><dt>起点锁定状态</dt><dd>V0 坐标与朝向已钉牢</dd></div>
-          <div><dt>本轮步长停机检查</dt><dd>${snap.iter === 6 ? "步长平方 &lt; 10⁻⁵ (已停机!)" : "仍有余差，继续下一轮"}</dd></div>
+          <div><dt>本轮步长停机检查</dt><dd>${snap.iter === 6 ? "步长平方 &lt; 10⁻⁵ (已停机)" : "仍有余差，继续下一轮"}</dd></div>
         </dl>
       </div>`;
 
@@ -795,10 +795,10 @@
     html += `
       <section class="panel-block">
         <p class="panel-label">为什么非钉起点不可</p>
-        <p class="prompt">哪怕全图已经绑上了 <code>6,375</code> 根相对观测橡皮筋，如果不先把起点 <code>V0</code> 钉死在原点，电脑求解总刚度方程时为什么还是会当场报错“没有唯一解”？</p>
+        <p class="prompt">哪怕全图已经绑上了 <code>6,375</code> 根相对观测橡皮筋，如果不先把起点 <code>V0</code> 固定在原点，电脑求解总刚度方程时为什么没有唯一解？</p>
         <div class="choice-row stacked">
           <button class="choice ${state.answer === "too_few" ? "is-wrong" : ""}" type="button" data-action="ch5-answer" data-value="too_few">因为 6,375 根橡皮筋还嫌少，凑够一万根就能算出唯一位置了</button>
-          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch5-answer" data-value="gauge_freedom">因为所有橡皮筋测的都是脚印之间的相对位置！把整张 51 脚印网当成刚性木框整体东移 4.2 米、再转 14°（点开上方紫色副本），每根橡皮筋一毫米都没多拉，无穷多组解能量全相等！</button>
+          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch5-answer" data-value="gauge_freedom">因为所有橡皮筋测的都是脚印之间的相对位置。把整张 51 脚印网当成刚性木框整体东移 4.2 米、再转 14°（点开上方紫色副本），每根橡皮筋的长度都不变，无穷多组解的总能量相同。</button>
         </div>
       </section>`;
 
@@ -806,13 +806,13 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "就像木工桌上拼得再紧的相框，不往桌面钉下一颗定位钉，整个相框就能在桌面上随便平移和打转！钉死起点 <code>V0(x₀, y₀, θ₀)</code> 正是消除这 3 个整体漂浮自由度的定海神针！";
+        "这就像桌上拼好的相框，不钉住一个定位点，整个相框就能在桌面上平移和旋转。钉死起点 <code>V0(x₀, y₀, θ₀)</code> 正是消除这 3 个整体自由度的做法。";
       if (state.answer === "gauge_freedom") {
         html += state.helpUsed
           ? callout("neutral", `<strong>纯相对橡皮筋网存在整体平移与旋转的自由滑动空间。</strong>${msg}`)
-          : callout("correct", `<strong>物理直觉满分！</strong>${msg}`);
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>哪怕加一百万根相对橡皮筋，整张网一起平移旋转照样不改变任何橡皮筋长度，必须先钉死一颗参考起点！</strong>${msg}`);
+        html += callout("wrong", `<strong>哪怕加一百万根相对橡皮筋，整张网一起平移旋转也不会改变任何橡皮筋长度；必须先固定一个参考起点。</strong>${msg}`);
       }
 
       html += deepDiveHtml(
@@ -832,13 +832,13 @@
   function summaryCardHtml() {
     return `
       <section class="summary-card" aria-labelledby="summary-title">
-        <p class="eyebrow">M4 里程碑圆满收官 · 图优化 SLAM 规则卡与四大流派总表</p>
+        <p class="eyebrow">M4 里程碑小结 · 图优化 SLAM 规则卡与四大流派总表</p>
         <h2 id="summary-title">图优化 SLAM 的四句话</h2>
         <ol class="summary-list">
           <li><strong>留住脚印算总账：</strong>不撕掉过去的历史脚印，把整条轨迹留作图节点、共视关系连成橡皮筋，未来的回环重逢就能回头修直全部早期弯路。</li>
           <li><strong>双视线合一消路标：</strong>同一颗静止路标两次反推的落点必须重合——无需存路标坐标，直接用两拍方差之和的倒数作硬度拉起帧间橡皮筋。</li>
           <li><strong>一筋四格钉起点：</strong>每根橡皮筋只点亮总刚度表的四个 <code>3×3</code> 方格（局部视野下极度稀疏）；钉牢 <code>V0</code> 起点即可消除整网平移旋转乱飘。</li>
-          <li><strong>重瞄切线防假环：</strong>分几轮重算切线消除弯力臂余差；但平方能量最怕指鹿为马的假回环，实战必须搭配几何校验或抗异常封顶核。</li>
+          <li><strong>重瞄切线防假环：</strong>分几轮重算切线消除弯力臂余差；但平方能量对错误的回环很敏感，实践中需要搭配几何校验或抗异常封顶核。</li>
         </ol>
 
         <table class="slam-matrix-table" aria-label="M4 四大 SLAM 算法全景对照">
@@ -854,26 +854,26 @@
             <tr>
               <td>10. EKF-SLAM</td>
               <td>单椭圆装车与全部路标大表</td>
-              <td>随路标数平方暴涨</td>
-              <td>靠相关格隔空拉路标，但旧车位已抹去</td>
+              <td>随路标数平方增长</td>
+              <td>靠相关格联动修正路标，但旧车位已抹去</td>
             </tr>
             <tr>
               <td>11. FastSLAM 1.0</td>
               <td>一群分身 × 各自独立 2×2 小卡</td>
               <td>随分身×路标线性增长</td>
-              <td>盲撒试走按分复制，撒窄或激光准易脱靶</td>
+              <td>盲撒试走按分复制，撒窄或激光准时容易落在吻合区外</td>
             </tr>
             <tr>
               <td>12. FastSLAM 2.0</td>
               <td>分身 + 3×3 车位把握度牵引</td>
               <td>随分身×路标线性增长</td>
-              <td>5 个分身即可稳跑，但远古旧脚印已同源固化</td>
+              <td>5 个分身也能跟踪，但较早的历史位姿已同源固化</td>
             </tr>
             <tr class="is-current">
               <td>13. Graph-SLAM</td>
               <td>留全历史脚印 + 稀疏刚度表</td>
               <td>局部视野下高度稀疏</td>
-              <td>多轮重瞄全局平衡，一口气拉直整部历史!</td>
+              <td>多轮重瞄全局平衡，修正整段历史轨迹。</td>
             </tr>
           </tbody>
         </table>
@@ -901,8 +901,8 @@
     const curWin = wins.find((w) => w.key === state.winKey) || wins[2];
 
     setScene({
-      kicker: "每 20 秒触发一次全局平差 · 首圈合龙跳水奇观",
-      title: "第 40s 半圆未封口 (1.05m) → 第 60s 首圈合龙全历史骤降至 0.031m (3.1 厘米)！",
+      kicker: "每 20 秒触发一次全局平差 · 首圈闭合后的误差下降",
+      title: "第 40s 半圆未封口 (1.05m) → 第 60s 首圈闭合后全历史误差降至 0.031m (3.1 厘米)",
       caption: "上图为截止该时刻的全轨迹平差快照，下图为五个时间窗口的全历史误差柱状对照。",
       legend: [
         { swatch: "swatch-true", label: "真实圆弧" },
@@ -913,7 +913,7 @@
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("先预测首圈合龙瞬间的全历史误差变化，再切换 20s ~ 100s 五个窗口并完成四大 SLAM 收束。");
+    html += purposeBlock("先预测首圈闭合时的全历史误差变化，再切换 20s ~ 100s 五个窗口并完成四大 SLAM 收束。");
 
     if (!revealed) {
       html += `
@@ -922,7 +922,7 @@
           <p class="prompt">在 <code>t = 40 s</code> 时机器人只走了大半个圆（还没回到起点附近），图优化平均误差为 <code>1.046 m</code>；当走到 <code>t = 60 s</code> 刚好绕满一圈回到起点区重逢早期路标时，整条历史轨迹的平均误差会怎样变化？</p>
           <div class="choice-row stacked">
             <button class="choice" type="button" data-action="ch6-predict" data-value="keep_growing">走的路越长攒下的噪声越多，t=60s 的全历史平均误差一定会比 1.046m 更大</button>
-            <button class="choice" type="button" data-action="ch6-predict" data-value="loop_collapse">首尾跨圈橡皮筋瞬间挂通锁死整圈悬臂漂移，把包括 0~40s 在内的全部 31 个旧脚印一口气反向压平到厘米级！</button>
+            <button class="choice" type="button" data-action="ch6-predict" data-value="loop_collapse">首尾跨圈橡皮筋接通后限制了整圈累积漂移，把包括 0~40s 在内的全部 31 个旧脚印误差降到厘米级。</button>
           </div>
         </section>
         <div class="hint-row">
@@ -930,13 +930,13 @@
         </div>`;
     } else {
       const msg =
-        "实算揭晓：在 <code>t = 40 s</code> 半圆未封口时，整根链条像钓鱼竿一样还有些许整体外偏（<code>1.046 m</code>）；一旦跨入 <code>t = 60 s</code> 首尾合龙，跨圈橡皮筋瞬间锁死全局自由度，<strong>全部 31 个历史脚印的平均误差断崖暴跌 97% 至惊人的 0.031 m（仅 3.1 厘米）</strong>，并在后续 <code>80s / 100s</code> 稳守 <code>~0.10 m</code>！同时也别忘了边界：万一前端把两处相似走廊误认成真回环，平方能量会把好图拽歪，工程部署务必加异常边剔除或鲁棒核。";
+        "实算结果：在 <code>t = 40 s</code> 半圆未封口时，整条轨迹还有整体外偏（<code>1.046 m</code>）；到 <code>t = 60 s</code> 首尾闭合后，跨圈橡皮筋限制了全局漂移，<strong>全部 31 个历史脚印的平均误差下降 97%，到 0.031 m（3.1 厘米）</strong>，并在后续 <code>80s / 100s</code> 保持在 <code>~0.10 m</code> 附近。边界也要注意：如果前端把两处相似走廊误认成回环，平方能量会被错误回环拉偏，实际部署需要异常边剔除或鲁棒核。";
       if (state.prediction === "loop_collapse") {
         html += state.helpUsed
-          ? callout("neutral", `<strong>首尾回环合龙能一次性消除整圈悬臂漂移。</strong>${msg}`)
-          : callout("correct", `<strong>神准预判！</strong>${msg}`);
+          ? callout("neutral", `<strong>首尾回环闭合能消除整圈累积漂移。</strong>${msg}`)
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>见证图优化最神奇的一幕：走满整圆首尾合龙后，全历史误差不但没涨，反而从 1.05m 跳水到 0.031m！</strong>${msg}`);
+        html += callout("wrong", `<strong>走满整圆、首尾闭合后，全历史误差不但没有增大，反而从 1.05m 降到 0.031m。</strong>${msg}`);
       }
 
       html += `

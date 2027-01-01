@@ -510,7 +510,7 @@
         );
         drawPill(
           ctx,
-          "① Hybrid A*：15 节点绕过中岛 + 末端倒车 8.44m 车头朝北 (+90°) 精准入库！",
+          "① Hybrid A*：15 节点绕过中岛 + 末端倒车 8.44m 车头朝北 (+90°) 入库",
           proj.x(15.0),
           proj.y(24.1),
           { color: "#115e59", border: "#b8dfd9", bg: "rgba(242,251,249,0.97)" }
@@ -542,21 +542,21 @@
         });
         drawPill(
           ctx,
-          "45°/90° 硬折角：违反最小转弯半径 R=4.39m!",
+          "45°/90° 硬折角：违反最小转弯半径 4.39m。",
           proj.x(10.5),
           proj.y(14.0),
           { color: "#92400e", border: "#f1d7ac", bg: "rgba(255,250,235,0.96)" }
         );
         drawPill(
           ctx,
-          "车头朝南 -90° 扎入 ✕ (要求 +90° 朝北!)",
+          "车头朝南 -90° 扎入 ✕ (要求 +90° 朝北)",
           proj.x(22.5),
           proj.y(14.0),
           { color: "#b42318", border: "#f2c1bc", bg: "rgba(255,241,240,0.96)" }
         );
         drawPill(
           ctx,
-          "② 传统 2D 栅格 A*：格点中心硬折线无法拐弯，且完全丢失终端航向维度！",
+          "② 传统 2D 栅格 A*：格点中心硬折线无法拐弯，且丢失终端航向维度",
           proj.x(15.0),
           proj.y(24.1),
           { color: "#92400e", border: "#f1d7ac", bg: "rgba(255,247,232,0.97)" }
@@ -582,14 +582,14 @@
         });
         drawPill(
           ctx,
-          "横向切穿 [9, 21] 隔墙与邻车 ✕ 当场撞毁!",
+          "横向切穿 [9, 21] 隔墙与邻车 ✕",
           proj.x(15.0),
           proj.y(7.4),
           { color: "#b42318", border: "#f2c1bc", bg: "rgba(255,241,240,0.97)" }
         );
         drawPill(
           ctx,
-          "③ 纯解析 Reeds-Shepp (24.46m)：虽满足运动学与朝向，却完全看不见障碍墙！",
+          "③ 纯解析 Reeds-Shepp (24.46m)：虽满足运动学与朝向，却看不见障碍墙",
           proj.x(15.0),
           proj.y(24.1),
           { color: "#b42318", border: "#f2c1bc", bg: "rgba(255,241,240,0.97)" }
@@ -763,7 +763,7 @@
       "1. 子圆弧严格从 (7.12, 11.38, 76.4°)",
       "   连续积分出发，绝不拉回 (7.0, 11.0)；",
       "2. 每个 2m×2m×15° 桶至多留 1 个最优车姿，",
-      "   把无限实数空间锁进有限哈希表！",
+      "   把无限实数空间映射到有限哈希表。",
     ];
     bullets.forEach((line, k) => {
       ctx.fillText(line, lx + 12, cy + 44 + k * 18);
@@ -885,9 +885,9 @@
       ctx.fill();
 
       const statusText = !bubbleTriggered
-        ? "Stage 1 气泡内 0 障碍 → O(1) 秒放行 ✓"
+        ? "Stage 1 气泡内 0 障碍 → O(1) 判定安全 ✓"
         : cp.rect_safe
-        ? `Stage 1 圈入 ${cp.nearby_obs_count} 点 → Stage 2 矩形框外安全挽救 ✓`
+        ? `Stage 1 圈入 ${cp.nearby_obs_count} 点 → Stage 2 矩形框外判定安全 ✓`
         : `Stage 1 圈入 ${cp.nearby_obs_count} 点 → Stage 2 矩形框内实锤碰撞 ✕`;
       drawPill(ctx, statusText, proj.x(8.35), proj.y(18.25), {
         color: cp.rect_safe ? "#047857" : "#b42318",
@@ -918,8 +918,8 @@
     // 3 tally bars for the 42 primitives
     cy += 16;
     const barItems = [
-      ["气泡圆 0 点秒过 (21条)", ch2.counts.bubble_clear, "#059669", "#eaf8f1"],
-      ["气泡报警·矩形挽救 (10条)", ch2.counts.rescued_by_rect, "#d97706", "#fff7e8"],
+      ["气泡圆 0 点通过 (21条)", ch2.counts.bubble_clear, "#059669", "#eaf8f1"],
+      ["气泡报警·矩形精检保留 (10条)", ch2.counts.rescued_by_rect, "#d97706", "#fff7e8"],
       ["局部矩形框撞墙淘汰 (11条)", ch2.counts.collision, "#dc2626", "#fff1f0"],
     ];
     barItems.forEach(([label, count, col, bg], idx) => {
@@ -956,7 +956,7 @@
       `• 整车包络：LF=3.3m, LB=1.0m, W=2.0m`,
       `• Stage 1 气泡圆心：(${f2(cp.bubble_center[0])}, ${f2(cp.bubble_center[1])}) R=2.372m`,
       `• KDTree 圈内障碍点：${cp.nearby_obs_count} 个 ${
-        cp.nearby_obs_count === 0 ? "(跳过矩阵旋转!)" : "(进入 Stage 2)"
+        cp.nearby_obs_count === 0 ? "(跳过矩阵旋转)" : "(进入 Stage 2)"
       }`,
       `• Stage 2 局部框 [-1.0, 3.3]×[-1.0, 1.0]：`,
       `  判定结果 → ${cp.rect_safe ? "安全无碰撞 PASS ✓" : "命中车身 COLLISION ✕"}`,
@@ -972,7 +972,7 @@
     ctx.fillStyle = COLORS.ink3;
     ctx.font = `600 11px ${FONT}`;
     ctx.fillText("跨格铁律：arc_l = 1.5×2 = 3.0m > 2√2 (2.83m)", lx, cy + 12);
-    ctx.fillText("任何朝向走一步必离开原 2m 网格，杜绝自锁！", lx, cy + 30);
+    ctx.fillText("任何朝向走一步必离开原 2m 网格，避免自锁。", lx, cy + 30);
 
     ctx.restore();
   }
@@ -1055,7 +1055,7 @@
 
     const topBanner = isDp
       ? `2D Dijkstra (h_dp)：顺流仅展开 ${ch3.dp_run.expanded_count} 节点 ★`
-      : `欧氏启发式：困在 x=20 墙后撞墙 ${ch3.euclid_run.expanded_count} 节点！`;
+      : `欧氏启发式：困在 x=20 墙后，展开 ${ch3.euclid_run.expanded_count} 节点。`;
     drawPill(ctx, topBanner, proj.x(30.0), proj.y(63.8), {
       color: isDp ? "#115e59" : "#9a3412",
       border: isDp ? "#83c9a7" : "#fdba74",
@@ -1079,7 +1079,7 @@
     cy += 23;
     ctx.fillStyle = COLORS.ink;
     ctx.font = `800 14.5px ${FONT}`;
-    ctx.fillText("32 节点 vs 3,736 节点 (快 116.8 倍!)", lx, cy);
+    ctx.fillText("32 节点 vs 3,736 节点 (快 116.8 倍)", lx, cy);
 
     // Bar comparison
     cy += 20;
@@ -1093,7 +1093,7 @@
       ],
       [
         `② 朴素欧氏距离 hypot`,
-        `${ch3.euclid_run.expanded_count} 节点 · 死胡同打转!`,
+        `${ch3.euclid_run.expanded_count} 节点 · 死胡同`,
         1.0,
         "#ea580c",
         "#fff3ed",
@@ -1154,7 +1154,7 @@
       "• 先按 BUBBLE_R=2.37m 膨胀二维障碍图；",
       "• 终点反向跑 1 次八邻域 Dijkstra (<1ms)；",
       "• 三维评分：f = g + H_COST(5)·h_dp[ind]；",
-      "• 若落入膨胀禁区 (not in h_dp)：罚 +10⁹！",
+      "• 若落入膨胀禁区 (not in h_dp)：罚 +10⁹。",
     ];
     notes.forEach((line, k) => {
       ctx.fillText(line, lx + 11, cy + 43 + k * 19);
@@ -1276,7 +1276,7 @@
 
     drawPill(
       ctx,
-      "直接点击画布候选圆弧预测最小 f！",
+      "直接点击画布候选圆弧预测最小 f。",
       proj.x(8.85),
       proj.y(18.0),
       { color: "#115e59", border: "#b8dfd9", bg: "rgba(242,251,249,0.95)" }
@@ -1313,9 +1313,9 @@
       ctx.font = `600 11.5px ${FONT}`;
       const rules = [
         "1. 基础行驶弧长：arc_l = +3.00 m",
-        "2. 换挡重罚：方向反转时 +SB_COST (100.0!)",
+        "2. 换挡罚分：方向反转时加 100",
         "3. 打舵幅值：+STEER_COST(1.0) · |steer|",
-        "4. 猛打方向盘：+STEER_CHANGE(5.0) · |Δsteer|",
+        "4. 打舵变化：+STEER_CHANGE(5.0) · |Δsteer|",
       ];
       rules.forEach((r, k) => ctx.fillText(r, lx + 12, cy + 46 + k * 22));
 
@@ -1331,7 +1331,7 @@
       ctx.font = `500 11.5px ${FONT}`;
       ctx.fillText("• 候选 C 突然挂倒挡会被罚多少分？", lx + 12, cy + 46);
       ctx.fillText("• 候选 D 虽然离目标格更近 (h_dp=10.8)，", lx + 12, cy + 66);
-      ctx.fillText("  猛向右打死方向盘能让它击败平顺的候选 A 吗？", lx + 12, cy + 84);
+      ctx.fillText("  向右打满方向盘能让它优于平顺的候选 A 吗？", lx + 12, cy + 84);
     } else {
       cy += 16;
       const sorted = [...ch4.candidates].sort((a, b) => a.f_total - b.f_total);
@@ -1348,7 +1348,7 @@
         ctx.fillStyle = isBest ? "#047857" : COLORS.ink;
         ctx.font = `750 12px ${FONT}`;
         ctx.fillText(
-          `#${idx + 1} ${c.label}${isBest ? " ★ 弹出!" : ""}`,
+          `#${idx + 1} ${c.label}${isBest ? " ★ 弹出" : ""}`,
           lx + 10,
           by + 17
         );
@@ -1370,8 +1370,8 @@
       cy += 258;
       ctx.fillStyle = COLORS.ink2;
       ctx.font = `600 11px ${FONT}`;
-      ctx.fillText("洞察：D 启发项虽低 2.07，但猛打右满舵多罚", lx, cy + 12);
-      ctx.fillText("2.52 分，最终 f=71.19 > 70.74 惜败于 A！", lx, cy + 30);
+      ctx.fillText("D 启发项虽低 2.07，但右满舵多罚", lx, cy + 12);
+      ctx.fillText("2.52 分，最终 f=71.19 > 70.74，高于 A。", lx, cy + 30);
     }
 
     ctx.restore();
@@ -1473,7 +1473,7 @@
         drawRealCar(ctx, proj, 24.0, 4.0, 90, { stroke: COLORS.rev, alpha: 0.55 });
         drawPill(
           ctx,
-          "Step 1 解析试探：RS 捷径撞上中间隔墙 → 拦截，继续树搜索！",
+          "Step 1 解析试探：RS 曲线撞上中间隔墙 → 拦截，继续树搜索",
           proj.x(15.0),
           proj.y(23.8),
           { color: "#b42318", border: "#f2c1bc", bg: "rgba(255,241,240,0.97)" }
@@ -1499,7 +1499,7 @@
         drawRealCar(ctx, proj, 24.0, 4.0, 90, { stroke: COLORS.rev, alpha: 0.55 });
         drawPill(
           ctx,
-          "Step 5 & 11 解析试探：仍擦碰 2 号库左墙角 (21,9) → 拦截！",
+          "Step 5 & 11 解析试探：仍擦碰 2 号库左墙角 (21,9) → 拦截",
           proj.x(15.0),
           proj.y(23.8),
           { color: "#92400e", border: "#f1d7ac", bg: "rgba(255,247,232,0.97)" }
@@ -1537,7 +1537,7 @@
         drawRealCar(ctx, proj, 24.0, 4.0, 90, { stroke: COLORS.rev });
         drawPill(
           ctx,
-          "Step 15 ★：RS 曲线全线无碰撞一击入库！",
+          "Step 15 ★：RS 曲线全线无碰撞入库",
           proj.x(15.0),
           proj.y(23.8),
           { color: "#047857", border: "#83c9a7", bg: "rgba(234,248,241,0.97)" }
@@ -1590,7 +1590,7 @@
     let cy = cardY + 25;
     ctx.fillStyle = COLORS.fwd;
     ctx.font = `750 11.5px ${FONT}`;
-    ctx.fillText("ANALYTIC EXPANSION · 临门一脚解析冲刺", lx, cy);
+    ctx.fillText("ANALYTIC EXPANSION · 解析冲刺入库", lx, cy);
 
     cy += 22;
     ctx.fillStyle = COLORS.ink;
@@ -1601,8 +1601,8 @@
     const stages = [
       ["第 1 幕 · Step 1 试探", "起点直连撞穿隔墙 [9,21]，碰撞检测拒收"],
       ["第 2 幕 · Step 5~11", "过道推进多次试探仍擦碰右库角 (21, 9)"],
-      ["第 3 幕 · Step 15 命中 ★", "抵达 (23.65, 10.95) 视野打通，无碰撞通过!"],
-      ["第 4 幕 · 无缝拼接返回", "27.10m 搜索骨干 + 10.44m 解析倒库，零误差!"],
+      ["第 3 幕 · Step 15 命中 ★", "抵达 (23.65, 10.95) 视野打通，无碰撞通过"],
+      ["第 4 幕 · 拼接返回", "27.10m 搜索骨干 + 10.44m 解析倒库，零误差"],
     ];
     stages.forEach(([t, d], idx) => {
       const by = cy + idx * 54;
@@ -1635,9 +1635,9 @@
     ctx.font = `500 11px ${FONT}`;
     const rsRules = [
       "• 前进段：+1×弧长；倒车段：+BACK(5)×|弧长|",
-      "• 每次正倒换向尖点：+SB_COST (100.0)",
+      "• 每次正倒换向尖点：加 100",
       "• 左右转弧段附加 STEER 与 STEER_CHANGE",
-      "• 按工程代价升序验碰，取第 1 条安全曲线！",
+      "• 按工程代价升序验碰，取第 1 条安全曲线。",
     ];
     rsRules.forEach((r, k) => ctx.fillText(r, lx + 11, cy + 43 + k * 20));
 
@@ -1684,7 +1684,7 @@
       drawRealCar(ctx, proj, 50, 50, -90, { scale: 0.9, stroke: COLORS.rev });
       drawPill(
         ctx,
-        "④ 仓库 60×60m 迷宫基准：32 节点 · 123.00m 完美通关 ★",
+        "④ 仓库 60×60m 迷宫基准：32 节点 · 123.00m 完成 ★",
         proj.x(30.0),
         proj.y(63.4),
         { color: "#115e59", border: "#83c9a7", bg: "rgba(234,248,241,0.97)" }
@@ -1758,7 +1758,7 @@
       default_std: "① 标准平衡参数 (H=5 · BACK=5 · SB=100)",
       low_h_exact: "② 低启发权重精搜 (H=1 · BACK=5 · SB=100)",
       greedy_h_overshoot: "③ 强贪心过冲失真 (H=15 · BACK=5 · SB=100)",
-      warehouse_main: "④ 60×60m 双挡板迷宫通关 (main 基准)",
+      warehouse_main: "④ 60×60m 双挡板迷宫运行 (main 基准)",
     };
 
     cy += 18;

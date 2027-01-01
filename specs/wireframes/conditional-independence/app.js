@@ -152,7 +152,7 @@
 
       // Coupling arch between A and B
       `<path d="M 128 64 Q 207 26 286 64" fill="none" stroke="${C.purple}" stroke-width="2" stroke-dasharray="5 4" />`,
-      svgText(207, 36, "共同偏 +1m → A 与 B 被绑成一串！", { cls: "chart-note", fill: C.purple }),
+      svgText(207, 36, "共同偏 +1m → A 与 B 一起偏", { cls: "chart-note", fill: C.purple }),
 
       `<circle cx="128" cy="76" r="5.5" fill="${C.green}" stroke="#fff" stroke-width="1.8" />`,
       `<circle cx="286" cy="76" r="5.5" fill="${C.amber}" stroke="#fff" stroke-width="1.8" />`,
@@ -251,7 +251,7 @@
         size: "10",
       });
     } else {
-      out += svgText(160, 62, "耦合纽带已切断！各剩独立测量误差", {
+      out += svgText(160, 62, "耦合纽带已切断，各剩独立测量误差", {
         cls: "chart-note",
         fill: C.teal,
         size: "10",
@@ -340,8 +340,8 @@
         <div class="readout-item"><span>所需账本形状</span><strong>绑在一起的联合大表</strong></div>`;
 
     captionEl.textContent = isGiven
-      ? "按住立足点后，原本把 A 和 B 绑成 45° 斜椭圆的共同漂移彻底消失，右边只剩各自独立的测量手抖圆团。"
-      : "未按住立足点时，观测者往哪偏，A 和 B 就一起往哪偏；右边斜椭圆说明两者的误差紧紧绑在一起。";
+      ? "按住立足点后，原本把 A 和 B 绑成 45° 斜椭圆的共同漂移消失，右边只剩各自独立的测量手抖圆团。"
+      : "未按住立足点时，观测者往哪偏，A 和 B 就一起往哪偏；右边斜椭圆说明两者的误差绑在一起。";
 
     document.querySelectorAll("[data-cond]").forEach((btn) => {
       btn.classList.toggle("is-active", btn.dataset.cond === condMode);
@@ -351,9 +351,9 @@
   /* ---------- Step 3: Dense vs Factored Ledger Scale Comparison ---------- */
 
   const SCALES = [
-    { n: 5, particles: 100, note: "小房间只有 5 颗目标时，两种记法都很轻松。" },
+    { n: 5, particles: 100, note: "只有 5 颗目标时，两种记法都很轻松。" },
     { n: 100, particles: 100, note: "100 颗目标时，全耦合大表单次更新已要算 4 万多项；拆账后每个分身仍只改被看见的那 1 张 2×2 小卡（全场共改 400 个数）。" },
-    { n: 2000, particles: 100, note: "2,000 颗目标时，全耦合大表飙升到 1,600 多万项，每看一眼路牌都要重刷千万格；拆账后依然只改 100 张 2×2 小卡（400 个数），快出四万倍！" },
+    { n: 2000, particles: 100, note: "2,000 颗目标时，全耦合大表涨到 1,600 多万项，每看一眼目标都要重刷千万格；拆账后依然只改 100 张 2×2 小卡（400 个数），快约四万倍。" },
   ];
 
   let scaleIdx = 1;
@@ -395,7 +395,7 @@
       }
     }
     out += `<rect x="${gLeft - 2}" y="${gTop - 2}" width="${gN * cell + 3}" height="${gN * cell + 3}" fill="none" stroke="${C.red}" stroke-width="1.8" stroke-dasharray="4 3" />`;
-    out += svgText(157, gTop + gN * cell + 22, "只看 1 颗目标 → 整张表全要重算！", {
+    out += svgText(157, gTop + gN * cell + 22, "只看 1 颗目标 → 整张表全要重算", {
       cls: "chart-note",
       fill: C.red,
     });
@@ -437,7 +437,7 @@
       out += svgText(568, row.y + 40, "…", { cls: "point-label", fill: C.muted });
     });
 
-    out += svgText(459, 294, "只看 2 号目标 → 每人只改绿色那 1 张小卡！", {
+    out += svgText(459, 294, "只看 2 号目标 → 每人只改绿色那 1 张小卡", {
       cls: "chart-note",
       fill: C.green,
     });
@@ -450,9 +450,9 @@
 
     readoutEl.innerHTML = `
       <div class="readout-item"><span>当前目标总数 N</span><strong>${item.n.toLocaleString()} 颗</strong></div>
-      <div class="readout-item is-negative"><span>全耦合大表单次更新</span><strong>${denseEntries.toLocaleString()} 个数（随 N² 暴涨）</strong></div>
+      <div class="readout-item is-negative"><span>全耦合大表单次更新</span><strong>${denseEntries.toLocaleString()} 个数（随 N² 增长）</strong></div>
       <div class="readout-item"><span>拆账后单分身卡片结构</span><strong>${item.n.toLocaleString()} 张互不相连的 2×2 小卡</strong></div>
-      <div class="readout-item"><span>拆账后看 1 颗目标共更新</span><strong>${factoredTouch} 个数（与总目标数 N 无关！）</strong></div>`;
+      <div class="readout-item"><span>拆账后看 1 颗目标共更新</span><strong>${factoredTouch} 个数（与总目标数 N 无关）</strong></div>`;
 
     captionEl.textContent = item.note;
 
@@ -472,7 +472,7 @@
         `<rect x="10" y="10" width="280" height="200" rx="10" fill="#fbfdff" />`,
         // Moving cart holding both A and B
         `<rect x="74" y="48" width="152" height="44" rx="10" fill="rgba(180,35,24,0.08)" stroke="${C.red}" stroke-width="1.6" stroke-dasharray="5 3" />`,
-        svgText(150, 40, "未知移动推车（新的共同原因！）", { cls: "chart-note", fill: C.red, size: "9.5" }),
+        svgText(150, 40, "未知移动推车（新的共同原因）", { cls: "chart-note", fill: C.red, size: "9.5" }),
         `<circle cx="106" cy="70" r="6" fill="${C.green}" stroke="#fff" stroke-width="1.6" />`,
         `<circle cx="194" cy="70" r="6" fill="${C.amber}" stroke="#fff" stroke-width="1.6" />`,
         `<path d="M 114 70 L 186 70" stroke="${C.red}" stroke-width="2" />`,
@@ -508,7 +508,7 @@
         svgText(212, 190, "分身撒太窄全偏右", { cls: "chart-note", fill: C.red, size: "9.5" }),
         svgText(212, 45, "小卡片整本偏右", { cls: "chart-note", fill: C.amber, size: "9.5" }),
         `<path d="M 94 168 L 182 168" stroke="${C.red}" stroke-width="1.6" stroke-dasharray="4 3" />`,
-        svgText(138, 158, "无人覆盖真值！", { cls: "chart-soft", fill: C.red }),
+        svgText(138, 158, "无人覆盖真值", { cls: "chart-soft", fill: C.red }),
       ].join("");
     }
   }
@@ -542,13 +542,13 @@
         fb.hidden = false;
         fb.className = "bridge-feedback is-good";
         fb.innerHTML =
-          "<strong>对！</strong>在给定立足点 <code>x</code> 的条件下，跨目标协方差严格等于 0——不是省算力的近似，而是因为原本唯一的共同误差源已经被固定住了。";
+          "<strong>回答正确。</strong>在给定立足点 <code>x</code> 的条件下，跨目标协方差严格等于 0；这是精确成立，不是省算力的近似，因为原本唯一的共同误差源已经被固定住了。";
       } else {
         quizBtn.classList.add("is-wrong");
         fb.hidden = false;
         fb.className = "bridge-feedback is-bad";
         fb.innerHTML =
-          "<strong>再想一步：</strong>如果直接对未知立足点硬删连线才是近似；但一旦在单个分身内部先假定“立足点就在 x₀”，剩下的两次测量手抖本来就互不相干，拆开是精确成立的。";
+          "<strong>再想一步：</strong>如果直接对未知立足点删掉跨目标连线，才是近似；但一旦在单个分身内部先假定“立足点就在 x₀”，剩下的两次测量手抖本来就互不相干，拆开是精确成立的。";
       }
     }
   });

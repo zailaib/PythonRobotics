@@ -82,7 +82,7 @@
           "判断正误：“对已有可行解的 RRT* 再继续采样 20 次，终点最佳路径代价一定比 20 次之前严格更小。”",
         options: [
           "正确，每一次迭代都会把最佳路径缩短一点",
-          "不正确；新样本可能碰撞、开荒新区域或只重连了非主干支路，最佳代价单调不增但不保证每步必降",
+          "不正确；新样本可能碰撞、探索新区域或只重连了非主干支路，最佳代价单调不增但不保证每步必降",
           "不正确，继续采样可能把原本短的最佳路径改得更长",
         ],
         answer: 1,
@@ -101,7 +101,7 @@
           "为什么仓库 find_near_nodes 使用 r = min(connect_circle_dist · √(ln n / n), expand_dis) 让半径随节点数 n 增加而收缩？",
         options: [
           "为了让后期的节点完全停止选父和重连",
-          "树变密集后适当收窄半径，可在保留渐近优化连接机会的同时防止候选边与碰撞检查次数失控暴涨",
+          "树变密集后适当收窄半径，可在保留渐近优化连接机会的同时防止候选边与碰撞检查次数随 n 增长过多",
           "因为圆形障碍物会随着迭代变小",
         ],
         answer: 1,
@@ -113,7 +113,7 @@
       id: "rrt_vs_rrt_star",
       shortTitle: "收束：RRT 与 RRT* 的关系",
       title: "收束：RRT 和 RRT* 的关系",
-      question: "RRT* 在基础 RRT 上究竟加了哪两把手术刀？走完首期六门课后怎样按场景选算法？",
+      question: "RRT* 在基础 RRT 上究竟加了哪两项改动？走完首期六门课后怎样按场景选算法？",
       hint: "切换“基础 RRT 树”与“RRT* 优化树”，观察树枝是从各处乱拐还是从起点 S 呈扇形向外辐射。",
       check: {
         prompt: "归纳基础 RRT 升级为 RRT* 的核心机制变化，哪一项最准确？",
@@ -124,7 +124,7 @@
         ],
         answer: 1,
         explanation:
-          "RRT* 没有发明新的随机撒点法，而是把图搜索的“代价比较与松弛改道”嫁接到了连续随机采样树上。",
+          "RRT* 沿用随机采样，并把图搜索的“代价比较与松弛改道”用于连续随机采样树。",
       },
     },
   ];
@@ -445,13 +445,13 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "在样本还很稀疏的第 42 拍，树上根本还没抽到右上角守门障上方的近道点！只有让搜索继续下去、让树继续吸收新样本，RRT* 才能把绕远的首解一步步修直。";
+        "在样本还很稀疏的第 42 拍，树上还没有抽到右上角守门障上方的近道点。只有让搜索继续下去、让树继续吸收新样本，RRT* 才能把绕远的首解一步步修直。";
       if (state.answer === "early_stop") {
         html += state.helpUsed
           ? callout("neutral", `<strong>继续采样才有优化空间。</strong>${msg}`)
-          : callout("correct", `<strong>对！</strong>${msg}`);
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>首解依然受稀疏采样限制！</strong>${msg}`);
+        html += callout("wrong", `<strong>首解依然受稀疏采样限制。</strong>${msg}`);
       }
       html += whyBlock(
         "<p>这正是 RRT* 的<strong>随时可用（Anytime）</strong>工作方式：赶时间时可以先拿首解出发；只要计算预算还够，继续撒点就能通过接下来两章要学的“选父”和“重连”不断削掉弯路。</p>"
@@ -480,8 +480,8 @@
 
     setScene({
       kicker: isPrimary
-        ? "第一处改造 · 给新节点挑更省的父亲（第 22 拍 N14 放大视图）"
-        : "碰撞一票否决对照 · 第 44 拍 N31 放大视图",
+        ? "第一处改造 · 给新节点挑更省的父节点（第 22 拍 N14 放大视图）"
+        : "碰撞排除对照 · 第 44 拍 N31 放大视图",
       title: isPrimary
         ? "比较“到候选已走的路程 + 新边”，不只连最近点"
         : "候选连线若撞上障碍物，代价记为 ∞ 取消资格",
@@ -526,23 +526,23 @@
         if (state.helpUsed) {
           html += callout(
             "neutral",
-            `<strong>选中 ${best.label}：</strong>总代价 <code>0.00 + 2.61 = 2.61 m</code>，比最近邻 <code>N3</code> 的 <code>3.00 + 0.76 = 3.76 m</code> 省下 <code>1.15 m</code>！`
+            `<strong>选中 ${best.label}：</strong>总代价 <code>0.00 + 2.61 = 2.61 m</code>，比最近邻 <code>N3</code> 的 <code>3.00 + 0.76 = 3.76 m</code> 省下 <code>1.15 m</code>。`
           );
         } else if (picked && picked.is_chosen) {
           html += callout(
             "correct",
-            `<strong>算得真准！</strong>虽然 <code>${best.label}</code> 新边长 <code>2.61 m</code> 比 <code>N3</code> 的 <code>0.76 m</code> 长，但从起点出发的总路程只需 <code>2.61 m</code>，比跟在绕了弯的 <code>N3</code> 后面（<code>3.76 m</code>）整整省下 <code>1.15 m</code>！`
+            `<strong>对。</strong>虽然 <code>${best.label}</code> 新边长 <code>2.61 m</code> 比 <code>N3</code> 的 <code>0.76 m</code> 长，但从起点出发的总路程只需 <code>2.61 m</code>，比跟在绕了弯的 <code>N3</code> 后面（<code>3.76 m</code>）省下 <code>1.15 m</code>。`
           );
         } else if (picked) {
           html += callout(
             "wrong",
-            `<strong>不是 ${picked.label}：</strong>经由 <code>${picked.label}</code> 的总代价为 <code>${picked.parent_cost.toFixed(2)} + ${picked.edge_cost.toFixed(2)} = ${picked.total_cost.toFixed(2)} m</code>，大于直接连回 <code>${best.label}</code> 的 <code>2.61 m</code>！`
+            `<strong>不是 ${picked.label}：</strong>经由 <code>${picked.label}</code> 的总代价为 <code>${picked.parent_cost.toFixed(2)} + ${picked.edge_cost.toFixed(2)} = ${picked.total_cost.toFixed(2)} m</code>，大于直接连回 <code>${best.label}</code> 的 <code>2.61 m</code>。`
           );
         }
       } else {
         html += callout(
           "neutral",
-          "<strong>碰撞排除规则（第 44 拍 N31）：</strong>邻域内 <code>N11</code> 连向 <code>N31</code> 时撞入圆障 <code>C3</code>，源码直接将其候选代价记为 <code>inf</code> 淘汰；剩余安全候选中 <code>N23(9.97 m)</code> 击败最近邻 <code>N18(10.06 m)</code>。"
+          "<strong>碰撞排除规则（第 44 拍 N31）：</strong>邻域内 <code>N11</code> 连向 <code>N31</code> 时撞入圆障 <code>C3</code>，源码直接将其候选代价记为 <code>inf</code> 淘汰；剩余安全候选中 <code>N23(9.97 m)</code> 优于最近邻 <code>N18(10.06 m)</code>。"
         );
       }
 
@@ -550,11 +550,11 @@
         <div class="preset-tabs">
           <button class="preset-tab ${isPrimary ? "is-active" : ""}" type="button" data-action="ch2-case" data-case="primary">
             <span class="preset-tab-title">案例 A：4 候选算总账</span>
-            <span class="preset-tab-sub">S(2.61m) 胜过最近邻 N3(3.76m)</span>
+            <span class="preset-tab-sub">S(2.61m) 优于最近邻 N3(3.76m)</span>
           </button>
           <button class="preset-tab ${!isPrimary ? "is-active" : ""}" type="button" data-action="ch2-case" data-case="secondary">
-            <span class="preset-tab-title">案例 B：撞障候选出局</span>
-            <span class="preset-tab-sub">N11 碰撞记 ∞ · N23 胜出</span>
+            <span class="preset-tab-title">案例 B：撞障候选被排除</span>
+            <span class="preset-tab-sub">N11 碰撞记 ∞ · N23 被选中</span>
           </button>
         </div>
 
@@ -609,7 +609,7 @@
 
     setScene({
       kicker: isCompact
-        ? "第二处改造 · rewire 与子树传播（第 82 拍左下局部放大）"
+        ? "第二处改造 · 重连与子树传播（第 82 拍左下局部放大）"
         : "主干捷径重连 · 第 75 拍北侧走廊放大",
       title: "断开绕远的旧父边（红虚线），接上新父边并向下传播子树代价",
       caption: "旧父边保留为红色虚线供前后对照；橙色边为累计代价同步下降的后代子树。",
@@ -663,10 +663,10 @@
     html += `
       <section class="panel-block">
         <p class="panel-label">结构作用判断</p>
-        <p class="prompt">为什么重连 <code>N53</code>（或 <code>N29</code>）之后，源码还必须递归调用 <code>propagate_cost_to_leaves</code> 更新它下面所有子孙的 <code>cost</code>？</p>
+        <p class="prompt">为什么重连 <code>N53</code>（或 <code>N29</code>）之后，还必须递归更新它下面所有子孙的 <code>cost</code>？</p>
         <div class="choice-row stacked">
           <button class="choice ${state.answer === "cosmetic" ? "is-wrong" : ""}" type="button" data-action="ch3-answer" data-value="cosmetic">只是为了画图美观，子孙节点的 cost 不影响后续任何决策</button>
-          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch3-answer" data-value="cascade">因为通往整棵子树的入口变短了！只有同步调低子孙的真实 cost，后续新样本靠近子孙及提取终点最佳路径时才能算准总代价</button>
+          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch3-answer" data-value="cascade">因为通往整棵子树的入口变短了。只有同步调低子孙的真实 cost，后续新样本靠近子孙及提取终点最佳路径时才能算准总代价</button>
         </div>
       </section>`;
 
@@ -674,13 +674,13 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "切到“案例 B（第 75 拍）”看得最直观：被重连的是上游节点 <code>N29</code>，而真正连向终点的是它的后代 <code>N32</code>！正因为 <code>-0.76 m</code> 一路传到了子树末端，终点最佳路径才当场从 <code>23.07 m</code> 降到了 <code>20.90 m</code>！";
+        "切到“案例 B（第 75 拍）”看得最直观：被重连的是上游节点 <code>N29</code>，而连向终点的是它的后代 <code>N32</code>。正因为 <code>-0.76 m</code> 一路传到了子树末端，终点最佳路径才从 <code>23.07 m</code> 降到了 <code>20.90 m</code>。";
       if (state.answer === "cascade") {
         html += state.helpUsed
-          ? callout("neutral", `<strong>牵一发而惠及整棵子树。</strong>${msg}`)
-          : callout("correct", `<strong>非常透彻！</strong>${msg}`);
+          ? callout("neutral", `<strong>一处重连，整棵子树代价同步下降。</strong>${msg}`)
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>子孙的 cost 直接决定后续选父与终点路径！</strong>${msg}`);
+        html += callout("wrong", `<strong>后代节点的 cost 会影响后续选父与终点路径。</strong>${msg}`);
       }
       html += whyBlock(
         "<p><code>choose_parent</code> 只管新节点自己不绕远；而早期树节点稀少时留下的历史弯路，全靠后续抽到好位置的新节点通过 <code>rewire</code> 回头替老树干“截弯取直”。</p>"
@@ -709,7 +709,7 @@
 
     setScene({
       kicker: "随时可用 Anytime · 阶梯式代价演化",
-      title: "上方看当前树与最佳路径，下方看 best_cost(iter) 阶梯曲线",
+      title: "上方看当前树与最佳路径，下方看最佳路径代价阶梯曲线",
       caption: "点击下方曲线上的圆点或右侧阶段按钮，对比平坦平台期与阶跃下降拍。",
       legend: [
         { swatch: "swatch-opt-path", label: "当前终点最佳路径" },
@@ -752,7 +752,7 @@
     html += `
       <section class="panel-block">
         <p class="panel-label">平台期原因预测</p>
-        <p class="prompt">看当前选中的<strong>平台期 B（第 82 拍）</strong>：左下角明明刚发生了 <code>N60 → N53</code> 的重连，为什么下方最佳路径曲线却纹丝不动停在 <code>20.90 m</code>？</p>
+        <p class="prompt">看当前选中的<strong>平台期 B（第 82 拍）</strong>：左下角明明刚发生了 <code>N60 → N53</code> 的重连，为什么下方最佳路径曲线却停在 <code>20.90 m</code> 不变？</p>
         <div class="choice-row stacked">
           <button class="choice ${state.answer === "broken" ? "is-wrong" : ""}" type="button" data-action="ch4-answer" data-value="broken">因为 search_best_goal_node 忘了重新计算路径长度</button>
           <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch4-answer" data-value="off_trunk">因为 N53 位于左下角另一条探索支路上，不在当前通往终点的最佳父链上；只有切中最佳通路或催生更短新通道时曲线才阶跃下降</button>
@@ -763,16 +763,16 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "树中每条边的代价和“通往终点的当前最佳路径代价”是两件事：很多采样在碰撞弃枝、探索未知角落或改善旁支树干（为未来某次主干切换打基础），只有真正压低了终点连接节点的累计代价时，曲线才会向下一跳！";
+        "树中每条边的代价和“通往终点的当前最佳路径代价”是两件事：很多采样在碰撞弃枝、探索未知角落或改善旁支树干（为未来某次主干切换打基础），只有压低了终点连接节点的累计代价时，曲线才会向下一跳。";
       if (state.answer === "off_trunk") {
         html += state.helpUsed
           ? callout("neutral", `<strong>旁支改善与全局最佳路径的区别。</strong>${msg}`)
-          : callout("correct", `<strong>抓住了关键区别！</strong>${msg}`);
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
         html += callout("wrong", `<strong>每拍都真实重算了最佳终点路径：</strong>${msg}`);
       }
       html += whyBlock(
-        "<p>正确理解 <strong>Anytime</strong>：它承诺“首次打通后随时可读出合法解，且最佳代价<strong>单调不增</strong>（绝不越改越差）”，而不是承诺“每多跑一拍必然严格变短”。</p>"
+        "<p>正确理解 <strong>Anytime</strong>：它承诺“首次打通后随时可读出合法解，且最佳代价<strong>单调不增</strong>（不会越改越差）”，而不是承诺“每多跑一拍必然严格变短”。</p>"
       );
       html += checkHtml(index, state);
     }
@@ -796,9 +796,9 @@
       : runs[2];
 
     setScene({
-      kicker: "单变量受控对照 · 邻域半径系数 connect_circle_dist",
+      kicker: "单变量受控对照 · 邻域半径系数",
       title: "上方看树与邻域圆大小，下方看动态收缩半径曲线 r(n)",
-      caption: "固定种子 1188 与 300 次采样，只改变 connect_circle_dist。",
+      caption: "固定种子 1188 与 300 次采样，只改变邻域半径系数。",
       legend: [
         { swatch: "swatch-ball", label: "第 140 个节点处的邻域圆示意" },
         { swatch: "swatch-opt-path", label: "300 拍最终路径" },
@@ -813,10 +813,10 @@
       html += `
         <section class="panel-block">
           <p class="panel-label">先预测再揭示</p>
-          <p class="prompt">把 <code>connect_circle_dist</code> 从过窄的 <code>4.0</code> 增大到仓库默认的 <code>50.0</code>，路径从 <code>21.95 m</code> 优化到 <code>18.11 m</code>。为此算法付出了什么代价？</p>
+          <p class="prompt">把邻域半径系数从过窄的 <code>4.0</code> 增大到仓库默认的 <code>50.0</code>，路径从 <code>21.95 m</code> 优化到 <code>18.11 m</code>。为此算法付出了什么代价？</p>
           <div class="choice-row stacked">
             <button class="choice" type="button" data-action="ch5-predict" data-value="free">几乎不增加计算量，碰撞检查次数和基础 RRT 一样只有几十次</button>
-            <button class="choice" type="button" data-action="ch5-predict" data-value="checks">每个新节点的邻域候选数量大增，选父与重连触发的离散边碰撞检查次数成倍飙升</button>
+            <button class="choice" type="button" data-action="ch5-predict" data-value="checks">每个新节点的邻域候选数量大增，选父与重连触发的离散边碰撞检查次数成倍增加</button>
           </div>
         </section>
         <div class="hint-row">
@@ -824,13 +824,13 @@
         </div>`;
     } else {
       const msg =
-        "<code>ccd = 50.0</code> 在 300 拍内共执行了 <strong>5,820 次</strong>边碰撞检查（是 <code>ccd = 4.0</code> 1,080 次的 <strong>5.4 倍</strong>，更是第 5 课基础 RRT 首解 44 次的 <strong>132 倍</strong>！）；而动态收缩的 <code>ccd = 10.0</code> 只花一半检查量（<strong>2,996 次</strong>）就拿到了 <strong>18.55 m</strong>！";
+        "<code>ccd = 50.0</code> 在 300 拍内共执行了 <strong>5,820 次</strong>边碰撞检查（是 <code>ccd = 4.0</code> 1,080 次的 <strong>5.4 倍</strong>，也是第 5 课基础 RRT 首解 44 次的 <strong>132 倍</strong>）；而动态收缩的 <code>ccd = 10.0</code> 用了约一半的检查量（<strong>2,996 次</strong>），得到 <strong>18.55 m</strong>。";
       if (state.prediction === "checks") {
         html += state.helpUsed
           ? callout("neutral", `<strong>质量是用额外碰撞检查换来的。</strong>${msg}`)
-          : callout("correct", `<strong>完全正确！</strong>${msg}`);
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>碰撞检查次数暴涨了上百倍！</strong>${msg}`);
+        html += callout("wrong", `<strong>碰撞检查次数增加到原来的上百倍。</strong>${msg}`);
       }
 
       html += `
@@ -882,7 +882,7 @@
           <li><strong>首解不停，持续精修：</strong>开启 <code>search_until_max_iter = True</code> 后，先像 RRT 快速打通首解，再靠后续采样阶梯式压低路径代价（Anytime）。</li>
           <li><strong>选父算总账：</strong><code>choose_parent</code> 在邻域圆内比较 <code>cost(父) + 新边长</code> 并剔除碰撞边，拒绝盲从最近邻。</li>
           <li><strong>重连改老枝：</strong><code>rewire</code> 让周围老节点借道新节点截弯取直，并递归向整棵后代子树传播省下的代价。</li>
-          <li><strong>半径控算力：</strong>动态半径 <code>√(ln n / n)</code> 平衡重连机会与碰撞检查开销；渐近最优是随采样持续逼近，而非有限步绝对最短。</li>
+          <li><strong>半径控制计算量：</strong>动态半径 <code>√(ln n / n)</code> 平衡重连机会与碰撞检查开销；渐近最优是随采样持续逼近，而非有限步绝对最短。</li>
         </ol>
         <p class="next-lesson">
           <strong>v1 六门导学课程已全部贯通，可随时跨课对照回看：</strong><br>
@@ -963,7 +963,7 @@
       </div>`;
 
     html += whyBlock(
-      "<p>RRT* 不是一种新的“随机走法”，而是把第 1~2 课 Dijkstra/A* 的<strong>累计代价账本与松弛更新</strong>带进了第 5 课的连续随机采样树：需要极低算力快速探路时用 RRT，愿意多花碰撞检查预算换取顺直高质量路径时用 RRT*（继续搜索）。</p>"
+      "<p>RRT* 沿用连续随机采样，并把第 1~2 课 Dijkstra/A* 的<strong>累计代价账本与松弛更新</strong>带进了第 5 课的随机采样树：需要较少计算量快速探路时用 RRT，愿意多花碰撞检查预算换取顺直高质量路径时用 RRT*（继续搜索）。</p>"
     );
 
     html += checkHtml(index, state);

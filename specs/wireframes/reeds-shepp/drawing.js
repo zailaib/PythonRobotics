@@ -552,7 +552,7 @@
     // Label on giant Dubins outer loop
     const dubFar = sc.dubins.pts[Math.floor(sc.dubins.pts.length * 0.46)];
     const pDub = view.toPt(dubFar);
-    drawPill(ctx, pDub.x, pDub.y + 18, "纯前向 Dubins RSR = 71.51m (绕巨圈!)", {
+    drawPill(ctx, pDub.x, pDub.y + 18, "纯前向 Dubins RSR = 71.51m（更长）", {
       bg: "rgba(255,255,255,0.92)",
       border: "#cbd5e1",
       color: C.inkSoft,
@@ -566,7 +566,7 @@
       ctx,
       view.left + view.width * 0.5,
       view.top + 18,
-      `Reeds-Shepp ${sc.rs.word} = ${f2(sc.rs.total_len)}m ★ (省 72.5%!)`,
+      `Reeds-Shepp ${sc.rs.word} = ${f2(sc.rs.total_len)}m（少 72.5%）`,
       { bg: "#eaf8f1", border: "#0f766e", color: "#115e59", font: `750 10.5px ${FONT}` }
     );
   }
@@ -674,7 +674,7 @@
         labelDy: -24,
       });
       const pMid = view.toPt([-0.5, 0]);
-      drawPill(ctx, pMid.x, pMid.y + 30, "Reeds-Shepp S⁻ = -1.00m 直退秒达！", {
+      drawPill(ctx, pMid.x, pMid.y + 30, "Reeds-Shepp S⁻ = -1.00m 直退到达。", {
         bg: "#f5f3ff",
         border: C.rev,
         color: C.rev,
@@ -721,18 +721,18 @@
     ctx.fillStyle = C.inkSoft;
     ctx.font = `500 10.5px ${FONT}`;
     ctx.fillText("• 零速换挡：先刹停到车速=0，再挂挡反打舵起步", rx + 10, ry + 42);
-    ctx.fillText("• 朝向连续：前后两段圆弧在尖点共享同一车头角！", rx + 10, ry + 62);
+    ctx.fillText("• 朝向连续：前后两段圆弧在尖点共享同一车头角。", rx + 10, ry + 62);
     ctx.fillStyle = C.rev;
     ctx.font = `700 10.5px ${FONT}`;
-    ctx.fillText("• 对称短弧 [-180°, +180°]：告别超半圈傻绕弯！", rx + 10, ry + 84);
+    ctx.fillText("• 对称短弧 [-180°, +180°]：不超过半圈。", rx + 10, ry + 84);
     ctx.fillStyle = C.inkSoft;
     ctx.font = `500 10px ${FONT}`;
-    ctx.fillText("  (往前正绕 +270° 不如挂倒挡退 -90°，立省 3 倍!)", rx + 10, ry + 103);
+    ctx.fillText("  （往前正绕 +270° 不如挂倒挡退 -90°）", rx + 10, ry + 103);
 
     ry += 132;
     ctx.fillStyle = "#115e59";
     ctx.font = `750 11.5px ${FONT}`;
-    ctx.fillText(`当前路径 ${sc.rs.word} 有符号分段账单`, rx, ry);
+    ctx.fillText(`当前路径 ${sc.rs.word} 的有符号分段长度`, rx, ry);
     ry += 10;
 
     sc.rs.segs.forEach((s, idx) => {
@@ -743,7 +743,7 @@
       ctx.strokeStyle = s.gear < 0 ? "#ddd6fe" : "#b8dfd9";
       ctx.stroke();
 
-      const tag = `${s.mode}${s.gear > 0 ? "⁺ (前进 D)" : "⁻ (倒车 R)"}`;
+      const tag = `${s.mode}${s.gear > 0 ? "⁺ (前进)" : "⁻ (倒车)"}`;
       ctx.fillStyle = s.gear < 0 ? C.rev : C.fwdL;
       ctx.font = `750 11px ${FONT}`;
       ctx.fillText(`第 ${idx + 1} 段：${tag}`, rx + 10, ry + 18);
@@ -776,7 +776,7 @@
     ctx.fillStyle = "#145c43";
     ctx.font = `750 11.5px ${FONT}`;
     ctx.fillText(
-      `总轮距 Σ|d_i| = ${f2(sc.rs.total_len)} m (省下 ${sc.saved_pct.toFixed(1)}%!)`,
+      `总轮距 Σ|d_i| = ${f2(sc.rs.total_len)} m（少 ${sc.saved_pct.toFixed(1)}%）`,
       rx + 10,
       ry + 24
     );
@@ -1015,7 +1015,7 @@
       });
       drawPoseMarker(ctx, view, cur.goal, {
         color: C.green,
-        label: "终点 (0,0, 180° 朝西!)",
+        label: "终点 (0,0, 180° 朝西)",
         labelDx: -52,
         labelDy: 26,
       });
@@ -1091,8 +1091,8 @@
 
       const actName =
         s.gear > 0
-          ? `第 ${idx + 1} 把：挂 D 挡 · ${s.mode === "L" ? "左满舵前进" : "右满舵前进"}`
-          : `第 ${idx + 1} 把：挂 R 挡 · ${s.mode === "L" ? "左满舵倒车" : "右满舵倒车"}`;
+          ? `第 ${idx + 1} 把：挂前进挡 · ${s.mode === "L" ? "左满舵前进" : "右满舵前进"}`
+          : `第 ${idx + 1} 把：挂倒车挡 · ${s.mode === "L" ? "左满舵倒车" : "右满舵倒车"}`;
       ctx.fillStyle = s.gear < 0 ? C.rev : C.fwdL;
       ctx.font = `750 11px ${FONT}`;
       ctx.fillText(actName, rx + 10, ry + 19);
@@ -1122,19 +1122,19 @@
     ctx.stroke();
     ctx.fillStyle = "#92400e";
     ctx.font = `750 11px ${FONT}`;
-    ctx.fillText("核心几何顿悟", rx + 10, ry + 20);
+    ctx.fillText("关键几何关系", rx + 10, ry + 20);
 
     const noteLines =
       cur.key === "k_turn_180"
         ? [
             "右满舵倒车 R⁻(-60°) 时，车尾向右下退，",
-            "车头继续逆时针左转 +60°！三次 +60° 同向",
-            "累加，仅滚过 π=3.14m 就原地掉头 180°！",
+            "车头继续逆时针左转 +60°；三次 +60° 同向",
+            "累加，仅滚过 π=3.14m 就原地掉头 180°。",
           ]
         : [
             "四圆弧侧移要求中间两段倒车弧严格等长：",
             "L⁻(-1.07m) 与 R⁻(-1.07m) 组成对称 S 弯，",
-            "巧妙化解车轮不能横着平移的转向几何限制！",
+            "化解了车轮不能横移的转向几何限制。",
           ];
     let ny = ry + 42;
     ctx.fillStyle = C.inkSoft;
@@ -1309,16 +1309,16 @@
     ctx.fillStyle = C.inkSoft;
     ctx.font = `500 10.5px ${FONT}`;
     ctx.fillText("• 若过渡圆弧 ≠ 90°，微移尖点即可用斜切直线", rx + 10, ry + 41);
-    ctx.fillText("  抄近道缩短总长！唯独转满 π/2=1.57m 最优。", rx + 10, ry + 60);
+    ctx.fillText("  缩短总长；只有转满 π/2=1.57m 才最优。", rx + 10, ry + 60);
     ctx.fillStyle = "#115e59";
     ctx.font = `700 10.5px ${FONT}`;
-    ctx.fillText("• 五段封顶：CCSCC (L|R₉₀SL₉₀|R) 是全局最长", rx + 10, ry + 83);
-    ctx.fillText("  段数结构，>5 段皆可化简为 ≤5 段更短曲线！", rx + 10, ry + 101);
+    ctx.fillText("• 五段封顶：CCSCC (L|R₉₀SL₉₀|R) 是段数最多的家族", rx + 10, ry + 83);
+    ctx.fillText("  段数结构，>5 段皆可化简为 ≤5 段更短或等长的曲线。", rx + 10, ry + 101);
 
     ry += 132;
     ctx.fillStyle = "#115e59";
     ctx.font = `750 11.5px ${FONT}`;
-    ctx.fillText("平行车位换库三代词组段长对比", rx, ry);
+    ctx.fillText("平行车位换库三种走法分段长度对比", rx, ry);
     ry += 12;
 
     ch4.candidates.forEach((c) => {
@@ -1483,7 +1483,7 @@
         ctx,
         view.left + view.width * 0.5,
         view.top + 14,
-        "直接点击画布上的 5 条候选曲线，预测谁是全局最短冠军！",
+        "直接点击画布上的 5 条候选曲线，预测哪一条最短。",
         { bg: "#fffbeb", border: "#f59e0b", color: "#92400e", font: `700 10px ${FONT}` }
       );
     }
@@ -1504,7 +1504,7 @@
 
     ctx.fillStyle = "#115e59";
     ctx.font = `750 12px ${FONT}`;
-    ctx.fillText("五条正倒候选比短榜 (实线前进 / 虚线倒车)", rx, ry);
+    ctx.fillText("五条正倒候选长度（实线前进 / 虚线倒车）", rx, ry);
     ry += 17;
     ctx.fillStyle = C.inkSoft;
     ctx.font = `500 10.5px ${FONT}`;
@@ -1549,7 +1549,7 @@
         ctx.fill();
         ctx.fillStyle = C.inkSoft;
         ctx.font = `600 10px ${MONO}`;
-        ctx.fillText("点击左侧画布曲线揭晓正/倒里程明细", rx + 10, ry + 63);
+        ctx.fillText("点击左侧画布曲线显示正/倒里程", rx + 10, ry + 63);
       } else {
         ctx.fillStyle = isWinner ? C.green : C.ink;
         ctx.font = `750 11.5px ${MONO}`;
@@ -1682,7 +1682,7 @@
       ctx.textAlign = "center";
       ctx.fillText("停放邻车障碍", (pTL.x + pBR.x) / 2, (pTL.y + pBR.y) / 2 - 6);
       ctx.font = `650 9.5px ${FONT}`;
-      ctx.fillText("(RS 全员横穿撞车!)", (pTL.x + pBR.x) / 2, (pTL.y + pBR.y) / 2 + 10);
+      ctx.fillText("（RS 曲线都穿过邻车）", (pTL.x + pBR.x) / 2, (pTL.y + pBR.y) / 2 + 10);
       ctx.restore();
 
       // Draw all RS curves in red dashed collision state
@@ -1716,7 +1716,7 @@
         ctx,
         pAisle.x,
         pAisle.y,
-        "下一课 Hybrid A*：先驶入上方过道绕开邻车，再挂倒挡 RS 入库！",
+        "下一课 Hybrid A*：先驶入上方过道绕开邻车，再挂倒挡 RS 入库。",
         {
           bg: "#eaf8f1",
           border: "#047857",
@@ -1748,7 +1748,7 @@
           ctx,
           view.left + view.width * 0.5,
           view.top + 18,
-          `胜出曲线 ${winObj.word} (${winObj.cusp_count} 次换挡 · 滚距 ${f2(winObj.total_len)}m)`,
+          `最短曲线 ${winObj.word} (${winObj.cusp_count} 次换挡 · 滚距 ${f2(winObj.total_len)}m)`,
           { bg: "#eaf8f1", border: "#0f766e", color: "#115e59", font: `750 10.5px ${FONT}` }
         );
       }
@@ -1783,7 +1783,7 @@
 
     ctx.fillStyle = "#115e59";
     ctx.font = `750 11.5px ${FONT}`;
-    ctx.fillText("综合泊车账单 = 前进米 + 倒车权重 + 换挡罚分", rx, ry);
+    ctx.fillText("综合泊车代价 = 前进米 + 倒车权重 + 换挡罚分", rx, ry);
     ry += 16;
     ctx.fillStyle = C.inkSoft;
     ctx.font = `600 10.5px ${FONT}`;
@@ -1820,7 +1820,7 @@
       if (!sc.feasible) {
         ctx.fillStyle = C.red;
         ctx.font = `750 10.5px ${FONT}`;
-        ctx.fillText("✗ 撞穿中间邻车!", rx + cw - 10, ry + 19);
+        ctx.fillText("✗ 撞上中间邻车", rx + cw - 10, ry + 19);
       } else {
         ctx.fillStyle = isWin ? C.green : C.ink;
         ctx.font = `750 11.5px ${MONO}`;
@@ -1835,7 +1835,7 @@
       ctx.fillStyle = C.inkSoft;
       ctx.font = `500 10px ${MONO}`;
       ctx.fillText(
-        `滚距 ${f2(sc.total_len)}m (D:${f2(sc.fwd_len)} / R:${f2(sc.rev_len)}) · ${sc.cusp_count}次换挡`,
+        `滚距 ${f2(sc.total_len)}m（前 ${f2(sc.fwd_len)} / 倒 ${f2(sc.rev_len)}） · ${sc.cusp_count}次换挡`,
         rx + 10,
         ry + 39
       );
@@ -1854,8 +1854,8 @@
     ctx.fillStyle = C.inkSoft;
     ctx.font = `500 10px ${FONT}`;
     ctx.fillText("• 三维 (x, y, 朝向) 网格搜索绕过邻车与立柱", rx + 10, ry + 42);
-    ctx.fillText("• 内置倒车与换挡罚分，告别原地来回搓方向盘", rx + 10, ry + 62);
-    ctx.fillText("• 近库调用本课正倒曲线一击精准入位！", rx + 10, ry + 82);
+    ctx.fillText("• 内置倒车与换挡罚分，减少原地来回换挡", rx + 10, ry + 62);
+    ctx.fillText("• 近库时调用本课正倒曲线入位。", rx + 10, ry + 82);
     ctx.restore();
   }
 

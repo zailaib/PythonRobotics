@@ -35,10 +35,10 @@
       <div class="hero">
         <div class="hero-copy">
           <p class="eyebrow">第 19 课 · 光滑运动学曲线与自动泊车三部曲中篇</p>
-          <h1 id="overview-title"><span>Reeds-Shepp 正倒挡曲线：</span><span>解锁零速换挡尖点，揉库掉头一刀破局</span></h1>
-          <p class="hero-question">“上一课没有倒车挡的 Dubins 连往正后方退 1 米都要兜出 7.28 米大跑道圈撞墙，窄巷掉头和侧方停车更是寸步难行——一旦给小车装上前进与倒车双挡位，最短光滑路线会怎样蜕变？”</p>
+          <h1 id="overview-title"><span>Reeds-Shepp 正倒挡曲线：</span><span>零速换挡尖点、倒车掉头与揉库</span></h1>
+          <p class="hero-question">“上一课没有倒车挡的 Dubins 连往正后方退 1 米都要绕出 7.28 米并撞墙，窄巷掉头和侧方停车也无法完成——给小车装上前进与倒车两个挡位后，最短光滑路线会怎样变化？”</p>
           <p class="hero-lead">
-            允许小车中途刹停到零速、在<strong>车头朝向完全连续的换挡尖点（<code>◆</code>）</strong>处自由切换前进（<code>+</code>）与倒车（<code>-</code>）挡后，超过半圈的冤枉远弧瞬间清零！连接任意起止车姿的最短光滑路线<strong>最多不超过 5 段</strong>，只需写好 <strong>6 大几何家族共 12 套基础公式</strong>，再套上<strong>“倒放录像 + 左右照镜”</strong>四重对称展开（<code>12 &times; 4 = 48</code> 个槽位），微秒级就能把 <code>71.51 m</code> 大绕圈一刀砍到 <strong><code>19.65 m</code></strong>！
+            允许小车中途刹停到零速、在<strong>车头朝向连续的换挡尖点（<code>◆</code>）</strong>处切换前进（<code>+</code>）与倒车（<code>-</code>）挡后，超过半圈的远弧不再需要。连接任意起止车姿的最短光滑路线<strong>最多 5 段</strong>，只需写好 <strong>6 大几何家族共 12 套基础公式</strong>，再用<strong>“倒放录像 + 左右照镜”</strong>做四重对称展开（<code>12 &times; 4 = 48</code> 个槽位），把 <code>71.51 m</code> 的纯前向路线缩短到 <strong><code>19.65 m</code></strong>。
           </p>
           <div class="hero-actions">
             <button class="button primary" type="button" data-action="start-lesson">开始导学</button>
@@ -53,10 +53,10 @@
               <span>仓库默认考题 (-1,-4,-20&deg;) &rarr; (5,5,+25&deg;), R=10m</span>
               <span>正倒 19.65m vs 纯前向 71.51m</span>
             </div>
-            <canvas id="hero-canvas" aria-label="Reeds-Shepp 路径示例：先右打满倒车 5.23 米至换挡尖点，再左转前进 8.52 米接右转前进 5.90 米，以 19.65 米大幅击败纯前向 Dubins 的 71.51 米大圈"></canvas>
+            <canvas id="hero-canvas" aria-label="Reeds-Shepp 路径示例：先右打满倒车 5.23 米至换挡尖点，再左转前进 8.52 米接右转前进 5.90 米，总长 19.65 米，短于纯前向 Dubins 的 71.51 米"></canvas>
             <div class="visual-foot">
-              <span class="legend-dot fwd-line"></span> 前进段 D (+)
-              <span class="legend-dot rev-line"></span> 倒车段 R (-)
+              <span class="legend-dot fwd-line"></span> 前进段 (+)
+              <span class="legend-dot rev-line"></span> 倒车段 (-)
               <span class="legend-dot cusp-mark"></span> 换挡尖点 ◆
               <span class="legend-dot dubins-line"></span> 纯前向 Dubins
             </div>
@@ -69,7 +69,7 @@
           <p class="card-label">解决什么问题</p>
           <h2>给定起止“位置 + 朝向”与最小转弯半径，求支持倒车换向的最短路线</h2>
           <p>
-            真实汽车与轮式机器人都带前进与倒车双挡位；借短距离顺势倒车调整切入角，可彻底消除上一课纯前向曲线在后退、窄巷掉头与车位揉库时的巨幅绕圈。
+            真实汽车与轮式机器人都带前进与倒车双挡位；借短距离顺势倒车调整切入角，可减少上一课纯前向曲线在后退、窄巷掉头与车位揉库时的绕圈。
           </p>
         </article>
 
@@ -77,7 +77,7 @@
           <p class="card-label">算法目标</p>
           <h2>在所有允许零速换挡且不超转向极限的曲线里，算出最小轮胎总滚距</h2>
           <p>
-            无论车轮往前滚（<code>d &gt; 0</code>）还是往后退（<code>d &lt; 0</code>）都按每段绝对值累加真实滚动米数 <code>L = &Sigma;|d_i|</code>，从最多 5 段的候选池里一步挑出最短解。
+            无论车轮往前滚还是往后退，都把每段长度的绝对值相加，得到轮胎实际滚过的米数，再从最多 5 段的候选池里选出最短解。
           </p>
         </article>
 
@@ -96,7 +96,7 @@
             <strong>硬前提与假设：</strong>允许车辆在尖点处停稳切换正倒挡（前后车头朝向连续），全程转弯半径不小于极限 <code>R</code>；默认在<strong>空旷无障碍平面</strong>连接两点（本身不检测墙壁或邻车障碍，且原版只算轮距、不计停车挂挡耗时）。
           </p>
           <p>
-            <strong>性能与适用范围（不是硬前提）：</strong>遍历 48 个对称槽位仅需微秒级常数时间，比纯前向缩短 <code>50%~85%</code> 窄区里程；在停满邻车的真实地库中，终章 <strong>Hybrid A*</strong> 会加上换挡罚分与三维避障搜索，并把本课当作近库“临门一脚”引擎！
+            <strong>性能与适用范围（不是硬前提）：</strong>遍历 48 个对称槽位只做固定次数的计算，比纯前向缩短 <code>50%~85%</code> 窄区里程；在停满邻车的真实地库中，终章 <strong>Hybrid A*</strong> 会加上换挡罚分与三维避障搜索，并把本课当作近库最后一段的解析路径。
           </p>
         </article>
       </div>
@@ -112,17 +112,17 @@
           </p>
         </div>
         <div class="strip-item">
-          <span class="strip-label">下一步 · 终章合龙</span>
+          <span class="strip-label">下一步：终章</span>
           <p>
-            自动泊车三部曲即将收官：<a class="inline-link" href="../dubins-path/index.html" data-external="true">18. Dubins 纯前向曲线</a> &rarr;
+            自动泊车三部曲的最后一步：<a class="inline-link" href="../dubins-path/index.html" data-external="true">18. Dubins 纯前向曲线</a> &rarr;
             <strong>19. Reeds-Shepp 正倒挡曲线（本课）</strong> &rarr;
-            <a class="inline-link" href="../hybrid-a-star/index.html" data-external="true">20. Hybrid A* 有障碍自动泊车规划</a>（加上邻车避障搜索与换挡惩罚，圆满闭环全图 <a class="inline-link" href="../index.html">20 门核心课</a>！）。
+            <a class="inline-link" href="../hybrid-a-star/index.html" data-external="true">20. Hybrid A* 有障碍自动泊车规划</a>（加上邻车避障搜索与换挡罚分，接入 <a class="inline-link" href="../index.html">20 门核心课</a>学习地图）。
           </p>
         </div>
       </div>
 
       <section class="glossary-section" aria-label="全流程架构图解">
-        <details class="overview-glossary" open>
+        <details class="overview-glossary">
           <summary>一张图看懂全流程架构与守卫分支（由 Archify 对照仓库源码校验生成）</summary>
           <figure class="archify-figure">
             <img src="reeds-shepp-workflow.svg" alt="Reeds-Shepp 正倒挡曲线求解流水线与泊车衔接图：展示输入起止车姿后依次经折算单位圆系、12基式乘4重魔镜展开48槽、set_path去重入候选池、正倒圆弧插值、挑最短总轮距输出轨迹交棒Hybrid A*与MPC，以及步长过大早退、重复退化丢弃、无解返回空值三条守卫分支">
@@ -143,11 +143,11 @@
             </div>
             <div>
               <dt>零速换挡尖点 <code>Cusp (| / x)</code></dt>
-              <dd>相邻两段正负号交替处（源码函数名中的 <code>_x_</code>）：车辆瞬时刹停换挡，前后两段圆弧共享完全一致的车头切线角。</dd>
+              <dd>相邻两段正负号交替处（源码函数名中的 <code>_x_</code>）：车辆在尖点处停稳换挡，前后两段圆弧共享相同的车头切线角。</dd>
             </div>
             <div>
               <dt>对称短弧规整 <code>mod2pi &isin; [-&pi;, &pi;]</code></dt>
-              <dd>区别于上一课 <code>[0, 2&pi;)</code>，允许负转角退行后单段圆弧绝对值永不超过 <code>180&deg;</code>，彻底消灭超半圈大绕行。</dd>
+              <dd>区别于上一课 <code>[0, 2&pi;)</code>，允许负转角退行后单段圆弧绝对值不超过 <code>180&deg;</code>，避免超过半圈的绕行。</dd>
             </div>
             <div>
               <dt>双魔镜四元群展开 <code>generate_path (timeflip + reflect)</code></dt>
@@ -171,11 +171,11 @@
           <h2 id="outcomes-title">你应该能够</h2>
         </div>
         <ul class="outcome-list">
-          <li>说清换挡尖点处“车速归零、车头朝向连续”为什么真车能开过去，以及对称短弧规整如何消灭超半圈大绕圈。</li>
+          <li>说清换挡尖点处“车速归零、车头朝向连续”为什么真车能开过去，以及对称短弧规整如何避免超过半圈的绕行。</li>
           <li>用“倒放录像（正退互换）”和“左右照镜（左右互换）”推演 12 套基础几何式怎样自动变出 48 个候选槽位。</li>
           <li>解释窄路三把原地掉头 <code>L⁺|R⁻|L⁺</code> 中“右打满倒车”为何让车头继续左转，以及侧方移库为何用等长反向倒车圆弧。</li>
           <li>说明换向尖点接直道为何必转满 <code>90&deg;</code> 四分之一圆，以及无障碍最短正倒路线“最多 5 段封顶”的结论。</li>
-          <li>对照预公开线索在零剧透画布上选出最短正倒曲线，并说清换挡罚分与邻车避障如何引出终章 Hybrid A*。</li>
+          <li>对照预公开的线索，在点选前不显示长度的画布上选出最短正倒曲线，并说清换挡罚分与邻车避障如何引出终章 Hybrid A*。</li>
         </ul>
       </section>
 

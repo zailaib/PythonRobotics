@@ -127,7 +127,7 @@
       id: "np_r_and_selection_guide",
       shortTitle: "分身数量与算法选型",
       title: "分身数量、运动扰动与算法选型",
-      question: "分身越多越划算吗？如果把预测时的运动扰动调得极小（让分身紧抱成团），为什么反而会彻底跟丢机器人？",
+      question: "分身越多越划算吗？如果把预测时的运动扰动调得极小（让分身紧抱成团），为什么反而会跟丢机器人？",
       hint: "揭示预测后，在实验二对比“运动扰动缩到 8%”与“默认扰动”时，哪条轨迹跟丢、哪条能贴合真值。",
       check: {
         prompt: "综合第 7 课 EKF 与第 8 课粒子滤波，下列工程选型原则哪项最准确？",
@@ -481,16 +481,16 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "在证据不足以区分左右镜像时，诚实的概率表达就是<strong>同时押注两头</strong>！一旦下一拍驶入 <code>L2(0, 15)</code> 量程，右侧幻影团因距离不符（<code>18.87 m ≠ 10.77 m</code>）瞬间失去分数，左团真身无缝胜出。";
+        "在证据不足以区分左右镜像时，同时保留两团粒子才符合当前的概率分布。下一拍驶入 <code>L2(0, 15)</code> 量程后，右侧幻影团因距离不符（<code>18.87 m ≠ 10.77 m</code>）失去权重，左团真身胜出。";
       if (state.answer === "keep_both") {
         html += state.helpUsed
           ? callout("neutral", `<strong>保留多峰假设直至消歧。</strong>${msg}`)
-          : callout("correct", `<strong>一针见血！</strong>${msg}`);
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>平均点 (10, 5) 的似然概率几乎为 0！</strong>${msg}`);
+        html += callout("wrong", `<strong>平均点 (10, 5) 的似然概率几乎为 0。</strong>${msg}`);
       }
       html += whyBlock(
-        "<p>这就是从第 7 课 EKF 迈向粒子滤波的根本动机：当观测高度非线性（如纯测距 <code>hypot(dx, dy)</code>）或环境对称（如相似走廊、全局重定位）时，一群自由散布的粒子比单个椭圆诚实得多。</p>"
+        "<p>这就是从第 7 课 EKF 迈向粒子滤波的根本动机：当观测高度非线性（如纯测距 <code>hypot(dx, dy)</code>）或环境对称（如相似走廊、全局重定位）时，一群自由散布的粒子比单个椭圆更能表达这类分布。</p>"
       );
       html += checkHtml(index, state);
     }
@@ -584,13 +584,13 @@
       if (state.answer === "indep_noise") {
         html += state.helpUsed
           ? callout("neutral", `<strong>各自带噪，队伍才散得开。</strong>${msg}`)
-          : callout("correct", `<strong>非常准确！</strong>${msg}`);
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>整齐划一就退化成 1 条轨迹了！</strong>${msg}`);
+        html += callout("wrong", `<strong>整齐划一就退化成 1 条轨迹了。</strong>${msg}`);
       }
       html += deepDiveHtml(
         "再深入一点：为什么仓库里滤波器的 R 比真实仿真噪声 R_sim 设得更大？",
-        "打开源码可见：真实环境噪声 <code>R_sim = diag([1.0, 30°])²</code>，而滤波器采样噪声设为 <code>R = diag([2.0, 40°])²</code>。适度放宽采样分布（Proposal Distribution）能确保即便遇到意外大扰动，粒子团边缘仍有分身覆盖在真值附近，避免全军覆没。"
+        "打开源码可见：真实环境噪声 <code>R_sim = diag([1.0, 30°])²</code>，而滤波器采样噪声设为 <code>R = diag([2.0, 40°])²</code>。适度放宽采样分布（Proposal Distribution）能确保即便遇到意外大扰动，粒子团边缘仍有分身覆盖在真值附近，避免整团都落在真值之外。"
       );
       html += checkHtml(index, state);
     }
@@ -653,15 +653,15 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const explain =
-        `<code>P_A(2.10, 2.15)</code> 到 <code>L0(10, 0)</code> 的预测距离为 <code>8.187 m</code>，与实测 <code>8.200 m</code> 仅差 <strong>-0.013 m</strong>，高斯似然高达 <code>1.9907</code>，归一化后独占 <strong>91.8%</strong> 权重！`;
+        `<code>P_A(2.10, 2.15)</code> 到 <code>L0(10, 0)</code> 的预测距离为 <code>8.187 m</code>，与实测 <code>8.200 m</code> 仅差 <strong>-0.013 m</strong>，高斯似然高达 <code>1.9907</code>，归一化后独占 <strong>91.8%</strong> 权重。`;
       if (state.selectedId === ch3.best_id) {
         html += state.helpUsed
-          ? callout("neutral", `<strong>高斯钟形曲线指数级奖优罚劣。</strong>${explain}`)
-          : callout("correct", `<strong>点选精准！</strong>${explain}`);
+          ? callout("neutral", `<strong>残差越小，高斯似然越高。</strong>${explain}`)
+          : callout("correct", `<strong>对。</strong>${explain}`);
       } else {
         html += callout(
           "wrong",
-          `<strong>你选的 ${picked.label} 预测距离为 ${picked.pred_d.toFixed(3)} m（残差 ${picked.dz >= 0 ? "+" : ""}${picked.dz.toFixed(3)} m），权重仅 ${(picked.norm_w * 100).toFixed(1)}%！</strong><br>${explain}`
+          `<strong>你选的 ${picked.label} 预测距离为 ${picked.pred_d.toFixed(3)} m（残差 ${picked.dz >= 0 ? "+" : ""}${picked.dz.toFixed(3)} m），权重仅 ${(picked.norm_w * 100).toFixed(1)}%。</strong><br>${explain}`
         );
       }
 
@@ -683,11 +683,11 @@
         </div>`;
 
       html += whyBlock(
-        "<p>高斯似然含指数项 <code>exp(-dz² / 2σ²)</code>：偏离 <code>4.4σ</code> 的离谱粒子 <code>P_C</code> 似然直接衰减近两万倍归零！因此执行矩阵乘法 <code>x_est = px.dot(pw.T)</code> 时，<code>P_C</code> 根本拉不动估计结果，<code>xEst</code> 稳稳落在最准的 <code>P_A</code> 身旁。</p>"
+        "<p>高斯似然含指数项 <code>exp(-dz² / 2σ²)</code>：偏离 <code>4.4σ</code> 的粒子 <code>P_C</code> 似然衰减近两万倍，接近零。因此执行矩阵乘法 <code>x_est = px.dot(pw.T)</code> 时，<code>P_C</code> 几乎拉不动估计结果，<code>xEst</code> 落在最准的 <code>P_A</code> 附近。</p>"
       );
       html += callout(
         "neutral",
-        "<strong>带权分身群才是完整的后验。</strong>加权平均只是从它读出的一个位置；下一拍要用的，还是这群带分数的分身。"
+        "<strong>带权分身群代表完整的后验。</strong>加权平均只是从它读出的一个位置；下一拍要用的，还是这群带分数的分身。"
       );
       html += deepDiveHtml(
         "再深入一点：仓库 calc_covariance 里的 1 / (1 - pw @ pw.T) 是什么？",
@@ -767,7 +767,7 @@
         </div>`;
       html += callout(
         "neutral",
-        "<strong>带权分身群才是完整的后验。</strong>加权平均只是从它读出的一个位置。为什么不围绕这个点重新撒 100 个？双峰时，均值可能落在两团中间的空心；如果选最高峰，又会丢掉另一团。按权重从整个分身群复制，才能保留圆环、双峰和月牙；下一拍的运动噪声再让队伍重新散开。"
+        "<strong>带权分身群代表完整的后验。</strong>加权平均只是从它读出的一个位置。为什么不围绕这个点重新撒 100 个？双峰时，均值可能落在两团中间的空心；如果选最高峰，又会丢掉另一团。按权重从整个分身群复制，才能保留圆环、双峰和月牙；下一拍的运动噪声再让队伍重新散开。"
       );
       if (state.copied) {
         html += `
@@ -786,13 +786,13 @@
         html += checkHtml(index, state);
       }
     } else {
-      html += purposeBlock("先看只打分、不复制时会发生什么：真正还在出力的分身数从 100 一路跌到 1。这是一个反例，不是算法的正常步骤。");
+      html += purposeBlock("先看只打分、不复制时会发生什么：真正还在出力的分身数从 100 跌到 1。这是一个反例，不是算法的正常步骤。");
       html += `
         <div class="inspect-card">
           <p class="inspect-title">250 拍只打分、不复制的实测账本</p>
           <dl class="inspect-grid">
             <div><dt>全程平均位置误差</dt><dd>${ch4.rmse_no_resample.toFixed(3)} m</dd></div>
-            <div><dt>t = 2.0 s 时真正出力的分身数</dt><dd>1.14 → 随后彻底跌至 1.00</dd></div>
+            <div><dt>t = 2.0 s 时真正出力的分身数</dt><dd>1.14 → 随后降至 1.00</dd></div>
             <div><dt>25 s 末尾真正出力的分身数</dt><dd>1.00</dd></div>
             <div><dt>这段实验里做了什么</dt><dd>每拍正常打分；没有重新分配份数</dd></div>
           </dl>
@@ -839,7 +839,7 @@
           <div><dt>复制前真正出力的分身数</dt><dd>${comb.n_eff_before.toFixed(2)} / 8</dd></div>
           <div><dt>随机起点 u₀ / 固定齿距</dt><dd>${comb.u0.toFixed(3)} / ${comb.step.toFixed(3)}</dd></div>
           <div><dt>留下副本的位置</dt><dd>P3×3 · P5×3 · P4×1 · P7×1</dd></div>
-          <div><dt>复制后真正出力的分身数</dt><dd>${comb.n_eff_after.toFixed(1)} / 8（全员分数相同）</dd></div>
+          <div><dt>复制后真正出力的分身数</dt><dd>${comb.n_eff_after.toFixed(1)} / 8（所有分身的分数相同）</dd></div>
         </dl>
       </div>`;
     html += whyBlock(
@@ -933,13 +933,13 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "复制是一把双刃剑：分数集中时，它会把高分位置复制成多份、低分位置没有副本，原本不同的位置先被压成重复副本。下一拍，只有每个副本各自抽到足够的运动噪声，它们才会重新<strong>分化出新的偏差</strong>；如果噪声太窄，副本仍挤在同一小团里，分化不足，就会锁死在错误区域。设一道门槛，就是给“运动噪声重新分化”留时间：分数还均衡时先不复制，真正只剩少数分身出力时再复制。它防的是退化，保的是多样性。";
+        "复制会先压缩分布：分数集中时，它会把高分位置复制成多份、低分位置没有副本，原本不同的位置先被压成重复副本。下一拍，只有每个副本各自抽到足够的运动噪声，它们才会重新<strong>分化出新的偏差</strong>；如果噪声太窄，副本仍挤在同一小团里，分化不足，就会锁死在错误区域。设一道门槛，就是给“运动噪声重新分化”留时间：分数还均衡时先不复制，真正只剩少数分身出力时再复制。";
       if (state.answer === "diversity") {
         html += state.helpUsed
           ? callout("neutral", `<strong>兼顾防退化与保多样性。</strong>${msg}`)
-          : callout("correct", `<strong>回答到位！</strong>${msg}`);
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>复制不需要求矩阵逆，真正怕的是分身多样性丢失！</strong>${msg}`);
+        html += callout("wrong", `<strong>复制不涉及矩阵逆；需要担心的是粒子多样性丢失。</strong>${msg}`);
       }
       html += checkHtml(index, state);
     }
@@ -960,7 +960,7 @@
           <li><strong>群点破单峰：</strong>用 <code>NP</code> 个带权状态样本代替单个椭圆，原生表达纯测距圆环、弯月牙与对称多峰分布。</li>
           <li><strong>直推免偏导：</strong>预测步给每个粒子独立叠加控制扰动 <code>R</code> 并直接跑非线性运动方程，无需推导雅可比矩阵。</li>
           <li><strong>似然定话语：</strong>更新步对多信标观测残差累乘高斯似然并归一化，加权均值 <code>px · pw^T</code> 让高吻合粒子主导估计。</li>
-          <li><strong>复制防退化，撒宽防贫化：</strong>只打分不复制会让分数集中；复制把高分位置换成多份、所有新分身重置均分，再用 <code>N_eff &lt; NTh</code> 决定何时复制；预测噪声 <code>R</code> 切忌过窄，谨防粒子贫化跟丢。</li>
+          <li><strong>复制防退化，撒宽防贫化：</strong>只打分不复制会让分数集中；复制把高分位置换成多份、所有新分身重置均分，再用 <code>N_eff &lt; NTh</code> 决定何时复制；预测噪声 <code>R</code> 不宜过窄，否则会导致粒子贫化、跟丢目标。</li>
         </ol>
         <p class="next-lesson">
           <strong>已上线课程串联回看：</strong><br>
@@ -1008,10 +1008,10 @@
       html += `
         <section class="panel-block">
           <p class="panel-label">先预测再揭示</p>
-          <p class="prompt">真实里程计存在明显打滑。如果工程师把预测时的运动扰动缩到极小（让 100 个分身每拍紧抱成米粒大小的一小团），25 秒跟踪会发生什么？</p>
+          <p class="prompt">真实里程计存在明显打滑。如果工程师把预测时的运动扰动缩到极小（让 100 个分身每拍几乎聚成一点），25 秒跟踪会发生什么？</p>
           <div class="choice-row stacked">
             <button class="choice" type="button" data-action="ch6-predict" data-value="super_accurate">分身更集中，定位误差会比默认参数还要小一半</button>
-            <button class="choice" type="button" data-action="ch6-predict" data-value="deprivation">发生“跟丢”：窄团漏掉了机器人真实拐弯位置，复制来复制去只在错误的小团里打转，最后彻底跟丢目标</button>
+            <button class="choice" type="button" data-action="ch6-predict" data-value="deprivation">发生“跟丢”：窄团漏掉了机器人真实拐弯位置，重采样只在错误的小团里重复，最后跟丢目标</button>
           </div>
         </section>
         <div class="hint-row">
@@ -1019,13 +1019,13 @@
         </div>`;
     } else {
       const msg =
-        "看左侧红线：扰动缩到 8% 时，分身团张不开；一旦真车因打滑拐得急了一点，<strong>没有任何分身落在真车附近</strong>！复制来复制去也只能在错误的窄团里打转，误差飙升至 <strong>8.319 m（平均误差 5.040 m）</strong>；默认扰动的全程平均误差仅 <strong>0.153 m</strong>！";
+        "看左侧红线：扰动缩到 8% 时，分身团张不开；一旦真车因打滑拐得更急，<strong>没有任何分身落在真车附近</strong>。复制也只能在错误的窄团里重复，误差达到 <strong>8.319 m（平均误差 5.040 m）</strong>；默认扰动的全程平均误差为 <strong>0.153 m</strong>。";
       if (state.prediction === "deprivation") {
         html += state.helpUsed
-          ? callout("neutral", `<strong>警惕粒子贫化（Particle Deprivation）。</strong>${msg}`)
-          : callout("correct", `<strong>判断太准了！</strong>${msg}`);
+          ? callout("neutral", `<strong>粒子贫化（Particle Deprivation）。</strong>${msg}`)
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>恰恰相反，红线彻底飞出圆弧跟丢了！</strong>${msg}`);
+        html += callout("wrong", `<strong>恰恰相反：红线离开圆弧并跟丢了。</strong>${msg}`);
       }
 
       html += `

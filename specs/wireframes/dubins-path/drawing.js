@@ -613,7 +613,7 @@
         ctx,
         midLine.x + 30,
         midLine.y + 18,
-        `✗ 欧氏直线 ${f2(ch1.euclid_dist)}m (首尾硬折!)`,
+        `✗ 欧氏直线 ${f2(ch1.euclid_dist)}m（起止朝向不一致）`,
         {
           bg: "#fff1f0",
           border: "#f2c1bc",
@@ -787,7 +787,7 @@
     ctx.fillStyle = C.inkSoft;
     ctx.font = `500 10.5px ${FONT}`;
     ctx.fillText("起点朝 +45° 连线却朝 -135°（反向 180°），", rx + 10, ry + 36);
-    ctx.fillText("终点还要原地硬折 90°，车轮根本掰不过去！", rx + 10, ry + 52);
+    ctx.fillText("终点还要原地折转 90°，车轮无法做到。", rx + 10, ry + 52);
     ctx.restore();
   }
 
@@ -963,7 +963,7 @@
         ctx,
         view.left + view.width * 0.5,
         view.top + 20,
-        "③ 缩成半径 1 标准圆：距离除以半径 R=1.25，圆全缩成 R=1！",
+        "③ 缩成半径 1 标准圆：距离除以半径 R=1.25，圆都缩成 R=1。",
         { bg: "#f0fdfa", border: "#0f766e", color: "#115e59", font: `700 10.5px ${FONT}` }
       );
     }
@@ -1059,7 +1059,7 @@
     );
     ctx.fillStyle = C.inkSoft;
     ctx.font = `500 10.5px ${FONT}`;
-    ctx.fillText("等比例缩放不改变谁长谁短，最短走法字母不变！", rx + 11, ry + 113);
+    ctx.fillText("等比例缩放不改变谁长谁短，最短走法字母不变。", rx + 11, ry + 113);
     ctx.restore();
   }
 
@@ -1205,14 +1205,14 @@
         ctx,
         (pCS.x + pCG.x) / 2 - 44,
         (pCS.y + pCG.y) / 2 + 16,
-        `D=${curCase.dist_rsl_centers.toFixed(2)}m < 2R!`,
+        `D=${curCase.dist_rsl_centers.toFixed(2)}m < 2R`,
         { bg: "#fff1f0", border: "#dc2626", color: C.red, font: `700 10px ${MONO}` }
       );
       drawPill(
         ctx,
         view.left + view.width * 0.5,
         view.top + 20,
-        `✗ ${selWord} 交叉内切线消失！两圆叠肚子 D=1.87m < 2R(2.00m)`,
+        `✗ ${selWord} 交叉内切线不存在：两圆重叠 D=1.87m < 2R(2.00m)`,
         { bg: "#fff1f0", border: "#dc2626", color: C.red, font: `700 10.5px ${FONT}` }
       );
     }
@@ -1260,7 +1260,7 @@
     ctx.fillText("• 同侧平行外切 (LSL / RSR · 两圆半径相抵)：", rx + 10, ry + 20);
     ctx.fillStyle = C.inkSoft;
     ctx.font = `600 10.5px ${FONT}`;
-    ctx.fillText("  切线长² = 圆心距 D² ≥ 0（靠多近都拉得通！）", rx + 10, ry + 39);
+    ctx.fillText("  切线长² = 圆心距 D² ≥ 0（无论靠多近都成立）", rx + 10, ry + 39);
 
     ctx.fillStyle = C.warn;
     ctx.font = `700 11px ${FONT}`;
@@ -1270,7 +1270,7 @@
     ctx.fillText("  切线长² = D² - (2R)² = D² - 4R²", rx + 10, ry + 85);
     ctx.fillStyle = C.red;
     ctx.font = `700 10.5px ${FONT}`;
-    ctx.fillText("  当 D < 2R 两圆叠肚子 ⇒ 平方变负，切线消失！", rx + 10, ry + 105);
+    ctx.fillText("  当 D < 2R、两圆重叠时，平方变负，切线不存在。", rx + 10, ry + 105);
 
     ry += 136;
     ctx.fillStyle = "#115e59";
@@ -1446,7 +1446,7 @@
         { color: "#94a3b8", width: 1.8, dash: [5, 4], alpha: 0.7 }
       );
       const pTopLSL = view.toPt([0.62, 1.9]);
-      drawPill(ctx, pTopLSL.x, pTopLSL.y, "对比最短 CSC: LSL = 9.12m (绕远!)", {
+      drawPill(ctx, pTopLSL.x, pTopLSL.y, "对比最短 CSC：LSL = 9.12m（更长）", {
         bg: "rgba(255,255,255,0.92)",
         border: "#cbd5e1",
         color: C.inkSoft,
@@ -1467,7 +1467,7 @@
         ctx,
         pBottomArc.x,
         pBottomArc.y - 4,
-        `中段优弧 d₂ = ${ch4.mid_arc_deg.toFixed(1)}° (> 180°!)`,
+        `中段优弧 d₂ = ${ch4.mid_arc_deg.toFixed(1)}° (> 180°)`,
         {
           bg: "#eaf8f1",
           border: "#0f766e",
@@ -1526,12 +1526,12 @@
     ctx.fillText("• 过半圈铁律: 中间圆弧必超 180°（否则切直线更短）", rx + 10, ry + 63);
     ctx.fillStyle = "#115e59";
     ctx.font = `700 10.5px ${FONT}`;
-    ctx.fillText(`  本例中圆兜了 260.1° (4.54m)，总长 6.81m 夺冠！`, rx + 10, ry + 83);
+    ctx.fillText(`  本例中圆绕了 260.1° (4.54m)，总长 6.81m，为最短。`, rx + 10, ry + 83);
 
     ry += 116;
     ctx.fillStyle = "#115e59";
     ctx.font = `750 11.5px ${FONT}`;
-    ctx.fillText("近距急调头六词全量成绩单", rx, ry);
+    ctx.fillText("近距急调头六种走法的总长度", rx, ry);
     ry += 10;
 
     ch4.words.forEach((w) => {
@@ -1714,7 +1714,7 @@
         ctx,
         view.left + view.width * 0.5,
         view.top + 18,
-        "直接点击画布上的 4 条可行候选曲线，预测谁是全局最短路径！",
+        "直接点击画布上的 4 条可行候选曲线，预测哪一条最短。",
         { bg: "#fffbeb", border: "#f59e0b", color: "#92400e", font: `700 10.5px ${FONT}` }
       );
     }
@@ -1735,14 +1735,14 @@
 
     ctx.fillStyle = "#115e59";
     ctx.font = `750 12px ${FONT}`;
-    ctx.fillText("六种“圆弧+直线”走法同台比长短", rx, ry);
+    ctx.fillText("六种“圆弧+直线”走法的长度比较", rx, ry);
     ry += 18;
     ctx.fillStyle = C.inkSoft;
     ctx.font = `500 11px ${FONT}`;
     ctx.fillText(
       revealed
-        ? "已揭晓全部候选三段长度与总长排序："
-        : "点选左侧任一候选曲线后，揭晓精确三段长度账单：",
+        ? "已显示全部候选的三段长度与总长排序："
+        : "点选左侧任一候选曲线后，显示三段长度：",
       rx,
       ry
     );
@@ -1797,7 +1797,7 @@
         ctx.fillStyle = C.inkSoft;
         ctx.font = `600 10.5px ${MONO}`;
         ctx.fillText(
-          `分段模式 [${cand.mode.join(" → ")}] · 点击画布揭晓长度`,
+          `分段模式 [${cand.mode.join(" → ")}] · 点击画布显示长度`,
           rx + 11,
           ry + 62
         );
@@ -1946,7 +1946,7 @@
         ctx,
         view.left + 84,
         pWallL.y - 13,
-        "假想侧墙 y=1.4m (撞墙!)",
+        "假想侧墙 y=1.4m（碰撞）",
         {
           bg: "#fff1f0",
           border: "#f2c1bc",
@@ -1964,7 +1964,7 @@
         ctx,
         (pS.x + pG.x) / 2,
         pS.y + 46,
-        "下一课 Reeds-Shepp 挂倒挡直退：仅 1.00m！",
+        "下一课 Reeds-Shepp 挂倒挡直退：仅 1.00m。",
         { bg: "#f5f3ff", border: "#8b5cf6", color: C.purple, font: `750 10.5px ${FONT}` }
       );
 
@@ -1972,7 +1972,7 @@
         ctx,
         view.left + view.width * 0.5,
         view.top + 18,
-        "纯前向 Dubins LSL: 3.14 + 1.00 + 3.14 = 7.28m!",
+        "纯前向 Dubins LSL: 3.14 + 1.00 + 3.14 = 7.28m",
         {
           bg: "#fff7e8",
           border: "#d97706",
@@ -2145,8 +2145,8 @@
 
     const steps = [
       "18. 本课 Dubins：只准前进 + 贴身圆，6 式直算",
-      "19. 下课 Reeds-Shepp：加倒挡，7.28m 缩回 1m！",
-      "20. 第 20 课 Hybrid A*：车姿避障 + 曲线入库！",
+      "19. 下一课 Reeds-Shepp：加倒挡，7.28m 缩回 1m。",
+      "20. 第 20 课 Hybrid A*：车姿避障 + 曲线入库。",
     ];
     let sy = ry + 44;
     steps.forEach((line, i) => {

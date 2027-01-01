@@ -6,7 +6,7 @@
 
 - `generate_data.py`：纯 Python 标准库确定性教学数据生成脚本，内置精确 Goldfarb–Idnani 对偶有效集凸二次规划（QP）求解器与符号 CVXPY 表达式树编译器，直接导入仓库 [`PathTracking/model_predictive_speed_and_steer_control/model_predictive_speed_and_steer_control.py`](../../../PathTracking/model_predictive_speed_and_steer_control/model_predictive_speed_and_steer_control.py) 逐拍核对（KKT 最优残差 `5.440e-15`，闭环轨迹最大偏差 `2.132e-14`）。
 - `data.js`：由 `generate_data.py` 自动生成的预计算教学事实负载（禁止手工修改）。
-- `index.html` / `styles.css` / `drawing.js` / `app.js`：零外部依赖纯前端中文导学界面（丝滑承接第 15、16 课的直白概览 + 硬前提与性能边界显式拆分 + 线索预公开且零剧透的第 3 章硬围栏画布点选 + 过切点截距与三轮精化 + `(35,20)` 折返倒车闭环 + `25 km/h` 发卡弯 LQR vs MPC 翻身对决并引渡第 18 课）。
+- `index.html` / `styles.css` / `drawing.js` / `app.js`：零外部依赖纯前端中文导学界面（承接第 15、16 课的直白概览 + 硬前提与性能边界显式拆分 + 线索预公开且零剧透的第 3 章硬围栏画布点选 + 过切点截距与三轮精化 + `(35,20)` 折返倒车闭环 + `25 km/h` 发卡弯 LQR 与 MPC 对照并引渡第 18 课）。
 
 ## 本地预览与重新生成数据
 

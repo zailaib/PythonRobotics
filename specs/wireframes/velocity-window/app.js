@@ -105,12 +105,12 @@
         `<path d="M 52 162 L 172 162 Q 214 162 232 142" fill="none" stroke="${C.red}" stroke-width="2.6" />`,
         cartSvg(86, 162, 0, C.inkSoft),
         `<circle cx="232" cy="142" r="5.5" fill="${C.red}" stroke="#fff" stroke-width="1.6" />`,
-        svgText(180, 34, "地上画 90° 尖角：带速小车惯性冲出弯道撞箱！", {
+        svgText(180, 34, "地上画 90° 尖角：带速小车因惯性偏离并撞上障碍箱", {
           cls: "chart-note",
           fill: C.red,
         }),
         svgText(124, 92, "蓝虚线 = 理想直角折线", { cls: "chart-soft", fill: C.blue }),
-        svgText(180, 224, "车轮无法零秒横移，尖角指令违背物理惯性", {
+        svgText(180, 224, "车轮无法立刻横向移动，尖角指令不符合物理惯性", {
           cls: "chart-soft",
           fill: C.inkSoft,
         }),
@@ -147,7 +147,7 @@
         line(xZero, py, xZero, py + ph, "axis-line"),
         line(px, yZero, px + pw, yZero, "axis-line"),
         dots,
-        svgText(180, 34, "二维控制盘：每点都是电机能听懂的“油门+转向”", {
+        svgText(180, 34, "二维控制盘：每点都对应一组“油门+转向”指令", {
           cls: "chart-note",
           fill: C.teal,
         }),
@@ -177,7 +177,7 @@
         `<path d="${polyPath(aRev)}" fill="none" stroke="${C.orange}" stroke-width="2.2" stroke-dasharray="4 3" />`,
         `<path d="M ${x0 + 18} ${y0 - 4} A 19 19 0 0 0 ${x0 + 2} ${y0 - 19}" fill="none" stroke="${C.amber}" stroke-width="2.2" />`,
         cartSvg(x0, y0, 12, C.ink),
-        svgText(180, 34, "盘上 5 个点 → 地面 5 条与车头平顺相切的圆弧！", {
+        svgText(180, 34, "盘上 5 个点 → 地面 5 条与车头相切的圆弧", {
           cls: "chart-note",
           fill: C.green,
         }),
@@ -185,7 +185,7 @@
         svgText(284, 118, "直行", { cls: "point-label", fill: C.teal, size: "9.5" }),
         svgText(246, 198, "右弯圆弧", { cls: "point-label", fill: C.purple, size: "9.5" }),
         svgText(56, 192, "倒车弧", { cls: "chart-soft", fill: C.orange }),
-        svgText(180, 226, "转弯半径 = 前进速度 ÷ 转向快慢（天然平顺可执行）", {
+        svgText(180, 226, "转弯半径 = 前进速度 ÷ 转向快慢（平顺且可执行）", {
           cls: "chart-soft",
           fill: C.inkSoft,
         }),
@@ -205,17 +205,17 @@
     rest: {
       vCur: 0.0,
       wCur: 0,
-      note: "刚起步时车速为 0：惯性小框套在原点周围 [-0.15, +0.15] × [-12°, +12°]，完全落在硬件大框内部，下一拍只能温和起步或原地微转。",
+      note: "刚起步时车速为 0：惯性小框套在原点周围 [-0.15, +0.15] × [-12°, +12°]，完全落在硬件大框内部，下一拍只能小步起步或原地微转。",
     },
     cruise: {
       vCur: 0.65,
       wCur: 20,
-      note: "半速左转巡航时：小绿窗跟着当前速度搬到了 (0.65, +20°) 周围！下一拍绝不可能突然跳去左侧倒车区，只评估身边这一小块即可。",
+      note: "半速左转巡航时：小绿窗随当前速度移到 (0.65, +20°) 周围。下一拍不可能突然跳到左侧倒车区，只需评估这一小块。",
     },
     corner_clip: {
       vCur: 1.14,
       wCur: 45,
-      note: "贴近右上角极速时：惯性蓝框往右上方伸出了硬件天花板（1.29 > 1.20，57° > 50°），求交集自动把越界部分齐刷刷削平，既守惯性又不超速！",
+      note: "贴近右上角速度上限时：惯性蓝框向右上方超出了硬件范围（1.29 > 1.20，57° > 50°），取交集后越界部分被裁掉。",
     },
   };
 
@@ -267,7 +267,7 @@
     out += `<rect x="${hx0.toFixed(1)}" y="${hy0.toFixed(1)}" width="${(hx1 - hx0).toFixed(
       1
     )}" height="${(hy1 - hy0).toFixed(1)}" fill="rgba(148,163,184,0.10)" stroke="#64748b" stroke-width="1.8" stroke-dasharray="6 4" />`;
-    out += svgText(hx0 + 10, hy0 + 18, "硬件极限大框（全盘固定天花板）", {
+    out += svgText(hx0 + 10, hy0 + 18, "硬件极限大框（全盘固定）", {
       cls: "point-label",
       fill: "#475569",
       anchor: "start",
@@ -297,7 +297,7 @@
     out += svgText(
       (dx0 + dx1) / 2,
       labelY,
-      curWinKey === "corner_clip" ? "越界部分被大框齐平削掉！" : "当前重叠可达绿窗",
+      curWinKey === "corner_clip" ? "越界部分被大框裁掉" : "当前重叠可达绿窗",
       { cls: "point-label", fill: C.green, size: "10" }
     );
 
@@ -305,8 +305,8 @@
       310,
       35,
       curWinKey === "corner_clip"
-        ? "贴近极速边界：蓝框右上角冲出天花板，取重叠后自动削平越界区！"
-        : "双框求重叠：小绿窗跟着当前黑点实时游走，窗外做不到的动作一概不看！",
+        ? "贴近速度上限：蓝框右上角超出硬件范围，取重叠后越界部分被裁掉。"
+        : "双框取重叠：小绿窗随当前黑点移动，只评估窗内的动作。",
       { cls: "chart-note", fill: C.teal }
     );
 
@@ -321,7 +321,7 @@
       <div class="readout-item"><span>当前实时速度中心</span><strong>前进 ${c.vCur.toFixed(2)} · 转向 +${c.wCur}°/s</strong></div>
       <div class="readout-item"><span>单拍惯性小框（蓝）</span><strong>[${vd.v0.toFixed(2)}, ${vd.v1.toFixed(2)}] × [${vd.w0}°, ${vd.w1}°]</strong></div>
       <div class="readout-item"><span>重叠有效窗口（绿）</span><strong>[${dw.v0.toFixed(2)}, ${dw.v1.toFixed(2)}] × [${dw.w0}°, ${dw.w1}°]</strong></div>
-      <div class="readout-item"><span>面积占全盘比例</span><strong>仅占全盘 ${areaPct}%（百倍提速！）</strong></div>`;
+      <div class="readout-item"><span>面积占全盘比例</span><strong>仅占全盘 ${areaPct}%</strong></div>`;
 
     captionEl.textContent = c.note;
 
@@ -370,7 +370,7 @@
       }
       out += `<circle cx="${obX}" cy="${obY}" r="42" fill="rgba(180,35,24,0.10)" stroke="${C.red}" stroke-width="1.6" stroke-dasharray="5 3" />`;
       out += `<circle cx="${obX}" cy="${obY}" r="6.5" fill="${C.ink}" stroke="#fff" stroke-width="1.6" />`;
-      out += svgText(obX + 48, obY + 42, "碰撞红线 (撞入=出局)", {
+      out += svgText(obX + 48, obY + 42, "碰撞红线（撞入则不可选）", {
         cls: "chart-soft",
         anchor: "start",
         fill: C.red,
@@ -392,7 +392,7 @@
       out += svgText(
         tipGraze.x + 10,
         tipGraze.y + 8,
-        isSoft ? "擦边弧（倒数罚分高，落选）" : "擦边弧（差毫厘没撞 → 危险当选！）",
+        isSoft ? "擦边弧（倒数罚分高，落选）" : "擦边弧（刚好没撞 → 危险当选）",
         { cls: "point-label", anchor: "start", fill: isSoft ? C.orange : C.red, size: "9.5" }
       );
       out += svgText(
@@ -406,26 +406,26 @@
         310,
         35,
         isSoft
-          ? "硬出局 + 距离倒数软气垫：自动推开擦边险路，挑出既顺畅又留足余量的绿弧！"
-          : "反例：如果没撞上一律记 0 分，贪对准目标的小车就会紧贴红圈头皮擦边狂奔！",
+          ? "硬碰撞限制 + 距离倒数软气垫：自动避开贴近障碍的圆弧，挑出既顺畅又留足余量的绿弧。"
+          : "反例：如果没撞上就一律记 0 分，只顾对准目标的小车就会紧贴红圈擦过。",
         { cls: "chart-note", fill: isSoft ? C.teal : C.red }
       );
 
       readoutEl.innerHTML = isSoft
         ? `
-        <div class="readout-item"><span>碰红线圆弧</span><strong>直接判 ∞ 一票否决</strong></div>
+        <div class="readout-item"><span>碰红线圆弧</span><strong>直接判 ∞</strong></div>
         <div class="readout-item"><span>擦边弧最近余量</span><strong>仅剩 2 厘米 → 倒数罚分极重</strong></div>
-        <div class="readout-item"><span>稳健绿弧最近余量</span><strong>留足 45 厘米 → 罚分温和胜出</strong></div>
-        <div class="readout-item"><span>最终驾驶风格</span><strong>既快又稳，自觉绕开缓冲带</strong></div>`
+        <div class="readout-item"><span>留余量绿弧最近余量</span><strong>留足 45 厘米 → 罚分较低而被选中</strong></div>
+        <div class="readout-item"><span>最终驾驶风格</span><strong>兼顾速度和距离，绕开缓冲带</strong></div>`
         : `
-        <div class="readout-item"><span>碰红线圆弧</span><strong>判 ∞ 淘汰</strong></div>
-        <div class="readout-item"><span>擦边弧障碍罚分</span><strong>0 分（差 2 厘米没撞也算满分！）</strong></div>
-        <div class="readout-item"><span>地面打滑一点点时</span><strong>当场刮蹭翻车！</strong></div>
+        <div class="readout-item"><span>碰红线圆弧</span><strong>判 ∞，不可选</strong></div>
+        <div class="readout-item"><span>擦边弧障碍罚分</span><strong>0 分（差 2 厘米没撞也记 0 分）</strong></div>
+        <div class="readout-item"><span>地面打滑一点点时</span><strong>就会发生刮蹭</strong></div>
         <div class="readout-item"><span>缺失的关键机制</span><strong>缺少“1 ÷ 最近距离”软气垫</strong></div>`;
 
       captionEl.textContent = isSoft
-        ? "“硬红线保命、软气垫留余量”：哪怕两三条圆弧都没撞上，1 ÷ 最近距离也会温和地把车推向更宽敞的一侧。"
-        : "没有软气垫时，算法眼里“离墙 1 毫米”和“离墙 3 米”同样都是 0 扣分，贪近道就会一路贴着障碍物头皮走！";
+        ? "“硬碰撞限制 + 软气垫留余量”：即使几条圆弧都没撞上，1 ÷ 最近距离也会把车推向离障碍更远的一侧。"
+        : "没有软气垫时，“离墙 1 毫米”和“离墙 3 米”同样都是 0 扣分，只顾走近路的轨迹就会贴着障碍物走。";
     } else {
       // Receding-horizon stitching: 4 consecutive short steps each projecting long fan arcs -> forms S-curve!
       const obs1 = { x: 235, y: 186 };
@@ -462,7 +462,7 @@
       out += svgText(
         310,
         35,
-        "每拍用单段绿虚弧往前探路，却只走实线一小步就重算 → 单圆弧自然拼成灵巧 S 弯！",
+        "每拍用单段绿虚弧向前推演，只走实线一小步就重算 → 由多段单圆弧拼成 S 弯。",
         { cls: "chart-note", fill: C.teal }
       );
       out += svgText(218, 86, "绿虚线 = 探路长圆弧（走完首拍即重算）", {
@@ -476,13 +476,13 @@
       });
 
       readoutEl.innerHTML = `
-        <div class="readout-item"><span>单次探路曲线形状</span><strong>固定曲率圆弧（算起来极快）</strong></div>
-        <div class="readout-item"><span>每次实际采纳时长</span><strong>只迈开头一小拍，立刻重新感知</strong></div>
-        <div class="readout-item"><span>多拍连起来的轨迹</span><strong>左绕右闪的任意光滑 S 弯！</strong></div>
-        <div class="readout-item"><span>遇到突然冒出的行人</span><strong>下一拍当场换弧避让，绝不死板</strong></div>`;
+        <div class="readout-item"><span>单次探路曲线形状</span><strong>固定曲率圆弧（计算简单）</strong></div>
+        <div class="readout-item"><span>每次实际采纳时长</span><strong>只执行开头一小拍，然后重新感知</strong></div>
+        <div class="readout-item"><span>多拍连起来的轨迹</span><strong>由多段拼接成的 S 形曲线</strong></div>
+        <div class="readout-item"><span>遇到突然冒出的行人</span><strong>下一拍重新选弧避让</strong></div>`;
 
       captionEl.textContent =
-        "探路要看远（留够转弯和刹车的提前量），迈步要够短（每拍根据新位置重挑曲率），简单圆弧就活了！";
+        "推演要看远（留够转弯和刹车的提前量），执行要短（每拍根据新位置重选曲率），简单圆弧也能应对变化。";
     }
 
     svgEl.innerHTML = out;
@@ -505,13 +505,13 @@
         `<circle cx="148" cy="114" r="48" fill="rgba(180,35,24,0.06)" stroke="${C.red}" stroke-width="1.5" stroke-dasharray="4 3" />`,
         // Tilted sleek rectangular car slipping right through!
         cartSvg(148, 114, 40, C.green, 56, 24),
-        svgText(150, 34, "红虚圆卡住门柱 vs 绿窄车换算前后左右丝滑过门！", {
+        svgText(150, 34, "红虚圆卡住门柱，绿窄车换算到车身坐标后通过窄门", {
           cls: "chart-note",
           fill: C.green,
           size: "9.5",
         }),
-        svgText(72, 166, "虚胖外接圆误判撞门", { cls: "chart-soft", fill: C.red }),
-        svgText(150, 198, "坐进驾驶座比长宽，不冤枉任何一条好通道", {
+        svgText(72, 166, "过大的外接圆误判会撞门", { cls: "chart-soft", fill: C.red }),
+        svgText(150, 198, "坐进驾驶座比较长宽，不会误判能通过的窄门", {
           cls: "chart-soft",
           fill: C.inkSoft,
         }),
@@ -532,9 +532,9 @@
         `<circle cx="148" cy="104" r="5" fill="${C.red}" stroke="#fff" stroke-width="1.4" />`,
         // Blue global planner bypass path
         `<path d="M 44 166 Q 68 54 156 50 Q 204 48 234 52" fill="none" stroke="${C.blue}" stroke-width="2" stroke-dasharray="5 3" />`,
-        svgText(118, 34, "蓝虚线：全局规划绕墙指路", { cls: "chart-soft", fill: C.blue }),
-        svgText(146, 162, "橙线：纯局部钻进口袋受困", { cls: "point-label", fill: C.orange, size: "9.5" }),
-        svgText(150, 198, "全局指大路 + 局部挑圆弧 = 现代导航标准搭档", {
+        svgText(118, 34, "蓝虚线：全局规划绕开凹墙", { cls: "chart-soft", fill: C.blue }),
+        svgText(146, 162, "橙线：只用局部信息进入凹槽受困", { cls: "point-label", fill: C.orange, size: "9.5" }),
+        svgText(150, 198, "全局给路径 + 局部选动作", {
           cls: "chart-soft",
           fill: C.inkSoft,
         }),
@@ -571,13 +571,13 @@
         fb.hidden = false;
         fb.className = "bridge-feedback is-good";
         fb.innerHTML =
-          "<strong>答到根子上了！</strong>惯性小框首先是<strong>物理真实性护栏</strong>——不让算法挑出电机这一拍根本做不到的幻觉动作，顺带还白赚了几百倍的提速！";
+          "<strong>正确。</strong>惯性小框首先是<strong>物理限制</strong>，不让算法挑出电机这一拍做不到的动作；计算量的减少是附带的结果。";
       } else {
         quizBtn.classList.add("is-wrong");
         fb.hidden = false;
         fb.className = "bridge-feedback is-bad";
         fb.innerHTML =
-          "<strong>再想一步：</strong>如果小车正往前猛跑，你却命令电机零秒变成倒车，电机根本刹不住，车子在现实里会直接冲出去撞墙！";
+          "<strong>再想一步：</strong>如果小车正在前进，却命令电机立刻变成倒车，电机刹不住，实际车辆会继续向前冲。";
       }
     }
   });

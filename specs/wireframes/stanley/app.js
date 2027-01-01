@@ -10,7 +10,7 @@
       short: "为什么看前轴",
       title: "为什么看前轴",
       question: "Pure Pursuit 用后轴量距离，为什么 Stanley 要改用前轴作为参考点？",
-      hint: "注意转向轮装在前轴上：前轮转过 δ 角后，前轴中心下一瞬间的移动方向指向哪里？",
+      hint: "注意转向轮装在前轴上：前轮转过 δ 角后，前轴中心下一时刻的移动方向指向哪里？",
     },
     {
       short: "两个有符号误差",
@@ -129,7 +129,7 @@
       ],
       answer: 1,
       explanation:
-        "当 k/v 过大时，极小的横向误差就会打出接近满舵的转角，一个 dt 步长跨过中心线后下一拍又反向猛打舵，形成剧烈抖振。",
+        "当 k/v 过大时，极小的横向误差就会打出接近满舵的转角，一个 dt 步长跨过中心线后下一拍又反向打舵，形成高频抖振。",
       optionFeedback: {
         0: "k 越大（e ≠ 0 时），|atan2(k·e, v)| 越接近 90°，不会变成 0。",
         2: "弯道切角主要是过长前视距离的 Pure Pursuit 现象，不是高增益 Stanley 的特征。",
@@ -489,12 +489,12 @@
     } else {
       if (state.answer === "wheel_dir") {
         const msg =
-          "前轮不侧滑意味着前轴中心只能顺着前轮滚动方向 <code>yaw + δ</code> 运动！因此改变 <code>δ</code> 就能<strong>立刻</strong>改变前轴靠近路径的速度方向，而且入弯时前轴比后轴早 <code>2.9 m</code> 感知弯道切线。";
+          "前轮不侧滑意味着前轴中心只能顺着前轮滚动方向 <code>yaw + δ</code> 运动。因此改变 <code>δ</code> 就能<strong>立刻</strong>改变前轴靠近路径的速度方向，而且入弯时前轴比后轴早 <code>2.9 m</code> 感知弯道切线。";
         html += state.helpUsed
           ? callout("neutral", `<strong>前轴直联前轮方向。</strong>${msg}`)
           : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
-        html += callout("wrong", "<strong>那是后轴！</strong>后轮不能转向，所以后轴只能沿 <code>yaw</code> 走；而前轮转了 <code>δ</code>，前轴瞬时速度就指向 <code>yaw + δ</code>。");
+        html += callout("wrong", "<strong>那是后轴。</strong>后轮不能转向，所以后轴只能沿 <code>yaw</code> 走；而前轮转了 <code>δ</code>，前轴瞬时速度就指向 <code>yaw + δ</code>。");
       }
       html += whyBlock(
         "<p>Pure Pursuit 以后轴为基准，因为后轴不能直接变向，才不得不往前看 <code>Ld</code> 找前视点留提前量；Stanley 直接把测量基准挪到转向轮所在的<strong>前轴</strong>，方向盘转多少度，前轴运动方向就同步转多少度，因此只需盯紧前轴脚下的最近路径点即可。</p>"
@@ -558,7 +558,7 @@
         <p class="panel-label">符号判断</p>
         <p class="prompt">看<strong>姿态 D（偏右但已斜切入路）</strong>：前轴仍在直道下方右侧（<code>fy = ${poseD.state.fy.toFixed(2)} m</code>，法向投影误差 <code>e = +${poseD.e.toFixed(2)} m</code>），但车头已朝左上抬起 <code>+${poseD.state.yaw_deg.toFixed(0)}°</code>。此时两个转向分量的符号关系怎样？</p>
         <div class="choice-row stacked">
-          <button class="choice ${state.answer === "same" ? "is-wrong" : ""}" type="button" data-action="ch2-answer" data-value="same">两项同为正（+），一起猛往左打加速冲过路径</button>
+          <button class="choice ${state.answer === "same" ? "is-wrong" : ""}" type="button" data-action="ch2-answer" data-value="same">两项同为正（+），一起向左打，加速冲过路径</button>
           <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch2-answer" data-value="opposite">符号相反：横向项 θ_d &gt; 0 往左拉近，朝向项 θ_e &lt; 0 往右收，提前防止冲穿路径</button>
         </div>
       </section>`;
@@ -568,15 +568,15 @@
     } else {
       if (state.answer === "opposite") {
         const msg =
-          `姿态 D 中 <code>θ_d = ${signedDeg(poseD.theta_d_deg)}</code>（还没到线，继续往左拉），而 <code>θ_e = ${signedDeg(poseD.theta_e_deg)}</code>（车头斜得太猛了，往右扳平），合成 <code>δ = ${signedDeg(poseD.delta_deg)}</code> 柔和收住车头！`;
+          `姿态 D 中 <code>θ_d = ${signedDeg(poseD.theta_d_deg)}</code>（还没到线，继续往左拉），而 <code>θ_e = ${signedDeg(poseD.theta_e_deg)}</code>（车头偏得较大，往右扳平），合成 <code>δ = ${signedDeg(poseD.delta_deg)}</code> 收住车头。`;
         html += state.helpUsed
           ? callout("neutral", `<strong>一正一负自动阻尼。</strong>${msg}`)
-          : callout("correct", `<strong>对！</strong>${msg}`);
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
         html += callout("wrong", "<strong>看上方分解卡片（切到姿态 D）：</strong>车头 <code>+20°</code> 超过了水平切线 <code>0°</code>，因此 <code>θ_e = 0° - 20° = -20°</code> 为负，与正的 <code>θ_d</code> 符号相反。");
       }
       html += whyBlock(
-        "<p>车辆状态有“位置”和“朝向”两个自由度：姿态 A 位置偏但方向正，姿态 B 位置正但方向歪——单靠任何一种误差都无法区分全部情况。把两个带符号误差拆开测量，才能做到远处同号猛拉、近处异号稳收。</p>"
+        "<p>车辆状态有“位置”和“朝向”两个自由度：姿态 A 位置偏但方向正，姿态 B 位置正但方向歪——单靠任何一种误差都无法区分全部情况。把两个带符号误差拆开测量，才能做到远处同号叠加、近处异号相抵。</p>"
       );
       html += checkHtml(index, state);
     }
@@ -629,7 +629,7 @@
       const sp = DATA.chapter3_heading.static_pose;
       html += callout(
         "neutral",
-        `<strong>瞬时几何恒等式：</strong>当前车身朝向 <code>yaw = +${sp.state.yaw_deg.toFixed(1)}°</code>，最近点弯道切线为 <code>cyaw = +${sp.cyaw_deg.toFixed(1)}°</code>。取朝向分量 <code>θ_e = +${sp.theta_e_deg.toFixed(1)}°</code> 时，前轮世界指向角恰好等于 <code>yaw + θ_e = +${sp.cyaw_deg.toFixed(1)}°</code>——<strong>直接平行于路径切线</strong>！（请再切到“视角二”看缺项轨迹。）`
+        `<strong>瞬时几何恒等式：</strong>当前车身朝向 <code>yaw = +${sp.state.yaw_deg.toFixed(1)}°</code>，最近点弯道切线为 <code>cyaw = +${sp.cyaw_deg.toFixed(1)}°</code>。取朝向分量 <code>θ_e = +${sp.theta_e_deg.toFixed(1)}°</code> 时，前轮世界指向角恰好等于 <code>yaw + θ_e = +${sp.cyaw_deg.toFixed(1)}°</code>——<strong>直接平行于路径切线</strong>。（请再切到“视角二”看缺项轨迹。）`
       );
     } else {
       html += callout(
@@ -645,7 +645,7 @@
         <p class="prompt">在“视角二”中，为什么只修正横向位置（红线 <code>δ = θ_d</code>，去掉 <code>θ_e</code>）会导致车辆反复穿过路径振荡？</p>
         <div class="choice-row stacked">
           <button class="choice ${state.answer === "zero_v" ? "is-wrong" : ""}" type="button" data-action="ch3-answer" data-value="zero_v">因为没有 θ_e 时车速会变成 0</button>
-          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch3-answer" data-value="no_damping">前轴到达路径 e = 0 的瞬间 θ_d = 0，但车身朝向仍是斜的，没有 θ_e 提前把车头扳平就会直接冲穿到另一侧</button>
+          <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch3-answer" data-value="no_damping">前轴到达路径 e = 0 的时刻 θ_d = 0，但车身朝向仍是斜的，没有 θ_e 提前把车头扳平就会直接冲穿到另一侧</button>
         </div>
       </section>`;
 
@@ -654,12 +654,12 @@
     } else {
       if (state.answer === "no_damping") {
         const msg =
-          "只看横向距离就像弹簧没有阻尼器：压线瞬间虽然距离误差归零，但车身还带着斜交角速度冲向对面；加上朝向项 <code>θ_e</code> 才能在接近路径时提前把前轮扳回切线方向。";
+          "只看横向距离就像弹簧没有阻尼器：压线时刻虽然距离误差归零，但车身还带着斜交角速度冲向对面；加上朝向项 <code>θ_e</code> 才能在接近路径时提前把前轮扳回切线方向。";
         html += state.helpUsed
           ? callout("neutral", `<strong>朝向项提供关键阻尼与切线前馈。</strong>${msg}`)
-          : callout("correct", `<strong>对！</strong>${msg}`);
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
-        html += callout("wrong", "<strong>车速由独立比例控制器维持。</strong>振荡的原因是压线瞬间 <code>e = 0</code> 时车头还是歪的，惯性继续斜穿路径。");
+        html += callout("wrong", "<strong>车速由独立比例控制器维持。</strong>振荡的原因是压线时刻 <code>e = 0</code> 时车头还是歪的，惯性继续斜穿路径。");
       }
       html += whyBlock(
         "<p>两项各司其职：只靠 <code>θ_e</code> 只能保证“走得平行”，消除不了已有横向距离；只靠 <code>θ_d</code> 只顾“往线上冲”，管不住冲上去时的歪斜车头。只有两项联手，才能既拉回路径又不超调。</p>"
@@ -719,14 +719,14 @@
     } else {
       if (state.prediction === "smaller") {
         const msg =
-          "<code>v</code> 从 <code>2.0 m/s</code> 升至 <code>8.33 m/s</code> 时，三角形底边拉长了 4 倍多，斜边夹角 <code>θ_d</code> 从 <code>+20.56°</code> 自动降到了温和的 <code>+5.14°</code>！";
+          "<code>v</code> 从 <code>2.0 m/s</code> 升至 <code>8.33 m/s</code> 时，三角形底边拉长了 4 倍多，斜边夹角 <code>θ_d</code> 从 <code>+20.56°</code> 自动降到了 <code>+5.14°</code>。";
         html += state.helpUsed
           ? callout("neutral", `<strong>随车速升高自动收小偏角。</strong>${msg}`)
-          : callout("correct", `<strong>对！</strong>${msg}`);
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
         html += callout(
           "wrong",
-          "<strong>注意 v 在分母位置！</strong><code>atan2(0.75, 8.33) = +5.14° &lt; +20.56°</code>。同一横向误差在不同车速下对应的转向贡献并不相同。"
+          "<strong>注意 v 在分母位置。</strong><code>atan2(0.75, 8.33) = +5.14° &lt; +20.56°</code>。同一横向误差在不同车速下对应的转向贡献并不相同。"
         );
       }
 
@@ -756,7 +756,7 @@
         </div>`;
 
       html += whyBlock(
-        "<p>前轴向路径靠拢的横向速度分量与 <code>v · sin(θ_d)</code> 成正比。为了不管快慢都让横向误差按稳定的比例速率消减，高速时必须减小偏角 <code>θ_d</code>，否则高速猛打大角会立刻冲过路径失稳。</p>"
+        "<p>前轴向路径靠拢的横向速度分量与 <code>v · sin(θ_d)</code> 成正比。为了不管快慢都让横向误差按稳定的比例速率消减，高速时必须减小偏角 <code>θ_d</code>，否则高速打出大角会立刻冲过路径失稳。</p>"
       );
       html += deepDiveHtml(
         "再深入一点：v = 0 静止起步与低速数值细节",
@@ -834,7 +834,7 @@
         <p class="panel-label">闭环协同判断</p>
         <p class="prompt">点第二个书签“汇入 t=${dampStep.t.toFixed(1)}s”：前轴还在路径下方（<code>e = +${dampStep.e.toFixed(2)} m</code>），但车头已朝左上抬起，此时两项叠加起什么作用？</p>
         <div class="choice-row stacked">
-          <button class="choice ${state.answer === "overshoot" ? "is-wrong" : ""}" type="button" data-action="ch5-answer" data-value="overshoot">两项继续往同一侧猛打满舵，把车甩过中心线</button>
+          <button class="choice ${state.answer === "overshoot" ? "is-wrong" : ""}" type="button" data-action="ch5-answer" data-value="overshoot">两项继续往同一侧打满舵，把车带过中心线</button>
           <button class="choice ${answered ? "is-correct" : ""}" type="button" data-action="ch5-answer" data-value="balance">θ_d(${signedDeg(dampStep.theta_d_deg)}) 继续拉近位置，θ_e(${signedDeg(dampStep.theta_e_deg)}) 反向收小转角，让车贴线时刚好回平</button>
         </div>
       </section>`;
@@ -844,10 +844,10 @@
     } else {
       if (state.answer === "balance") {
         const msg =
-          `横向项 <code>${signedDeg(dampStep.theta_d_deg)}</code> 与朝向项 <code>${signedDeg(dampStep.theta_e_deg)}</code> 正负相抵，合成转角变成温和的 <code>${signedDeg(dampStep.delta_deg)}</code>；而到第三个书签过弯时，<code>e ≈ 0</code>，<code>θ_e</code> 又自动跟着弯道切线拐弯，不会像长前视 Pure Pursuit 那样切角！`;
+          `横向项 <code>${signedDeg(dampStep.theta_d_deg)}</code> 与朝向项 <code>${signedDeg(dampStep.theta_e_deg)}</code> 正负相抵，合成转角变成 <code>${signedDeg(dampStep.delta_deg)}</code>；而到第三个书签过弯时，<code>e ≈ 0</code>，<code>θ_e</code> 又自动跟着弯道切线拐弯，不会像长前视 Pure Pursuit 那样切角。`;
         html += state.helpUsed
           ? callout("neutral", `<strong>两项动态互补。</strong>${msg}`)
-          : callout("correct", `<strong>对！</strong>${msg}`);
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
         html += callout("wrong", "<strong>看分解卡片的正负号：</strong>此时 <code>θ_e</code> 已经是负数，正在抵消正的 <code>θ_d</code>，防止冲过头。");
       }
@@ -868,7 +868,7 @@
     return `
       <section class="summary-card" aria-labelledby="summary-title">
         <p class="eyebrow">规则卡</p>
-        <h2 id="summary-title">Stanley 控制的三句话</h2>
+        <h2 id="summary-title">Stanley 控制的三个要点</h2>
         <ol class="summary-list">
           <li><strong>前轴量双差：</strong>围绕转向轮所在的前轴找最近路径点，同时测量切线航向误差 <code>θ_e = cyaw - yaw</code> 与有向横向误差 <code>e</code>。</li>
           <li><strong>两项合限幅：</strong><code>δ = clip(θ_e + atan2(k·e, v), -30°, +30°)</code>——朝向项摆正车头防超调，横向项随误差和车速把前轴拉回路径。</li>
@@ -917,10 +917,10 @@
     html += purposeBlock("每次只改一个变量（增益 k 或目标车速），同时对照轨迹精度与最下方的前轮转向角平滑度。");
 
     if (!answered) {
-      html += `<p class="prompt">先做预测：在同一初始偏离状态与 <code>dt = 0.1 s</code> 离散控制下，把增益从默认 <code>k = 0.50</code> 猛增到 <code>k = 10.0</code>，会发生什么？</p>`;
+      html += `<p class="prompt">先做预测：在同一初始偏离状态与 <code>dt = 0.1 s</code> 离散控制下，把增益从默认 <code>k = 0.50</code> 增大到 <code>k = 10.0</code>，会发生什么？</p>`;
       html += `
         <div class="choice-row stacked">
-          <button class="choice ${state.prediction === "perfect" ? "is-wrong" : ""}" type="button" data-action="ch6-predict" data-value="perfect">收敛更快且方向盘更加丝滑平顺，没有任何代价</button>
+          <button class="choice ${state.prediction === "perfect" ? "is-wrong" : ""}" type="button" data-action="ch6-predict" data-value="perfect">收敛更快且方向盘更加平顺，没有任何代价</button>
           <button class="choice" type="button" data-action="ch6-predict" data-value="chatter">位置虽然贴得紧，但在离散采样和 ±30° 限幅下引发过冲与前轮高频正负锯齿抖振</button>
           <button class="choice ${state.prediction === "slow" ? "is-wrong" : ""}" type="button" data-action="ch6-predict" data-value="slow">横向纠正力变弱，完全无法回到路径上</button>
         </div>
@@ -933,14 +933,14 @@
 
     if (state.prediction === "chatter") {
       const msg =
-        "看左侧最下方红线 <code>δ(x)</code>：<code>k = 10.0</code> 让前轮正负来回反转 <strong>103 次</strong>（累计摆动 <code>12.25 rad</code>，是默认 <code>2.21 rad</code> 的 5.5 倍以上）！而过弱的 <code>k = 0.15</code> 直到直道末端仍残留 <code>1.26 m</code> 误差。";
+        "看左侧最下方红线 <code>δ(x)</code>：<code>k = 10.0</code> 让前轮正负来回反转 <strong>103 次</strong>（累计摆动 <code>12.25 rad</code>，是默认 <code>2.21 rad</code> 的 5.5 倍以上）；而过弱的 <code>k = 0.15</code> 直到直道末端仍残留 <code>1.26 m</code> 误差。";
       html += state.helpUsed
         ? callout("neutral", `<strong>高增益触发离散打舵抖振。</strong>${msg}`)
-        : callout("correct", `<strong>对！</strong>${msg}`);
+        : callout("correct", `<strong>对。</strong>${msg}`);
     } else {
       html += callout(
         "wrong",
-        "<strong>请看左侧最下方的红色转向角曲线 δ(x)！</strong><code>k = 10.0</code> 在正负角度间高频锯齿震荡了 103 次，实车转向机构根本承受不了这样的剧烈打齿。"
+        "<strong>看左侧最下方的红色转向角曲线 δ(x)。</strong><code>k = 10.0</code> 在正负角度间高频锯齿震荡了 103 次，实车转向机构无法承受这样的动作。"
       );
     }
 
@@ -983,7 +983,7 @@
     html += whyBlock(
       isSpeed
         ? "<p>固定默认 <code>k = 0.50</code> 提速时：一方面分母 <code>v</code> 增大使单步横向纠正角 <code>atan2(k·e, v)</code> 变小，另一方面同样 18 米路程经历的控制时间 <code>t = x/v</code> 大幅缩短，因此空间收敛距离拉长、弯道峰值误差从 <code>0.16 m</code> 增至 <code>0.97 m</code>——高速工况需要适当匹配更大的 <code>k</code>。</p>"
-        : "<p>连续时间近似下横向误差按 <code>e(t) ≈ e(0)·e^(-kt)</code> 衰减；但在真实离散周期（<code>dt = 0.1 s</code>）和转角限幅（<code>±30°</code>）下，过大的 <code>k/v</code> 让车辆一步就跨过路径中心线，下一拍立刻反向猛打舵，形成锯齿抖振。更强的纠正不等于更稳定。</p>"
+        : "<p>连续时间近似下横向误差按 <code>e(t) ≈ e(0)·e^(-kt)</code> 衰减；但在真实离散周期（<code>dt = 0.1 s</code>）和转角限幅（<code>±30°</code>）下，过大的 <code>k/v</code> 让车辆一步就跨过路径中心线，下一拍立刻反向打舵，形成锯齿抖振。更强的纠正不等于更稳定。</p>"
     );
 
     html += hintHtml(index, state);

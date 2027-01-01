@@ -883,7 +883,7 @@ def build_chapter1_state_space() -> dict:
             "e_dot": 0.65,
             "th_e_deg": 13.5,
             "th_e_dot_deg": 18.0,
-            "desc": "车身在路径左侧 +0.75 m，且车头左偏 +13.5° 正往外越飞越远——位置项与变化率项同号合力向右重打舵！",
+            "desc": "车身在路径左侧 +0.75 m，车头左偏 +13.5° 且继续向外偏，位置项与变化率项同号，合力向右打舵。",
         },
         {
             "id": "returning",
@@ -893,7 +893,7 @@ def build_chapter1_state_space() -> dict:
             "e_dot": -0.65,
             "th_e_deg": -13.5,
             "th_e_dot_deg": -12.0,
-            "desc": "同样偏在左侧 +0.75 m，但车头已向右切（-13.5°）快速回扑——导数项与航向项自动反向提前收舵甚至回扳，防止冲过中心线画龙！",
+            "desc": "同样偏在左侧 +0.75 m，但车头已向右切（-13.5°）并快速回正，导数项与航向项自动反向提前收舵，防止冲过中心线。",
         },
         {
             "id": "on_line_tilted",
@@ -903,7 +903,7 @@ def build_chapter1_state_space() -> dict:
             "e_dot": 0.65,
             "th_e_deg": 13.5,
             "th_e_dot_deg": 10.0,
-            "desc": "此刻位置误差 e = 0.00 m！若只看位置会以为大功告成，但 ė = +0.65 m/s 与 θ_e = +13.5° 立即预警下一拍即将穿出左侧，提前右打舵锁在线上！",
+            "desc": "此刻位置误差 e = 0.00 m，若只看位置会以为已经对准；但 ė = +0.65 m/s 与 θ_e = +13.5° 提示下一拍将穿出左侧，需要提前右打舵留在线上。",
         },
         {
             "id": "large_angle",
@@ -913,7 +913,7 @@ def build_chapter1_state_space() -> dict:
             "e_dot": 1.86,
             "th_e_deg": 42.0,
             "th_e_dot_deg": 0.0,
-            "desc": "当航向偏差高达 42° 时，线性模型 v·θ_e = 2.036 m/s 高估了真实横向速度 v·sin(42°) = 1.859 m/s（相差 9.5%），揭示局部线性化的适用前提！",
+            "desc": "当航向偏差达到 42° 时，线性模型 v·θ_e = 2.036 m/s 高估了真实横向速度 v·sin(42°) = 1.859 m/s（相差 9.5%），这说明局部线性化有适用前提。",
         },
     ]
 
@@ -1065,13 +1065,13 @@ def build_chapter2_quadratic_cost_hit_test() -> dict:
         },
         {
             "id": "Cand_C",
-            "label": "候选 C · 猛打舵急扑",
+            "label": "候选 C · 打舵幅度大、回正快",
             "short": "位置降得快，但变化率与打角代价暴增",
             **c_agg,
         },
         {
             "id": "Cand_D",
-            "label": "候选 D · 缺阻尼画龙",
+            "label": "候选 D · 没有速度阻尼",
             "short": "轻视航向与导数阻尼，冲过中心线振荡",
             **c_osc,
         },
@@ -1408,7 +1408,7 @@ def build_chapter6_experiments(
     p_hr["sub"] = f"RMSE {p_hr['rmse_e']*100:.1f}cm · 汇入迟缓 · 舵变仅 {p_hr['steer_tv']:.1f}rad"
 
     p_hs["title"] = "④ 高速过发卡弯边界 (25km/h · 无前瞻饱和)"
-    p_hs["sub"] = f"触发 ±45° 限幅 {p_hs['sat_count']} 拍 · 极值误差 {p_hs['max_abs_e']:.2f}m!"
+    p_hs["sub"] = f"触发 ±45° 限幅 {p_hs['sat_count']} 拍 · 极值误差 {p_hs['max_abs_e']:.2f}m。"
 
     return {
         "init_offset": [0.2, -1.25, -18.0],

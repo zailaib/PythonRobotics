@@ -6,7 +6,7 @@
 
 - `generate_data.py`：纯 Python 标准库预计算脚本，严格复刻并直接导入仓库 [`SLAM/GraphBasedSLAM/graph_based_slam.py`](../../../SLAM/GraphBasedSLAM/graph_based_slam.py) 调用 `graph_based_slam(x_init, hz)` 逐元素核对 51 个三维历史位姿节点全局优化解 `x_opt`（最大绝对误差 `2.04 × 10⁻¹¹ < 10⁻¹⁰`）。
 - `data.js`：由 `generate_data.py` 自动生成的确定性教学数据包（禁止手改）。
-- `index.html` / `styles.css` / `drawing.js` / `app.js`：零外部依赖的第一性原理中文交互界面，首屏与正文优先使用“留住全部历史脚印、同路标双视线合一连成橡皮筋、一筋只填四格、钉死起点多轮重瞄”等物理直觉语言，源码标识与矩阵推导收进折叠深入栏；包含概览页、六章导学、预公开线索的回环节点画布点选及四大 SLAM 流派收官总表。
+- `index.html` / `styles.css` / `drawing.js` / `app.js`：零外部依赖的中文交互界面，首屏与正文优先使用“留住全部历史脚印、同路标双视线合一连成橡皮筋、一筋只填四格、钉死起点多轮重瞄”等物理直觉语言，源码标识与矩阵推导收进折叠深入栏；包含概览页、六章导学、预公开线索的回环节点画布点选及四大 SLAM 流派收官总表。
 - `screenshots/`：1440×900 桌面视口无头浏览器走查截图。
 
 ## 本地预览与重生成数据

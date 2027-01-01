@@ -568,7 +568,7 @@
         }
       );
     } else {
-      drawPill(ctx, pCar.x - 52, pCar.y - 24, "e = 0.00m (压线!)", {
+      drawPill(ctx, pCar.x - 52, pCar.y - 24, "e = 0.00m（位于中心线）", {
         bg: "#ecfdf5",
         border: "#6ee7b7",
         color: "#065f46",
@@ -698,7 +698,7 @@
       ctx,
       view.left + view.width / 2,
       view.top + view.height - 18,
-      `合成反馈打角 = ${cur.fb_deg > 0 ? "+" : ""}${cur.fb_deg.toFixed(2)}° (${cur.fb_deg < 0 ? "向右拧方向盘救车" : "提前向左收舵防画龙!"})`,
+      `合成反馈打角 = ${cur.fb_deg > 0 ? "+" : ""}${cur.fb_deg.toFixed(2)}° (${cur.fb_deg < 0 ? "向右打舵" : "提前向左回正"})`,
       {
         bg: cur.fb_deg < 0 ? "#eff6ff" : "#ecfdf5",
         border: cur.fb_deg < 0 ? "#93c5fd" : "#6ee7b7",
@@ -1385,7 +1385,7 @@
       cx,
       region.y + region.h - 28,
       maxMag < 0.999
-        ? `当前闭环最大极点模长 max|λ| = ${maxMag.toFixed(3)} < 1 (稳定收敛!)`
+        ? `当前闭环最大极点模长 max|λ| = ${maxMag.toFixed(3)} < 1 (稳定收敛)`
         : `v=0 静止态 K=0 → max|λ| = 1.000 (起步加速后即收进圆内)`,
       {
         bg: maxMag < 0.999 ? "#ecfdf5" : "#fffbeb",
@@ -1483,7 +1483,7 @@
         ctx,
         pPeak.x - 10,
         pPeak.y + 32,
-        "无前馈预打角！外甩 2.62m 脱轨漏弯",
+        "无前馈预打角：向外偏出 2.62m，未能贴住弯道",
         {
           bg: "#fff7ed",
           border: "#fb923c",
@@ -1625,7 +1625,7 @@
       ctx.fillStyle = C.warn;
       ctx.fillText("— 仅反馈 -Kx (峰值 2.62m)", pL + 8, pT + 14);
       ctx.fillStyle = C.best;
-      ctx.fillText("— ff + fb 双剑 (峰值 0.25m)", pL + 8, pT + 29);
+      ctx.fillText("— ff + fb (峰值 0.25m)", pL + 8, pT + 29);
     } else {
       ctx.fillStyle = C.muted;
       ctx.font = `600 11px ${FONT}`;
@@ -1868,7 +1868,7 @@
           ctx,
           pBlowout.x,
           pBlowout.y - 10,
-          "25km/h 顶死 ±45° 限幅 32 拍 · 甩出 6.76m!",
+          "25km/h 达到 ±45° 限幅 32 拍 · 冲出 6.76m",
           {
             bg: "#fff7ed",
             border: "#fb923c",
@@ -1925,7 +1925,7 @@
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
     ctx.fillText(
-      `前轮实际转角与 ±45° 机械死区红线对比 (${revealed ? cur.title.split(" (")[0] : "等待揭晓"})`,
+      `前轮实际转角与 ±45° 转角上限红线对比 (${revealed ? cur.title.split(" (")[0] : "等待揭晓"})`,
       region.x + 26,
       botY + 9
     );

@@ -112,7 +112,7 @@
       options: [
         "终点第一次作为邻居进入开放集时",
         "终点成为开放集中 f 最小的节点并被弹出时",
-        "地图上所有可走格子都进入关闭集之后",
+        "开放集变空之后",
       ],
       answer: 1,
       explanation:
@@ -730,7 +730,7 @@
         : callout("correct", `<strong>对。</strong>${bodyText}`);
 
       html += whyBlock(
-        "<p>只按 <code>g</code> 排序会向四周盲目铺开；只按 <code>h</code> 排序会像贪心搜索一样被拉向局部墙角，忽略前面已经付出的高昂路费。<code>f = g + h</code> 把“已花代价”和“剩余估计”放在同一把尺子上比较，估计经由该节点走完全程的总代价。</p>"
+        "<p>只按 <code>g</code> 排序会向四周铺开；只按 <code>h</code> 排序会像贪心搜索一样被拉向局部墙角，忽略前面已经付出的代价。<code>f = g + h</code> 把“已花代价”和“剩余估计”放在同一把尺子上比较，估计经由该节点走完全程的总代价。</p>"
       );
       html += deepDiveHtml(
         "再深入一点：如果两个候选节点的 f 并列最小怎么办？",
@@ -893,7 +893,7 @@
     const allThreeSeen = state.checked["0,4"] && state.checked["0,3"] && updateDone;
     if (allThreeSeen) {
       html += whyBlock(
-        "<p>松弛规则只有一条主线：比较到达同一邻居的<strong>候选 g 与已有 g</strong>——无记录则加入，候选更小则替换并改写父节点，否则保留。</p><p>节点位置与终点位置都没变，所以松弛<strong>绝不会改变 h</strong>；<code>f = g + h</code> 的下降完全来自更便宜的新路线拉低了 <code>g</code>。</p>"
+        "<p>松弛规则只有一条主线：比较到达同一邻居的<strong>候选 g 与已有 g</strong>——无记录则加入，候选更小则替换并改写父节点，否则保留。</p><p>节点位置与终点位置都没变，所以松弛<strong>不会改变 h</strong>；<code>f = g + h</code> 的下降完全来自更便宜的新路线拉低了 <code>g</code>。</p>"
       );
       html += deepDiveHtml(
         "再深入一点：已经进入关闭集的邻居为什么直接跳过？",
@@ -955,14 +955,14 @@
         } else {
           html += callout(
             "wrong",
-            "<strong>现在停会拿到次优解！</strong><code>S → A → G</code> 代价高达 <code>5.0</code>，而开放集中 <code>B</code> 的 <code>f = 3.0 &lt; 5.0</code>，说明还可能有更便宜的路线没走完。"
+            "<strong>现在停会得到次优解。</strong><code>S → A → G</code> 代价为 <code>5.0</code>，而开放集中 <code>B</code> 的 <code>f = 3.0 &lt; 5.0</code>，说明还可能有更便宜的路线没走完。"
           );
         }
         html += `<div class="action-row"><button class="button primary" type="button" data-action="advance-mini">继续展开最小 f 节点 B →</button></div>`;
       } else {
         html += callout(
           "correct",
-          "<strong>看到了吗？</strong>弹出 <code>B(f = 3.0)</code> 后，快路 <code>B → G</code>（边权 1）算出候选代价 <code>2.0 + 1.0 = 3.0 &lt; 5.0</code>，把 <code>G</code> 更新为 <code>f = 3.0</code>（父节点改为 <code>B</code>）。下一步 <code>G</code> 作为开放集最小 <code>f</code> 被弹出，才拿到真正最优路径 <code>S → B → G（代价 3.0）</code>！"
+          "<strong>弹出 <code>B(f = 3.0)</code> 后：</strong>快路 <code>B → G</code>（边权 1）算出候选代价 <code>2.0 + 1.0 = 3.0 &lt; 5.0</code>，把 <code>G</code> 更新为 <code>f = 3.0</code>（父节点改为 <code>B</code>）。下一步 <code>G</code> 作为开放集最小 <code>f</code> 被弹出，才得到最优路径 <code>S → B → G（代价 3.0）</code>。"
         );
         html += `<div class="action-row"><button class="button primary" type="button" data-action="to-base-goal">切到 8 × 6 基础地图：弹出终点并回溯路径 →</button></div>`;
       }
@@ -1005,7 +1005,7 @@
       });
       setScene({
         kicker: "基础地图 · 第 16 次选择",
-        title: "终点 G(6, 4) 作为最小 f 被弹出！",
+        title: "终点 G(6, 4) 作为最小 f 被弹出",
         caption: "其余 20 个未展开开放节点的 f 全部 ≥ 7.708，搜索安全终止。",
         legend: [
           { swatch: "swatch-settled", label: "已展开（共 16 个）" },
@@ -1139,19 +1139,19 @@
     } else {
       if (state.prediction === "fast_subopt") {
         const msg =
-          "<code>w = 2.5</code> 只选中了 <strong>8 个节点</strong>（比默认 A* 的 16 个再少一半！），但路径改从竖墙上方 <code>(3, 5)</code> 绕行，总代价涨到了 <strong>8.243</strong>（比最优路径 <code>7.657</code> 贵了 <code>0.586</code>）。";
+          "<code>w = 2.5</code> 只选中了 <strong>8 个节点</strong>（比默认 A* 的 16 个少一半），但路径改从竖墙上方 <code>(3, 5)</code> 绕行，总代价涨到了 <strong>8.243</strong>（比最优路径 <code>7.657</code> 贵了 <code>0.586</code>）。";
         html += state.helpUsed
           ? callout("neutral", `<strong>展开更少，但丢了最优性。</strong>${msg}`)
-          : callout("correct", `<strong>对！</strong>${msg}`);
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else if (state.prediction === "fast_opt") {
         html += callout(
           "wrong",
-          "<strong>看右图揭晓的橙色路线！</strong>选中节点确实从 16 个降到了 8 个，但因为 <code>2.5h</code> 高估了剩余代价，算法从墙上方绕出了一条 <code>8.243</code> 的次优路径，丢掉了 <code>7.657</code> 的最优解。"
+          "<strong>右图显示橙色路线。</strong>选中节点确实从 16 个降到了 8 个，但因为 <code>2.5h</code> 高估了剩余代价，算法从墙上方绕出了一条 <code>8.243</code> 的次优路径，丢掉了 <code>7.657</code> 的最优解。"
         );
       } else {
         html += callout(
           "wrong",
-          "<strong>方向刚好相反。</strong>增大 <code>w</code> 会让搜索更强烈地朝终点直线冲刺，选中节点数从 16 进一步降到 8（而不是变多），代价是路线总成本升到了 <code>8.243</code>。"
+          "<strong>方向相反。</strong>增大 <code>w</code> 会让搜索更偏向终点方向，选中节点数从 16 进一步降到 8（而不是变多），代价是路线总成本升到了 <code>8.243</code>。"
         );
       }
 
@@ -1174,8 +1174,8 @@
         activeRun.key === "w0"
           ? "权重为 0 时 h ≡ 0，f = g，完全退化为第 1 课的 Dijkstra：向所有方向按代价层级铺开，选中 41 格才碰到终点，保证最优。"
           : activeRun.key === "w1"
-            ? "仓库默认实现（w = 1.0）：欧氏距离 h 不高估真实剩余代价，选中格数从 41 降到 16，同时完整保住 7.657 的最优路径。"
-            : `教学变体（w = 2.5）：最优路径第一步 (2, 1) 的 f 被放大到 1.000 + 2.5 × 5.000 = ${fmt(fork.f)}，比右上斜冲的 (2, 2)（f = 12.594）更高；直到终点以 f = 8.243 弹出时，(2, 1)（虚线框）仍被压在开放集里未曾展开！`;
+            ? "仓库默认实现（w = 1.0）：欧氏距离 h 不高估真实剩余代价，选中格数从 41 降到 16，同时保住 7.657 的最优路径。"
+            : `教学变体（w = 2.5）：最优路径第一步 (2, 1) 的 f 被放大到 1.000 + 2.5 × 5.000 = ${fmt(fork.f)}，比右上斜冲的 (2, 2)（f = 12.594）更高；直到终点以 f = 8.243 弹出时，(2, 1)（虚线框）仍留在开放集里，未被展开。`;
 
       html += `
         <div class="inspect-card">

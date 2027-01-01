@@ -836,7 +836,7 @@
         html += whyBlock(
           "<p>松弛就是一直维护“<code>g</code> 表示目前已知最便宜的到达方式”这件事。开放集里的节点还没有被确定，所以它的记录应该随着更好的路线出现而变好。</p>"
         );
-        html += `<div class="action-row"><button class="button primary" type="button" data-action="to-mini">再看一个真正的更新 →</button></div>`;
+        html += `<div class="action-row"><button class="button primary" type="button" data-action="to-mini">再看一个会改小已有记录的更新 →</button></div>`;
       }
 
       html += messageHtml(state.canvasMessage);
@@ -865,7 +865,7 @@
     });
 
     html += purposeBlock(
-      "看一次真正的更新：一个已经在开放集里的节点，被更便宜的路线追上时会发生什么。"
+      "看一次已有记录被改小：一个已经在开放集里的节点，被更便宜的路线追上时会发生什么。"
     );
     html += callout(
       "neutral",

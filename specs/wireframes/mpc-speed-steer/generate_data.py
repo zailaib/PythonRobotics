@@ -1404,14 +1404,14 @@ def build_chapter1_horizon_and_yaw(
     for key, title, badge, ind_pick, v_pick in [
         (
             "curve_preview",
-            "① 入急弯前预瞄 (脚下平直，视野已进左弯!)",
+            "① 入急弯前预瞄（脚下平直，视野已进左弯）",
             "提前 5 步看见航向爬升",
             25,
             TARGET_SPEED,
         ),
         (
             "cusp_preview",
-            "② 折返尖点预瞄 (脚下前进，前方切换倒挡!)",
+            "② 折返尖点预瞄（脚下前进，前方切换倒挡）",
             "v_ref 从 +2.78 翻为 -2.78",
             max(0, cusp_ind - 1),
             TARGET_SPEED,
@@ -1419,7 +1419,7 @@ def build_chapter1_horizon_and_yaw(
         (
             "yaw_unwrap",
             "③ smooth_yaw 解卷绕 (跨越 ±180° 航向接缝)",
-            "消除 -1.1°→-356.4° 假跳变!",
+            "消除 -1.1°→-356.4° 的假跳变",
             123,
             -TARGET_SPEED,
         ),
@@ -1589,7 +1589,7 @@ def build_chapter3_qp_hit_test() -> dict:
             if abs(u_a) > cfg.max_accel + 1e-6 and violated_reason is None:
                 violated_reason = f"|a_{t}|={abs(u_a):.2f} > 1.0 m/s²"
             if abs(u_d) > cfg.max_steer + 1e-6 and violated_reason is None:
-                violated_reason = f"|δ_{t}|={math.degrees(abs(u_d)):.1f}° > 硬上限 45°!"
+                violated_reason = f"|δ_{t}|={math.degrees(abs(u_d)):.1f}° > 硬上限 45°"
 
             j_r += cfg.r_diag[0] * (u_a**2) + cfg.r_diag[1] * (u_d**2)
 
@@ -1600,7 +1600,7 @@ def build_chapter3_qp_hit_test() -> dict:
                 max_rate_deg = max(max_rate_deg, dd_deg)
                 if abs(dd) > cfg.max_dsteer * cfg.dt + 1e-5 and violated_reason is None:
                     violated_reason = (
-                        f"第{t}→{t+1}拍 |Δδ|={dd_deg:.1f}° > 硬上限 6.0°/拍!"
+                        f"第{t}→{t+1}拍 |Δδ|={dd_deg:.1f}° > 硬上限 6.0°/拍"
                     )
                 j_rd += cfg.rd_diag[0] * (da**2) + cfg.rd_diag[1] * (dd**2)
 
@@ -1659,8 +1659,8 @@ def build_chapter3_qp_hit_test() -> dict:
     candidates = [
         {
             "id": "Cand_A",
-            "label": "候选 A · 超限猛打 56° 强拐",
-            "short": "越过 ±45° 与 ±6°/拍 物理红线，硬约束否决!",
+            "label": "候选 A · 转角 56°，超过上限",
+            "short": "越过 ±45° 与 ±6°/拍 上限，被硬约束排除",
             **c_viol,
         },
         {
@@ -1974,8 +1974,8 @@ def build_chapter6_experiments_and_lqr_duel(
             {
                 "key": "duel_25kmh",
                 "mode": "duel",
-                "title": "④ 终极对决：25km/h 发卡急弯 LQR vs MPC!",
-                "sub": f"MPC 预瞄减速完赛 (弯差 {mpc_curve_max_e*100:.1f}cm) vs LQR 外甩 {lqr_max_e:.2f}m",
+                "title": "④ 25 km/h 急弯：LQR 与 MPC 对照",
+                "sub": f"MPC 预瞄减速完成（最大偏差 {mpc_curve_max_e*100:.1f}cm）；LQR 冲出弯道（偏差 {lqr_max_e:.2f}m）",
                 "reached": r_duel_mpc["reached"],
                 "sim_time": r_duel_mpc["sim_time"],
                 "rmse": r_duel_mpc["rmse"],

@@ -488,7 +488,7 @@
 
     ctx.fillStyle = "#047857";
     ctx.font = `700 10px ${MONO}`;
-    ctx.fillText("跨路标区全白 = 0！8 张独立 2×2 小卡", cx, topF + sizeF + 12);
+    ctx.fillText("跨路标区全白（为 0）；8 张独立 2×2 小卡", cx, topF + sizeF + 12);
 
     // Bottom scaling summary banner
     const footY = box.y + box.h - 28;
@@ -715,7 +715,7 @@
       view.left + view.width / 2,
       view.top + 16,
       state.showCloud
-        ? "单张小卡椭圆只算传感器误差；车位不确定度由分身群散布承载！"
+        ? "单张小卡椭圆只算传感器误差；车位不确定度由分身群散布承载。"
         : "3 个分身收到同一笔读数，从各自假定站位投出不同路标中心",
       {
         bg: "rgba(245, 243, 255, 0.96)",
@@ -776,7 +776,7 @@
       stageKey === "before"
         ? "出发前假定车位"
         : stageKey === "after_predict"
-        ? "✓ 试走一步：只往前挪了车位！"
+        ? "✓ 试走一步：只往前挪了车位。"
         : "看路标不挪动本分身自己的车位 (Δ=0)",
       left + 10,
       y + 37
@@ -806,7 +806,7 @@
       ctx.font = `750 11px ${MONO}`;
       ctx.fillStyle = isUpdated ? "#047857" : C.ink;
       ctx.fillText(
-        `LM#${lid} ${isUpdated ? "★ 局部 2×2 已收缩!" : "· 独立未触碰 (Δ=0)"}`,
+        `LM#${lid} ${isUpdated ? "★ 局部 2×2 已收缩" : "· 独立未触碰 (Δ=0)"}`,
         left + 10,
         ry + 18
       );
@@ -1113,8 +1113,8 @@
       view.left + view.width / 2,
       view.top + 16,
       revealed
-        ? `实测 (${ch4.z_obs.r.toFixed(2)}m, ${ch4.z_obs.b_deg.toFixed(1)}°) · P_C 距离与车头方向都对上，拿到 ${bestCand.w_norm_pct.toFixed(1)}% 分数！`
-        : `实测 LM#0：距离 ${ch4.z_obs.r.toFixed(2)}m，相对车头 ${ch4.z_obs.b_deg.toFixed(1)}°（右后方）· 点选最吻合的分身！`,
+        ? `实测 (${ch4.z_obs.r.toFixed(2)}m, ${ch4.z_obs.b_deg.toFixed(1)}°) · P_C 距离与车头方向都对上，拿到 ${bestCand.w_norm_pct.toFixed(1)}% 分数。`
+        : `实测 LM#0：距离 ${ch4.z_obs.r.toFixed(2)}m，相对车头 ${ch4.z_obs.b_deg.toFixed(1)}°（右后方）· 点选最吻合的分身。`,
       { bg: "rgba(230, 245, 242, 0.96)", border: "#86efac", color: "#115e59" }
     );
   }
@@ -1133,7 +1133,7 @@
       ctx,
       region.x + region.w / 2,
       region.y + 20,
-      `8 分身缩小示意（有效分身数 ${comb.neff_before.toFixed(2)}）· 按分数换名额，连分身带整本小账本一起复制！`,
+      `8 分身缩小示意（有效分身数 ${comb.neff_before.toFixed(2)}）· 按分数换名额，连分身带整本小账本一起复制。`,
       { bg: "#fff7e8", border: "#f1d7ac", color: "#92400e" }
     );
 
@@ -1230,7 +1230,7 @@
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
     ctx.fillText(
-      `③ 复制后 8 个新名额：重置均分 0.125 · 远端 LM#7 均差从 ${comb.mean_lm7_err_before.toFixed(2)}m 降到 ${comb.mean_lm7_err_after.toFixed(2)}m！`,
+      `③ 复制后 8 个新名额：重置均分 0.125 · 远端 LM#7 均差从 ${comb.mean_lm7_err_before.toFixed(2)}m 降到 ${comb.mean_lm7_err_after.toFixed(2)}m。`,
       left,
       botY - 10
     );
@@ -1438,7 +1438,7 @@
       kf.step === 647
         ? `t=64.7s 回环前夕：粒子云膨胀至 ${kf.spread.toFixed(2)}m · 位置误差 ${kf.pos_err.toFixed(2)}m`
         : kf.step === 648
-        ? `t=64.8s 重逢 LM#0 回环闭合！N_eff=12.1 < 66.7 触发连图克隆，散布骤降至 ${kf.spread.toFixed(2)}m！`
+        ? `t=64.8s 重逢 LM#0 回环闭合：N_eff=12.1 < 66.7，触发连图克隆，散布降到 ${kf.spread.toFixed(2)}m。`
         : `t=${kf.t.toFixed(1)}s · 粒子散布 ${kf.spread.toFixed(2)}m · N_eff=${kf.n_eff.toFixed(1)}`;
     drawPill(ctx, view.left + view.width / 2, view.top + 15, statusText, {
       bg: kf.step === 647 ? "#fff7ed" : "#e6f5f2",

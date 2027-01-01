@@ -368,7 +368,7 @@
     ctx.stroke();
     ctx.restore();
 
-    drawPill(ctx, pCusp.x - 42, pCusp.y + 20, "折返尖点 (35,20)：满刹换倒挡!", {
+    drawPill(ctx, pCusp.x - 42, pCusp.y + 20, "折返尖点 (35,20)：满刹换倒挡", {
       bg: "#fffbeb",
       border: "#f59e0b",
       color: "#92400e",
@@ -644,7 +644,7 @@
         ctx,
         pL + pw * 0.52,
         pB - 20,
-        "原始航向骤降 -356.4° (假断崖!)",
+        "原始航向骤降 -356.4°（角度跳变）",
         {
           bg: "#fef2f2",
           border: "#fca5a5",
@@ -705,7 +705,7 @@
         ctx,
         pNoC.x,
         pNoC.y - 16,
-        `漏掉截距：1秒飞偏 ${ch2.no_c_end_err.toFixed(2)}m!`,
+        `漏掉截距：1秒偏差 ${ch2.no_c_end_err.toFixed(2)}m`,
         {
           bg: "#fef2f2",
           border: "#fca5a5",
@@ -719,7 +719,7 @@
         ctx,
         pAff.x - 12,
         pAff.y - 46,
-        `保留过切点截距：与真弯路仅差 1mm!`,
+        `保留过切点截距：与真实弯路仅差 1mm。`,
         {
           bg: "#ecfdf5",
           border: "#6ee7b7",
@@ -748,7 +748,7 @@
         view.left + view.width / 2,
         region.y + 16,
         `第 ${curLg.iter} 轮重描切线：动作微调量 = ${curLg.du.toFixed(3)} ${
-          curLg.du <= 0.1 ? "≤ 0.10 (达标收工!)" : "> 0.10"
+          curLg.du <= 0.1 ? "≤ 0.10 (达标)" : "> 0.10"
         }`,
         {
           bg: "#eff6ff",
@@ -932,7 +932,7 @@
     drawHorizonBeads(ctx, view, ch3.xref_xy, C.xref, 4.4);
 
     const styles = {
-      Cand_A: { color: "#dc2626", dash: [5, 3], tag: "方案 A · 急刹猛拐", dy: -16 },
+      Cand_A: { color: "#dc2626", dash: [5, 3], tag: "方案 A · 急刹急转", dy: -16 },
       Cand_B: { color: "#0f766e", dash: [], tag: "方案 B · 渐刹顺转", dy: -16 },
       Cand_C: { color: "#d97706", dash: [6, 4], tag: "方案 C · 轻转快冲", dy: 16 },
       Cand_D: { color: "#7c3aed", dash: [3, 3], tag: "方案 D · 交替摆舵", dy: 16 },
@@ -1182,7 +1182,7 @@
       view.left + view.width / 2,
       view.top + 14,
       `t=${snap.t.toFixed(1)}s · v=${snap.v >= 0 ? "+" : ""}${snap.v.toFixed(2)}m/s (${
-        snap.v >= 0 ? "前进挡" : "倒车挡!"
+        snap.v >= 0 ? "前进挡" : "倒车挡"
       }) · a=${snap.a.toFixed(2)}m/s²`,
       {
         bg: snap.v < 0 ? "#f5f3ff" : "#ecfdf5",
@@ -1303,7 +1303,7 @@
     const lines = [
       "• 前进车速 > 0：系数为正，左打舵 → 车头逆时针左转 (+)",
       "• 倒车车速 < 0：系数变负，左打舵 → 车尾左摆、车头右转 (-)",
-      "• 物理方程随车速自动翻号，一套算账盒原生通吃前进与倒车!",
+      "• 物理方程随车速自动翻号，同一套方程可处理前进与倒车",
     ];
     lines.forEach((ln, i) => {
       ctx.fillText(ln, rightX + 12, card2Y + 84 + i * 24, rightW - 24);
@@ -1507,7 +1507,7 @@
           ctx,
           pBlow.x,
           pBlow.y - 8,
-          `第16课单点 LQR：饱和 ${cur.lqr_sat} 拍 · 外甩 ${cur.lqr_max_e}m 脱轨!`,
+          `第16课单点 LQR：饱和 ${cur.lqr_sat} 拍 · 冲出 ${cur.lqr_max_e}m 脱轨`,
           {
             bg: "#fff7ed",
             border: "#fb923c",
@@ -1521,7 +1521,7 @@
           ctx,
           pApex.x - 90,
           pApex.y - 12,
-          `本课 MPC：提前预瞄减速 · 弯差仅 ${(cur.max_e * 100).toFixed(1)}cm 完赛!`,
+          `本课 MPC：提前预瞄减速 · 弯差仅 ${(cur.max_e * 100).toFixed(1)}cm 完赛`,
           {
             bg: "#ecfdf5",
             border: "#6ee7b7",

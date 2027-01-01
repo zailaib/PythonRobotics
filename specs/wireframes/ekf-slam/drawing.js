@@ -757,7 +757,7 @@
       view.left + view.width / 2,
       view.top + 18,
       revealed
-        ? "马氏距离以置信椭圆为尺：LM_B 虽欧氏更远 (1.16m)，但落在倾斜长轴内 d_M² = 0.77 < 2.0 胜出！"
+        ? "马氏距离以置信椭圆为尺：LM_B 的欧氏距离更远（1.16m），但落在倾斜长轴内，d_M² = 0.77 < 2.0，因此判给 LM_B。"
         : "点击画布核对：这一拍的马氏读数，会把观测 z 关联给欧氏更近的小圆 LM_A，还是倾斜大椭圆 LM_B？",
       { color: C.ink, bg: "rgba(255,255,255,0.96)" }
     );
@@ -816,7 +816,7 @@
 
       // Active green measurement ONLY to LM#0!
       drawArrowScreen(ctx, pRobAft.x, pRobAft.y, pLm0.x, pLm0.y, C.lmEst, 2.5);
-      drawPill(ctx, (pRobAft.x + pLm0.x) / 2 - 58, (pRobAft.y + pLm0.y) / 2 + 12, "本拍仅观测 LM#0!", {
+      drawPill(ctx, (pRobAft.x + pLm0.x) / 2 - 58, (pRobAft.y + pLm0.y) / 2 + 12, "本拍仅观测 LM#0。", {
         color: C.lmEst,
         bg: "#eaf8f1",
       });
@@ -840,7 +840,7 @@
         ctx,
         pLm1Aft.x - 22,
         pLm1Aft.y - 28,
-        `隔空拉回！未见 LM#1 误差 ${bef.lm1_err.toFixed(2)}→${aft.lm1_err.toFixed(2)}m`,
+        `联动修正：未见 LM#1 的误差 ${bef.lm1_err.toFixed(2)}→${aft.lm1_err.toFixed(2)}m`,
         { color: C.teal, bg: "#e6f5f2", border: "rgba(15,118,110,0.5)" }
       );
     } else {
@@ -961,9 +961,9 @@
     drawRobotMarker(ctx, worldView, kf.est_xy, kf.est_yaw_deg, C.slam, 6.2);
 
     const statusBanner = isBlindPeak
-      ? `t = 59.0s [回环前夕盲区末端] · 连续无路标巡航，位置不确定度膨胀至峰值 σ = ${kf.pos_std.toFixed(2)} m！`
+      ? `t = 59.0s（回环前，盲区末端）· 连续无路标，位置不确定度增大到峰值 σ = ${kf.pos_std.toFixed(2)} m。`
       : isClosureSnap
-        ? `t = 59.1s [回环闭合瞬间！] · 重逢起点老锚点 LM#0，仅 0.1s 不确定度断崖坍缩至 ${kf.pos_std.toFixed(2)} m！`
+        ? `t = 59.1s（回环闭合）· 重新观测起点老锚点 LM#0，0.1s 内位置不确定度降到 ${kf.pos_std.toFixed(2)} m。`
         : `t = ${kf.t.toFixed(1)}s（第 ${kf.step} 拍）· 当前视野路标 [${kf.visible_rfids.map((i) => `#${i}`).join(", ") || "无"}] · σ = ${kf.pos_std.toFixed(2)} m`;
 
     drawPill(ctx, worldView.left + worldView.width / 2, worldView.top + 16, statusBanner, {
@@ -993,7 +993,7 @@
     ctx.font = `650 11px ${FONT}`;
     ctx.textAlign = "left";
     ctx.textBaseline = "bottom";
-    ctx.fillText("机器人位置不确定度曲线 σ_pos(t) = √(P_xx + P_yy) [m]（盲区爬坡膨胀 → 59.1s 回环断崖坍缩）", botBox.x + 2, botBox.y - 6);
+    ctx.fillText("机器人位置不确定度曲线 σ_pos(t) = √(P_xx + P_yy) [m]（盲区中增大 → 59.1s 回环后快速下降）", botBox.x + 2, botBox.y - 6);
 
     ctx.fillStyle = C.muted;
     ctx.font = `500 9.8px ${MONO}`;

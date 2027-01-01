@@ -489,8 +489,8 @@
       view.left + view.width / 2,
       view.top + 16,
       state.mode === "fs1"
-        ? `1.0 盲目试走：仅 ${ch1.hits_fs1}/${ch1.total_demo} 个踩进绿色窄带，其余 25 个脱靶浪费！`
-        : `2.0 先看读数拉一把：${ch1.hits_fs2}/${ch1.total_demo} 个分身全员滑进绿色窄带！`,
+        ? `1.0 只按里程计试走：仅 ${ch1.hits_fs1}/${ch1.total_demo} 个进入绿色窄带，其余 ${ch1.total_demo - ch1.hits_fs1} 个落在带外。`
+        : `2.0 先参考当拍读数：${ch1.hits_fs2}/${ch1.total_demo} 个分身全部进入绿色窄带。`,
       {
         bg: state.mode === "fs1" ? "#fff7ed" : "#e6f5f2",
         border: state.mode === "fs1" ? "#fdba74" : "#86efac",
@@ -775,7 +775,7 @@
         ctx,
         pPost.x + 68,
         pPost.y - 26,
-        `拉回后新位姿 (差 ${ch3.post_err.toFixed(2)}m, 车头仅偏 +1.5°!)`,
+        `拉回后新位姿（位置差 ${ch3.post_err.toFixed(2)}m，车头偏差 +1.5°）`,
         { bg: "#eaf8f1", border: "#047857", color: "#065f46" }
       );
     }
@@ -807,8 +807,8 @@
       view.left + view.width / 2,
       view.top + 16,
       state.showFused
-        ? `按把握度一拍拉近 ${ch3.pull_dist.toFixed(2)}m、逆时针掰正车头 +${ch3.pull_dyaw_deg.toFixed(1)}°！`
-        : "打开“按把握度拉回结果”，看分身怎样滑进绿色观测窄带！",
+        ? `按把握度一拍拉近 ${ch3.pull_dist.toFixed(2)}m、逆时针修正车头 +${ch3.pull_dyaw_deg.toFixed(1)}°。`
+        : "打开“按把握度拉回结果”，看分身怎样滑进绿色观测窄带。",
       { bg: "rgba(230, 245, 242, 0.96)", border: "#86efac", color: "#115e59" }
     );
   }
@@ -924,8 +924,8 @@
       view.left + view.width / 2,
       view.top + 16,
       revealed
-        ? "揭晓：只有“自己范围宽愿听劝 + 老锚点极准”的 P_C 被大步拉动 1.12m！"
-        : "直接点击四角候选分身 P_A ~ P_D，预测谁会被中心路标拉出最远一步！",
+        ? "揭晓：只有“自己范围宽愿听劝 + 老锚点极准”的 P_C 被大步拉动 1.12m。"
+        : "直接点击四角候选分身 P_A ~ P_D，预测谁会被中心路标拉出最远一步。",
       { bg: "rgba(230, 245, 242, 0.96)", border: "#86efac", color: "#115e59" }
     );
   }
@@ -1005,7 +1005,7 @@
       predict: `① 分身试走：里程计带偏 (均差 ${st.pose_err.toFixed(2)}m, 散布 ${st.spread.toFixed(2)}m)`,
       weight: `② 读数打分：按吻合度给分 (有效数 ${st.n_eff.toFixed(1)}，圆点大小代表分数)`,
       lm_update: `③ 修 2×2 路标：收窄路标小卡，但车位仍停在 ${st.pose_err.toFixed(2)}m`,
-      proposal: `④ 主动拉车位 (本课核心)：复制前全群主动聚拢 (散布 0.76→${st.spread.toFixed(2)}m)！`,
+      proposal: `④ 主动拉车位 (本课核心)：复制前整个分身群主动聚拢 (散布 0.76→${st.spread.toFixed(2)}m)。`,
       resample: `⑤ 按分复制：连车带账本换名额，均差压至 ${st.pose_err.toFixed(2)}m · 路标差 ${st.lm_err.toFixed(2)}m`,
     };
     drawPill(ctx, view.left + view.width / 2, view.top + 16, titles[state.stageKey], {
@@ -1118,7 +1118,7 @@
 
     const badgeTxt =
       pair.gain_pct > 10
-        ? `${pair.title}：FastSLAM 1.0 (${pair.fs1_rmse.toFixed(3)}m) → FastSLAM 2.0 (${pair.fs2_rmse.toFixed(3)}m，误差直降 ${pair.gain_pct}%)！`
+        ? `${pair.title}：FastSLAM 1.0 (${pair.fs1_rmse.toFixed(3)}m) → FastSLAM 2.0 (${pair.fs2_rmse.toFixed(3)}m，误差降低 ${pair.gain_pct}%)。`
         : `${pair.title}：1.0 (${pair.fs1_rmse.toFixed(3)}m) vs 2.0 (${pair.fs2_rmse.toFixed(3)}m) 样本充裕时双双稳健收敛`;
     drawPill(ctx, view.left + view.width / 2, view.top + 15, badgeTxt, {
       bg: "#e6f5f2",

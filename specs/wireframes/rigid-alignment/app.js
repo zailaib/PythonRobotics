@@ -182,11 +182,11 @@
         links,
         dots,
         arrowSvg(cBlue.x, cBlue.y - 16, cRed.x - 10, cRed.y - 14, C.teal, 2.5),
-        svgText(180, 34, `首轮盲抓最近点：仅 ${okCount}/5 抓对，但合力仍往右拉！`, {
+        svgText(180, 34, `首轮就近匹配：仅 ${okCount}/5 配对正确，但合力仍把蓝团往右拉`, {
           cls: "chart-note",
           fill: C.orange,
         }),
-        svgText(146, 224, "橙虚线 = 暂态抓错隔壁点 · 绿线 = 已抓对", {
+        svgText(146, 224, "橙虚线 = 本轮配错的点 · 绿线 = 本轮配对的点", {
           cls: "chart-soft",
           fill: C.inkSoft,
           anchor: "middle",
@@ -225,11 +225,11 @@
         `<path d="${polyPath(blueMid)}" fill="none" stroke="rgba(15,118,110,0.30)" stroke-width="2" />`,
         links,
         dots,
-        svgText(180, 34, "挪近后松手重抓：5/5 全员牵对真搭档，下一步即归零！", {
+        svgText(180, 34, "挪近后重新就近匹配：5/5 全部配对正确，再走一步误差归零", {
           cls: "chart-note",
           fill: C.teal,
         }),
-        svgText(180, 224, "灰虚线 = 首轮原位 · 青点 = 挪近重抓态", {
+        svgText(180, 224, "灰虚线 = 首轮原位 · 青点 = 挪近后的位置", {
           cls: "chart-soft",
           fill: C.inkSoft,
         }),
@@ -330,22 +330,22 @@
         out += `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="5.4" fill="${C.orange}" stroke="#fff" stroke-width="1.5" />`;
       });
 
-      out += svgText(cmFlungScr.x - 16, cmFlungScr.y - 12, `长力臂甩飞！均差 ${errMean.toFixed(2)}m`, {
+      out += svgText(cmFlungScr.x - 16, cmFlungScr.y - 12, `绕原点旋转后均差 ${errMean.toFixed(2)}m`, {
         cls: "point-label",
         fill: C.red,
       });
-      out += svgText(310, 34, "不减重心直接绕左下原点 (0,0) 转 +28°：朝向虽正了，整团点被长力臂甩到了北边！", {
+      out += svgText(310, 34, "不减重心直接绕左下原点 (0,0) 转 +28°：角度虽然对了，整团点却因为力臂长而转到了北边。", {
         cls: "chart-note",
         fill: C.red,
       });
 
       readoutEl.innerHTML = `
         <div class="readout-item"><span>红团重心 / 蓝团原重心</span><strong>(${PM.x.toFixed(2)}, ${PM.y.toFixed(2)}) / (${CM.x.toFixed(2)}, ${CM.y.toFixed(2)})</strong></div>
-        <div class="readout-item"><span>旋转支点</span><strong>桌面原点 (0.00, 0.00)（离点团超过 7 米！）</strong></div>
-        <div class="readout-item"><span>蓝团重心被甩到的位置</span><strong>(${cmRotOrigin.x.toFixed(2)}, ${cmRotOrigin.y.toFixed(2)})</strong></div>
-        <div class="readout-item"><span>结果平均偏差</span><strong>${errMean.toFixed(2)} m（严重跑偏！）</strong></div>`;
+        <div class="readout-item"><span>旋转支点</span><strong>桌面原点 (0.00, 0.00)（离点团超过 7 米）</strong></div>
+        <div class="readout-item"><span>蓝团重心转到的位置</span><strong>(${cmRotOrigin.x.toFixed(2)}, ${cmRotOrigin.y.toFixed(2)})</strong></div>
+        <div class="readout-item"><span>结果平均偏差</span><strong>${errMean.toFixed(2)} m（明显偏离）</strong></div>`;
       captionEl.textContent =
-        "支点选在远离点团的 (0, 0)，就像抡起一根 7 米长的钓鱼竿——角度才转了 28°，竿头整团点已经横着飞出去好几米！";
+        "支点选在远离点团的 (0, 0)，就像绕一根 7 米长的鱼竿转：角度只转了 28°，竿头就带着整团点移动了好几米。";
     } else if (curCenterMode === "centered_spin") {
       // Show centered clouds at (0, 0) + aligned cloud on P_CLOUD
       const pZero = P_CLOUD.map((p) => ({ x: p.x - PM.x, y: p.y - PM.y }));
@@ -377,23 +377,23 @@
         fill: C.amber,
         size: "9.5",
       });
-      out += svgText(toX(5.2), toY(5.45), "② 整体搬回红团重心：误差 0.00m!", {
+      out += svgText(toX(5.2), toY(5.45), "② 整体搬回红团重心：误差 0.00m", {
         cls: "point-label",
         fill: C.teal,
         size: "9.5",
       });
-      out += svgText(310, 34, "各自减去自家重心：平移彻底清零，原地转正 +28° 后直接搬回目标重心！", {
+      out += svgText(310, 34, "各自减去自家重心：平移清零，原地转正 +28° 后直接搬回目标重心。", {
         cls: "chart-note",
         fill: C.teal,
       });
 
       readoutEl.innerHTML = `
-        <div class="readout-item"><span>去重心后两团的新中心</span><strong>全在 (0.00, 0.00)（完全重合！）</strong></div>
+        <div class="readout-item"><span>去重心后两团的新中心</span><strong>全在 (0.00, 0.00)（完全重合）</strong></div>
         <div class="readout-item"><span>纯旋转需转角度</span><strong>+28.0°（无任何平移干扰）</strong></div>
         <div class="readout-item"><span>等价总平移量</span><strong>(${tExact.x.toFixed(2)}, ${tExact.y.toFixed(2)}) m</strong></div>
-        <div class="readout-item"><span>最终贴合误差</span><strong>0.00 m（5 点严丝合缝！）</strong></div>`;
+        <div class="readout-item"><span>最终贴合误差</span><strong>0.00 m（5 点全部对齐）</strong></div>`;
       captionEl.textContent =
-        "把两团点都搬到自家重心为 (0,0) 后，平移项在数学公式里直接消失了！原地转正再搬回红团重心，既直观又零误差。";
+        "把两团点都搬到各自重心为 (0,0) 后，平移项在数学公式里消失；原地转正再搬回红团重心，误差为零。";
     } else {
       // two_stage: show C_CLOUD -> rotated around origin -> shifted by t = PM - R*CM onto P_CLOUD
       const flungPts = transform2D(C_CLOUD, 28, 0, 0, { x: 0, y: 0 });
@@ -435,18 +435,18 @@
         size: "9.5",
         anchor: "end",
       });
-      out += svgText(310, 34, "看清公式顺序：先绕原点转会把蓝重心甩去紫菱形，再补绿箭头平移就精准落回红重心！", {
+      out += svgText(310, 34, "注意公式顺序：先绕原点转会把蓝重心转到紫菱形，再补上绿箭头表示的平移，就落到红重心。", {
         cls: "chart-note",
         fill: C.teal,
       });
 
       readoutEl.innerHTML = `
-        <div class="readout-item"><span>若误用“红重心 − 蓝原重心”</span><strong>(${(PM.x - CM.x).toFixed(2)}, ${(PM.y - CM.y).toFixed(2)}) m（差了近两米！）</strong></div>
+        <div class="readout-item"><span>若误用“红重心 − 蓝原重心”</span><strong>(${(PM.x - CM.x).toFixed(2)}, ${(PM.y - CM.y).toFixed(2)}) m（差了近两米）</strong></div>
         <div class="readout-item"><span>转后的蓝重心位置</span><strong>(${cmRotOrigin.x.toFixed(2)}, ${cmRotOrigin.y.toFixed(2)}) m</strong></div>
         <div class="readout-item"><span>正确平移（红重心 − 转后蓝重心）</span><strong>(${tExact.x.toFixed(2)}, ${tExact.y.toFixed(2)}) m</strong></div>
-        <div class="readout-item"><span>两步合成最终误差</span><strong>0.00 m（与叠重心转完全等价！）</strong></div>`;
+        <div class="readout-item"><span>两步合成最终误差</span><strong>0.00 m（与叠重心再转等价）</strong></div>`;
       captionEl.textContent =
-        "这就彻底看懂了为什么代码里的平移公式不能漏掉那次旋转：先转改变了原重心的落点，拿目标重心减去“转后的原重心”才能严丝合缝接上！";
+        "这里的平移公式不能漏掉那次旋转：先转改变了原重心的落点，拿目标重心减去“转后的原重心”才能接上。";
     }
 
     svgEl.innerHTML = out;
@@ -548,7 +548,7 @@
       310,
       35,
       isOpt
-        ? "一步解析最优 (+35°)：2×2 相关表拆掉拉伸，无需任何迭代直接钉在谷底 0.00！"
+        ? "一步解析最优 (+35°)：2×2 相关表去掉拉伸，无需迭代，直接得到谷底 0.00。"
         : `试探旋转 ${curTrialDeg > 0 ? "+" : ""}${curTrialDeg}°：轮辐仍有夹角扭力，平方误差 = ${curCost.toFixed(2)}`,
       { cls: "chart-note", fill: isOpt ? C.teal : C.orange }
     );
@@ -559,11 +559,11 @@
       <div class="readout-item"><span>当前试探旋转角</span><strong>${curTrialDeg > 0 ? "+" : ""}${curTrialDeg}°</strong></div>
       <div class="readout-item"><span>轮辐端点平方误差</span><strong>${curCost.toFixed(3)}</strong></div>
       <div class="readout-item"><span>浓缩出的方向相关表尺寸</span><strong>平面恒为 2×2 · 立体恒为 3×3</strong></div>
-      <div class="readout-item"><span>即使点团涨到 100,000 个点</span><strong>分解这张小表仍不到 1 微秒！</strong></div>`;
+      <div class="readout-item"><span>即使点团涨到 100,000 个点</span><strong>仍只需分解这张固定大小的小表</strong></div>`;
 
     captionEl.textContent = isOpt
-      ? "注意区分：配对一旦定死，求最佳旋转是一步到位的精确解；真正需要多跳几轮的，是让外层的“就近牵手”一轮轮换上真搭档！"
-      : "点右边“一步解析最优 +35° ★”：不用求切线一步步试，分解那张 2×2 方向相关小表就能直接跳进谷底。";
+      ? "注意区分：配对一旦固定，求最佳旋转是一步到位的精确解；需要多轮迭代的，是外层的“就近牵手”逐步换成正确配对。"
+      : "点右边“一步解析最优 +35° ★”：不用求切线一步步试，分解那张 2×2 方向相关小表就能直接得到最优角。";
 
     document.querySelectorAll("[data-angle]").forEach((btn) => {
       btn.classList.toggle("is-active", Number(btn.dataset.angle) === curTrialDeg);
@@ -611,7 +611,7 @@
         `<path d="${polyPath(rWall)}" fill="none" stroke="${C.red}" stroke-width="2.4" />`,
         `<path d="${polyPath(bWall)}" fill="none" stroke="${C.orange}" stroke-width="2.4" stroke-dasharray="5 3" />`,
         lines,
-        svgText(150, 34, "红墙 vs 倒转 135° 的橙墙：十字错咬互相锁死！", {
+        svgText(150, 34, "红墙与转了 135° 的橙墙：横竖墙错配，停在错误角度", {
           cls: "chart-note",
           fill: C.red,
           size: "9.5",
@@ -657,12 +657,12 @@
         pullArrows,
         cDots,
         svgText(62, 64, "行人杂点", { cls: "point-label", fill: C.purple, size: "9.5" }),
-        svgText(150, 34, "无主杂点硬牵手 → 把整面好墙往左拽偏！", {
+        svgText(150, 34, "无对应杂点被强行配对，把整面墙往左拉偏", {
           cls: "chart-note",
           fill: C.orange,
           size: "9.5",
         }),
-        svgText(150, 198, "对策：超过最大距离门槛的点对直接拒牵", {
+        svgText(150, 198, "对策：超过最大距离门槛的点对不配对", {
           cls: "chart-soft",
           fill: C.inkSoft,
         }),
@@ -699,13 +699,13 @@
         fb.hidden = false;
         fb.className = "bridge-feedback is-good";
         fb.innerHTML =
-          "<strong>一针见血！</strong>先旋转那一步把原重心也顺带转走了，所以必须拿目标重心减去<strong>转后的原重心</strong>才能精准接回！点右边“③ 看先转再补平移轨迹”看得最清楚。";
+          "<strong>正确。</strong>先旋转那一步把原重心也一起转走了，所以必须拿目标重心减去<strong>转后的原重心</strong>才能接回。点右边“③ 看先转再补平移轨迹”可以看得更清楚。";
       } else {
         quizBtn.classList.add("is-wrong");
         fb.hidden = false;
         fb.className = "bridge-feedback is-bad";
         fb.innerHTML =
-          "<strong>再想一步：</strong>绕原点旋转时，蓝团重心本身也会沿着圆弧挪窝！点右边“③ 看先转再补平移轨迹”看看紫菱形被转到哪儿去了。";
+          "<strong>再想一步：</strong>绕原点旋转时，蓝团重心本身也会沿着圆弧移动。点右边“③ 看先转再补平移轨迹”看看紫菱形转到了哪里。";
       }
     }
   });

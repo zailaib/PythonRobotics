@@ -904,7 +904,7 @@ def build_chapter6_experiments(prev_2d: list[list[float]]) -> dict:
             {
                 "key": "large_rot_trap",
                 "title": "② 过大初偏 (+135° 陷阱)",
-                "sub": f"错锁局部极小 · 误差 {inlier_mean_err(res_trap['final_points']):.2f}m!",
+                "sub": f"陷入局部极小 · 误差 {inlier_mean_err(res_trap['final_points']):.2f}m。",
                 "init_yaw_deg": 135.0,
                 "iters": res_trap["iterations"],
                 "status": res_trap["status"],
@@ -920,7 +920,7 @@ def build_chapter6_experiments(prev_2d: list[list[float]]) -> dict:
             {
                 "key": "outlier_bias",
                 "title": "③ 15% 杂波外点干扰",
-                "sub": f"整墙被拽偏 {inlier_mean_err(res_outlier['final_points']):.2f}m!",
+                "sub": f"整面墙被拉偏 {inlier_mean_err(res_outlier['final_points']):.2f}m。",
                 "init_yaw_deg": -18.0,
                 "iters": res_outlier["iterations"],
                 "status": res_outlier["status"],
@@ -936,7 +936,7 @@ def build_chapter6_experiments(prev_2d: list[list[float]]) -> dict:
         ],
         "case_3d": {
             "key": "scan_3d",
-            "title": "④ 3D 点云无缝配准 (3×N)",
+            "title": "④ 3D 点云配准（3×N）",
             "sub": f"{res_3d['iterations']} 轮收敛 · 4×4 齐次阵",
             "n_points": len(prev_3d[0]),
             "iters": res_3d["iterations"],

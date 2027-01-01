@@ -345,7 +345,7 @@
         binaryMistake: state.binaryMistake,
         showCellLines: true,
         title: state.binaryMistake
-          ? "危险二值图：把未知盲区误当空闲 0.0！"
+          ? "二值图反例：把未知区域误当空闲 0.0。"
           : "三态占据栅格：0.0 空闲 / 0.5 未知 / 1.0 占据",
         margins: { left: 16, right: 16, top: 24, bottom: 20 },
       }
@@ -377,7 +377,7 @@
       const p3 = gridView.cellCenter(68, 72 - 8);
       drawArrowScreen(ctx, p1.x, p1.y, p2.x, p2.y, C.occFill, 2.6, [5, 3]);
       drawArrowScreen(ctx, p2.x, p2.y, p3.x, p3.y, C.occFill, 2.6, [5, 3]);
-      drawPill(ctx, p3.x - 6, p3.y + 24, "危险！误把圆杯后盲区当空地穿入", {
+      drawPill(ctx, p3.x - 6, p3.y + 24, "反例：把圆杯后的盲区当成空地穿入", {
         color: C.occFill,
         bg: "#fff1f0",
         border: "rgba(180,35,24,0.5)",
@@ -398,7 +398,7 @@
       region.x + region.w / 2,
       region.y + 16,
       state.binaryMistake
-        ? "反例警示：若把未测阴影归为 0.0，规划器无法区分“确认安全”与“视线被挡”！"
+        ? "反例：若把未测阴影归为 0.0，规划器无法区分“确认安全”与“视线被挡”。"
         : "三态分工：穿过=0.0 空闲（绿） · 击中=1.0 占据（红） · 遮挡/墙外=0.5 未知（米黄）",
       { color: C.ink, bg: "rgba(255,255,255,0.96)" }
     );
@@ -729,7 +729,7 @@
       region.y + 16,
       state.showDiffHighlight
         ? `紫色标出全部 ${dm.sliver_hole_count} 个远端轮辐条纹空洞（r·Δθ > 2cm 格宽导致射线分叉漏格）`
-        : `同为 0.02m 分辨率：轮廓泛洪一口气补齐了远端散开的 ${dm.sliver_hole_count} 个未知细条！`,
+        : `同为 0.02m 分辨率：轮廓泛洪一次补齐了远端散开的 ${dm.sliver_hole_count} 个未知细条。`,
       { color: state.showDiffHighlight ? C.purple : C.ink, bg: "rgba(255,255,255,0.96)" }
     );
   }
@@ -1074,7 +1074,7 @@
       );
       drawPill(ctx, pLast.x - 62, pLast.y - 22, "末束 #154 (98,153)", { color: C.occFill });
       drawPill(ctx, pFirst.x - 58, pFirst.y + 24, "首束 #1 (100,153)", { color: C.occFill });
-      drawPill(ctx, pCrack.x + 68, pCrack.y - 26, "1cm 未闭合裂缝 (99,153)！", {
+      drawPill(ctx, pCrack.x + 68, pCrack.y - 26, "1cm 未闭合裂缝 (99,153)", {
         color: C.purple,
         bg: "#f5f3ff",
         border: "rgba(109,40,217,0.55)",
@@ -1084,7 +1084,7 @@
         ctx,
         region.x + region.w / 2,
         region.y + 16,
-        "0.01m 决堤真相：首尾两束没有接上，填充从一格宽的缺口漏出，淹没整张图！",
+        "0.01m 决堤：首尾两束没有接上，填充从一格宽的缺口漏出，覆盖整张图。",
         { color: C.occFill, bg: "#fff1f0", border: "rgba(180,35,24,0.45)" }
       );
       return;
@@ -1145,7 +1145,7 @@
     ctx.font = `650 11px ${FONT}`;
     ctx.textAlign = "left";
     ctx.textBaseline = "bottom";
-    ctx.fillText("二维栅格总单元数对比（分辨率每缩细一半，内存与遍历开销翻 4 倍！）", botBox.x + 2, botBox.y - 6);
+    ctx.fillText("二维栅格总单元数对比（分辨率每缩细一半，内存与遍历开销翻 4 倍）", botBox.x + 2, botBox.y - 6);
 
     const maxCells = 65000;
     const slotW = botBox.w / exps.by_reso.length;

@@ -466,7 +466,7 @@
         ctx,
         view.left + view.width / 2,
         view.top + 22,
-        `细栅格 60×60 = 3,600 格（若升到 6 维机械臂则是 60⁶ ≈ 466.6 亿格！）`,
+        `细栅格 60×60 = 3,600 格（若升到 6 维机械臂则是 60⁶ ≈ 466.6 亿格）`,
         { color: C.goalRing, border: "rgba(29, 78, 216, 0.4)", bg: "#eff6ff" }
       );
       return;
@@ -582,7 +582,7 @@
       if (!caseData.safe) {
         drawCollisionCross(ctx, view, caseData.collision.point, 7);
         const cp = view.toPt(caseData.collision.point);
-        drawPill(ctx, cp.x + 88, cp.y + 4, "检查点 #5 撞入障碍圆！", {
+        drawPill(ctx, cp.x + 88, cp.y + 4, "检查点 #5 撞入障碍圆", {
           color: C.reject,
           border: "rgba(180,35,24,0.45)",
           bg: "#fff1f0",
@@ -785,7 +785,7 @@
           bg: "#eff6ff",
         });
         const cp = view.toPt(moment.collision_point);
-        drawPill(ctx, cp.x - 72, cp.y + 22, "直连尝试撞上守门障 C7！", {
+        drawPill(ctx, cp.x - 72, cp.y + 22, "直连尝试撞上守门障 C7", {
           color: C.reject,
           border: "rgba(180,35,24,0.45)",
           bg: "#fff1f0",
@@ -798,7 +798,7 @@
         });
         drawArrowWorld(ctx, view, moment.node, SCENE.goal, "#047857", 3.2);
         const np = view.toPt(moment.node);
-        drawPill(ctx, np.x - 86, np.y - 6, `N29 距终点 ${moment.dist_to_goal.toFixed(2)}m → 直连无碰撞成功！`, {
+        drawPill(ctx, np.x - 86, np.y - 6, `N29 距终点 ${moment.dist_to_goal.toFixed(2)}m → 直连无碰撞成功`, {
           color: "#047857",
           border: "rgba(4,120,87,0.45)",
           bg: "#eaf8f1",
@@ -807,7 +807,7 @@
 
       drawStartGoalMarkers(ctx, view);
       const gp = view.toPt(SCENE.goal);
-      drawPill(ctx, gp.x - 42, gp.y + 3.0 * view.scale + 14, "目标连接圆 (半径 expand_dis = 3.0 m)", {
+      drawPill(ctx, gp.x - 42, gp.y + 3.0 * view.scale + 14, "目标连接圆 (半径 3.0 m)", {
         color: C.goalRing,
         bg: "#eff6ff",
       });
@@ -953,7 +953,7 @@
         ctx,
         view.left + view.width / 2,
         view.top + 20,
-        "当前显示默认 expand_dis = 3.0 m；完成右侧预测后解锁全部受控实验对照",
+        "当前显示默认步长 3.0 m；完成右侧预测后可查看全部受控实验对照",
         { color: "#92400e", border: "rgba(217,119,6,0.45)", bg: "#fffbeb" }
       );
     } else {

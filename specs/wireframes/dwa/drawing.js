@@ -382,7 +382,7 @@
       ctx,
       view.left + view.width / 2,
       view.top + 15,
-      `每 0.1s 裁剪约 320 条圆弧滚动择优 → ${ch5.sim_time}s 平顺穿过 15 桩障碍场！`,
+      `每 0.1s 裁剪约 320 条圆弧滚动择优 → ${ch5.sim_time}s 平顺穿过 15 桩障碍场`,
       { bg: "rgba(230, 245, 242, 0.96)", border: "#86efac", color: "#115e59" }
     );
   }
@@ -720,8 +720,8 @@
       (dwL + dwR) / 2,
       (preset.key === "near_limit" ? dwB : dwT) + pillOffY,
       preset.key === "near_limit"
-        ? `极速边界削顶! 惯性蓝框越界部分被大框削平 → 仅剩 ${preset.n_candidates} 格`
-        : `当前重叠可达绿窗: 仅需评估 ${preset.n_candidates} 条圆弧!`,
+        ? `极速边界削顶：惯性蓝框越界部分被大框削平 → 仅剩 ${preset.n_candidates} 格`
+        : `当前重叠可达绿窗：仅需评估 ${preset.n_candidates} 条圆弧`,
       {
         bg: "#eaf8f1",
         border: "#047857",
@@ -749,7 +749,7 @@
       ctx,
       region.x + region.w / 2,
       region.y + 18,
-      `动态窗口裁剪：120,000 格全局速度盘 → 本拍仅 ${preset.n_candidates} 个物理可达候选（提速 ${Math.round(120000 / preset.n_candidates)} 倍！）`,
+      `动态窗口裁剪：120,000 格全局速度盘 → 本拍仅 ${preset.n_candidates} 个物理可达候选（提速 ${Math.round(120000 / preset.n_candidates)} 倍）`,
       { bg: "#e6f5f2", border: "#86efac", color: "#115e59" }
     );
   }
@@ -878,7 +878,7 @@
       const shortName = cand.id.replace("Arc_", "弧 ");
       const txt = revealed
         ? cand.collides
-          ? `${shortName}: ∞ 出局 (撞入红圈!)`
+          ? `${shortName}: ∞ 出局（撞入红圈）`
           : `${shortName}: 总扣分 = ${cand.final_cost.toFixed(3)}`
         : `点击 ${shortName} (${cand.v}m/s, ${cand.omega_deg >= 0 ? "+" : ""}${cand.omega_deg}°)`;
       drawPill(ctx, pTip.x + off.dx, pTip.y + off.dy, txt, {
@@ -896,8 +896,8 @@
       view.left + view.width / 2,
       view.top + 16,
       revealed
-        ? "揭晓：弧 C 撞进红圈一票否决，弧 B 擦边被距离倒数重罚，弧 A 综合扣分 1.126 最低胜出！"
-        : "直接点击画布上的四条 3 秒探路圆弧末端（弧 A ~ 弧 D），预测谁的总扣分最低！",
+        ? "结果：弧 C 撞进红圈被排除，弧 B 因距离倒数被罚，弧 A 综合扣分 1.126 最低"
+        : "直接点击画布上的四条 3 秒探路圆弧末端（弧 A ~ 弧 D），预测哪条的扣分最低。",
       { bg: "rgba(230, 245, 242, 0.96)", border: "#86efac", color: "#115e59" }
     );
   }
@@ -946,7 +946,7 @@
         fill: "rgba(220, 38, 38, 0.14)",
       });
       const pJam = view.toPt(endPt);
-      drawPill(ctx, pJam.x - 42, pJam.y + 34, "直径 2.0m > 门宽 1.70m · 被彻底挡在门外!", {
+      drawPill(ctx, pJam.x - 42, pJam.y + 34, "直径 2.0m > 门宽 1.70m · 受阻于门外", {
         bg: "#fff1f0",
         border: "#f2c1bc",
         color: "#b42318",
@@ -968,7 +968,7 @@
         fill: "rgba(4, 120, 87, 0.25)",
       });
       const pPass = view.toPt([4.4, 4.6]);
-      drawPill(ctx, pPass.x - 76, pPass.y - 24, "车宽仅 0.5m · 司机视角判碰丝滑穿门!", {
+      drawPill(ctx, pPass.x - 76, pPass.y - 24, "车宽仅 0.5m · 司机视角判碰穿过窄门", {
         bg: "#eaf8f1",
         border: "#86efac",
         color: "#065f46",
@@ -980,8 +980,8 @@
       view.left + view.width / 2,
       view.top + 16,
       isCircle
-        ? "虚胖圆形包络 (直径 2.0m)：外接大圆过于保守，把明明够宽的 1.70m 门洞判成死路！"
-        : `精准矩形车身 (1.2m×0.5m)：换算前后左右距离精确判碰，${ch4.rectangle.sim_time}s 直穿门洞抵达终点！`,
+        ? "圆形包络 (直径 2.0m)：外接大圆过于保守，把 1.70m 门洞判成死路"
+        : `矩形车身 (1.2m×0.5m)：换算前后左右距离精确判碰，${ch4.rectangle.sim_time}s 穿过门洞抵达终点`,
       {
         bg: isCircle ? "#fff1f0" : "#eaf8f1",
         border: isCircle ? "#f2c1bc" : "#86efac",
@@ -1119,7 +1119,7 @@
       ctx,
       view.left + view.width / 2,
       view.top + 15,
-      `t = ${snap.time_s.toFixed(1)}s (第 ${snap.step} 拍)：探路 3.0s 挑出 [${snap.u_deg[0].toFixed(2)}m/s, ${snap.u_deg[1] >= 0 ? "+" : ""}${snap.u_deg[1].toFixed(1)}°/s] · 脚下只迈 0.1s!`,
+      `t = ${snap.time_s.toFixed(1)}s (第 ${snap.step} 拍)：探路 3.0s 挑出 [${snap.u_deg[0].toFixed(2)}m/s, ${snap.u_deg[1] >= 0 ? "+" : ""}${snap.u_deg[1].toFixed(1)}°/s] · 脚下只迈 0.1s`,
       { bg: "#eaf8f1", border: "#86efac", color: "#065f46" }
     );
 
@@ -1210,7 +1210,7 @@
       const pPocket = view.toPt([5.7, 5.5]);
       const pLabel = view.toPt([10.6, 4.8]);
       drawArrowScreen(ctx, pLabel.x - 68, pLabel.y, pPocket.x + 12, pPocket.y, "#b42318", 1.6, [3, 3]);
-      drawPill(ctx, pLabel.x, pLabel.y, "U 型凹兜死胡同受困区!", {
+      drawPill(ctx, pLabel.x, pLabel.y, "U 型凹兜死胡同受困区", {
         bg: "#fff1f0",
         border: "#f2c1bc",
         color: "#b42318",
@@ -1219,9 +1219,9 @@
 
     const banners = {
       balanced: `① 默认均衡配置 (探路 3.0s)：外围稳健绕行 · ${cur.sim_time}s 安全抵达`,
-      aggressive: `② 调轻避障软气垫：大胆穿插内侧窄缝抄近道 (${cur.sim_time}s)，但贴墙仅剩 15cm 余量！`,
+      aggressive: `② 调轻避障软气垫：穿过内侧窄缝 (${cur.sim_time}s)，但贴墙仅剩 15cm 余量`,
       short_horizon: `③ 缩短探路时长 (仅看 1.0s)：视野只剩眼前 1 米，快撞上才急打方向拐弯`,
-      u_trap: "④ U 型凹墙死胡同陷阱：纯局部 3 秒视野贪图对准右上终点，一头钻进口袋受困！",
+      u_trap: "④ U 型凹墙死胡同陷阱：纯局部 3 秒视野偏好对准右上终点，进入口袋后受困",
     };
     drawPill(ctx, view.left + view.width / 2, view.top + 16, banners[cur.key], {
       bg: cur.reached ? "#eaf8f1" : "#fff1f0",

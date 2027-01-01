@@ -745,7 +745,7 @@ def build_chapter1_cusps_and_reverse() -> dict:
         {
             "key": "repo_main",
             "title": "① 仓库默认考题 (-1,-4,-20°) → (5,5,+25°)",
-            "badge": f"R=10m · 省下 {dub0['total_len'] - pk0['total_len']:.1f}m (72.5%)!",
+            "badge": f"R=10m · 省下 {dub0['total_len'] - pk0['total_len']:.1f}m (72.5%)",
             "start": [-1.0, -4.0, -20.0],
             "goal": [5.0, 5.0, 25.0],
             "curvature": c0,
@@ -769,7 +769,7 @@ def build_chapter1_cusps_and_reverse() -> dict:
         {
             "key": "back_1m",
             "title": "② 破解上课悬念：正后方退 1 米 (0,0,0°) → (-1,0,0°)",
-            "badge": "7.28m 大绕圈一刀缩回 1.00m 直退!",
+            "badge": "7.28m 大绕圈缩回 1.00m 直退",
             "start": [0.0, 0.0, 0.0],
             "goal": [-1.0, 0.0, 0.0],
             "curvature": c1,
@@ -819,7 +819,7 @@ def build_chapter2_symmetry_group() -> dict:
         (
             "both",
             "④ 时空双反 timeflip+reflect",
-            "f(-x, -y, φ) → 既取反又互换!",
+            "f(-x, -y, φ) → 既取反又互换",
             (-gx, -gy, gphi),
             True,
             True,
@@ -894,7 +894,7 @@ def build_chapter3_tight_maneuvers() -> dict:
         {
             "key": "k_turn_180",
             "title": "① 窄巷原地 180° 三点掉头 (L⁺|R⁻|L⁺)",
-            "badge": "三把 60° 满舵 = π(3.14m) 原地转过 180°!",
+            "badge": "三把 60° 满舵 = π(3.14m) 原地转过 180°",
             "start": [0.0, 0.0, 0.0],
             "goal": [0.0, 0.0, 180.0],
             "radius": 1.0,
@@ -905,7 +905,7 @@ def build_chapter3_tight_maneuvers() -> dict:
                 {"center": cusp1_r_circle, "side": "R", "label": "中段倒车右圆"},
                 {"center": [0.0, -1.0], "side": "L", "label": "末段左圆 (0,-1)"},
             ],
-            "why_note": "右打死倒车 R⁻(-60°) 让车尾向右下退、车头继续逆时针左转 +60°！三次 +60° 累加恰好原地转满 180°！",
+            "why_note": "右打死倒车 R⁻(-60°) 让车尾向右下退、车头继续逆时针左转 +60°。三次 +60° 累加恰好原地转满 180°。",
         }
     )
 
@@ -918,7 +918,7 @@ def build_chapter3_tight_maneuvers() -> dict:
         {
             "key": "parallel_park",
             "title": "② 侧方平行横移 1.5m 揉库 (R⁺|L⁻R⁻|L⁺)",
-            "badge": "CCCC 家族等中间弧 [-u, -u] S 形丝滑入位!",
+            "badge": "CCCC 家族等中间弧 [-u, -u] S 形横移入位",
             "start": [0.0, 0.0, 0.0],
             "goal": [0.0, 1.5, 0.0],
             "radius": 1.0,
@@ -928,7 +928,7 @@ def build_chapter3_tight_maneuvers() -> dict:
                 {"center": [0.0, -1.0], "side": "R", "label": "起点右圆"},
                 {"center": [0.0, 2.5], "side": "L", "label": "车位左圆"},
             ],
-            "why_note": "先右前探头 30° 腾出切入角 → 挂倒挡连续走等长 S 弯 L⁻(-61°) + R⁻(-61°) 横移入库 → 前进左打正 30° 完美停平！",
+            "why_note": "先右前探头 30° 腾出切入角 → 挂倒挡连续走等长 S 弯 L⁻(-61°) + R⁻(-61°) 横移入库 → 前进左打正 30° 停正。",
         }
     )
 
@@ -967,7 +967,7 @@ def build_chapter4_ninety_degree_family() -> dict:
         "candidates": [
             {
                 "key": "ccscc_5",
-                "label": "CCSCC 五段双直角 (冠军 ★)",
+                "label": "CCSCC 五段双直角",
                 "data": pk5,
             },
             {
@@ -1106,7 +1106,7 @@ def build_chapter6_penalties_and_hybrid_bridge() -> dict:
         ),
         eval_cost_mode(
             "obstacle_crash",
-            "④ 隔壁停有邻车障碍 (纯解析 RS 全员撞车!)",
+            "④ 隔壁车位有邻车（解析 RS 全部碰撞）",
             1.0,
             0.0,
             True,

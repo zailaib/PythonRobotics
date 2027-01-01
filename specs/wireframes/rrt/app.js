@@ -76,7 +76,7 @@
       shortTitle: "靠近终点：偏置与两步连接",
       title: "怎样靠近终点",
       question: "连续平面随机撒点恰好命中终点坐标的概率为 0；树靠什么真正连上终点？目标偏置越大越好吗？",
-      hint: "先对比“时刻 A（N15 踏入连接圆但被 C7 挡住）”与“时刻 B（N29 直连成功）”，再看偏置调高到 80 后树头撞向哪里。",
+      hint: "先对比“时刻 A（N15 踏入连接圆但被 C7 挡住）”与“时刻 B（N29 直连成功）”，再看偏置调高到 80 后树朝哪里生长、在哪里撞障。",
       check: {
         prompt: "在仓库 rrt.py 中，当最新入树节点到终点的距离 ≤ expand_dis 时，算法下一步怎样处理？",
         options: [
@@ -111,7 +111,7 @@
       id: "params_tradeoff",
       shortTitle: "步长、迭代与目标偏置",
       title: "步长、迭代次数和目标偏置",
-      question: "步长 expand_dis、迭代上限 max_iter 和目标偏置 goal_sample_rate 是越大越好吗？",
+      question: "步长、迭代次数和目标偏置是越大越好吗？",
       hint: "分别切到三组单变量实验，对比碰撞弃枝次数，并特别留意 max_iter = 60 与 500 在同一固定种子下的关系。",
       check: {
         prompt:
@@ -411,7 +411,7 @@
         state.spaceMode === "coarse"
           ? "粗栅格 (2.5 m)：窄通道被整格封死"
           : state.spaceMode === "fine"
-            ? "细栅格 (0.25 m)：打通通道但格数暴涨 100 倍"
+            ? "细栅格 (0.25 m)：通道打通，但格数为粗栅格的 100 倍"
             : "连续空间采样树 (RRT)：42 次抽样直接探路",
       caption: "同一张连续圆形障碍场景下，对比预先切分网格与按需随机采样探路。",
       legend: [
@@ -485,9 +485,9 @@
       if (state.answer === "feasible") {
         html += state.helpUsed
           ? callout("neutral", `<strong>从最优转向可行。</strong>${msg}`)
-          : callout("correct", `<strong>对！</strong>${msg}`);
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
-        html += callout("wrong", "<strong>基础 RRT 不保证最短！</strong>对比画布上 RRT 折线与细栅格参考线可见，RRT 为了快速探通可行路，放弃了全局最短保证。");
+        html += callout("wrong", "<strong>基础 RRT 不保证最短。</strong>对比画布上 RRT 折线与细栅格参考线可见，RRT 为了快速探通可行路，放弃了全局最短保证。");
       }
       html += whyBlock(
         "<p>栅格规划必须先把自由空间整体离散化：切粗了会堵死本来能过的窄缝，切细了又会遭遇高维状态爆炸。RRT 只在已有树与随机样本之间连线段并用碰撞检测器筛查，完全绕开了全局建网格这一步。</p>"
@@ -568,12 +568,12 @@
         } else if (picked && picked.id === caseData.nearest_id) {
           html += callout(
             "correct",
-            `<strong>选对了！</strong><code>${trueNear.label}</code> 到样本 <code>x_rand</code> 的欧氏距离为 <code>${trueNear.dist_to_sample.toFixed(2)} m</code>，是当前 6 个树节点中最小的（注意离终点最近的 <code>N2</code> 距样本有 <code>10.87 m</code>）。`
+            `<strong>选对了。</strong><code>${trueNear.label}</code> 到样本 <code>x_rand</code> 的欧氏距离为 <code>${trueNear.dist_to_sample.toFixed(2)} m</code>，是当前 6 个树节点中最小的（注意离终点最近的 <code>N2</code> 距样本有 <code>10.87 m</code>）。`
           );
         } else if (picked) {
           const extra =
             picked.id === caseData.closest_to_goal_id
-              ? "（<code>N2</code> 虽然离右上角终点 G 最近，但 RRT 比较的是到<strong>当前样本 x_rand</strong> 的距离！）"
+              ? "（<code>N2</code> 虽然离右上角终点 G 最近，但 RRT 比较的是到<strong>当前样本 x_rand</strong> 的距离。）"
               : "";
           html += callout(
             "wrong",
@@ -583,7 +583,7 @@
       } else {
         html += callout(
           "neutral",
-          `<strong>碰撞拒绝案例（紧接第 8 拍 iter=7）：</strong>从刚入树的 <code>N6</code> 朝新样本迈出 <code>3.00 m</code> 时，第 5 个离散检查点 <code>(3.65, 9.39)</code> 落入圆障 <code>C3</code> 内，整条候选新枝作废丢弃！`
+          `<strong>碰撞拒绝案例（紧接第 8 拍 iter=7）：</strong>从刚入树的 <code>N6</code> 朝新样本迈出 <code>3.00 m</code> 时，第 5 个离散检查点 <code>(3.65, 9.39)</code> 落入圆障 <code>C3</code> 内，整条候选新枝作废丢弃。`
         );
       }
 
@@ -619,7 +619,7 @@
             <div><dt>最近节点 → 样本距离</dt><dd>N${caseData.nearest_id} → ${caseData.raw_dist.toFixed(2)} m</dd></div>
             <div><dt>实际迈步长度 / 方向</dt><dd>${caseData.step_len.toFixed(2)} m / ${caseData.theta_deg.toFixed(1)}°</dd></div>
             <div><dt>0.5m 离散检查点数</dt><dd>${caseData.check_points.length} 个点</dd></div>
-            <div><dt>碰撞检查结论</dt><dd>${caseData.safe ? `安全 (净空 ${caseData.min_clearance.toFixed(2)}m)` : "碰撞！丢弃该新枝"}</dd></div>
+            <div><dt>碰撞检查结论</dt><dd>${caseData.safe ? `安全 (净空 ${caseData.min_clearance.toFixed(2)}m)` : "碰撞，丢弃该新枝"}</dd></div>
           </dl>
         </div>`;
 
@@ -720,16 +720,16 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "未探索的开阔地带面积越大，随机样本掉进去的概率就越高，而离这片空地最近的恰好是树的最外围节点——于是树梢不断被“拉”向未知空地，这就是 <strong>Rapidly-Exploring（快速探索）</strong> 名字的由来！";
+        "未探索的开阔地带面积越大，随机样本掉进去的概率就越高，而离这片空地最近的恰好是树的最外围节点——于是树梢不断被“拉”向未知空地，这就是 <strong>Rapidly-Exploring（快速探索）</strong> 名字的由来。";
       if (state.answer === "voronoi") {
         html += state.helpUsed
           ? callout("neutral", `<strong>Voronoi 偏置直觉。</strong>${msg}`)
-          : callout("correct", `<strong>对！</strong>${msg}`);
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
         html += callout("wrong", "<strong>代码里没有任何排斥力项：</strong>纯粹是因为大块空白区域更容易落入随机样本，自然选中外围树梢向外生长。");
       }
       html += whyBlock(
-        "<p>把“采样抽取的随机性”和“给定样本后的确定性建树”拆开看：换一个种子会改变探索路线；但只要固定种子，每一次抽样、最近邻和碰撞筛选都 100% 确定可复现，绝不是无法解释的乱撞。</p>"
+        "<p>把“采样抽取的随机性”和“给定样本后的确定性建树”拆开看：换一个种子会改变探索路线；但只要固定种子，每一次抽样、最近邻和碰撞筛选都 100% 确定可复现。</p>"
       );
       html += checkHtml(index, state);
     }
@@ -749,13 +749,13 @@
     setScene({
       kicker:
         state.subView === "two_step"
-          ? "终点邻域两步连接检查 · 半径 expand_dis = 3.0 m"
+          ? "终点邻域两步连接检查 · 半径 3.0 m"
           : "目标偏置受控对照 · 同一地图与种子 1188",
       title:
         state.subView === "two_step"
           ? "踏入连接圆 ≠ 真正连上：直连线段仍须通过碰撞检查"
-          : "对比 goal_sample_rate = 0 / 5（默认）/ 80（过强）",
-      caption: "蓝色虚线圆为触发尝试直连终点的范围（半径等于 expand_dis）。",
+          : "对比目标偏置 0 / 5（默认）/ 80（过强）",
+      caption: "蓝色虚线圆为触发尝试直连终点的范围（半径等于步长）。",
       legend: [
         { swatch: "swatch-goal-ring", label: "终点连接圆 (r = 3.0m)" },
         { swatch: "swatch-tree", label: "搜索树" },
@@ -794,8 +794,8 @@
       html += callout(
         "neutral",
         state.moment === "blocked"
-          ? "<strong>进入连接圆只是第一步！</strong>第 23 拍 <code>N15(10.43, 11.76)</code> 距终点仅 <code>2.67 m ≤ 3.00 m</code>，但 <code>N15 → G</code> 直连线段在 <code>(10.91, 11.90)</code> 撞上守门圆障 <code>C7</code>，因此不能连上，必须继续采样绕障。"
-          : "<strong>第二步直连碰撞通过才算成功！</strong>第 42 拍树从北侧绕过 <code>C7</code> 长出 <code>N29(12.80, 14.87)</code>（距终点 <code>2.38 m</code>），直连 <code>G</code> 全程 6 个检查点安全，立即连上并返回路径！"
+          ? "<strong>进入连接圆不等于连上。</strong>第 23 拍 <code>N15(10.43, 11.76)</code> 距终点仅 <code>2.67 m ≤ 3.00 m</code>，但 <code>N15 → G</code> 直连线段在 <code>(10.91, 11.90)</code> 撞上守门圆障 <code>C7</code>，因此不能连上，必须继续采样绕障。"
+          : "<strong>直连碰撞通过才算连上。</strong>第 42 拍树从北侧绕过 <code>C7</code> 长出 <code>N29(12.80, 14.87)</code>（距终点 <code>2.38 m</code>），直连 <code>G</code> 全程 6 个检查点安全，立即连上并返回路径。"
       );
     }
 
@@ -803,10 +803,10 @@
     html += `
       <section class="panel-block">
         <p class="panel-label">先预测再揭示：过强目标偏置</p>
-        <p class="prompt">默认 <code>goal_sample_rate = 5</code> 用 <code>42</code> 次迭代成功。若在当前斜墙挡路场景把偏置猛增到 <code>80</code>（约 80% 样本直接取终点 G），会发生什么？</p>
+        <p class="prompt">默认目标偏置为 <code>5</code>，用 <code>42</code> 次迭代成功。若在当前斜墙挡路场景把偏置改到 <code>80</code>（约 80% 样本直接取终点 G），会发生什么？</p>
         <div class="choice-row stacked">
           <button class="choice ${state.prediction === "faster" ? "is-wrong" : ""}" type="button" data-action="ch4-predict" data-value="faster">不到 10 次迭代就直线冲到终点，偏置越高越快</button>
-          <button class="choice ${predicted ? "is-correct" : ""}" type="button" data-action="ch4-predict" data-value="trapped">树头被死死拉向正前方的中央斜墙反复撞障作废，绕障探索大减，反而慢得多</button>
+          <button class="choice ${predicted ? "is-correct" : ""}" type="button" data-action="ch4-predict" data-value="trapped">搜索被反复拉向正前方的中央斜墙，撞障作废增多，绕障探索减少，反而更慢</button>
         </div>
       </section>`;
 
@@ -814,13 +814,13 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "切到上方“视角二”看真实数据：<code>goal_sample_rate = 80</code> 整整耗费 <strong>360 次迭代</strong>，其中高达 <strong>327 次（90.8%）</strong>都在同一堵中央斜墙前撞障作废！而默认 <code>5</code> 只用 <strong>42 次</strong>，无偏置 <code>0</code> 用 <strong>109 次</strong>。";
+        "切到上方“视角二”看真实数据：<code>goal_sample_rate = 80</code> 耗费 <strong>360 次迭代</strong>，其中 <strong>327 次（90.8%）</strong>都在同一堵中央斜墙前撞障作废；而默认 <code>5</code> 只用 <strong>42 次</strong>，无偏置 <code>0</code> 用 <strong>109 次</strong>。";
       if (state.prediction === "trapped") {
         html += state.helpUsed
-          ? callout("neutral", `<strong>贪心过头反被墙困。</strong>${msg}`)
-          : callout("correct", `<strong>预测准确！</strong>${msg}`);
+          ? callout("neutral", `<strong>偏置过强，被中央斜墙挡住。</strong>${msg}`)
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>恰恰相反，被斜墙卡住了！</strong>${msg}`);
+        html += callout("wrong", `<strong>实际被中央斜墙挡住。</strong>${msg}`);
       }
 
       html += `
@@ -864,9 +864,9 @@
     const shortLen = ch5.shortest_reference.length;
 
     setScene({
-      kicker: "沿父指针回溯路径 · generate_final_course",
+      kicker: "沿父指针回溯路径",
       title: "可行路径不等于最短路径：锯齿折角与绕远",
-      caption: "橙色箭头沿 parent 从 G 回溯至 S；可叠加对比种子 136 与几何最短折线。",
+      caption: "橙色箭头沿父指针从 G 回溯至 S；可叠加对比种子 136 与几何最短折线。",
       legend: [
         { swatch: "swatch-path", label: `种子 1188 路径 (${baseLen.toFixed(2)}m)` },
         { swatch: "swatch-alt-path", label: `种子 136 路径 (${altLen.toFixed(2)}m)` },
@@ -918,16 +918,16 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "第 23 拍 <code>N15</code> 直连被守门障挡住后，后续随机样本恰好先在北边抽出了 <code>N19 → N29</code> 绕过障碍；基础 RRT 从不算“从起点走过来的累计路程”，一旦连上 <code>G</code> 就立刻收工返回，所以保留了整段大绕弯！";
+        "第 23 拍 <code>N15</code> 直连被守门障挡住后，后续随机样本恰好先在北边抽出了 <code>N19 → N29</code> 绕过障碍；基础 RRT 从不算“从起点走过来的累计路程”，一旦连上 <code>G</code> 就立刻返回，所以保留了这段绕行。";
       if (state.answer === "no_cost") {
         html += state.helpUsed
           ? callout("neutral", `<strong>只求可行、不求最短。</strong>${msg}`)
-          : callout("correct", `<strong>一语中的！</strong>${msg}`);
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
         html += callout("wrong", `<strong>碰撞检查完全正常：</strong>${msg}`);
       }
       html += whyBlock(
-        "<p>如果既想要采样树的高维探路能力，又想让路径越改越短怎么办？给每个节点记上累计代价 <code>cost</code>，新节点在邻域里<strong>挑总代价最小的父节点</strong>，并让周围老节点<strong>改道重连（Rewire）</strong>、找到首解后继续采样——这就是下一课 <strong>RRT*</strong> 的全部核心！</p>"
+        "<p>如果既想要采样树的高维探路能力，又想让路径越改越短怎么办？给每个节点记上累计代价 <code>cost</code>，新节点在邻域里<strong>挑总代价最小的父节点</strong>，并让周围老节点<strong>改道重连（Rewire）</strong>、找到首解后继续采样——这就是下一课 <strong>RRT*</strong> 的主要内容。</p>"
       );
       html += checkHtml(index, state);
     }
@@ -978,9 +978,9 @@
     const curRun = list.find((r) => r.key === state.focusKey) || list[1];
 
     const groupTitles = {
-      expand_dis: "受控实验一 · 只改步长 expand_dis（同步改变终点连接圆半径）",
-      max_iter: "受控实验二 · 只改迭代上限 max_iter（验证预算耗尽与首解即停）",
-      goal_rate: "受控实验三 · 只改目标偏置 goal_sample_rate（探索与牵引折中）",
+      expand_dis: "受控实验一 · 只改步长（同步改变终点连接圆半径）",
+      max_iter: "受控实验二 · 只改迭代上限（验证预算耗尽与首解即停）",
+      goal_rate: "受控实验三 · 只改目标偏置（探索与牵引折中）",
     };
 
     setScene({
@@ -1002,9 +1002,9 @@
       html += `
         <section class="panel-block">
           <p class="panel-label">先预测再揭示</p>
-          <p class="prompt">仓库中 <code>expand_dis</code> 同时决定“单次迈步长度”和“终点连接圆半径”。若从默认 <code>3.0 m</code> 猛增到 <code>7.0 m</code>，在这张多障碍走廊图上会怎样？</p>
+          <p class="prompt">仓库中的步长同时决定“单次迈步长度”和“终点连接圆半径”。若从默认 <code>3.0 m</code> 改到 <code>7.0 m</code>，在这张多障碍走廊图上会怎样？</p>
           <div class="choice-row stacked">
-            <button class="choice" type="button" data-action="ch6-predict" data-value="great">一步跨 7 米又快又直，碰撞更少、路径也更短</button>
+            <button class="choice" type="button" data-action="ch6-predict" data-value="great">一步跨 7 米，碰撞更少、路径也更短</button>
             <button class="choice" type="button" data-action="ch6-predict" data-value="overshoot">虽然连接圆变大，但 7 米长枝在走廊里频繁撞障被拒，迭代反而变多、折线也更粗糙绕远</button>
           </div>
         </section>
@@ -1013,28 +1013,28 @@
         </div>`;
     } else {
       const msg =
-        "<code>expand_dis = 7.0 m</code> 时碰撞弃枝飙升到 <strong>56 次</strong>（耗费 <strong>114 次迭代</strong>，远多于默认的 42 次），最终路径更是粗糙绕到 <strong>28.54 m</strong>；而过小的 <code>1.0 m</code> 因步子太碎且终点连接圆缩成 1 米，足足跑了 <strong>239 次迭代</strong>！";
+        "<code>expand_dis = 7.0 m</code> 时碰撞弃枝增加到 <strong>56 次</strong>（耗费 <strong>114 次迭代</strong>，远多于默认的 42 次），最终路径绕到 <strong>28.54 m</strong>；而过小的 <code>1.0 m</code> 因为步长较小且终点连接圆缩成 1 米，跑了 <strong>239 次迭代</strong>。";
       if (state.prediction === "overshoot") {
         html += state.helpUsed
           ? callout("neutral", `<strong>步长过大易穿障卡壳。</strong>${msg}`)
-          : callout("correct", `<strong>完全正确！</strong>${msg}`);
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>步子太大在狭窄走廊里反而寸步难行！</strong>${msg}`);
+        html += callout("wrong", `<strong>步长过大，在狭窄走廊里更容易撞障。</strong>${msg}`);
       }
 
       html += `
         <div class="preset-tabs three">
           <button class="preset-tab ${state.expGroup === "expand_dis" ? "is-active" : ""}" type="button" data-action="ch6-group" data-group="expand_dis">
             <span class="preset-tab-title">只改步长</span>
-            <span class="preset-tab-sub">expand_dis</span>
+            <span class="preset-tab-sub">步长</span>
           </button>
           <button class="preset-tab ${state.expGroup === "max_iter" ? "is-active" : ""}" type="button" data-action="ch6-group" data-group="max_iter">
             <span class="preset-tab-title">只改迭代上限</span>
-            <span class="preset-tab-sub">max_iter</span>
+            <span class="preset-tab-sub">迭代上限</span>
           </button>
           <button class="preset-tab ${state.expGroup === "goal_rate" ? "is-active" : ""}" type="button" data-action="ch6-group" data-group="goal_rate">
             <span class="preset-tab-title">只改目标偏置</span>
-            <span class="preset-tab-sub">goal_sample_rate</span>
+            <span class="preset-tab-sub">目标偏置</span>
           </button>
         </div>
 

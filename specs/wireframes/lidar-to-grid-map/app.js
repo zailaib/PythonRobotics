@@ -37,7 +37,7 @@
         ],
         answer: 1,
         explanation:
-          "“没看到障碍”绝不等于“确认没有障碍”！把已知安全区、未知区和障碍分开，规划器才只会走确认安全的格子，探索算法也才知道该去哪里补看。",
+          "“没看到障碍”不等于“确认没有障碍”。把已知安全区、未知区和障碍分开，规划器才只会走确认安全的格子，探索算法也才知道该去哪里补看。",
       },
     },
     {
@@ -63,7 +63,7 @@
       shortTitle: "一束激光经过哪些格子",
       title: "一束激光沿途经过哪些格子？",
       question: "从 (4, 4) 到 (6, 10) 连一条斜线，怎样判断它穿过哪些格子？每一步要在两个候选方向里选。",
-      hint: "看蓝色虚线穿过 (4, 5) 后已经偏向第 5 列——直接点击画布上的右上对角候选格 (5, 6)！",
+      hint: "看蓝色虚线穿过 (4, 5) 后已经偏向第 5 列——直接点击画布上的右上对角候选格 (5, 6)。",
       check: {
         prompt: "一束激光从机器人中心射到终点。为什么沿途经过的格子要标成空闲，而不是只标终点？",
         options: [
@@ -99,7 +99,7 @@
       shortTitle: "扫一圈如何长成地图",
       title: "扫一圈，地图怎样一点点长出来？",
       question: "当激光从第 1 束转到第 154 束扫完一圈时，前景障碍遮挡、窄缝穿透和墙体膨胀是怎样一步步互相作用的？",
-      hint: "点“第 18 束（窄缝穿透！）”，看右侧放大镜里青色虚线怎样恰好从骰子和圆杯之间钻过去照亮后墙。",
+      hint: "点“第 18 束（窄缝穿透）”，看右侧放大镜里青色虚线怎样恰好从骰子和圆杯之间钻过去照亮后墙。",
       check: {
         prompt: "扫完一圈激光后，圆杯后方仍留有一片未知扇形盲区。在实际移动机器人系统中应如何安全消除这片盲区？",
         options: [
@@ -135,7 +135,7 @@
       shortTitle: "格子越细越好吗",
       title: "格子越细越好吗？0.01m 为什么会决堤？",
       question: "把格子切得越细（如 0.01 m）地图就越好用吗？为什么先围后填在更细的格子上会突然“决堤”？",
-      hint: "揭示预测后，切到“实验二：0.01m 决堤诊断”，观察右侧像素放大镜里的一条单格裂缝！",
+      hint: "揭示预测后，切到“实验二：0.01m 决堤诊断”，观察右侧像素放大镜里的一条单格裂缝。",
       check: {
         prompt: "在工程中设定二维占据栅格的格子大小时，下列哪项原则最准确？",
         options: [
@@ -522,13 +522,13 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       const msg =
-        "建图的第一铁律就是<strong>诚实区分“看见是空的 (0.0)”与“根本没看见 (0.5)”</strong>！全图在建图前统一初始化为 <code>0.5</code>，只有真正被光束穿过的格子才有资格降为 <code>0.0</code>。";
+        "<strong>建图时要区分“看见是空的 (0.0)”与“根本没看见 (0.5)”</strong>。全图在建图前统一初始化为 <code>0.5</code>，只有真正被光束穿过的格子才有资格降为 <code>0.0</code>。";
       if (state.answer === "three_zones") {
         html += state.helpUsed
           ? callout("neutral", `<strong>一条射线切出三种状态。</strong>${msg}`)
-          : callout("correct", `<strong>非常清晰！</strong>${msg}`);
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>圆杯背后完全可能藏着另一只杯子或桌沿悬崖！</strong>${msg}`);
+        html += callout("wrong", `<strong>圆杯背后可能还有被挡住、没被扫到的物体。</strong>${msg}`);
       }
       html += whyBlock(
         "<p>衔接前两课：把本课生成的三态栅格交给 <strong>Dijkstra / A*</strong> 时，保守导航会把已知障碍和未知区都禁止通行；而自主探索机器人则会专门以已知空地与未知区的交界作为下一个前往观察的目标点。</p>"
@@ -611,9 +611,9 @@
       if (state.answer === "shift_origin") {
         html += state.helpUsed
           ? callout("neutral", `<strong>坐标平移防环绕越界。</strong>${msg}`)
-          : callout("correct", `<strong>完全正确！</strong>${msg}`);
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>Python 负下标会静默绕回数组尾部把地图撕裂！</strong>${msg}`);
+        html += callout("wrong", `<strong>Python 负下标会绕回数组尾部，导致地图错位。</strong>${msg}`);
       }
       html += checkHtml(index, state);
     }
@@ -685,14 +685,14 @@
       const targetCell = caseObj.candidates.find((c) => c.id === caseObj.correct_id).cell;
       const s1 = tr.steps[1];
       const msg =
-        `在第 2 格 <code>(${s1.cell[0]}, ${s1.cell[1]})</code> 处，整数误差 <code>error = ${s1.err_before} - ${tr.minor_span} = ${s1.err_after_sub} &lt; 0</code>！一旦跌破 0 说明理想射线偏离已超过半格宽，因此次轴立即跨一步到达对角格 <strong>(${targetCell[0]}, ${targetCell[1]})</strong>，同时 <code>error += ${tr.major_span}</code> 恢复为 <code>${s1.err_next}</code>！`;
+        `在第 2 格 <code>(${s1.cell[0]}, ${s1.cell[1]})</code> 处，整数误差 <code>error = ${s1.err_before} - ${tr.minor_span} = ${s1.err_after_sub} &lt; 0</code>。一旦跌破 0，说明理想射线偏离已超过半格宽，因此次轴立即跨一步到达对角格 <strong>(${targetCell[0]}, ${targetCell[1]})</strong>，同时 <code>error += ${tr.major_span}</code> 恢复为 <code>${s1.err_next}</code>。`;
 
       if (state.pickedId === caseObj.correct_id) {
         html += state.helpUsed
           ? callout("neutral", `<strong>误差跌破零即跨列。</strong>${msg}`)
-          : callout("correct", `<strong>点击命中！</strong>${msg}`);
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>差一点！理想蓝虚线已经越过格子中线了。</strong>${msg}`);
+        html += callout("wrong", `<strong>再想一想：理想蓝虚线已经越过格子中线。</strong>${msg}`);
       }
 
       html += `
@@ -713,14 +713,14 @@
           <dl class="inspect-grid">
             <div><dt>主轴跨度 / 次轴跨度</dt><dd>dx = ${tr.major_span}, |dy| = ${tr.minor_span} (${tr.is_steep ? "陡斜交换轴" : "缓斜原轴"})</dd></div>
             <div><dt>本步减前误差 err</dt><dd>${curStep.err_before}</dd></div>
-            <div><dt>减去 |dy| 后误差</dt><dd>${curStep.err_after_sub} ${curStep.jumped ? "(< 0 触发次轴跨格!)" : "(≥ 0 保持同列)"}</dd></div>
+            <div><dt>减去 |dy| 后误差</dt><dd>${curStep.err_after_sub} ${curStep.jumped ? "(< 0 触发次轴跨格)" : "(≥ 0 保持同列)"}</dd></div>
             <div><dt>补偿后带入下一步 err</dt><dd>${curStep.err_next}</dd></div>
           </dl>
         </div>`;
 
       html += deepDiveHtml(
         "再深入一点：为什么 Bresenham 连一个小数点都不用算？",
-        "把浮点斜率累加 <code>m = |dy| / dx</code>（每次加 <code>m</code>，超过 <code>0.5</code> 就进位减 <code>1</code>）两边同乘以 <code>dx</code>，再把原点平移 <code>int(dx / 2)</code>，所有判断就等价变成了纯整数减法 <code>error -= |dy|</code> 与 <code>error &lt; 0</code>！一帧 154 束激光擦除数千格只需微秒级时间。"
+        "把浮点斜率累加 <code>m = |dy| / dx</code>（每次加 <code>m</code>，超过 <code>0.5</code> 就进位减 <code>1</code>）两边同乘以 <code>dx</code>，再把原点平移 <code>int(dx / 2)</code>，所有判断就等价变成了纯整数减法 <code>error -= |dy|</code> 与 <code>error &lt; 0</code>。一帧 154 束激光擦除数千格，所有判断都只需整数减法。"
       );
       html += deepDiveHtml(
         "再深入一点：终点为什么还要向右下多标一个 2×2 块？",
@@ -799,9 +799,9 @@
       if (state.answer === "zero_fence") {
         html += state.helpUsed
           ? callout("neutral", `<strong>已访问态 0.0 兼作边界。</strong>${msg}`)
-          : callout("correct", `<strong>洞察入微！</strong>${msg}`);
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>没有任何步数限制，靠的是 0.0 轮廓围栏！</strong>${msg}`);
+        html += callout("wrong", `<strong>没有步数限制，靠的是 0.0 轮廓围栏。</strong>${msg}`);
       }
       html += checkHtml(index, state);
     }
@@ -839,11 +839,11 @@
 
     const stageSubs = {
       8: "扫过近处骰子",
-      18: "窄缝穿透后墙!",
+      18: "窄缝穿透后墙",
       25: "圆杯遮挡成型",
       60: "右下围墙展开",
       110: "左侧围墙延伸",
-      154: "全图完整合拢",
+      154: "全图扫完",
     };
 
     html += `
@@ -880,7 +880,7 @@
     );
     html += deepDiveHtml(
       "再深入一点：多帧移动建图怎样用对数几率 Log-Odds 融合噪声？",
-      "当机器人边走边扫时，单束偶发噪点若直接硬写 <code>1.0</code> 或 <code>0.0</code> 会把地图弄花。标准 Moravec-Elfes 概率栅格为每格存对数几率 <code>L = ln(p / (1 - p))</code>（未知 <code>p=0.5 ↔ L=0</code>）：每次激光穿过就 <code>L -= l_free</code>，每次击中就 <code>L += l_occ</code>，多次观测自然投票滤除偶发飞点！"
+      "当机器人边走边扫时，单束偶发噪点若直接硬写 <code>1.0</code> 或 <code>0.0</code> 会把地图弄花。标准 Moravec-Elfes 概率栅格为每格存对数几率 <code>L = ln(p / (1 - p))</code>（未知 <code>p=0.5 ↔ L=0</code>）：每次激光穿过就 <code>L -= l_free</code>，每次击中就 <code>L += l_occ</code>，多次观测自然投票滤除偶发飞点。"
     );
     html += checkHtml(index, state);
 
@@ -897,13 +897,13 @@
         <p class="eyebrow">规则卡 · M1–M3 全栈收束</p>
         <h2 id="summary-title">激光雷达栅格建图的四句话</h2>
         <ol class="summary-list">
-          <li><strong>三态守安全：</strong>穿过标空闲 <code>0.0</code>、击中标占据 <code>1.0</code>、遮挡与墙外留未知 <code>0.5</code>，绝不把视线盲区当安全空地。</li>
+          <li><strong>三态守安全：</strong>穿过标空闲 <code>0.0</code>、击中标占据 <code>1.0</code>、遮挡与墙外留未知 <code>0.5</code>，不要把视线盲区当安全空地。</li>
           <li><strong>平移再量化：</strong>极坐标转米制后先减 <code>(min_x, min_y)</code> 平移至非负区间再除以分辨率，杜绝负下标折返错位。</li>
-          <li><strong>整数追光束，泛洪补条纹：</strong>Bresenham 纯整数加减高速擦亮射线；轮廓泛洪能填平远端发散细纹，但必须确保首尾轮廓严密闭合。</li>
+          <li><strong>整数追光束，泛洪补条纹：</strong>Bresenham 用纯整数加减快速标出射线经过的格子；轮廓泛洪能填平远端发散细纹，但必须确保首尾轮廓严密闭合。</li>
           <li><strong>分辨率配角密度：</strong>网格缩半使内存翻 4 倍；格宽小于远端光束间距会撕裂空地，多帧移动建图需进一步用 Log-Odds 概率融合。</li>
         </ol>
         <p class="next-lesson">
-          <strong>自主移动机器人全栈 9 门交互课大串联：</strong><br>
+          <strong>自主移动机器人 9 门交互课：</strong><br>
           • 状态估计定位：<a class="inline-link" href="../ekf/index.html" data-external="true">7. EKF 扩展卡尔曼滤波</a> → <a class="inline-link" href="../particle-filter/index.html" data-external="true">8. 粒子滤波定位</a><br>
           • 环境感知与 SLAM：<strong>9. 激光雷达占据栅格建图（本课）</strong> → <a class="inline-link" href="../ekf-slam/index.html" data-external="true">10. EKF-SLAM 同时定位与建图</a><br>
           • 全局与局部规划：<a class="inline-link" href="../dijkstra/index.html" data-external="true">1. Dijkstra</a> → <a class="inline-link" href="../a-star/index.html" data-external="true">2. A*</a> · <a class="inline-link" href="../rrt/index.html" data-external="true">5. RRT</a> → <a class="inline-link" href="../rrt-star/index.html" data-external="true">6. RRT*</a><br>
@@ -975,7 +975,7 @@
     );
     html += callout(
       "neutral",
-      "<strong>一句话：</strong>格子细不细看分辨率；网格多不多还要看空间大小；光束密不密看相邻夹角，而不是某一束自己的方向角。"
+      "<strong>格子细不细看分辨率；网格多不多还要看空间大小；光束密不密看相邻夹角，而不是某一束自己的方向角。</strong>"
     );
 
     html += checkHtml(index, state);
@@ -999,10 +999,10 @@
       state.expGroup === "leak" && revealed
         ? {
             kicker: "0.01m 时的一场事故",
-            title: "围栏只裂开一格，整张图被淹成空地！",
+            title: "围栏只裂开一格，整张图被填成空地",
             caption: "右侧放大镜只定位到一格宽的裂缝。",
             legend: [
-              { swatch: "swatch-free", label: "决堤泄漏的空闲绿区 (59,393 格!)" },
+              { swatch: "swatch-free", label: "泄漏的空闲绿区 (59,393 格)" },
               { swatch: "swatch-occ", label: "首尾激光占据终点" },
               { swatch: "swatch-diff", label: "未闭合裂缝格 (99, 153)" },
             ],
@@ -1029,7 +1029,7 @@
           <p class="prompt">保持这 154 束激光不变，把分辨率边长从默认 <code>0.02 m (2cm)</code> 减半加密到 <code>0.01 m (1cm)</code>，栅格总单元数会变成几倍？纯射线投射的室内空地会发生什么？</p>
           <div class="choice-row stacked">
             <button class="choice" type="button" data-action="ch6-predict" data-value="linear_smooth">总格数只翻 2 倍，室内空地变得更连贯完整</button>
-            <button class="choice" type="button" data-action="ch6-predict" data-value="quad_spokes">总格数按平方暴涨 4 倍（达 60,000 格），且因 1cm 远细于激光束间距，空地被撕裂成孤立的放射状“车轮辐条”</button>
+            <button class="choice" type="button" data-action="ch6-predict" data-value="quad_spokes">总格数按平方增为 4 倍（达 60,000 格），且 1cm 远细于激光束间距，空地会出现孤立的放射状轮辐条纹</button>
           </div>
         </section>
         <div class="hint-row">
@@ -1037,13 +1037,13 @@
         </div>`;
     } else {
       const msg =
-        "二维平面行列同时翻倍，总格数从 <code>15,000</code> 暴涨 <strong>4 倍</strong>至 <code>60,000</code> 格！更糟的是：若改用先围后填试图补洞，切到<strong>“实验二：0.01m 决堤诊断”</strong>看看发生了什么！";
+        "二维平面行列同时翻倍，总格数从 <code>15,000</code> 增为 4 倍，达到 <code>60,000</code> 格。若改用先围后填试图补洞，可切到<strong>“实验二：0.01m 决堤诊断”</strong>查看结果。";
       if (state.prediction === "quad_spokes") {
         html += state.helpUsed
           ? callout("neutral", `<strong>平方律代价与射线稀疏撕裂。</strong>${msg}`)
-          : callout("correct", `<strong>完全命中！</strong>${msg}`);
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>二维面积遵循平方律（2×2=4 倍），且空地碎成了辐条！</strong>${msg}`);
+        html += callout("wrong", `<strong>二维面积遵循平方律（2×2=4 倍），且空地会变成辐条状。</strong>${msg}`);
       }
 
       html += `
@@ -1054,7 +1054,7 @@
           </button>
           <button class="preset-tab is-warn ${state.expGroup === "leak" ? "is-active" : ""}" type="button" data-action="ch6-group" data-group="leak">
             <span class="preset-tab-title">实验二：0.01m 决堤诊断</span>
-            <span class="preset-tab-sub">真实数据 1cm 裂缝泄漏！</span>
+            <span class="preset-tab-sub">真实数据 1cm 裂缝泄漏</span>
           </button>
         </div>`;
 
@@ -1089,7 +1089,7 @@
                 (it) => `
               <button class="preset-tab ${!it.is_default ? "is-warn" : ""} ${state.leakKey === it.key ? "is-active" : ""}" type="button" data-action="ch6-leak" data-key="${it.key}">
                 <span class="preset-tab-title">${it.label.split("（")[0]}</span>
-                <span class="preset-tab-sub">${it.is_default ? "围栏闭合 0 泄漏" : "决堤淹没 99.0%！"}</span>
+                <span class="preset-tab-sub">${it.is_default ? "围栏闭合 0 泄漏" : "决堤淹没 99.0%"}</span>
               </button>`
               )
               .join("")}
@@ -1107,7 +1107,7 @@
       }
 
       html += whyBlock(
-        "<p><strong>真实数据带来的工程启示：</strong>先围后填在默认 2cm 下能正常工作，是因为首尾两个终点还挨着、围栏是闭合的；格子缩到 1cm 后，它们之间出现了一个 1 格宽的缝，填充从缝里漏出去，淹没了整张图。有没有真正闭合，比死背参数重要。</p>"
+        "<p><strong>真实数据带来的工程启示：</strong>先围后填在默认 2cm 下能正常工作，是因为首尾两个终点还挨着、围栏是闭合的；格子缩到 1cm 后，它们之间出现了一个 1 格宽的缝，填充从缝里漏出去，淹没了整张图。关键是确认轮廓真正闭合，而不是记住参数。</p>"
       );
       html += checkHtml(index, state);
 

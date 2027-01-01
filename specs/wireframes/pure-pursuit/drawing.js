@@ -475,7 +475,7 @@
     if (state.lookMode === "nearest") {
       drawVehicle(ctx, view, pose, P.MAX_STEER_RAD);
       drawAngleArc(ctx, rearScreen, 36, 0, -Math.PI / 2, C.shortRun, "α = +90.0°");
-      drawPill(ctx, nearScreen.x, nearScreen.y - 22, "最近点 (2.0, 0.0)：正侧方猛打满舵！", {
+      drawPill(ctx, nearScreen.x, nearScreen.y - 22, "最近点 (2.0, 0.0)：正侧方，需满舵", {
         color: C.shortRun,
         border: "rgba(180,35,24,0.45)",
         bg: "#fff1f0",

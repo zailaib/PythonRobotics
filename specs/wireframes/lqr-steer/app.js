@@ -11,7 +11,7 @@
     "找最近点：量出偏多远、车头歪多少",
     "前后相减：补齐横移快慢与转头快慢阻尼",
     "倒推账本：按实时车速算出四把打舵比例",
-    "双剑合璧：弯道预打角 + 偏差微调（再限幅）",
+    "两项配合：弯道预打角 + 偏差微调（再限幅）",
   ];
 
   const CH2_NEUTRAL_META = {
@@ -23,11 +23,11 @@
 
   const CHAPTERS = [
     {
-      title: "加装速度阻尼：四把尺子防画龙",
+      title: "加装速度阻尼：四把尺子抑制摆动",
       short: "为什么光看偏了多远不够，还要把横移快慢和转头快慢装进来？",
       question:
         "前几课只看“离中心线偏多远”和“车头歪多少”两个量；为什么本课要扩成四把尺子，把“横移快慢”和“转头快慢”也一起算进来？",
-      hint: "对比姿态 ①（偏左且继续往路外飞）与姿态 ②（偏左但正高速扑回中心线）：两车离中心线都是 +0.75 m，方向盘该往同一边打吗？",
+      hint: "对比姿态 ①（偏左且继续向路外偏）与姿态 ②（偏左但快速回到中心线）：两车离中心线都是 +0.75 m，方向盘该往同一边打吗？",
       check: {
         prompt:
           "观察画布右上方的单拍预测表：为什么方向盘转角只直接填在最后一行（第 4 行：转头快慢），而前 3 行全是 0？",
@@ -38,71 +38,71 @@
         ],
         answer: 1,
         explanation:
-          "这就是汽车转向的三步传递链：方向盘先让车头转起来（第 4 行），转出夹角后才产生侧向滑移速度（第 2 行），侧向速度再一步步积累成横向位置改变（第 1 行）！",
+          "这就是汽车转向的三步传递链：方向盘先让车头转起来（第 4 行），转出夹角后才产生侧向滑移速度（第 2 行），侧向速度再一步步积累成横向位置改变（第 1 行）。",
       },
     },
     {
       title: "画布点选：平方总账单选哪条路",
-      short: "既不想赖在路外、又不想猛拧方向盘，怎样用平方总账单挑冠军？",
+      short: "既不想在路外停留、又不想频繁打舵，怎样用平方总账单选出最低的一条？",
       question:
         "小车起步偏在直道左侧 +1.15 m 处，画布给出了路线 A ~ D 四种回线走法——对照下方线索卡并直接点击画布轨迹，预测哪条路线的“偏离平方 + 变化率平方 + 打舵平方”总账单最低？",
-      hint: "一直赖在路外会让“位置平方和”居高不下；猛拧俯冲或穿线摆动又会让“变化快慢平方和”暴涨——找那条峰值打角适中、平顺回线且末拍贴零的轨迹！",
+      hint: "一直在路外会让“位置平方和”较大；快速转向或穿线摆动又会让“变化快慢平方和”增大——找那条峰值打角适中、平顺回线且末拍贴零的轨迹。",
       check: {
         prompt:
           "制定总账单时，为什么要把每一拍的偏离量和打舵角都先“平方”再加起来，而不是直接把带正负号的偏差加在一起？",
         options: [
-          "平方后偏左（+1m）与偏右（-1m）全变正数绝不抵消作弊，且对大偏离成倍重罚、对微小残差温和宽容，求谷底时刚好能一步解出按比例打舵的简洁公式",
+          "平方后偏左（+1m）与偏右（-1m）都变正数，不会互相抵消，且对大偏离成倍重罚、对微小残差罚得较轻，求最小值时对应简单的线性方程",
           "因为平方之后总扣分能变成负数",
           "只是为了让算式看起来更复杂",
         ],
         answer: 0,
         explanation:
-          "平方记账一举三得：① 杜绝左右摇摆正负相消；② 偏 3 米罚 9 分、偏 0.1 米只罚 0.01 分，优先消灭大出界；③ 碗形二次曲线求最低点正好变成简单的线性方程！",
+          "平方求和有三个作用：① 避免左右偏差正负相消；② 偏 3 米罚 9 分、偏 0.1 米只罚 0.01 分，优先减小大偏差；③ 二次函数求最小值对应简单的线性方程。",
       },
     },
     {
       title: "倒推未来账本与半径 1 收缩圈",
-      short: "不用撒几百个点试跑，怎样从终点倒推 41 轮算出稳态比例并确认不发散？",
+      short: "不用试跑几百条轨迹，怎样从终点倒推 41 轮算出稳定比例并确认不发散？",
       question:
-        "不用像上一课 DWA 那样撒几百条线试跑，控制器是怎样从最后一步往前倒推，仅用 41 轮就锁死四把打舵比例的？为什么右图圆点收进“半径 1 绿圈”就保证绝不失控？",
+        "不用像上一课 DWA 那样试跑几百条轨迹，控制器是怎样从最后一步往前倒推，仅用 41 轮就得到四个打舵比例的？为什么右图圆点收进“半径 1 绿圈”就保证不发散？",
       hint: "每过一拍，剩余偏差都会乘一次缩放倍数；想一想每拍乘 0.90、乘 1.00 和乘 1.20，连乘几十拍后分别会怎样。",
       check: {
         prompt:
           "切到“② 切换实时车速”看第一项：当车辆在起点刚通电、车速为 0.00 m/s（原地静止）时，这套倒推算法算出的打舵比例是多少？",
         options: [
           "触发除以零报错崩溃",
-          "因为账本分母里垫着正数打舵劳累费 R = 1.0，车速为 0 时安全算出 K = [0, 0, 0, 0]（静止时绝不原地乱拧方向盘，起步加速后自动平顺唤醒）",
+          "因为账本分母里有一个正数打舵罚分 R = 1.0，车速为 0 时也能安全算出 K = [0, 0, 0, 0]（静止时不打舵，起步加速后自动给出非零比例）",
           "直接把方向盘打死到最大 45°",
         ],
         answer: 1,
         explanation:
-          "手工写“除以车速”公式最怕停车除零崩溃；而平方总账单里因为有打舵代价 R 托底，0 速时求逆完全正常，自动输出 0° 静默待命！",
+          "手工写“除以车速”公式在停车时会除零；平方总账单里有打舵代价 R，0 速时求逆仍可正常计算，自动输出 0°。",
       },
     },
     {
-      title: "弯道预打角挑大梁 + 偏差微调",
-      short: "既然自动算出的反馈比例已经是最优了，为什么急弯上删掉预打角会甩出赛道？",
+      title: "弯道预打角与偏差微调",
+      short: "既然自动算出的反馈比例已经是最优了，为什么急弯上删掉预打角会冲出赛道？",
       question:
-        "既然四把尺子的反馈比例已经是精算出来的最优解了，为什么过弯时还要额外加上一项“按道路弯曲度算出的预打角”？如果删掉它会闯什么祸？",
-      hint: "假设小车此刻分毫不差压在半径仅 0.57m 的发卡急左弯中心线上（四个偏差全等于 0），只认偏差的纯反馈会打出多少度方向盘？",
+        "既然四把尺子的反馈比例已经是计算出来的最优解了，为什么过弯时还要额外加上一项“按道路弯曲度算出的预打角”？如果删掉它会出现什么结果？",
+      hint: "假设小车此刻正好在半径仅 0.57m 的发卡急左弯中心线上（四个偏差全等于 0），只认偏差的纯反馈会打出多少度方向盘？",
       check: {
         prompt:
           "已知车身前后轴距为 0.5 m，脚下弯道弯曲度为 +0.20 m⁻¹（即左弯半径 5.0 m），且此刻小车零偏差贴在弯心（四个偏差全为 0）。此时预打角、偏差反馈与总转角各是多少？",
         options: [
           "预打角 0°，偏差反馈 0°，总转角 0°",
-          "预打角约 +5.71°，偏差反馈 0°，总转角约 +5.71°（零偏差时全靠弯道预打角稳稳扶住过弯方向！）",
+          "预打角约 +5.71°，偏差反馈 0°，总转角约 +5.71°（零偏差时全靠弯道预打角提供过弯方向）",
           "预打角 -5.71°，偏差反馈 +5.71°，总转角 0°",
         ],
         answer: 1,
         explanation:
-          "这就是双搭档分工的精妙之处：弯道预打角根据已知道路弯曲程度提前打好 +5.71°，小车根本不需要靠“先甩出弯外攒冤枉偏差”来换取转弯角！",
+          "这就是两项分工：弯道预打角根据已知道路曲率提前打出 +5.71°，小车不需要先偏离到弯外产生偏差，再让反馈产生转角。",
       },
     },
     {
       title: "42.5m 多弯赛道五幕闭环实跑",
-      short: "在 7 路点平滑多弯赛道上，弯道预打角与偏差反馈怎样一唱一和跑完全程？",
+      short: "在 7 路点平滑多弯赛道上，弯道预打角与偏差反馈怎样配合完成全程？",
       question:
-        "在完整的 42.5m 多弯平滑赛道上，每隔 0.1 秒的一拍里，“找最近点 → 前后相减算快慢 → 按车速倒推比例 → 预打角加反馈”是如何默契配合的？",
+        "在完整的 42.5m 多弯平滑赛道上，每隔 0.1 秒的一拍里，“找最近点 → 前后相减算快慢 → 按车速倒推比例 → 预打角加反馈”是怎样配合的？",
       hint: "点选“③ 发卡急弯峰值 (t=10.7s)”并对照底部波形图：琥珀色预打角担了多少度，蓝色反馈又只补了多少度？",
       check: {
         prompt:
@@ -114,26 +114,26 @@
         ],
         answer: 1,
         explanation:
-          "不需要昂贵的侧向测速仪！只要拿“这一拍误差 − 上一拍误差”除以步长 0.1 秒，就能零成本补齐防画龙最关键的两项速度阻尼。",
+          "不需要额外的侧向测速仪，只要拿“这一拍误差 − 上一拍误差”除以步长 0.1 秒，就能得到抑制摆动所需的两项变化率阻尼。",
       },
     },
     {
-      title: "罚分天平调性格与高速打满死区",
-      short: "调大偏离罚分或打舵罚分怎样改变车脾气？为什么 25km/h 冲急弯会脱轨？",
+      title: "权重调整与高速限幅边界",
+      short: "调大偏离罚分或打舵罚分怎样改变响应？为什么 25km/h 冲急弯会冲出赛道？",
       question:
-        "把“在乎压线”权重调大 40 倍，或把“心疼方向盘”调大 500 倍各会练出什么驾驶脾气？如果把车速从 10 km/h 猛提到 25 km/h 冲向发卡急弯，为什么连 LQR 也会甩出赛道？",
+        "把“位置误差”权重调大 40 倍，或把“打舵代价”权重调大 500 倍，各会怎样改变跟踪响应？如果把车速从 10 km/h 提高到 25 km/h 冲向发卡急弯，为什么连 LQR 也会冲出赛道？",
       hint: "想一想：LQR 看的是脚下正下方那一个点，还是前方五米外的急弯？它算账时知不知道方向盘打到 ±45° 就拧不动了？",
       check: {
         prompt:
           "对比本课 LQR 与下一课登场的工业主力控制器 MPC（模型预测控制），标准 LQR 缺少哪两样关键本领，才会在第 ④ 组高速急弯实验中冲出赛道？",
         options: [
           "LQR 算不了四个变量的加减法",
-          "标准 LQR ① 只盯脚下当前点、没有往前看几步的急弯预瞄（不会提前入弯或联动减速），且 ② 算账时不知道方向盘有 ±45° 硬上限（事后一刀切限幅破坏了最优平衡）",
+          "标准 LQR ① 只看当前点、没有向前看几步的急弯预瞄（不会提前入弯或联动减速），且 ② 计算时没有把方向盘 ±45° 限幅写进优化（事后直接裁剪破坏了最优解）",
           "LQR 在直路上也没法把车拉回中心线",
         ],
         answer: 1,
         explanation:
-          "把本课的“平方总账单”搬进“往前看 N 步的滚动预测窗”，再把“转角上限、打舵快慢上限、油门刹车联动”一起写进硬规矩里求解——就是下一课的 MPC！",
+          "把本课的“平方总账单”放进“往前看 N 步的滚动预测窗”，再把“转角上限、打舵速率上限、油门刹车联动”一起写成约束求解，就是下一课的 MPC。",
       },
     },
   ];
@@ -276,7 +276,7 @@
       );
     } else if (answered) {
       feedback = isCorrect
-        ? callout("correct", `<strong>回答正确！</strong>${check.explanation}`)
+        ? callout("correct", `<strong>回答正确。</strong>${check.explanation}`)
         : callout(
             "wrong",
             "<strong>再想一想：</strong>对照左侧画布中的小表结构或实验曲线重试一次，也可点“先看解释”。"
@@ -347,7 +347,7 @@
 
     setScene({
       kicker: "弹簧拉力 + 液压速度阻尼 · 四把尺子协同纠偏",
-      title: `${cleanTitle} → 合成反馈打角 ${cur.fb_deg > 0 ? "+" : ""}${cur.fb_deg.toFixed(2)}°（${cur.fb_deg < 0 ? "向右救车" : "提前向左收舵防画龙！"}）`,
+      title: `${cleanTitle} → 合成反馈打角 ${cur.fb_deg > 0 ? "+" : ""}${cur.fb_deg.toFixed(2)}°（${cur.fb_deg < 0 ? "向右纠偏" : "提前向左回正"}）`,
       caption: "约定：车偏在路线左侧记正，车头逆时针朝左偏记正；负转角代表向右拧方向盘。",
       legend: [
         { swatch: "swatch-ref", label: "参考中心线" },
@@ -387,10 +387,10 @@
     html += `
       <section class="panel-block">
         <p class="panel-label">对比姿态 ① 与姿态 ② 判断</p>
-        <p class="prompt">两辆车离中心线的横向距离一模一样（都在左侧 <code>+0.75 m</code>），为什么姿态 ① 重手向右拧 <code>-16.59°</code>，而姿态 ② 反倒<strong>向左收方向盘 <code>+3.61°</code></strong>？</p>
+        <p class="prompt">两辆车离中心线的横向距离一模一样（都在左侧 <code>+0.75 m</code>），为什么姿态 ① 向右打 <code>-16.59°</code>，而姿态 ② 向左打 <code>+3.61°</code>？</p>
         <div class="choice-row stacked">
-          <button class="choice ${state.answer === "damping" ? "is-correct" : ""}" type="button" data-action="ch1-answer" data-value="damping">因为姿态 ② 车头已经朝右扎（-13.5°）且正以 -0.65 m/s 快速扑向中心线；“快慢尺”和“歪角尺”提前反向踩阻尼刹车，防止冲穿中心线画龙！</button>
-          <button class="choice ${state.answer === "bug" ? "is-wrong" : ""}" type="button" data-action="ch1-answer" data-value="bug">因为程序正负号写反了，偏在左边就应该一律往右猛拧到底</button>
+          <button class="choice ${state.answer === "damping" ? "is-correct" : ""}" type="button" data-action="ch1-answer" data-value="damping">因为姿态 ② 车头已经朝右偏（-13.5°）且正以 -0.65 m/s 快速回到中心线；横移快慢和车头歪角提前产生反向阻尼，防止冲过中心线后左右摆动。</button>
+          <button class="choice ${state.answer === "bug" ? "is-wrong" : ""}" type="button" data-action="ch1-answer" data-value="bug">因为程序正负号写反了，偏在左边就应该一律向右打满</button>
         </div>
       </section>`;
 
@@ -401,13 +401,13 @@
         </div>`;
     } else {
       const msg =
-        "就像带液压闭门器的大门：偏离距离像弹簧往回拉，而横移快慢、车头角与转头快慢像液压阻尼器——当车身已经在高速扑向中心线时，必须提前反向收平车头，才能丝滑贴在线上而不冲过头！";
+        "就像带液压闭门器的大门：偏离距离像弹簧往回拉，而横移快慢、车头角与转头快慢像液压阻尼器——当车身已经在高速回到中心线时，必须提前反向收平车头，才能平稳地贴在线上而不冲过头。";
       if (state.answer === "damping") {
         html += state.helpUsed
           ? callout("neutral", `<strong>速度与角度项提供了防止冲过中心线的超前阻尼。</strong>${msg}`)
-          : callout("correct", `<strong>非常敏锐！</strong>${msg}`);
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>如果姿态 ② 还继续往右猛拧，半秒后就会以更大角度一头扎穿到马路右边去！</strong>${msg}`);
+        html += callout("wrong", `<strong>如果姿态 ② 还继续向右打舵，半秒后就会以更大角度越过中心线到右侧。</strong>${msg}`);
       }
 
       html += deepDiveHtml(
@@ -436,8 +436,8 @@
     setScene({
       kicker: "平方总账单实战 · 偏离平方 + 变化快慢平方 + 歪角平方 + 打舵平方",
       title: picked
-        ? `已揭晓：${CH2_NEUTRAL_META[picked.id].name} 总账单 ${picked.j_total.toFixed(2)}（最低冠军为路线 B：${best.j_total.toFixed(2)} ★）`
-        : "直接点击画布上的路线 A ~ 路线 D，预测谁的 78 拍累计平方总账单最低！",
+        ? `已揭晓：${CH2_NEUTRAL_META[picked.id].name} 总账单 ${picked.j_total.toFixed(2)}（最低的是路线 B：${best.j_total.toFixed(2)} ★）`
+        : "直接点击画布上的路线 A ~ 路线 D，预测哪条路线的 78 拍累计平方总账单最低。",
       caption: "四条路线均从偏左 +1.15m 出发走完 78 拍（7.8 秒），按统一的默认权重天平结账。",
       legend: [
         { swatch: "swatch-ff", label: "路线 A 微幅慢转" },
@@ -501,16 +501,16 @@
           <button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button>
         </div>`;
     } else {
-      const detail = `对照下方彩色堆叠账单：<strong>路线 B（LQR 算出的均衡解）</strong>以适中峰值打角 <code>9.7°</code> 拿到全场最低总账单 <strong><code>${best.j_total.toFixed(2)}</code></strong>！路线 A 虽然几乎不费方向盘（打舵费仅 <code>${ch2.candidates[0].j_u}</code>），但前半程迟迟悬在路外（半程仍偏 <code>+0.30m</code>，位置平方费高达 <code>${ch2.candidates[0].j_e}</code> → 总分 <code>${ch2.candidates[0].j_total}</code>）；路线 C 猛拧 <code>26.0°</code> 急扑让变化快慢罚分飙至 <code>${ch2.candidates[2].j_rates}</code>（总分 <code>${ch2.candidates[2].j_total}</code>）；路线 D 缺少阻尼冲穿中心线至 <code>-0.70m</code> 反复画龙，高达 <code>${ch2.candidates[3].j_total}</code>！`;
+      const detail = `对照下方彩色堆叠账单：<strong>路线 B（LQR 算出的均衡解）</strong>以适中峰值打角 <code>9.7°</code> 得到最低总账单 <strong><code>${best.j_total.toFixed(2)}</code></strong>。路线 A 虽然几乎不费方向盘（打舵费仅 <code>${ch2.candidates[0].j_u}</code>），但前半程一直在路外（半程仍偏 <code>+0.30m</code>，位置平方费为 <code>${ch2.candidates[0].j_e}</code> → 总分 <code>${ch2.candidates[0].j_total}</code>）；路线 C 以 <code>26.0°</code> 快速转向，变化快慢罚分为 <code>${ch2.candidates[2].j_rates}</code>（总分 <code>${ch2.candidates[2].j_total}</code>）；路线 D 缺少阻尼，冲过中心线至 <code>-0.70m</code> 并来回摆动，总分为 <code>${ch2.candidates[3].j_total}</code>。`;
 
       if (picked.id === ch2.best_id) {
         html += state.helpUsed
           ? callout("neutral", `<strong>揭晓最低账单：路线 B 总扣分最低（22.48）。</strong>${detail}`)
-          : callout("correct", `<strong>一击命中！</strong>${detail}`);
+          : callout("correct", `<strong>对。</strong>${detail}`);
       } else {
         html += callout(
           "wrong",
-          `<strong>你选的 ${CH2_NEUTRAL_META[picked.id].name} 总扣分为 ${picked.j_total.toFixed(2)}，高于路线 B 的 ${best.j_total.toFixed(2)}！</strong>${detail}`
+          `<strong>你选的 ${CH2_NEUTRAL_META[picked.id].name} 总扣分为 ${picked.j_total.toFixed(2)}，高于路线 B 的 ${best.j_total.toFixed(2)}。</strong>${detail}`
         );
       }
 
@@ -527,7 +527,7 @@
 
       html += deepDiveHtml(
         "再深入一点：源码二次型目标函数 J = Σ(x_tᵀ Q x_t + u_tᵀ R u_t)",
-        "在仓库默认设置 <code>Q = np.eye(4)</code>、<code>R = np.eye(1)</code> 下，单拍扣分展开就是四把尺子的平方加前轮转角（弧度）的平方：<code>e² + ė² + &theta;_e² + &theta;&#775;_e² + &delta;²</code>。调大 <code>Q</code> 的某一项就更严惩对应误差，调大 <code>R</code> 就更心疼拧方向盘。"
+        "在仓库默认设置 <code>Q = np.eye(4)</code>、<code>R = np.eye(1)</code> 下，单拍扣分展开就是四把尺子的平方加前轮转角（弧度）的平方：<code>e² + ė² + &theta;_e² + &theta;&#775;_e² + &delta;²</code>。调大 <code>Q</code> 的某一项会加重对应误差的罚分，调大 <code>R</code> 会加重打舵罚分。"
       );
       html += checkHtml(index, state);
     }
@@ -564,7 +564,7 @@
 
     let html = questionHtml(index);
     html += purposeBlock(
-      "先点选倒推轮次（第 0 → 41 轮）看位置打舵比例怎样在第 3 轮苏醒并稳定，再切换车速查看自动换挡与右侧收缩圈。"
+      "先点选倒推轮次（第 0 → 41 轮）看位置打舵比例怎样在第 3 轮变为非零并稳定，再切换车速查看自动换挡与右侧收缩圈。"
     );
 
     html += `
@@ -580,7 +580,7 @@
             .map(
               (it) => `
             <button class="toggle-pill ${state.iterIdx === it ? "is-active" : ""}" type="button" data-action="ch3-iter" data-iter="${it}">
-              倒推 ${it} 轮${it === 3 ? " (位置比例苏醒!)" : it === 41 ? " (稳态定格)" : ""}
+              倒推 ${it} 轮${it === 3 ? " (位置比例变为非零)" : it === 41 ? " (稳态)" : ""}
             </button>`
             )
             .join("")}
@@ -603,9 +603,9 @@
     html += `
       <section class="panel-block">
         <p class="panel-label">观察右图“半径 = 1 收缩圈”并判断</p>
-        <p class="prompt">每走一拍，剩余误差都会乘一次系统的“特征缩放倍数”。为什么右侧圆点<strong>全部落在半径为 1 的绿色圆圈内部（大小严格小于 1）</strong>时，就能打包票误差一定会归零？</p>
+        <p class="prompt">每走一拍，剩余误差都会乘一次系统的“特征缩放倍数”。为什么右侧圆点<strong>全部落在半径为 1 的绿色圆圈内部（大小严格小于 1）</strong>时，就能保证误差最终归零？</p>
         <div class="choice-row stacked">
-          <button class="choice ${state.answer === "unit_disk" ? "is-correct" : ""}" type="button" data-action="ch3-answer" data-value="unit_disk">因为连乘 k 拍之后误差变成“倍数^k”：只有倍数大小严格小于 1（如 0.905），连乘几十次才会像打九折再打九折一样指数级缩到 0；大于 1 就会越滚越大失控！</button>
+          <button class="choice ${state.answer === "unit_disk" ? "is-correct" : ""}" type="button" data-action="ch3-answer" data-value="unit_disk">因为连乘 k 拍之后误差变成“倍数^k”：只有倍数大小严格小于 1（如 0.905），连乘几十次才会像打九折再打九折一样指数级缩到 0；大于 1 就会逐渐增大、失去稳定。</button>
           <button class="choice ${state.answer === "outside" ? "is-wrong" : ""}" type="button" data-action="ch3-answer" data-value="outside">倍数越大代表纠偏越有力，应该落在半径 1 圆圈外面才好</button>
         </div>
       </section>`;
@@ -617,18 +617,18 @@
         </div>`;
     } else {
       const msg =
-        "在默认巡航车速 <code>2.78 m/s</code> 下，不管方向盘时有两个倍数卡在 <code>1.0</code>（偏了永远不会自己回来）；经 41 轮倒推算出四把比例 <code>[0.1468, 0.0147, 0.6406, 0.0600]</code> 后，最大缩放倍数降为 <code>0.905 &lt; 1</code>，稳稳收进绿圈！点选上方“倒推 1, 2, 3 轮”还能印证第一章的多米诺骨牌链：因为拧方向盘要隔 3 拍才传到横向位置，所以位置比例直到第 3 轮才从 0 苏醒！";
+        "在默认巡航车速 <code>2.78 m/s</code> 下，不管方向盘时有两个倍数卡在 <code>1.0</code>（偏差不会自行衰减）；经 41 轮倒推得到四个比例 <code>[0.1468, 0.0147, 0.6406, 0.0600]</code> 后，最大缩放倍数降为 <code>0.905 &lt; 1</code>，位于绿圈内。点选上方“倒推 1, 2, 3 轮”还能看到第一章的传递链：因为打方向盘要隔 3 拍才传到横向位置，所以位置比例直到第 3 轮才从 0 变为非零。";
       if (state.answer === "unit_disk") {
         html += state.helpUsed
-          ? callout("neutral", `<strong>每拍缩放倍数严格小于 1 是离散控制渐近稳定的铁律。</strong>${msg}`)
-          : callout("correct", `<strong>完全正确！</strong>${msg}`);
+          ? callout("neutral", `<strong>每拍缩放倍数严格小于 1 是离散控制渐近稳定的条件。</strong>${msg}`)
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>如果每拍放大 1.2 倍，仅走 20 拍（2 秒）偏差就会暴涨 1.2²⁰ ≈ 38 倍冲下路基！必须严格小于 1！</strong>${msg}`);
+        html += callout("wrong", `<strong>如果每拍放大 1.2 倍，走 20 拍（2 秒）偏差就会增大到 1.2²⁰ ≈ 38 倍，偏离参考线。倍数必须严格小于 1。</strong>${msg}`);
       }
 
       html += deepDiveHtml(
         "再深入一点：源码 solve_DARE / dlqr 与高速自动降比例",
-        "对应仓库第 59–89 行：倒推稳态账本在控制理论中叫<strong>离散代数黎卡提方程（DARE）</strong> <code>X = AᵀXA - AᵀXB(R+BᵀXB)⁻¹BᵀXA + Q</code>，收敛后一步算出最优增益矩阵 <code>K = (BᵀXB + R)⁻¹(BᵀXA)</code>，右侧绿圈里的圆点则是闭环矩阵 <code>A - B·K</code> 的复特征值。切到“② 切换实时车速”还能看到：当车速从 <code>1.2 m/s</code> 升到 <code>6.0 m/s</code> 时，<code>dlqr</code> 自动把位置比例从 <code>0.346</code> 调轻到 <code>0.059</code>，无需人工写分段调参表！"
+        "对应仓库第 59–89 行：倒推稳态账本在控制理论中叫<strong>离散代数黎卡提方程（DARE）</strong> <code>X = AᵀXA - AᵀXB(R+BᵀXB)⁻¹BᵀXA + Q</code>，收敛后一步算出最优增益矩阵 <code>K = (BᵀXB + R)⁻¹(BᵀXA)</code>，右侧绿圈里的圆点则是闭环矩阵 <code>A - B·K</code> 的复特征值。切到“② 切换实时车速”还能看到：当车速从 <code>1.2 m/s</code> 升到 <code>6.0 m/s</code> 时，<code>dlqr</code> 自动把位置比例从 <code>0.346</code> 调轻到 <code>0.059</code>，不需要人工写分段调参表。"
       );
       html += checkHtml(index, state);
     }
@@ -651,21 +651,21 @@
     const curMode = ch4.modes.find((m) => m.key === state.modeKey) || ch4.modes[0];
 
     setScene({
-      kicker: "过弯黄金双搭档 · 弯道几何预打角 + 最优偏差反馈",
+      kicker: "弯道几何预打角 + 最优偏差反馈",
       title: revealed
         ? `${curMode.title.split(" (")[0]} → 全程最大横向偏离 ${curMode.max_abs_e.toFixed(2)} m`
         : "42.5m 赛道发卡急左弯（转弯半径仅 0.57m）：删掉弯道预打角，只靠偏差反馈能贴住弯心吗？",
       caption: "右上卡片展示前后轮距与弯道半径的几何三角形，右下对比全程横向偏离曲线。",
       legend: [
         { swatch: "swatch-ref", label: "平滑参考赛道" },
-        { swatch: "swatch-best", label: "预打角 + 反馈双搭档" },
+        { swatch: "swatch-best", label: "预打角 + 反馈" },
         { swatch: "swatch-warn", label: "仅靠偏差反馈 (无预打角)" },
       ],
     });
 
     let html = questionHtml(index);
     html += purposeBlock(
-      "先预测纯偏差反馈在急发卡弯上的表现，再切换对比“双搭档”“仅反馈”与“仅预打角”三条实跑轨迹。"
+      "先预测纯偏差反馈在急发卡弯上的表现，再切换对比“前馈 + 反馈”“仅反馈”与“仅预打角”三条实跑轨迹。"
     );
 
     html += `
@@ -674,7 +674,7 @@
         <p class="prompt">右上角发卡急弯半径仅 <code>0.566 m</code>，几何上前轮必须左转 <strong><code>+41.4°</code></strong> 才能沿着圆弧拐弯。如果删掉弯道预打角、只保留“有偏差才打舵”的反馈，会发生什么？</p>
         <div class="choice-row stacked">
           <button class="choice ${state.prediction === "zero_err" ? "is-wrong" : ""}" type="button" data-action="ch4-predict" data-value="zero_err">照样能保持 0 偏差分毫不差贴着弯心拐过去</button>
-          <button class="choice ${state.prediction === "curve_lag" ? "is-correct" : ""}" type="button" data-action="ch4-predict" data-value="curve_lag">必然大幅甩出弯外！因为偏差为 0 时纯反馈只输出 0° 直冲，车子必须先甩出弯道攒出老大一截冤枉偏差，才能向反馈“讨来”转弯角！</button>
+          <button class="choice ${state.prediction === "curve_lag" ? "is-correct" : ""}" type="button" data-action="ch4-predict" data-value="curve_lag">必然大幅偏离弯道。因为偏差为 0 时纯反馈只输出 0°，车子必须先偏离到弯外产生偏差，反馈才会给出转角。</button>
         </div>
       </section>`;
 
@@ -685,13 +685,13 @@
         </div>`;
     } else {
       const msg =
-        "实跑揭晓：删掉预打角后（切换看 ② 仅反馈），小车在发卡弯因缺少 <code>+41.4°</code> 提前转角直接往外甩出 <strong><code>2.62 m</code></strong> 脱轨漏弯！反过来如果删掉反馈只留闭眼预打角（③ 仅开环前馈），起步夹角与每拍微小误差无人修补，一路歪出 <code>20.98 m</code>——<strong>预打角扛下已知弯道大头，反馈抹平未知偏差微差，缺谁都不行！</strong>";
+        "实跑结果：删掉预打角后（② 仅反馈），小车在发卡弯因缺少 <code>+41.4°</code> 提前转角向外偏出 <strong><code>2.62 m</code></strong>，未能贴住弯道；反过来，删掉反馈只留预打角（③ 仅开环前馈），起步夹角与每拍微小误差无人修正，偏差增大到 <code>20.98 m</code>。<strong>预打角承担已知弯道的主要转角，反馈修正未知的小偏差，两者都需要。</strong>";
       if (state.prediction === "curve_lag") {
         html += state.helpUsed
-          ? callout("neutral", `<strong>纯偏差反馈在弯道上天生存在“不偏不打舵”的稳态滞后。</strong>${msg}`)
-          : callout("correct", `<strong>一针见血！</strong>${msg}`);
+          ? callout("neutral", `<strong>纯偏差反馈在弯道上本身存在“不偏不打舵”的稳态滞后。</strong>${msg}`)
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>想一想：如果四个偏差全等于 0，那按比例乘出来也是 0°，方向盘纹丝不动怎么拐过半径半米的急弯呢？</strong>${msg}`);
+        html += callout("wrong", `<strong>如果四个偏差全等于 0，按比例乘出来的转角也是 0°，方向盘不动，车辆怎么拐过半径半米的急弯？</strong>${msg}`);
       }
 
       html += `
@@ -772,9 +772,9 @@
     html += `
       <section class="panel-block">
         <p class="panel-label">读图判断</p>
-        <p class="prompt">点击 <code>③ 发卡急弯峰值 (t=10.7s)</code> 看底部波形：在正常巡航过弯段（<code>4s ~ 17s</code>），为什么琥珀色<strong>弯道预打角</strong>一路挑起了高达 <code>+40.1°</code> 的大梁，而蓝色<strong>偏差反馈</strong>只需轻轻补 <code>-1.5°</code>？</p>
+        <p class="prompt">点击 <code>③ 发卡急弯峰值 (t=10.7s)</code> 看底部波形：在正常巡航过弯段（<code>4s ~ 17s</code>），为什么琥珀色<strong>弯道预打角</strong>承担的转角达到 <code>+40.1°</code>，而蓝色<strong>偏差反馈</strong>只需补 <code>-1.5°</code>？</p>
         <div class="choice-row stacked">
-          <button class="choice ${state.answer === "division_of_labor" ? "is-correct" : ""}" type="button" data-action="ch5-answer" data-value="division_of_labor">因为平滑样条赛道提前备好了每一处的精准弯曲度，预打角主动抵消了 96% 的过弯几何需求；反馈只需修补小角度近似和每拍步长带来的厘米级微差，自然轻松自如！</button>
+          <button class="choice ${state.answer === "division_of_labor" ? "is-correct" : ""}" type="button" data-action="ch5-answer" data-value="division_of_labor">因为平滑样条赛道提前给出了每一处的弯曲度，预打角抵掉了 96% 的过弯几何需求；反馈只需修正小角度近似和每拍步长带来的厘米级偏差。</button>
           <button class="choice ${state.answer === "fb_broken" ? "is-wrong" : ""}" type="button" data-action="ch5-answer" data-value="fb_broken">因为进弯之后反馈模块罢工关机了，打舵比例变成了 0</button>
         </div>
       </section>`;
@@ -786,13 +786,13 @@
         </div>`;
     } else {
       const msg =
-        "再切回 <code>① 起步对准入弯 (t=0.2s)</code> 看一眼：刚出发时车头朝东（<code>0°</code>）而赛道切线朝右下（<code>-28.6°</code>），此时反馈挺身而出猛打 <code>-25.5°</code> 迅速把车头掰上正轨；一旦汇入赛道，预打角接管弯道大轮廓、反馈守住厘米级精度，42.5 米全程平均偏差仅 <strong><code>11.1 cm</code></strong>！";
+        "再切回 <code>① 起步对准入弯 (t=0.2s)</code> 看一眼：刚出发时车头朝东（<code>0°</code>）而赛道切线朝右下（<code>-28.6°</code>），此时反馈输出 <code>-25.5°</code>，使车头转向赛道方向；一旦汇入赛道，预打角承担弯道主要转角、反馈修正厘米级偏差，42.5 米全程平均偏差仅 <strong><code>11.1 cm</code></strong>。";
       if (state.answer === "division_of_labor") {
         html += state.helpUsed
           ? callout("neutral", `<strong>已知道路弯曲交给预打角，未知实时偏差交给最优反馈。</strong>${msg}`)
-          : callout("correct", `<strong>透彻！</strong>${msg}`);
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>反馈比例一直在线站岗！蓝线之所以接近 0°，恰恰证明车身已经被牢牢按在赛道中心几厘米以内啦！</strong>${msg}`);
+        html += callout("wrong", `<strong>反馈始终在计算；蓝线接近 0°，说明车身已经在赛道中心几厘米以内。</strong>${msg}`);
       }
 
       html += deepDiveHtml(
@@ -815,18 +815,18 @@
         <p class="eyebrow">路径跟踪控制演进 · 本课收束规则卡</p>
         <h2 id="summary-title">LQR 最优转向控制的四句话</h2>
         <ol class="summary-list">
-          <li><strong>四尺合体装阻尼：</strong>同时盯住偏多远、横移快慢、车头歪角、转头快慢，快到中心线前提前反向收舵，根治左右画龙。</li>
-          <li><strong>平方总账倒推解：</strong>用偏离罚分与打舵劳累分列平方总账单，从终点倒推几十轮自动锁定最佳比例，每拍误差乘小于 1 的倍数稳稳归零。</li>
-          <li><strong>预打扛弯·反馈修偏：</strong>按车长与弯道弯曲度提前给预打角消除外甩滞后，让最优反馈专心抹平厘米级扰动。</li>
-          <li><strong>看清短视与死区边界：</strong>标准 LQR 看不见前方急弯、算账时也不认 <code>±45°</code> 机械死区——补上“未来多步视野 + 显式硬上限”，就升级为下一课 <strong>MPC</strong>！</li>
+          <li><strong>四把尺子同时进入反馈：</strong>同时考虑偏多远、横移快慢、车头歪角、转头快慢，快到中心线前提前反向打舵，抑制左右摆动。</li>
+          <li><strong>平方总账倒推解：</strong>用偏离罚分与打舵罚分列平方总账单，从终点倒推几十轮得到比例，每拍误差乘小于 1 的倍数逐步归零。</li>
+          <li><strong>预打角承担弯道、反馈修正偏差：</strong>按车长与弯道曲率提前计算预打角，减少进入弯道时的滞后，让反馈修正厘米级偏差。</li>
+          <li><strong>看清短视与限幅边界：</strong>标准 LQR 没有前方急弯预瞄，计算时也不考虑 <code>±45°</code> 限幅——补上“未来多步视野 + 显式硬上限”，就升级为下一课 <strong>MPC</strong>。</li>
         </ol>
 
         <table class="compare-table" aria-label="路径跟踪四代算法对比">
           <thead>
-            <tr><th>控制器</th><th>看什么线索</th><th>怎么定参数</th><th>能力天花板</th></tr>
+            <tr><th>控制器</th><th>看什么线索</th><th>怎么定参数</th><th>能力边界</th></tr>
           </thead>
           <tbody>
-            <tr><td><strong>Pure Pursuit</strong></td><td>后轴瞄前方圆弧靶点</td><td>手工试凑前视距离</td><td>看太远切弯角，看太近画龙</td></tr>
+            <tr><td><strong>Pure Pursuit</strong></td><td>后轴瞄前方圆弧靶点</td><td>手工试凑前视距离</td><td>看太远切弯，看太近左右摆动</td></tr>
             <tr><td><strong>Stanley</strong></td><td>前轴偏离 + 车头歪角</td><td>手工试凑单个增益</td><td>缺变化快慢阻尼，增益大易抖振</td></tr>
             <tr><td><strong>LQR（本课）</strong></td><td>四把阻尼尺 + 脚下弯曲度</td><td>平方总账倒推自动求出</td><td>无前方急弯预瞄，无显式转角硬上限</td></tr>
             <tr><td><strong><a class="inline-link" href="../mpc-speed-steer/index.html" data-external="true">MPC（第 17 课）</a></strong></td><td>未来多步参考路线珠串</td><td>带硬上限滚动在线求解</td><td>提前减速预转弯，计算量高于 LQR</td></tr>
@@ -836,7 +836,7 @@
         <p class="next-lesson">
           <strong>衔接与下一步：</strong><br>
           • 回看概念桥：<a class="inline-link" href="../optimal-feedback/index.html">第 15.5 课：阻尼刹车、平方总账与前馈扛弯</a> · 局部避障对照：<a class="inline-link" href="../dwa/index.html" data-external="true">第 15 课：DWA 动态窗口法</a><br>
-          • 下一站先走概念桥：<a class="inline-link" href="../horizon-constraints/index.html">第 16.5 课：前瞻珠串、切线截距与硬围栏</a> → 再进 <a class="inline-link" href="../mpc-speed-steer/index.html" data-external="true">第 17 课：MPC 模型预测速度与转向控制 →</a>（看带未来 5 步远光灯与硬围栏的控制器，怎样在同一道 25km/h 发卡弯把 6.76m 脱轨压回 22.1cm 稳稳完赛！）<br>
+          • 下一站先走概念桥：<a class="inline-link" href="../horizon-constraints/index.html">第 16.5 课：前瞻珠串、切线截距与硬围栏</a> → 再进 <a class="inline-link" href="../mpc-speed-steer/index.html" data-external="true">第 17 课：MPC 模型预测速度与转向控制 →</a>（看带未来 5 步预瞄与硬围栏的控制器，怎样在同一道 25km/h 发卡弯把 6.76m 的偏离降到 22.1cm 并完成赛道。）<br>
           • 全局总览：返回 <a class="inline-link" href="../index.html">20 门算法学习地图</a>
         </p>
         <div class="action-row" style="margin-top: 12px;">
@@ -856,30 +856,30 @@
     const cur = ch6.cases.find((c) => c.key === state.caseKey) || ch6.cases[3];
 
     setScene({
-      kicker: "罚分天平性格整定与高速能力边界 · 通向第 17 课 MPC",
+      kicker: "权重整定与高速能力边界 · 通向第 17 课 MPC",
       title: revealed
-        ? `${cur.title.split(" (")[0]} → ${cur.reached ? `平均偏差 ${(cur.rmse_e * 100).toFixed(1)}cm` : `顶死 ±45° 限幅 ${cur.sat_count} 拍冲出赛道！`}`
-        : "带入弯偏离 (-1.25m, -18°) 实测：罚分天平怎样改变车脾气？高速冲急弯为何脱轨？",
-      caption: "下方波形展示前轮实际转角与 ±45° 机械打满红虚线的触碰情况。",
+        ? `${cur.title.split(" (")[0]} → ${cur.reached ? `平均偏差 ${(cur.rmse_e * 100).toFixed(1)}cm` : `达到 ±45° 限幅 ${cur.sat_count} 拍，冲出赛道`}`
+        : "带入弯偏离 (-1.25m, -18°) 实测：权重怎样改变跟踪响应？高速冲急弯为何冲出赛道？",
+      caption: "下方波形展示前轮实际转角与 ±45° 限幅红虚线的触碰情况。",
       legend: [
         { swatch: "swatch-best", label: "默认均衡基线" },
         { swatch: "swatch-fb", label: "当前实验轨迹" },
-        { swatch: "swatch-warn", label: "25km/h 打满脱轨轨迹" },
+        { swatch: "swatch-warn", label: "25km/h 达到限幅冲出赛道轨迹" },
       ],
     });
 
     let html = questionHtml(index);
     html += purposeBlock(
-      "先预测 25 km/h 高速冲入发卡急弯时标准 LQR 的命运，再切换四组受控实验，打通迈向第 17 课 MPC 的逻辑。"
+      "先预测 25 km/h 高速冲入发卡急弯时标准 LQR 的情况，再切换四组受控实验，说明迈向第 17 课 MPC 的逻辑。"
     );
 
     html += `
       <section class="panel-block">
         <p class="panel-label">先预测再揭示</p>
-        <p class="prompt">发卡急弯处光靠弯道预打角就要占去 <code>+41.4°</code>（紧贴 <code>±45°</code> 机械死区！）。如果把巡航车速从 <code>10 km/h</code> 猛提到 <code>25 km/h</code>，而标准 LQR 仍只看车轮正下方那一点、算账时也不考虑方向盘死区，会发生什么？</p>
+        <p class="prompt">发卡急弯处光靠弯道预打角就要占去 <code>+41.4°</code>（接近 <code>±45°</code> 限幅）。如果把巡航车速从 <code>10 km/h</code> 提高到 <code>25 km/h</code>，而标准 LQR 仍只看车轮正下方那一点、计算时也不考虑 <code>±45°</code> 限幅，会发生什么？</p>
         <div class="choice-row stacked">
           <button class="choice ${state.prediction === "auto_brake" ? "is-wrong" : ""}" type="button" data-action="ch6-predict" data-value="auto_brake">LQR 会提前 5 米预见到前方有急弯，主动把车速降下来并留出转角余量</button>
-          <button class="choice ${state.prediction === "saturate_blowout" ? "is-correct" : ""}" type="button" data-action="ch6-predict" data-value="saturate_blowout">入弯前看脚下还是缓路，毫无减速或预转准备；一头扎进急弯后方向盘连续顶死 ±45° 机械死区，因转弯半径不够被惯性甩出赛道！</button>
+          <button class="choice ${state.prediction === "saturate_blowout" ? "is-correct" : ""}" type="button" data-action="ch6-predict" data-value="saturate_blowout">入弯前只能看到脚下附近，几乎没有减速或预转准备；进入急弯后方向盘连续达到 ±45° 限幅，因转弯半径不够冲出赛道。</button>
         </div>
       </section>`;
 
@@ -890,13 +890,13 @@
         </div>`;
     } else {
       const msg =
-        "实跑揭晓：在 <code>25 km/h</code> 高速下（④ 高速过急弯边界），前轮连续 <strong><code>32 拍</code></strong> 死死顶在 <code>+45°</code> 机械上限上拧不动了，直接甩出赛道 <strong><code>6.76 m</code></strong>！再切换 ①②③ 看罚分天平的威力：重罚偏离（<code>Q_e=40, R=0.05</code>）把汇入时间从 <code>3.0 s</code> 砍半到 <strong><code>1.4 s</code></strong>，代价是方向盘累计来回摆动暴增 7 倍；而心疼方向盘（<code>R=500</code>）全程零打满、手感如丝般柔顺，只是回线更慢、平均偏差升至 <code>35.4 cm</code>。";
+        "实跑结果：在 <code>25 km/h</code> 高速下（④ 高速过急弯边界），前轮连续 <strong><code>32 拍</code></strong> 停在 <code>+45°</code> 上限，冲出赛道 <strong><code>6.76 m</code></strong>。再切换 ①②③ 看权重影响：增大偏离权重（<code>Q_e=40, R=0.05</code>）把汇入时间从 <code>3.0 s</code> 减半到 <strong><code>1.4 s</code></strong>，代价是方向盘累计来回摆动增大 7 倍；增大打舵权重（<code>R=500</code>）则全程不达到限幅，只是回到中心线更慢、平均偏差升至 <code>35.4 cm</code>。";
       if (state.prediction === "saturate_blowout") {
         html += state.helpUsed
-          ? callout("neutral", `<strong>只看脚下一点且无视机械死区，在高速急弯下必然触发限幅失稳。</strong>${msg}`)
-          : callout("correct", `<strong>判断神准！</strong>${msg}`);
+          ? callout("neutral", `<strong>只看脚下一点且不考虑 ±45° 限幅，在高速急弯下会触发限幅失稳。</strong>${msg}`)
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
-        html += callout("wrong", `<strong>标准 LQR 只读正下方最近点，根本没开远光灯往前看！冲进急弯顶死 ±45° 死区后当场甩飞 6.76m！</strong>${msg}`);
+        html += callout("wrong", `<strong>标准 LQR 只读取正下方最近点，没有向前预瞄；冲进急弯达到 ±45° 限幅后，冲出赛道 6.76m。</strong>${msg}`);
       }
 
       html += `
@@ -915,10 +915,10 @@
         <div class="inspect-card">
           <p class="inspect-title">${cur.title} 实跑成绩单</p>
           <dl class="inspect-grid">
-            <div><dt>完赛状态 / 汇入用时</dt><dd><strong>${cur.reached ? "✓ 顺利完赛" : "✗ 急弯甩出赛道"}</strong> / ${cur.settle_t !== null ? `${cur.settle_t}s` : "—"}</dd></div>
+            <div><dt>完赛状态 / 汇入用时</dt><dd><strong>${cur.reached ? "✓ 顺利完赛" : "✗ 急弯冲出赛道"}</strong> / ${cur.settle_t !== null ? `${cur.settle_t}s` : "—"}</dd></div>
             <div><dt>全程平均偏差 / 最大偏离</dt><dd>${(cur.rmse_e * 100).toFixed(1)} cm / ${cur.max_abs_e.toFixed(2)} m</dd></div>
             <div><dt>打舵耗能 / 累计摆幅</dt><dd>${cur.steer_energy.toFixed(3)} / ${cur.steer_tv.toFixed(1)} rad</dd></div>
-            <div><dt>顶死 ±45° 死区拍数</dt><dd>${cur.sat_count} 拍</dd></div>
+            <div><dt>达到 ±45° 限幅拍数</dt><dd>${cur.sat_count} 拍</dd></div>
           </dl>
         </div>`;
 

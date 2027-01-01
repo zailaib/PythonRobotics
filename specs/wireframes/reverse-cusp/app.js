@@ -106,21 +106,21 @@
         `<rect x="14" y="14" width="332" height="222" rx="12" fill="#fbfdff" />`,
         // Left sub-box: broken polyline kink
         `<rect x="24" y="48" width="148" height="150" rx="9" fill="#fff8f7" stroke="#f3c6c0" />`,
-        svgText(98, 66, "✗ 折线尖角（不可开）", {
+        svgText(98, 66, "✗ 折线尖角（不可行驶）", {
           cls: "point-label",
           fill: C.red,
           size: "9.8",
         }),
         `<path d="M 46 164 L 92 104 L 152 154" fill="none" stroke="${C.red}" stroke-width="2.6" stroke-dasharray="5 3" />`,
         `<circle cx="92" cy="104" r="4.5" fill="${C.red}" />`,
-        svgText(98, 184, "车头需零秒突变 85°！", {
+        svgText(98, 184, "车头朝向需突变 85°", {
           cls: "chart-soft",
           fill: C.red,
         }),
 
         // Right sub-box: Reeds-Shepp gear-shift cusp
         `<rect x="186" y="48" width="150" height="150" rx="9" fill="#f2fbf8" stroke="#bce3d8" />`,
-        svgText(261, 66, "✓ 换挡尖点 ◆（丝滑可开）", {
+        svgText(261, 66, "✓ 换挡尖点 ◆（可通行）", {
           cls: "point-label",
           fill: C.teal,
           size: "9.8",
@@ -131,16 +131,16 @@
         `<path d="M 214 136 Q 266 136 314 92" fill="none" stroke="${C.teal}" stroke-width="3.2" />`,
         arrowSvg(214, 136, 248, 136, C.orange, 2.0),
         diamondSvg(214, 136, 5.2, C.orange),
-        svgText(261, 184, "停稳换挡，车头朝向 100% 连续！", {
+        svgText(261, 184, "停稳换挡，车头朝向连续", {
           cls: "chart-soft",
           fill: C.teal,
         }),
 
-        svgText(180, 34, "关键区别：尖点处先刹停 (车速=0)，前后车头切线严丝合缝", {
+        svgText(180, 34, "关键区别：尖点处先停到零速 (车速=0)，前后车头切线方向相同", {
           cls: "chart-note",
           fill: C.teal,
         }),
-        svgText(180, 224, "紫虚线倒车到位 → 原地换前进挡反打舵 → 青实线平顺发车", {
+        svgText(180, 224, "紫虚线倒车到位 → 原地换前进挡并反向转向 → 青实线前进", {
           cls: "chart-soft",
           fill: C.inkSoft,
         }),
@@ -168,7 +168,7 @@
           anchor: "start",
           fill: C.muted,
         }),
-        svgText(cx + 62, cy - 22, "(硬兜大半圈！)", {
+        svgText(cx + 62, cy - 22, "(绕过大半圈)", {
           cls: "chart-soft",
           anchor: "start",
           fill: C.muted,
@@ -179,11 +179,11 @@
           fill: C.purple,
           size: "9.8",
         }),
-        svgText(180, 34, "解锁倒挡后：超过 180° 的圆弧统统改成反向短弧！", {
+        svgText(180, 34, "加入倒挡后：超过 180° 的圆弧改为反向短弧", {
           cls: "chart-note",
           fill: C.purple,
         }),
-        svgText(180, 224, "角度规整收窄到 [-180°, +180°]，路程立省三分之二", {
+        svgText(180, 224, "角度范围收窄到 [-180°, +180°]，路程减少三分之二", {
           cls: "chart-soft",
           fill: C.inkSoft,
         }),
@@ -211,7 +211,7 @@
         }),
         // Wrong sum box
         `<rect x="34" y="134" width="292" height="32" rx="8" fill="#fff1f0" stroke="#f3c6c0" />`,
-        svgText(180, 154, "✗ 错误：(+4.0) + (-3.0) = 1.0 米（倒车不退里程表！）", {
+        svgText(180, 154, "✗ 错误：(+4.0) + (-3.0) = 1.0 米（倒车不减少里程）", {
           cls: "point-label",
           fill: C.red,
           size: "9.5",
@@ -227,7 +227,7 @@
           cls: "chart-note",
           fill: C.teal,
         }),
-        svgText(180, 226, "谁让轮胎在地上滚过的总米数最少，谁就是最短冠军", {
+        svgText(180, 226, "轮胎在地上滚过的总米数最少，就是最短的路线", {
           cls: "chart-soft",
           fill: C.inkSoft,
         }),
@@ -277,7 +277,7 @@
         flipOp: "原样保留输出（不改号、不换左右）",
         word: "左进 | 右退 | 左进",
         total: "4.6 米（与 ④ 并列最短 ★）",
-        cap: "基础算式原本只会算“先左进、再右退、最后左进”这一种套路。",
+        cap: "基础算式原本只会算“先左进、再右退、最后左进”这一种组合。",
       },
       flip_time: {
         title: "② 倒放录像魔镜：左退(-2.6m) | 右进(+1.4m) | 左退(-3.6m) = 7.6m",
@@ -293,8 +293,8 @@
         query: "镜像查询 (-前, 左, -朝向)",
         flipOp: "把算出的三段长度全部加负号（正↔退互换）",
         word: "左退 | 右进 | 左退",
-        total: "7.6 米（精准命中同一终点！）",
-        cap: "就像把行车记录仪倒着放：原本往前开的动作全变成倒车，分毫不差停进同一个终点！",
+        total: "7.6 米（到达同一终点）",
+        cap: "就像把行车记录仪倒着放：原本前进的动作变成倒车，仍到达同一个终点。",
       },
       flip_lr: {
         title: "③ 左右照镜魔镜：右进(+2.9m) | 左退(-2.5m) | 右进(+2.2m) = 7.6m",
@@ -310,8 +310,8 @@
         query: "镜像查询 (前, -左, -朝向)",
         flipOp: "把方向盘字母全部“左 ↔ 右”互换",
         word: "右进 | 左退 | 右进",
-        total: "7.6 米（精准命中同一终点！）",
-        cap: "沿起点车头方向放一面镜子左右对折，不用重写一行三角函数，右起手方案自动到手！",
+        total: "7.6 米（到达同一终点）",
+        cap: "沿起点车头方向放一面镜子做左右反射，不需要另写一套三角函数，就能得到右起手的方案。",
       },
       flip_both: {
         title: "④ 双镜同开：右退(-0.7m) | 左进(+2.5m) | 右退(-1.4m) = 4.6m ★",
@@ -328,7 +328,7 @@
         flipOp: "段长全翻正负号 + 方向盘左↔右互换",
         word: "右退 | 左进 | 右退",
         total: "4.6 米（与 ① 并列最短 ★）",
-        cap: "两面魔镜同时打开，既有倒车起手又有右打舵镜像——1 套公式稳稳变出 4 条候选曲线！",
+        cap: "两面魔镜同时使用，既有倒车起手又有右转镜像：1 套公式得到 4 条候选曲线。",
       },
     };
 
@@ -371,8 +371,8 @@
 
     svgEl.innerHTML = out;
     readoutEl.innerHTML = `
-      <div class="readout-item"><span>第 1 步：怎样喂坐标</span><strong>${cur.query}</strong></div>
-      <div class="readout-item"><span>第 2 步：怎样翻结果</span><strong>${cur.flipOp}</strong></div>
+      <div class="readout-item"><span>第 1 步：怎样输入坐标</span><strong>${cur.query}</strong></div>
+      <div class="readout-item"><span>第 2 步：怎样变换结果</span><strong>${cur.flipOp}</strong></div>
       <div class="readout-item"><span>生成的正倒走法</span><strong>${cur.word}</strong></div>
       <div class="readout-item"><span>轮胎总滚动路程</span><strong>${cur.total}</strong></div>`;
     captionEl.textContent = cur.cap;
@@ -452,13 +452,13 @@
         fill: C.orange,
         size: "9.5",
       });
-      out += svgText(470, 162, "第 2 把右打满倒车：", {
+      out += svgText(470, 162, "第二次右打满倒车：", {
         cls: "point-label",
         anchor: "middle",
         fill: C.purple,
         size: "9.8",
       });
-      out += svgText(470, 180, "车尾右下退 → 车头继续左转 +60°！", {
+      out += svgText(470, 180, "车尾向右下方移动 → 车头继续左转 +60°", {
         cls: "chart-soft",
         anchor: "middle",
         fill: C.purple,
@@ -466,17 +466,17 @@
       out += svgText(
         310,
         34,
-        "三把满舵原地掉头（左进 60° | 右退 60° | 左进 60°）：三次同向叠角，车位分毫不移！",
+        "三次满转原地掉头（左进 60° | 右退 60° | 左进 60°）：三次同向累加，位置回到起点",
         { cls: "chart-note", fill: C.teal }
       );
 
       readoutEl.innerHTML = `
-        <div class="readout-item"><span>第 1 把（左满舵前进）</span><strong>车头 0° → +60°（探向右上尖点）</strong></div>
-        <div class="readout-item"><span>第 2 把（右满舵倒车）</span><strong>车头 +60° → +120°（负负得正同向叠角！）</strong></div>
-        <div class="readout-item"><span>第 3 把（左满舵前进）</span><strong>车头 +120° → +180°（精准停回原地）</strong></div>
-        <div class="readout-item"><span>对比无倒挡绕大圈</span><strong>省去一半以上路程，窄胡同救命绝招</strong></div>`;
+        <div class="readout-item"><span>第 1 次（左满转前进）</span><strong>车头 0° → +60°（到达右侧尖点）</strong></div>
+        <div class="readout-item"><span>第 2 次（右满转倒车）</span><strong>车头 +60° → +120°（转向同向累加）</strong></div>
+        <div class="readout-item"><span>第 3 次（左满转前进）</span><strong>车头 +120° → +180°（回到起点）</strong></div>
+        <div class="readout-item"><span>对比无倒挡绕大圈</span><strong>省去一半以上路程，适合窄巷</strong></div>`;
       captionEl.textContent =
-        "学车背过的口诀“左进、右退、左进”，在数学上就是正负速度乘左右曲率让三次偏航角同向相加！";
+        "驾校里常见的“左进、右退、左进”，在数学上就是正负速度与左右曲率相乘，使三次航向角同向累加。";
     } else if (curSkill === "s_shift") {
       // Parallel parking S-shift: start at (250, 214, 0 deg), goal at (250, 108, 0 deg)
       // 1) Forward right tilt to (346, 228)
@@ -502,7 +502,7 @@
       out += carPoseSvg(250, 214, 0, C.ink, 22, 12);
       out += carPoseSvg(250, 108, 0, C.green, 22, 12);
 
-      out += svgText(362, 236, "尖点①：前探腾出切入角", {
+      out += svgText(362, 236, "尖点①：前进少量转动，形成切入角", {
         cls: "point-label",
         anchor: "start",
         fill: C.orange,
@@ -514,7 +514,7 @@
         fill: C.purple,
         size: "9.5",
       });
-      out += svgText(142, 82, "尖点②：前拉回正", {
+      out += svgText(142, 82, "尖点②：前进回正", {
         cls: "point-label",
         anchor: "end",
         fill: C.orange,
@@ -523,17 +523,17 @@
       out += svgText(
         310,
         34,
-        "四段对称揉库（右进 | 左退 + 右退 | 左进）：中间两把等长倒车弧完美化解侧移难题！",
+        "四段对称侧移（右进 | 左退 + 右退 | 左进）：中间两段等长倒车弧完成侧向移动。",
         { cls: "chart-note", fill: C.purple }
       );
 
       readoutEl.innerHTML = `
-        <div class="readout-item"><span>首尾两小段（前进）</span><strong>一头借角度、一尾回正车头（对称相等）</strong></div>
+        <div class="readout-item"><span>首尾两小段（前进）</span><strong>首段形成角度、末段回正车头（对称相等）</strong></div>
         <div class="readout-item"><span>中间两大段（倒车）</span><strong>左退弧长 = 右退弧长（严格对称 S 弯 ★）</strong></div>
-        <div class="readout-item"><span>解决什么痛点</span><strong>轮子不能横着走时的近距平行侧方停车</strong></div>
+        <div class="readout-item"><span>用于什么情况</span><strong>车轮不能横向移动时的近距平行侧方停车</strong></div>
         <div class="readout-item"><span>换挡尖点次数</span><strong>共 2 次停稳换挡（进→退→进）</strong></div>`;
       captionEl.textContent =
-        "侧方停车教练喊的“倒到一半整把反打方向盘”，背后就是四圆弧家族里“中间两段倒车弧严格等长”的几何对称定理！";
+        "侧方停车中“倒到一半反向转动方向盘”，对应四圆弧方案里“中间两段倒车弧严格等长”的几何对称关系。";
     } else {
       // 90-degree transition sectors in 5-segment bay-to-bay shift: L+ | R-90 S- L-90 | R+
       // Bay 1 at (146, 214, +90 deg), Bay 2 at (474, 214, +90 deg)
@@ -569,12 +569,12 @@
 
       out += svgText(184, 152, "90°", { cls: "point-label", fill: C.purple, size: "10.5" });
       out += svgText(436, 152, "90°", { cls: "point-label", fill: C.purple, size: "10.5" });
-      out += svgText(310, 98, "直道段与两边圆心连线严格垂直 ⇒ 无任何斜切抄近道余量 ★", {
+      out += svgText(310, 98, "直道段与两边圆心连线垂直 ⇒ 没有斜切缩短的余地 ★", {
         cls: "point-label",
         fill: C.purple,
         size: "9.6",
       });
-      out += svgText(310, 294, "五段封顶：进 | 90°退弧 + 直退 + 90°退弧 | 进（超过 5 段必可化简！）", {
+      out += svgText(310, 294, "最多 5 段：进 | 90°退弧 + 直退 + 90°退弧 | 进（超过 5 段时可以化简）", {
         cls: "point-label",
         fill: C.teal,
         size: "9.6",
@@ -582,17 +582,17 @@
       out += svgText(
         310,
         34,
-        "直角过渡铁律：夹在换向尖点与直道之间的圆弧，不多不少必定精确转满 90°！",
+        "直角过渡：尖点与直道之间的圆弧正好转满 90°。",
         { cls: "chart-note", fill: C.purple }
       );
 
       readoutEl.innerHTML = `
-        <div class="readout-item"><span>为什么恰是 90°？</span><strong>转角不为 90° 时总能挪尖点拉斜线抄近道</strong></div>
-        <div class="readout-item"><span>带来什么计算红利</span><strong>未知圆弧角直接变常数 90°，勾股定理一步解</strong></div>
-        <div class="readout-item"><span>全局最多需要几段</span><strong>最多 5 段封顶（再多段数都能压回 ≤5 段）</strong></div>
-        <div class="readout-item"><span>典型应用场景</span><strong>相邻垂直车位换库、窄过道长距离倒车入位</strong></div>`;
+        <div class="readout-item"><span>为什么是 90°？</span><strong>转角不为 90° 时，可以通过移动尖点改用斜向直线缩短</strong></div>
+        <div class="readout-item"><span>带来什么化简</span><strong>未知圆弧角变为常数 90°，可用勾股定理直接计算</strong></div>
+        <div class="readout-item"><span>全局最多需要几段</span><strong>最多 5 段（更多段数都可以化为不超过 5 段）</strong></div>
+        <div class="readout-item"><span>典型应用场景</span><strong>相邻垂直车位之间移动、窄过道长距离倒车入位</strong></div>`;
       captionEl.textContent =
-        "第 19 课后半部分的公式里之所以出现固定的四分之一圆周长，全靠这条漂亮的“90° 垂直极值铁律”！";
+        "第 19 课后半部分的公式中出现固定的四分之一圆周长，来源就是“90° 垂直”这一条件。";
     }
 
     svgEl.innerHTML = out;
@@ -608,7 +608,7 @@
     if (shiftEl) {
       shiftEl.innerHTML = [
         `<rect x="10" y="10" width="280" height="200" rx="10" fill="#fbfdff" />`,
-        svgText(150, 28, "加一笔换挡顿挫罚分，告别来回搓车", {
+        svgText(150, 28, "加入换挡顿挫罚分，避免来回换挡", {
           cls: "chart-note",
           fill: C.teal,
         }),
@@ -622,7 +622,7 @@
         }),
         `<rect x="34" y="76" width="142" height="12" rx="4" fill="${C.purple}" fill-opacity="0.75" />`,
         `<rect x="179" y="76" width="66" height="12" rx="4" fill="${C.orange}" />`,
-        svgText(34, 102, "滚距分 + 2笔换挡罚分 ⇒ 综合总账偏高", {
+        svgText(34, 102, "滚动距离分 + 2 次换挡罚分 ⇒ 综合代价较高", {
           cls: "chart-soft",
           anchor: "start",
           fill: C.inkSoft,
@@ -630,7 +630,7 @@
 
         // Row B: 1 shift, smooth mostly forward, wins!
         `<rect x="24" y="122" width="252" height="64" rx="8" fill="#eaf8f1" stroke="#83c9a7" />`,
-        svgText(34, 140, "方案乙：只换 1 次挡顺势入库 ★", {
+        svgText(34, 140, "方案乙：只换 1 次挡直接入库 ★", {
           cls: "point-label",
           anchor: "start",
           fill: C.green,
@@ -638,12 +638,12 @@
         }),
         `<rect x="34" y="150" width="150" height="12" rx="4" fill="${C.teal}" />`,
         `<rect x="187" y="150" width="32" height="12" rx="4" fill="${C.orange}" />`,
-        svgText(34, 176, "少停一次车挂挡 ⇒ 综合总账反超夺冠！", {
+        svgText(34, 176, "少停一次车换挡 ⇒ 综合代价更低", {
           cls: "chart-soft",
           anchor: "start",
           fill: C.green,
         }),
-        svgText(150, 202, "第 20 课正是靠换挡与倒车权重挑出老司机路线", {
+        svgText(150, 202, "第 20 课用换挡与倒车权重选出更合适的路线", {
           cls: "chart-soft",
           fill: C.muted,
         }),
@@ -654,7 +654,7 @@
     if (crashEl) {
       crashEl.innerHTML = [
         `<rect x="10" y="10" width="280" height="200" rx="10" fill="#fbfdff" />`,
-        svgText(150, 28, "中间停着邻车时：无障碍公式全员撞车！", {
+        svgText(150, 28, "中间停着邻车时：无障碍公式的路径会穿过邻车", {
           cls: "chart-note",
           fill: C.red,
         }),
@@ -671,12 +671,12 @@
         `<path d="M 60 152 Q 66 72 152 68 Q 234 68 240 152" fill="none" stroke="${C.green}" stroke-width="3" stroke-dasharray="7 4" />`,
         carPoseSvg(60, 156, 90, C.ink, 18, 10),
         carPoseSvg(240, 156, 90, C.green, 18, 10),
-        svgText(150, 56, "第 20 课：先搜过道绕开邻车，再调本课曲线入库 ★", {
+        svgText(150, 56, "第 20 课：先搜索过道绕开邻车，再调用本课曲线入库 ★", {
           cls: "point-label",
           fill: C.green,
           size: "9.0",
         }),
-        svgText(150, 200, "搞懂本课，自动泊车最后一块拼图就齐了", {
+        svgText(150, 200, "本课是自动泊车最后倒入车位的组成部分", {
           cls: "chart-soft",
           fill: C.muted,
         }),
@@ -714,8 +714,8 @@
           fb.hidden = false;
           fb.className = `bridge-feedback ${right ? "is-correct" : "is-wrong"}`;
           fb.innerHTML = right
-            ? "<strong>完全正确！</strong>倒放录像负责翻转全部前进/倒车正负号，左右翻折负责把左满舵与右满舵对调——两面魔镜一叠加，连全程倒车的交叉切线都不用单独写公式！"
-            : "<strong>再看一遍两面魔镜的分工：</strong>倒放魔镜把“进”全变成“退”，左右魔镜把“左、直、右”翻成“右、直、左”，输出会变成全程倒车的“右退—直退—左退”！";
+            ? "<strong>正确。</strong>倒放录像翻转前进/倒车的正负号，左右翻折把左满转与右满转对调；两面魔镜叠加后，全程倒车的交叉切线不需要单独写公式。"
+            : "<strong>两面魔镜的分工：</strong>倒放魔镜把“进”变成“退”，左右魔镜把“左、直、右”翻成“右、直、左”，输出变成全程倒车的“右退—直退—左退”。";
         }
       }
     });

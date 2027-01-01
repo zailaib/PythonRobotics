@@ -858,7 +858,7 @@ def build_dataset() -> dict:
                 pack_exp(
                     "th_2500",
                     "M_DIST_TH = 25.0（过度宽松）",
-                    "异地标错误认亲 · 整张地图发散崩溃!",
+                    "不同路标被认成同一颗 · 整张地图发散",
                     False,
                     exp_loose,
                 ),

@@ -35,10 +35,10 @@
       <div class="hero">
         <div class="hero-copy">
           <p class="eyebrow">第 18 课 · 光滑运动学曲线与自动泊车三部曲首篇</p>
-          <h1 id="overview-title"><span>Dubins 最短前向曲线：</span><span>四颗贴身转弯圆与六种走法一步到位</span></h1>
-          <p class="hero-question">“第 16、17 课把路线跟踪练得再稳，也得地上先有一条不拐死角的光滑路线；而早期网格与采样规划连出的折线拐角真车根本掰不过去——如果小车方向盘有最小转弯半径、且只能往前开，连接任意起止车位与朝向的最短光滑路线怎么画？”</p>
+          <h1 id="overview-title"><span>Dubins 最短前向曲线：</span><span>四颗贴身转弯圆与六种走法</span></h1>
+          <p class="hero-question">“第 16、17 课把路线跟踪练得再稳，也得地上先有一条不拐死角的光滑路线；而早期网格与采样规划连出的折线拐角真车无法通过——如果小车方向盘有最小转弯半径、且只能往前开，连接任意起止车位与朝向的最短光滑路线怎么画？”</p>
           <p class="hero-lead">
-            根本不用铺网格搜索或反复迭代！任意车姿左右两边各贴着一颗方向盘打满画出的<strong>最小转弯圆</strong>；按“田径场最内道最省路”的直觉，单向前进的最短光滑路线必定只由<strong>左满舵圆弧 <code>L</code>、直行切线 <code>S</code>、右满舵圆弧 <code>R</code></strong> 三种积木拼成，而且永远逃不出 <strong>4 种拉皮带公切线（<code>LSL, RSR, LSR, RSL</code>）</strong>与 <strong>2 种三圆外切相吻（<code>RLR, LRL</code>）</strong>共 6 种走法——把 6 套中学三角几何算一遍挑最短，微秒级就能一步画准！
+            不需要网格搜索或反复迭代。任意车姿左右两边各贴着一颗方向盘打满画出的<strong>最小转弯圆</strong>；按“田径场最内道最省路”的直觉，单向前进的最短光滑路线必定只由<strong>左满舵圆弧 <code>L</code>、直行切线 <code>S</code>、右满舵圆弧 <code>R</code></strong> 三种积木拼成，而且只有 <strong>4 种拉皮带公切线（<code>LSL, RSR, LSR, RSL</code>）</strong>与 <strong>2 种三圆外切相吻（<code>RLR, LRL</code>）</strong>共 6 种走法。把 6 套中学三角几何算一遍挑最短，耗时与起止距离无关。
           </p>
           <div class="hero-actions">
             <button class="button primary" type="button" data-action="start-lesson">开始导学</button>
@@ -75,7 +75,7 @@
 
         <article class="info-card">
           <p class="card-label">算法目标</p>
-          <h2>在所有只准前进且不超最大弯曲度的光滑曲线里，一步锁定最短总长</h2>
+          <h2>在所有只准前进且不超最大弯曲度的光滑曲线里，求出最短总长</h2>
           <p>
             无需网格离散或数值迭代，把看似无穷多种弯法精确浓缩成 <strong>6 套三段式几何公式</strong>比大小，挑出三段总长最短的可行走法并按固定步长采样输出。
           </p>
@@ -91,12 +91,12 @@
 
         <article class="info-card">
           <p class="card-label">前提、假设与边界</p>
-          <h2>认清“只准前进 + 空旷无障碍”硬前提，与微秒级局部连边定位</h2>
+          <h2>认清“只准前进 + 空旷无障碍”硬前提，以及它在局部连边中的使用范围</h2>
           <p>
             <strong>硬前提与假设：</strong>车辆<strong>严禁挂倒车挡</strong>（圆弧转角只取非负正转），全程转弯半径不小于最小极限 <code>R</code>，且默认在<strong>空旷无障碍平面</strong>连接两点（算法本身不检测墙壁与障碍物）。
           </p>
           <p>
-            <strong>性能与适用范围（不是硬前提）：</strong>仅算 6 个固定三角公式，耗时恒定在微秒级，极适合给采样树高频连边或为固定翼无人机规划航线；但因无倒挡，往正后方退 <code>1 m</code> 也得绕 <code>7.28 m</code> 大圈——解锁倒挡请进下一课 <strong>Reeds-Shepp</strong>，加上避障搜索即成 <strong>Hybrid A*</strong>！
+            <strong>性能与适用范围（不是硬前提）：</strong>仅算 6 个固定三角公式，耗时恒定，适合给采样树高频连边或为固定翼无人机规划航线；但因无倒挡，往正后方退 <code>1 m</code> 也要绕 <code>7.28 m</code>，需要倒挡时见下一课 <strong>Reeds-Shepp</strong>，加上避障搜索就是 <strong>Hybrid A*</strong>。
           </p>
         </article>
       </div>
@@ -165,7 +165,7 @@
           <li>说清如何把任意起止位置、朝向与转弯半径三步折算成“起点在原点、半径等于 1”的标准几何题。</li>
           <li>用两只滑轮叠肚子（圆心距小于 <code>2R</code>）解释交叉内公切线 <code>LSR / RSL</code> 为什么会突然消失。</li>
           <li>解释近距急调头时借第三颗圆外切相吻为何要求圆心距不超过 <code>4R</code>，且中间圆弧必须超过 <code>180&deg;</code>。</li>
-          <li>根据起止贴身圆几何线索在零剧透画布上预判 6 种走法的最短冠军，并指出无倒挡边界如何引出第 19~20 课。</li>
+          <li>根据起止贴身圆的几何线索，在点选前预判 6 种走法中最短的一种，并指出无倒挡边界如何引出第 19~20 课。</li>
         </ul>
       </section>
 

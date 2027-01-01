@@ -1,6 +1,6 @@
 # Reeds-Shepp 前进+倒车最短路径规划（Reeds-Shepp Path Planning）· 交互线框
 
-本目录是平台 **第 19 课：Reeds-Shepp 前进/倒车最短路径规划** 的第一性原理重塑版纯前端交互导学线框，承接 [第 18 课 Dubins 纯前向曲线](../dubins-path/index.html)、[第 17 课 MPC 尖点闭环跟踪](../mpc-speed-steer/index.html) 与前置概念桥 [第 18.5 课：倒车尖点、双魔镜对称与三把揉库](../reverse-cusp/index.html)，并直通终章 [第 20 课 Hybrid A* 有障碍自动泊车规划](../hybrid-a-star/index.html)。
+本目录是平台 **第 19 课：Reeds-Shepp 前进/倒车最短路径规划** 的重写版纯前端交互导学线框，承接 [第 18 课 Dubins 纯前向曲线](../dubins-path/index.html)、[第 17 课 MPC 尖点闭环跟踪](../mpc-speed-steer/index.html) 与前置概念桥 [第 18.5 课：倒车尖点、双魔镜对称与三把揉库](../reverse-cusp/index.html)，并直通终章 [第 20 课 Hybrid A* 有障碍自动泊车规划](../hybrid-a-star/index.html)。
 
 ## 全流程流水线与守卫架构图（Archify 生成）
 

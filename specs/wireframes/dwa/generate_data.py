@@ -771,8 +771,8 @@ def build_chapter6_experiments() -> dict:
             ),
             pack_case(
                 "u_trap",
-                "④ U 型死胡同陷阱 (局部规划盲区!)",
-                "钻入凹兜盘旋受困 · 未能抵达!",
+                "④ U 型死胡同（局部规划看不到）",
+                "进入凹兜后受困，未能抵达",
                 r_utrap,
                 u_wall,
             ),

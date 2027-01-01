@@ -35,10 +35,10 @@
       <div class="hero">
         <div class="hero-copy">
           <p class="eyebrow">第 14 课（M4 里程碑第 5 课 · SLAM 感知前端收官）· 无名点云刚体配准</p>
-          <h1 id="overview-title"><span>ICP 点云配准：</span><span>无名激光点的“就近牵手 + 叠重心转正”双人舞</span></h1>
-          <p class="hero-question">“真实激光雷达扫回来的走廊墙壁只有几十个一模一样的无名坐标点，既不知道哪颗点对应哪颗点，也不知道车转了多少度——怎样把前后两帧点云严丝合缝拼在一起算出相对运动？”</p>
+          <h1 id="overview-title"><span>ICP 点云配准：</span><span>无名激光点的“就近牵手 + 叠重心求旋转”双人舞</span></h1>
+          <p class="hero-question">“真实激光雷达扫回来的走廊墙壁只有几十个一模一样的无名坐标点，既不知道哪颗点对应哪颗点，也不知道车转了多少度——怎样把前后两帧点云准确对齐并算出相对运动？”</p>
           <p class="hero-lead">
-            补齐激光 SLAM 感知前端最后一块拼图：让每颗蓝点先就近抓住直线距离最近的红点当<strong>临时舞伴</strong>，再把两团点的<strong>重心叠在一起</strong>一步算出最佳旋转与平移；搬近一步立刻松手重找最近邻——哪怕第 1 轮有 <strong>66.7% 的点抓错了邻居</strong>，交替跳完 <strong>9 轮</strong>就实现 <strong>100% 严丝合缝归位</strong>，且同一套法则无缝通吃平面 2D 与立体 3D 点云！
+            本课补齐激光 SLAM 感知前端：让每颗蓝点先就近抓住直线距离最近的红点当<strong>临时舞伴</strong>，再把两团点的<strong>重心叠在一起</strong>一步算出最佳旋转与平移；搬近一步后重新寻找最近邻。哪怕第 1 轮有 <strong>66.7% 的点抓错了邻居</strong>，交替迭代 <strong>9 轮</strong>后也达到 <strong>100% 正确匹配</strong>，同一套方法同时适用于平面 2D 与立体 3D 点云。
           </p>
           <div class="hero-actions">
             <button class="button primary" type="button" data-action="start-lesson">开始导学</button>
@@ -53,7 +53,7 @@
               <span>60 点无编号走廊点云：初偏 (-18°, +1.8m, +2.4m) → 9 轮归零</span>
               <span>配准率 33% → 100%</span>
             </div>
-            <canvas id="hero-canvas" aria-label="ICP 点云配准示例：蓝色错位走廊扫描经就近牵手与叠合重心旋转平移交替迭代，严丝合缝贴合到红色参考走廊与立柱上"></canvas>
+            <canvas id="hero-canvas" aria-label="ICP 点云配准示例：蓝色错位走廊扫描经就近牵手与叠合重心旋转平移交替迭代，贴合到红色参考走廊与立柱上"></canvas>
             <div class="visual-foot">
               <span class="legend-dot ref-dot"></span> 参考走廊红点
               <span class="legend-dot init-dot"></span> 初始错位蓝点
@@ -67,36 +67,36 @@
       <div class="overview-grid">
         <article class="info-card">
           <p class="card-label">解决什么问题</p>
-          <h2>告别人工编号路标，直接把前后两帧无名激光点云叠在一起求位移</h2>
+          <h2>不依赖人工编号路标，直接对齐前后两帧无名激光点云求位移</h2>
           <p>
-            真实走廊与城市街道没有事先贴好门牌号的信标；ICP 直接对齐前后两帧无序 2D/3D 激光反射点，算出车体转了多少度、移了多少米，为上一课的图优化 SLAM 源源不断提供相邻帧与回环橡皮筋。
+            真实走廊与城市街道没有事先贴好门牌号的信标；ICP 直接对齐前后两帧无序 2D/3D 激光反射点，算出车体转了多少度、移了多少米，为图优化 SLAM 提供相邻帧与回环橡皮筋约束。
           </p>
         </article>
 
         <article class="info-card">
           <p class="card-label">算法目标</p>
-          <h2>一轮轮压低配对点之间的距离总和，直到两团点云严丝合缝不再移动</h2>
+          <h2>一轮轮压低配对点之间的距离总和，直到两团点云的配对距离不再明显下降</h2>
           <p>
-            在本课 60 点室内走廊基线上，首轮距离总和从 <strong>161.98 m</strong> 起步（真搭档率仅 <strong>33.3%</strong>），第 7 轮跃上 <strong>100% 真搭档</strong>，第 9 轮距离归零自动停机；45 点 3D 立体墙角同样 7 轮归零。
+            在本课 60 点室内走廊基线上，首轮距离总和从 <strong>161.98 m</strong> 起步（正确配对率仅 <strong>33.3%</strong>），第 7 轮达到 <strong>100% 正确配对</strong>，第 9 轮距离归零自动停机；45 点 3D 立体墙角同样 7 轮归零。
           </p>
         </article>
 
         <article class="info-card accent-card">
           <p class="card-label">核心思想</p>
-          <h2>就近抓临时搭档 + 叠合双云重心剥离平移 + 拆掉拉伸一步转正</h2>
+          <h2>就近找临时配对 + 叠合两团点重心去掉平移 + 去掉拉伸一步求旋转</h2>
           <p>
-            位置没动时，每个蓝点就近牵手最近红点；搭档定死时，先把两团点各自减去平均重心消除平移干扰，再把全部点对浓缩进一张 <code>2×2</code>（或 <code>3×3</code>）方向相关表，去掉刚体不允许的拉伸，一步拿到纯旋转！
+            配对未更新时，每个蓝点就近牵手最近红点；配对固定时，先把两团点各自减去平均重心以消除平移影响，再把全部点对集中到一张 <code>2×2</code>（或 <code>3×3</code>）方向相关表，去掉刚体不允许的拉伸，一步得到纯旋转。
           </p>
         </article>
 
         <article class="info-card">
           <p class="card-label">前提、假设与边界</p>
-          <h2>局部精配利器且原生通吃 2D/3D，但硬前提是初偏不过大且重叠干净</h2>
+          <h2>局部精配方法，同时适用于 2D/3D，但要求初始偏差不过大且重叠良好</h2>
           <p>
-            <strong>硬前提与假设：</strong>环境主体是不会拉伸变形的刚体；<strong>初始错位需落在合理收敛碗内</strong>（若猛转 <code>+135°</code>，横竖墙会张冠李戴十字错咬卡死，需先借轮速计/陀螺仪给大致初值）；无门槛的全员硬牵手怕行人杂点或大面积遮挡拉偏重心（实战需设最大牵手距离门槛）。
+            <strong>硬前提与假设：</strong>环境主体是不会拉伸变形的刚体；<strong>初始错位需落在合理收敛碗内</strong>（若旋转 <code>+135°</code>，横竖墙会错配而困在局部极小，需先用轮速计/陀螺仪给出大致初值）；没有门槛的全部就近牵手容易被行人杂点或大面积遮挡拉偏（实际使用时需设最大牵手距离门槛）。
           </p>
           <p>
-            <strong>性能与适用范围（不是硬前提）：</strong>浓缩后的方向相关表恒为 <code>2×2</code> 或 <code>3×3</code>，求旋转几乎零耗时；每轮真正的开销在“逐点找最近红点”（全比对随点数平方增长，工程上用空间树加速）。本课基础实现按同点数点云核对停止误差。
+            <strong>性能与适用范围（不是硬前提）：</strong>浓缩后的方向相关表恒为 <code>2×2</code> 或 <code>3×3</code>，求旋转几乎零耗时；每轮的主要开销在“逐点找最近红点”（全比对随点数平方增长，工程上用空间树加速）。本课基础实现按同点数点云核对停止误差。
           </p>
         </article>
       </div>
@@ -105,7 +105,7 @@
         <div class="strip-item">
           <span class="strip-label">先修与全栈串联</span>
           <p>
-            如果对“为什么首轮抓错人还能越挪越准、为什么要先减重心再转、为什么一张 <code>2×2</code> 小表就能一步算出旋转”还不熟，先走一遍
+            如果对“为什么首轮配错还能越挪越准、为什么要先减重心再转、为什么一张 <code>2×2</code> 小表就能一步算出旋转”还不熟，先走一遍
             <a class="inline-link" href="../rigid-alignment/index.html">第 13.5 课：无名点配对、去重心解耦与一步旋转</a>。
             本课直接串联 <a class="inline-link" href="../lidar-to-grid-map/index.html" data-external="true">第 9 课：激光栅格建图</a> 与后端搭档 <a class="inline-link" href="../graph-slam/index.html" data-external="true">第 13 课：图优化 SLAM</a>（全部课程见
             <a class="inline-link" href="../index.html">20 课算法地图</a>）。
@@ -114,9 +114,9 @@
         <div class="strip-item">
           <span class="strip-label">下一步</span>
           <p>
-            至此仓库感知与建图五门 SLAM 课程已圆满闭环！跨向实时运动控制前，建议先走一遍
+            到这里，仓库感知与建图五门 SLAM 课程就讲完了。进入实时运动控制前，建议先走一遍
             <a class="inline-link" href="../velocity-window/index.html">第 14.5 课：速度盘圆弧、惯性小窗与看远走近</a>，再进入
-            <a class="inline-link" href="../dwa/index.html" data-external="true">第 15 课：DWA 动态窗口局部避障</a>——看机器人在面对突发障碍桶时，怎样兼顾电机加减速极限当场挑出安全圆弧！
+            <a class="inline-link" href="../dwa/index.html" data-external="true">第 15 课：DWA 动态窗口局部避障</a>——看机器人在面对突发障碍桶时，怎样兼顾电机加减速限制选出安全圆弧。
           </p>
         </div>
       </div>
@@ -135,7 +135,7 @@
             </div>
             <div>
               <dt>点云重心（质心）<code>pm, cm</code></dt>
-              <dd>配对点集的平均中心；先做 <code>p_shift = P - pm, c_shift = C - cm</code> 把平移与旋转彻底解耦，最后用 <code>t = pm - R @ cm</code> 补回平移。</dd>
+              <dd>配对点集的平均中心；先做 <code>p_shift = P - pm, c_shift = C - cm</code> 把平移与旋转分开，最后用 <code>t = pm - R @ cm</code> 补回平移。</dd>
             </div>
             <div>
               <dt>方向相关表（互协方差）<code>W = c_shift @ p_shift.T</code></dt>
@@ -146,8 +146,8 @@
               <dd>将 <code>W = U Σ Vᵀ</code> 中间的拉伸阵 <code>Σ</code> 置为单位阵，无需切线迭代一步给出最大化方向对齐度的正交旋转阵。</dd>
             </div>
             <div>
-              <dt>齐次变换矩阵与止损刹车 <code>H &amp; dError &lt; 0</code></dt>
-              <dd><code>update_homogeneous_matrix</code> 用 <code>(d+1)×(d+1)</code> 方阵把旋转与平移合为矩阵乘法；若某轮 <code>dError &lt; 0</code>（误差反升）则立即止损跳出。</dd>
+              <dt>齐次变换矩阵与误差回升跳出 <code>H &amp; dError &lt; 0</code></dt>
+              <dd><code>update_homogeneous_matrix</code> 用 <code>(d+1)×(d+1)</code> 方阵把旋转与平移合为矩阵乘法；若某轮 <code>dError &lt; 0</code>（误差反升）则立即退出。</dd>
             </div>
           </dl>
         </details>
@@ -159,11 +159,11 @@
           <h2 id="outcomes-title">你应该能够</h2>
         </div>
         <ul class="outcome-list">
-          <li>解释无编号点云配准中“就近找临时搭档 ↔ 固定搭档整体搬近”为什么在首轮大半抓错时仍能逐步提纯收敛。</li>
+          <li>解释无编号点云配准中“就近找临时搭档 ↔ 固定搭档整体搬近”为什么在首轮大半配错时仍能逐步收敛。</li>
           <li>对照坐标线索判断尚未对齐时拐角点会就近抓谁，理解为什么允许两颗蓝点暂时抓同一颗红点。</li>
-          <li>用“长力臂甩飞”解释为什么要先减去两团点的重心，并说明平移量为什么等于“目标重心 − 转后的当前重心”。</li>
+          <li>用长力臂造成的偏差解释为什么要先减去两团点的重心，并说明平移量为什么等于“目标重心 − 转后的当前重心”。</li>
           <li>说清为什么十万个点浓缩出的方向相关表依然只有 <code>2×2</code>（或 <code>3×3</code>），以及去掉拉伸一步求纯旋转的直觉。</li>
-          <li>说明把旋转和平移装进同一张 <code>3×3 / 4×4</code> 表格的好处，并指出大初偏错咬陷阱与杂点拉偏的工程对策。</li>
+          <li>说明把旋转和平移装进同一张 <code>3×3 / 4×4</code> 表格的好处，并指出大初偏错咬与杂点拉偏的工程对策。</li>
         </ul>
       </section>
 
@@ -193,7 +193,7 @@
       <div class="lesson-main">
         <header class="lesson-head">
           <div>
-            <p class="eyebrow">ICP 点云配准 · 就近牵手—叠合重心—一步转正—重配收敛</p>
+            <p class="eyebrow">ICP 点云配准 · 就近牵手—叠合重心—一步求旋转—重配收敛</p>
             <h1 id="lesson-title">—</h1>
           </div>
           <div class="lesson-meta">

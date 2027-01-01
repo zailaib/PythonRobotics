@@ -625,8 +625,8 @@ def build_chapter3_csc_tangents_and_overlap() -> dict:
             ),
             build_csc_case(
                 "close_overlap",
-                "② 近距相交死区 (x_g = 0.8m · 内公切线 p² < 0 消失!)",
-                "异侧圆重叠 < 2R，LSR/RSL 无实根!",
+                "② 近距相交死区 (x_g = 0.8m · 内公切线 p² < 0 消失)",
+                "异侧圆重叠 < 2R，LSR/RSL 无实数解",
                 0.8,
                 -0.2,
                 -25.0,
@@ -771,8 +771,8 @@ def build_chapter6_curvature_and_reverse_bridge() -> dict:
         {
             "key": "no_reverse_penalty",
             "scene": "back_1m",
-            "title": "④ 退后 1 米泊车盲区 (无倒挡代价!)",
-            "sub": f"明明倒车仅 1.00m，纯前进 {res_back['word']} 被迫绕圈 {res_back['total_len']:.2f}m!",
+            "title": "④ 退后 1 米泊车（无倒挡限制）",
+            "sub": f"倒车只需 1.00m，纯前进 {res_back['word']} 被迫绕圈 {res_back['total_len']:.2f}m。",
             "curvature": 1.0,
             "radius": 1.0,
             "start": [0.0, 0.0, 0.0],

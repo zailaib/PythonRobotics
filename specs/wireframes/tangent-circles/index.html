@@ -34,10 +34,10 @@
     <section class="warmup-hero" aria-labelledby="bridge-title">
       <div class="hero-copy">
         <p class="eyebrow">第 17.5 课（概念桥）· 从“跟着现成路线开”跨向“亲手画出可行驶光滑路线”</p>
-        <h1 id="bridge-title">方向盘有死区、车只能往前开，<br>地上那条最短光滑路线怎么画？</h1>
+        <h1 id="bridge-title">方向盘有最大转角、车只能往前开，<br>地上那条最短光滑路线怎么画？</h1>
         <p class="hero-lead">
-          前两课（第 16~17 课）我们练熟了怎么握稳方向盘和油门去追地上画好的平滑路线；可退一步想：<strong>地上那条平滑路线最初是谁画出来的？</strong>
-          早期网格与采样规划连出的是尖角折线，前轮有转向极限的小车根本拐不过那种急折角。其实根本不用做复杂搜索——拿出一副圆规和一把直尺，看懂<strong>贴身转弯圆、拉紧传送带切线与三圆外切相吻</strong>，就能一步画出最短光滑前向曲线！
+          前两课（第 16~17 课）讲的是怎样控制方向盘和油门去跟随画好的平滑路线。这里再看一个更前面的问题：<strong>地上那条平滑路线最初是谁画出来的？</strong>
+          早期网格与采样规划连出的是尖角折线，前轮有转向极限的小车无法沿这种折角行驶。不需要做复杂搜索：用圆规和直尺，理解<strong>贴身转弯圆、拉紧传送带切线与三圆相吻</strong>，就能画出最短光滑前向曲线。
         </p>
         <div class="hero-actions">
           <a class="button primary" href="#step-1">先看车身边藏着哪两颗转弯圆</a>
@@ -51,25 +51,25 @@
           <li>
             <a href="#step-1">
               <span class="station-number">01</span>
-              <span class="station-text"><strong>贴身转弯圆与田径场最内道</strong><small>为什么转弯必打满舵、直走必回正</small></span>
+              <span class="station-text"><strong>贴身转弯圆与田径场最内道</strong><small>为什么转弯要打满、直走要回正</small></span>
             </a>
           </li>
           <li>
             <a href="#step-2">
               <span class="station-number">02</span>
-              <span class="station-text"><strong>拉紧传送带与“叠肚子断桥”</strong><small>外切线永远通，交叉内切线何时消失</small></span>
+              <span class="station-text"><strong>拉紧传送带与“两圆重叠”</strong><small>外切线始终存在，交叉内切线何时消失</small></span>
             </a>
           </li>
           <li>
             <a href="#step-3">
               <span class="station-number">03</span>
-              <span class="station-text"><strong>借第三颗圆相吻与标准圆化归</strong><small>近距调头兜超半圈，任意题缩成半径 1</small></span>
+              <span class="station-text"><strong>借第三颗圆相吻与标准圆化归</strong><small>近距调头要绕过大半圈，不同起止缩成半径 1</small></span>
             </a>
           </li>
           <li>
             <a href="#step-4">
               <span class="station-number">04</span>
-              <span class="station-text"><strong>跨模块前提对照与无倒挡痛点</strong><small>跟踪 vs 规划分工，退两米为何绕大圈</small></span>
+              <span class="station-text"><strong>跨模块前提对照与无倒挡限制</strong><small>跟踪与规划的分工，退两米为何绕大圈</small></span>
             </a>
           </li>
         </ol>
@@ -80,25 +80,25 @@
       <header class="step-head">
         <span class="step-index" aria-hidden="true">01</span>
         <div>
-          <p class="eyebrow">第 1 组图 · 补齐“路线从哪来”的缺环</p>
-          <h2 id="step-1-title">为什么真车开不上尖角折线？为什么最短转弯一定紧贴“最小转弯圆”？</h2>
+          <p class="eyebrow">第 1 组图 · 路线从哪里来</p>
+          <h2 id="step-1-title">为什么真车不能沿尖角折线行驶？为什么最短转弯一定紧贴“最小转弯圆”？</h2>
           <p class="step-question">给定起点和终点的“位置 + 车头朝向”，最快改换车头方向的办法是什么？</p>
         </div>
       </header>
 
       <div class="step-copy scene-lead">
         <p>
-          小车车轮不能像螃蟹一样横着平移，方向盘拧到机械尽头时，车身只能沿着一个固定的<strong>最小转弯半径</strong>画圆。把这个物理事实画在纸上，三幅图就能推出最短路线的积木长什么样：
+          小车车轮不能像螃蟹一样横着平移，方向盘转到最大转角时，车身只能沿着一个固定的<strong>最小转弯半径</strong>画圆。把这个物理事实画在纸上，三幅图就能看出最短路线的组成元素：
         </p>
       </div>
 
       <div class="scene-grid">
         <article class="scene-card">
-          <p class="scene-kicker">场景 1 · 折线规划的盲点</p>
-          <h3>连直线虽短，首尾车头根本掰不过去</h3>
-          <svg id="scene-kink-svg" class="scene-svg" viewBox="0 0 360 250" role="img" aria-label="起点车头朝右上、终点车头朝右下，直接连红色虚线会在起点和终点产生尖锐硬折角，前轮转向小车无法原地零半径拧转"></svg>
+          <p class="scene-kicker">场景 1 · 折线规划的问题</p>
+          <h3>连直线虽短，首尾车头朝向无法接上</h3>
+          <svg id="scene-kink-svg" class="scene-svg" viewBox="0 0 360 250" role="img" aria-label="起点车头朝右上、终点车头朝右下，直接连红色虚线会在起点和终点产生尖锐折角，带前轮转向的小车无法原地零半径转向"></svg>
           <p class="scene-caption">
-            只连两点坐标的直线完全不管车头朝向——想踏上这条直线，车得在起点<strong>原地零半径硬拧一个尖角</strong>，真车底盘当场卡死。
+            只连两点坐标的直线没有考虑车头朝向。要沿这条直线行驶，车需要在起点<strong>原地零半径转向</strong>，带前轮转向的车做不到。
           </p>
         </article>
 
@@ -107,22 +107,22 @@
           <h3>方向盘向左或向右打满的极限轨道</h3>
           <svg id="scene-twin-svg" class="scene-svg" viewBox="0 0 360 250" role="img" aria-label="小车当前车姿正左方和正右方一倍最小半径处各悬着一颗贴身相切圆：左打满逆时针左圆与右打满顺时针右圆"></svg>
           <p class="scene-caption">
-            不管车停在哪、车头朝哪，顺着车头正左、正右各量出一个最小转弯半径画圆，就是<strong>左打满（逆时针）</strong>与<strong>右打满（顺时针）</strong>的贴身跑道。
+            无论车停在哪里、车头朝哪里，从车身向正左、正右各量一个最小转弯半径画圆，就得到<strong>左打满（逆时针）</strong>与<strong>右打满（顺时针）</strong>时的行驶圆。
           </p>
         </article>
 
         <article class="scene-card">
           <p class="scene-kicker">场景 3 · 田径场最内道原理</p>
-          <h3>要拐就打满最内圈，对准了立刻走直线</h3>
-          <svg id="scene-track-svg" class="scene-svg" viewBox="0 0 360 250" role="img" aria-label="对比半打方向盘走大半径缓圆绕远，与打满方向盘紧贴最小内圈快速转过90度后立刻回正走直线更短"></svg>
+          <h3>要转弯就转到最大转角走最内圈，对准后再直行</h3>
+          <svg id="scene-track-svg" class="scene-svg" viewBox="0 0 360 250" role="img" aria-label="对比半打方向盘走大半径缓圆绕远，与打满方向盘紧贴最小内圈转过 90 度后回正走直线更短"></svg>
           <p class="scene-caption">
-            转过同样角度时，圆半径越大弧长越长！所以最短光滑路线绝不半打方向盘绕大弯，必定只由<strong>左满舵圆弧、直行直线、右满舵圆弧</strong>三种积木拼成。
+            转过同样角度时，圆半径越大弧长越长。因此最短光滑路线不会用中间转角绕大弯，只由<strong>左满转圆弧、直行直线、右满转圆弧</strong>三种元素组成。
           </p>
         </article>
       </div>
 
       <p class="takeaway">
-        <strong>先抓第一性原理：</strong>起点身边贴着左右两颗最小转弯圆，终点身边也贴着左右两颗最小转弯圆——画最短路线，就是在这四颗圆之间找最短的相切搭桥方式！
+        <strong>起点和终点各有左右两颗最小转弯圆：</strong>最短路线就是在四颗圆之间找最短的相切连接方式。
       </p>
     </section>
 
@@ -131,26 +131,26 @@
         <span class="step-index" aria-hidden="true">02</span>
         <div>
           <p class="eyebrow">第 2 组图 · 圆弧—直线—圆弧（拉紧传送带）</p>
-          <h2 id="step-2-title">起点圆和终点圆之间怎么搭直线桥？为什么交叉内切线会突然消失？</h2>
-          <p class="step-question">把起点选定的转弯圆和终点选定的转弯圆看成两只旋转滑轮，皮带怎么绷紧才能顺向切入切出？</p>
+          <h2 id="step-2-title">起点圆和终点圆之间怎么连直线段？为什么交叉内切线会在某种情况下消失？</h2>
+          <p class="step-question">把起点选定的转弯圆和终点选定的转弯圆看成两只旋转滑轮，皮带怎样绷紧才能顺向进入和离开？</p>
         </div>
       </header>
 
       <div class="step-body">
         <div class="step-copy">
           <p>
-            起点选左圆还是右圆（2 种）× 终点选左圆还是右圆（2 种），中间拉一条同时相切的直线段，刚好组成 <strong>4 种“圆弧—直线—圆弧”搭桥方案</strong>：
+            起点选左圆还是右圆（2 种）× 终点选左圆还是右圆（2 种），中间拉一条同时相切的直线段，刚好组成 <strong>4 种“圆弧—直线—圆弧”方案</strong>：
           </p>
 
           <div class="formula-card" aria-label="同侧外公切线与异侧交叉内公切线的几何条件对比">
-            <p class="formula-label">两只等大滑轮（半径同为 R）拉紧皮带的几何铁律</p>
-            <p class="formula-main">• 同侧旋转（左接左、右接右）→ 外侧平行公切线：无论两圆靠多近，外侧永远拉得直！</p>
-            <p class="formula-sub">• 异侧旋转（左接右、右接左）→ 穿缝交叉内公切线：皮带必须斜穿两圆夹缝，要求两圆中心距 ≥ 2 倍半径！</p>
-            <p class="formula-sub">• 一旦异侧两圆中心距 &lt; 2 倍半径（两圆肚子叠在一起），中间夹缝消失，交叉内切线当场无解！</p>
+            <p class="formula-label">两只等大滑轮（半径同为 R）拉紧皮带的几何条件</p>
+            <p class="formula-main">• 同侧旋转（左接左、右接右）→ 外侧平行公切线：无论两圆靠多近都存在。</p>
+            <p class="formula-sub">• 异侧旋转（左接右、右接左）→ 交叉内公切线：切线斜穿两圆之间，要求两圆中心距 ≥ 2 倍半径。</p>
+            <p class="formula-sub">• 当异侧两圆中心距 &lt; 2 倍半径（两圆重叠）时，两圆之间没有空隙，交叉内切线不存在。</p>
           </div>
 
           <p>
-            点右边按钮切换远距宽敞、近距异侧叠肚子与近距同侧外切，再答下面这道直觉题：
+            点右边按钮切换远距、近距异侧重叠与近距同侧外切，再答下面这道题：
           </p>
 
           <div class="quiz-row" id="belt-quiz" aria-label="快速自检">
@@ -170,9 +170,9 @@
             <span class="demo-hint">公切线几何</span>
           </div>
           <div class="demo-actions">
-            <button class="button ghost small is-active" type="button" data-belt="far_4">① 远距宽敞（外切+内切全通）</button>
-            <button class="button ghost small" type="button" data-belt="close_overlap">② 近距叠肚子（交叉内切消失！）</button>
-            <button class="button ghost small" type="button" data-belt="outer_safe">③ 近距同侧外切（照样拉通 ★）</button>
+            <button class="button ghost small is-active" type="button" data-belt="far_4">① 远距（外切与内切都存在）</button>
+            <button class="button ghost small" type="button" data-belt="close_overlap">② 近距异侧重叠（交叉内切消失）</button>
+            <button class="button ghost small" type="button" data-belt="outer_safe">③ 近距同侧外切（仍存在 ★）</button>
           </div>
           <svg id="belt-svg" class="bridge-svg scene-svg" viewBox="0 0 620 310" role="img" aria-label="对比两颗半径2米的转弯圆在圆心距7米时内外切线俱全，而在圆心距3米相交重叠时交叉内切线无法穿过重叠区，外侧平行切线依然畅通"></svg>
           <div class="readout-grid" id="belt-readout"></div>
@@ -181,7 +181,7 @@
       </div>
 
       <p class="takeaway">
-        <strong>一句话吃透四条切线桥：</strong>同向两圆拉外侧平行带（永远有路），异向两圆穿夹缝拉交叉带（两圆叠肚子就断路）。
+        <strong>四条切线的规律：</strong>同向两圆连外侧平行切线（始终存在），异向两圆连交叉内切线（两圆重叠时不存在）。
       </p>
     </section>
 
@@ -189,42 +189,42 @@
       <header class="step-head">
         <span class="step-index" aria-hidden="true">03</span>
         <div>
-          <p class="eyebrow">第 3 组图 · 三圆外切相吻 + 缩回半径 1 标准沙盘</p>
-          <h2 id="step-3-title">离太近急调头时，为什么“借第三颗圆相吻”更快？中间那段圆弧为何必超半圈？</h2>
-          <p class="step-question">除了 4 种搭直线桥的走法，还有哪 2 种近距离特技？怎样把千变万化的车姿缩成同一道题？</p>
+          <p class="eyebrow">第 3 组图 · 三圆外切与缩放到半径 1</p>
+          <h2 id="step-3-title">距离太近需要急调头时，为什么“借第三颗圆外切”更快？中间那段圆弧为什么必须超过半圈？</h2>
+          <p class="step-question">除了 4 种用直线段连接的走法，还有哪 2 种近距离方案？怎样把不同的车姿化为同一个问题？</p>
         </div>
       </header>
 
       <div class="step-body">
         <div class="step-copy">
           <p>
-            当起点和终点挨得很近、偏偏车头朝向又拧着劲需要急调头时，硬走外侧切线得绕一个大圈；这时在起点圆和终点圆外侧<strong>借第三颗反向打满的中间圆同时外切相吻</strong>（“右—左—右”或“左—右—左”共 2 种），反而能抄出近道！它有两条极好懂的几何规矩：
+            当起点和终点很近、车头朝向又需要急调头时，走外侧切线会绕一个大圈；这时可以在起点圆和终点圆外侧<strong>借用第三颗反向打满的中间圆与两者同时外切</strong>（“右—左—右”或“左—右—左”共 2 种），得到更短的路线。它有两条几何条件：
           </p>
           <ul class="plain-list">
-            <li><strong>够得着条件（圆心距不超 4 倍半径）：</strong>中间圆和起止两圆都外切，两边圆心连线各长 <code>2</code> 倍半径，像两节各长 <code>2R</code> 的折尺——首尾圆心一旦隔超 <code>4R</code>，折尺拉到最直也够不着两边！</li>
-            <li><strong>过半圈铁律（中间圆弧必大于 180°）：</strong>如果车在中间圆上只蹭了不到半圈的小短弧，那就像松弛的橡皮筋凹进去了一块——直接剪掉小凹弧、拉一条直切线过去一定更短！只有兜过半圈以上的大弧才真正省路。</li>
-            <li><strong>化繁为简大招（搬回原点 + 缩成半径 1）：</strong>4 种切线桥 + 2 种三圆相吻 = <strong>总共只需比 6 种候选拼法！</strong>计算前先把起点平移旋转到 <code>(0, 0, 0°)</code>，再把所有距离除以最小转弯半径，全天下所有考题瞬间变成“圆半径等于 1”的同一张标准图纸，算完再乘回半径即可！</li>
+            <li><strong>可达条件（圆心距不超 4 倍半径）：</strong>中间圆和起止两圆都外切，两边圆心连线各长 <code>2</code> 倍半径，像两节各长 <code>2R</code> 的折尺；首尾圆心一旦隔超 <code>4R</code>，折尺拉到最直也够不到两边。</li>
+            <li><strong>过半圈条件（中间圆弧必大于 180°）：</strong>如果车在中间圆上只走了不到半圈的小弧，这段弧会向路线内部凹进；直接用一条直线段代替它会更短。只有超过半圈的大弧才比替代路线短。</li>
+            <li><strong>计算化简（移到原点 + 缩成半径 1）：</strong>4 种切线 + 2 种三圆外切 = <strong>只需比较 6 种候选</strong>。计算前先把起点平移旋转到 <code>(0, 0, 0°)</code>，再把所有距离除以最小转弯半径，不同起止条件就变成“圆半径等于 1”的同一形式，算完再乘回半径。</li>
           </ul>
         </div>
 
-        <div class="demo-card" aria-label="近距三圆相吻大弧省路、不足半圈劣弧被切线取代与超过4倍半径够不着三档对比">
+        <div class="demo-card" aria-label="近距三圆外切大弧更短、不足半圈时由直线段替代与超过 4 倍半径无法同时相切三档对比">
           <div class="demo-top">
-            <span class="demo-label">切换观察三圆外切相吻的“过半圈铁律”与“4 倍半径跨度极限”</span>
-            <span class="demo-hint">三圆相吻几何</span>
+            <span class="demo-label">切换观察三圆外切的“过半圈条件”与“4 倍半径跨度极限”</span>
+            <span class="demo-hint">三圆外切几何</span>
           </div>
           <div class="demo-actions">
-            <button class="button ghost small is-active" type="button" data-kiss="kiss_opt">① 近距三圆相吻（兜 240° 夺冠 ★）</button>
-            <button class="button ghost small" type="button" data-kiss="minor_trap">② 若中间弧不足 180°？（切直线更短）</button>
-            <button class="button ghost small" type="button" data-kiss="too_far">③ 隔超 4 倍半径（中圆够不着！）</button>
+            <button class="button ghost small is-active" type="button" data-kiss="kiss_opt">① 近距三圆外切（中弧约 263°，更短）</button>
+            <button class="button ghost small" type="button" data-kiss="minor_trap">② 中间弧不足 180°（切直线更短）</button>
+            <button class="button ghost small" type="button" data-kiss="too_far">③ 距离超过 4 倍半径（中圆无法同时相切）</button>
           </div>
-          <svg id="kiss-svg" class="bridge-svg scene-svg" viewBox="0 0 620 315" role="img" aria-label="展示两颗半径2米的转弯圆在近距时借第三颗半径2米中间圆外切相吻兜过240度优弧急调头，以及不足180度会被直线抄近道、超过8米跨度无法同时相切"></svg>
+          <svg id="kiss-svg" class="bridge-svg scene-svg" viewBox="0 0 620 315" role="img" aria-label="展示两颗半径 2 米的转弯圆在近距时借用第三颗半径 2 米中间圆外切，中间弧约 263 度，以及不足 180 度时由直线段替代、超过 8 米跨度无法同时相切"></svg>
           <div class="readout-grid" id="kiss-readout"></div>
           <p class="demo-caption" id="kiss-caption"></p>
         </div>
       </div>
 
       <p class="takeaway">
-        <strong>记住“4 + 2 = 6”完备拼图：</strong>4 种拉切线（圆—直—圆）负责常规与远途，2 种三圆相吻（圆—圆—圆）负责近距急调头——无穷多种曲线瞬间坍缩成 6 个算式比长短！
+        <strong>“4 + 2 = 6”种候选：</strong>4 种圆—直—圆用于常规和远距，2 种三圆外切（圆—圆—圆）用于近距急调头；所有情况都化为比较这 6 种路线。
       </p>
     </section>
 
@@ -233,13 +233,13 @@
         <span class="step-index" aria-hidden="true">04</span>
         <div>
           <p class="eyebrow">第 4 组图 · 跨课前提对照与“没有倒车挡”的代价</p>
-          <h2 id="step-4-title">从折线规划与跟踪控制走到第 18 课，各自管什么、又留下了什么新悬念？</h2>
-          <p class="step-question">如果把“只准往前开”写成铁律，想往车屁股正后方挪两米会发生什么滑稽场面？</p>
+          <h2 id="step-4-title">从折线规划与跟踪控制走到第 18 课，各自负责什么、又留下了什么问题？</h2>
+          <p class="step-question">如果只准往前开，想向车正后方移动两米会出现什么情况？</p>
         </div>
       </header>
 
       <div class="premise-card" aria-label="折线路径规划、平滑路径跟踪控制与第 18 课最短前向光滑曲线规划的前提对照">
-        <p class="premise-kicker">丝滑递进核对：把规划与控制整条知识链扣成闭环</p>
+        <p class="premise-kicker">前提核对：规划与控制的衔接</p>
         <div class="premise-grid">
           <article>
             <h3>第 1~6 课 · 网格/采样折线规划</h3>
@@ -251,56 +251,56 @@
           </article>
           <article>
             <h3>第 18 课 · 无障碍前向最短曲线</h3>
-            <p><strong>补上两者之间的桥梁！</strong>给定起止位置与车头朝向、锁死最小转弯半径且<strong>只准前进</strong>，在空旷场地上一步算出最短光滑曲线。</p>
+            <p><strong>补上两者之间的衔接。</strong>给定起止位置与车头朝向、固定最小转弯半径且<strong>只准前进</strong>，在空旷场地上一步算出最短光滑曲线。</p>
           </article>
         </div>
         <p class="premise-note">
-          看清第 18 课在全局工程中的位置：它既能给跟踪控制器提供处处不超转向极限的平滑参考线，又能嵌入第 6 课采样树当作每次采样后的“极速光滑连边尺”；但它<strong>本身不检测障碍物，且严禁挂倒车挡</strong>——这两大边界正好引出第 19 课（加倒挡）与第 20 课（加倒挡 + 避障泊车）！
+          第 18 课在工程中的位置：它既能给跟踪控制器提供不超转向极限的平滑参考线，也能嵌入第 6 课采样树，作为每次采样后的光滑连接；但它<strong>本身不检测障碍物，也不允许倒车</strong>，这两条边界引出第 19 课（加倒挡）与第 20 课（加倒挡 + 避障泊车）。
         </p>
       </div>
 
       <div class="step-body">
         <div class="step-copy">
           <p>
-            最后看清“<strong>只准往前开、绝不挂倒挡</strong>”带来的两条直接推论：
+            最后看“<strong>只准往前开、不能倒车</strong>”带来的两条推论：
           </p>
           <ul class="plain-list">
-            <li><strong>圆弧转角只准取正数（0° 到 360°）：</strong>在贴身圆跑道上，车轮只能顺着前进箭头单向往前滚——就算目标切点就在车屁股后方 <code>15°</code>，也不准倒退 <code>15°</code>，必须老老实实往前正转 <code>345°</code> 绕过去！</li>
-            <li><strong>后退一步 = 兜出一整圈操场跑道：</strong>如果目标车位就在正后方短短 <code>2</code> 米且车头朝向不变，禁止倒车的小车只能先打死方向盘绕半圈掉头、往前开 <code>2</code> 米、再绕半圈掉回原朝向——旁边要是有堵窄墙，当场撞穿！</li>
+            <li><strong>圆弧转角只能取非负值（0° 到 360°）：</strong>在转弯圆上，车轮只能按前进方向前进；即使目标切点在车后方 <code>30°</code>，也不能倒退 <code>30°</code>，必须正转 <code>330°</code> 才能到达。</li>
+            <li><strong>后退一步 = 绕出一整圈：</strong>如果目标位置就在正后方 <code>2</code> 米且车头朝向不变，不能倒车的小车只能先转到最大转角绕半圈掉头、前进 <code>2</code> 米、再绕半圈回到原朝向；如果旁边有窄墙，就会发生碰撞。</li>
           </ul>
         </div>
 
-        <div class="demo-card" aria-label="单向前进非负转角铁律与正后方挪车被迫绕整圈跑道两个教学图解">
+        <div class="demo-card" aria-label="单向前进时转角非负与正后方移动需要绕整圈两个教学图解">
           <div class="demo-top">
-            <span class="demo-label">单向正转铁律与“无倒挡退一步绕整圈”痛点</span>
+            <span class="demo-label">单向正转与“无倒挡后退要绕整圈”</span>
             <span class="demo-hint">物理边界预览</span>
           </div>
           <div class="cost-grid">
             <figure class="cost-card">
-              <figcaption><strong>单向前进铁律：转角只准正着绕</strong><span>身后 20° 切点也得顺向正转 340°</span></figcaption>
-              <svg id="cost-forward-svg" class="cost-svg scene-svg" viewBox="0 0 300 220" role="img" aria-label="左贴身圆上目标切点就在起点后方20度，红色禁止倒退短弧被画叉，绿色实线顺着前进方向正转340度到达切点"></svg>
+              <figcaption><strong>单向前进：转角只能正向增加</strong><span>身后 30° 的切点也要正转 330°</span></figcaption>
+              <svg id="cost-forward-svg" class="cost-svg scene-svg" viewBox="0 0 300 220" role="img" aria-label="左贴身圆上目标切点就在起点后方 30 度，红色禁止倒退短弧被画叉，绿色实线顺着前进方向正转 330 度到达切点"></svg>
             </figure>
             <figure class="cost-card">
-              <figcaption><strong>无倒挡代价：后挪 2 米绕出大跑道</strong><span>有倒挡直退即达 → 铺垫第 19 课</span></figcaption>
+              <figcaption><strong>无倒挡的代价：后移 2 米要绕一圈</strong><span>有倒挡可直接后退 → 引出第 19 课</span></figcaption>
               <svg id="cost-nudge-svg" class="cost-svg scene-svg" viewBox="0 0 300 220" role="img" aria-label="目标就在车正后方2米，无倒挡前向路线被迫绕出两个半圆加直线的巨大跑道圈并擦碰侧墙，对比紫色虚线挂倒挡直退仅2米"></svg>
             </figure>
           </div>
           <p class="demo-caption">
-            上左：禁止倒车在算式里就是“每段圆弧角度都必须规整成非负正角”；上右：先在第 18 课吃透纯前进 6 种走法，再去第 19 课装上倒车挡就毫不费力！
+            上左：禁止倒车在算式里对应“每段圆弧角度都取非负值”；上右：先在第 18 课理解纯前进的 6 种走法，再到第 19 课加入倒车。
           </p>
         </div>
       </div>
 
       <p class="takeaway">
-        <strong>四句话过桥：</strong>左右贴圆打满舵，外切恒通内切防叠；近距相吻超半圈，六式比短单向行！
+        <strong>回顾：</strong>左右各贴一颗最小转弯圆，外侧切线始终存在、内侧切线要防两圆重叠；近距三圆外切要绕半圈以上，比较 6 种候选并按单向行驶取最短。
       </p>
     </section>
 
     <section class="warmup-finish" aria-labelledby="finish-title">
       <p class="eyebrow">概念桥 · 下一步</p>
-      <h2 id="finish-title">带着圆规和直尺直觉，开启运动学曲线规划首篇：第 18 课 Dubins 路径</h2>
+      <h2 id="finish-title">带着圆规和直尺的直觉，走进第 18 课 Dubins 路径</h2>
       <p>
-        进了第 18 课，你会亲手对比尖角直线与四颗最小转弯圆、逐步切换“世界系 → 车头系 → 半径 1 标准圆”三级变形、亲眼捉住异侧两圆叠肚子导致交叉内切线消失的瞬间、验证三圆相吻在近距急调头中的反超，并在画布上直接点选 6 种候选曲线选出全场最短冠军！
+        进了第 18 课，你会对比尖角直线与四颗最小转弯圆、切换“世界系 → 车头系 → 半径 1 标准圆”三级变换、看到异侧两圆重叠导致交叉内切线消失、验证三圆外切在近距急调头中的优势，并在画布上点选 6 种候选曲线，找出最短的一条。
       </p>
       <p class="finish-note">
         这座桥不保存学习进度，也不替代第 18 课的精确几何实算；跨课入口在页面顶栏。

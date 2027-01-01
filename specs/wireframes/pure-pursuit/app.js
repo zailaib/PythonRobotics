@@ -23,7 +23,7 @@
       short: "看向哪里：前视点",
       title: "看向哪里：前视点",
       question: "为什么不直接朝路径上“离车最近的点”开，而是要沿路径向前找距离为 Ld 的前视点？",
-      hint: "切换查看“直接瞄准最近点”与“Lfc = 2.0 m”，比较目标方位角 α 是 90° 还是温和的斜前方角度。",
+      hint: "切换查看“直接瞄准最近点”与“Lfc = 2.0 m”，比较目标方位角 α 是 90° 还是较小的斜前方角度。",
     },
     {
       short: "圆弧决定转向角",
@@ -41,7 +41,7 @@
       short: "前视、速度与稳定性",
       title: "前视距离、速度和稳定性",
       question: "把前视距离设得太短、太长，或者提高目标车速，跟踪轨迹会出现什么典型问题？",
-      hint: "回想前两章：看得太近打角极猛，受转向滞后影响会冲过头；看得太远则会把弯道拉直提前拐弯。",
+      hint: "回想前两章：看得太近打角很大，受转向滞后影响会冲过头；看得太远则会把弯道拉直提前拐弯。",
     },
   ];
 
@@ -87,7 +87,7 @@
       explanation:
         "仓库实现先单调更新离后轴最近的路径点索引，再从该索引沿路径向前推进，直到与后轴距离达到 Ld = k·v + Lfc。",
       optionFeedback: {
-        0: "最近点就在车正侧方或脚下，直接追它会造成剧烈摆动；前视点在它前方 Ld 处。",
+        0: "最近点就在车正侧方或脚下，直接追它会造成明显摆动；前视点在它前方 Ld 处。",
         2: "源码通过单调索引约束禁止前视点倒退，防止车辆掉头往回跑。",
       },
     },
@@ -109,7 +109,7 @@
     {
       prompt: "在仓库的 Pure Pursuit 实现中，纵向车速 v 是如何跟随目标车速 v_target 的？",
       options: [
-        "车速瞬间跳变到目标值，没有加速过程",
+        "车速直接跳到目标值，没有加速过程",
         "每个时间步由比例控制 a = Kp · (v_target - v) 计算加速度，并在状态更新中累加 v += a · dt",
         "车速完全由前轮转向角 δ 的大小自动决定",
       ],
@@ -124,7 +124,7 @@
     {
       prompt: "如果把前视距离 Ld 设得过大（如 Lfc = 6.5 m），车辆通过弯道时最典型的现象是什么？",
       options: [
-        "在直道上出现高频左右甩尾振荡",
+        "在直道上出现高频左右摆动",
         "还没到弯心就提前朝远处前视点转向，向弯道内侧“切角 / 切弯”",
         "方向盘一直卡在 ±45° 满舵位置",
       ],
@@ -442,7 +442,7 @@
     if (state.activeMode === "open") {
       html += callout(
         "wrong",
-        "<strong>开环无法跟踪：</strong>如果固定 <code>δ = 0°</code>，车辆永远平行偏在下方 <code>-1.20 m</code>；如果固定左打 <code>δ = +8°</code>，穿过直道后直接飞出路外，更无法应对前方 S 弯。"
+        "<strong>开环无法跟踪：</strong>如果固定 <code>δ = 0°</code>，车辆永远平行偏在下方 <code>-1.20 m</code>；如果固定左打 <code>δ = +8°</code>，穿过直道后会驶出参考路径，更无法应对前方 S 弯。"
       );
     } else {
       html += `
@@ -635,7 +635,7 @@
     if (state.lookMode === "nearest") {
       html += callout(
         "wrong",
-        "<strong>为什么不能只追最近点？</strong>最近点 <code>N(2.0, 0.0)</code> 就在后轴正左方（<code>α = +90°</code>），会让前轮直接打死 <code>+45°</code> 满舵斜冲上路；等冲到线上时车头几乎竖直朝上，必然大幅冲过头！而且一旦压线，最近点就在后轴脚下，微小误差都会让目标方向剧烈跳变。"
+        "<strong>为什么不能只追最近点？</strong>最近点 <code>N(2.0, 0.0)</code> 就在后轴正左方（<code>α = +90°</code>），会让前轮直接打死 <code>+45°</code> 满舵斜冲上路；等冲到线上时车头几乎竖直朝上，必然大幅冲过头。而且一旦压线，最近点就在后轴脚下，微小误差都会让目标方向明显跳变。"
       );
     } else if (curPreset) {
       html += `
@@ -662,18 +662,18 @@
       html += `<div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
     } else {
       if (state.speedChoice === "forward") {
-        const msg = `代入 <code>Ld = 0.1 × 8.0 + 2.0 = 2.80 m</code>，画布上紫色新前视点 <code>T'(${sq.target_fast[0].toFixed(1)}, 0.0)</code> 自动移到了更前方！`;
+        const msg = `代入 <code>Ld = 0.1 × 8.0 + 2.0 = 2.80 m</code>，画布上紫色新前视点 <code>T'(${sq.target_fast[0].toFixed(1)}, 0.0)</code> 自动移到了更前方。`;
         html += state.helpUsed
           ? callout("neutral", `<strong>随车速自动看远。</strong>${msg}`)
           : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
         html += callout(
           "wrong",
-          `<strong>别漏了速度项 k·v！</strong><code>Ld = 0.1 × 8.0 + 2.0 = 2.80 m &gt; 2.20 m</code>，所以前视点会沿参考路径推向更前方的 <code>(${sq.target_fast[0].toFixed(1)}, 0.0)</code>。`
+          `<strong>注意还有速度项 k·v。</strong><code>Ld = 0.1 × 8.0 + 2.0 = 2.80 m &gt; 2.20 m</code>，所以前视点会沿参考路径推向更前方的 <code>(${sq.target_fast[0].toFixed(1)}, 0.0)</code>。`
         );
       }
       html += whyBlock(
-        "<p>最近路径点只用来确定“车现在走到路径哪儿了”；真正引导方向盘的是前方的<strong>前视点</strong>。向前看一段 <code>Ld</code>，把刺眼的侧向偏差抚平成温和的斜前方引导角，并且车速越快（<code>k·v</code> 越大）看得越远，避免高速下猛打方向画龙。</p>"
+        "<p>最近路径点只用来确定“车现在走到路径哪儿了”；真正引导方向盘的是前方的<strong>前视点</strong>。向前看一段 <code>Ld</code>，把较大的侧向偏差转成较小的斜前方引导角，并且车速越快（<code>k·v</code> 越大）看得越远，避免高速下频繁打方向、左右摆动。</p>"
       );
       html += checkHtml(index, state);
     }
@@ -735,14 +735,14 @@
     } else {
       if (state.prediction === "gentler") {
         const msg =
-          "前视点移到 <code>(7.0, 0.0)</code> 后，<code>α</code> 降到 <code>+13.5°</code>，相切圆弧半径扩大到 <code>R ≈ 11.02 m</code>，前轮转角从 <code>+45.0°</code> 大幅减小为温和的 <code>+16.1°</code>！";
+          "前视点移到 <code>(7.0, 0.0)</code> 后，<code>α</code> 降到 <code>+13.5°</code>，相切圆弧半径扩大到 <code>R ≈ 11.02 m</code>，前轮转角从 <code>+45.0°</code> 减小为 <code>+16.1°</code>。";
         html += state.helpUsed
           ? callout("neutral", `<strong>圆弧变缓，转角变小。</strong>${msg}`)
-          : callout("correct", `<strong>对！</strong>${msg}`);
+          : callout("correct", `<strong>对。</strong>${msg}`);
       } else {
         html += callout(
           "wrong",
-          "<strong>看画布更新后的紫色圆弧！</strong>目标拉远后，<code>α</code> 变小而分母 <code>Ld</code> 变大，圆弧半径从 <code>2.27 m</code> 扩大到 <code>11.02 m</code>，所需前轮转角降到了 <code>+16.1°</code>。"
+          "<strong>看画布更新后的紫色圆弧。</strong>目标拉远后，<code>α</code> 变小而分母 <code>Ld</code> 变大，圆弧半径从 <code>2.27 m</code> 扩大到 <code>11.02 m</code>，所需前轮转角降到了 <code>+16.1°</code>。"
         );
       }
 
@@ -771,7 +771,7 @@
         </div>`;
 
       html += whyBlock(
-        "<p>公式不是硬背的：在等腰三角形几何中，弦长与圆弧半径满足 <code>Ld = 2·R·sin(α)</code>，即圆弧曲率 <code>κ = 2·sin(α)/Ld</code>；再代入自行车模型曲率关系 <code>tan(δ) = WB·κ</code>，就唯一确定了 <code>δ = atan2(2·WB·sin(α), Ld)</code>。</p><p>分子里的 <code>sin(α)</code> 衡量“目标偏得有多斜”，分母里的 <code>Ld</code> 衡量“允许在多远距离内修过去”。</p>"
+        "<p>转向公式可以从几何关系得到：在等腰三角形几何中，弦长与圆弧半径满足 <code>Ld = 2·R·sin(α)</code>，即圆弧曲率 <code>κ = 2·sin(α)/Ld</code>；再代入自行车模型曲率关系 <code>tan(δ) = WB·κ</code>，就唯一确定了 <code>δ = atan2(2·WB·sin(α), Ld)</code>。</p><p>分子里的 <code>sin(α)</code> 衡量“目标偏得有多斜”，分母里的 <code>Ld</code> 衡量“允许在多远距离内修过去”。</p>"
       );
       html += deepDiveHtml(
         "再深入一点：离散路径点的实际弦长与源码分母 Lf",
@@ -829,7 +829,7 @@
     } else if (state.microPhase === 2) {
       phaseDetail = `<strong>阶段 ② 算控制量：</strong>由方位差 <code>α = ${cur.alpha_deg >= 0 ? "+" : ""}${cur.alpha_deg.toFixed(1)}°</code> 算出前轮转角 <code>δ = ${cur.delta_deg >= 0 ? "+" : ""}${cur.delta_deg.toFixed(1)}°</code>，同时比例控速算出加速度 <code>a = +${cur.a.toFixed(2)} m/s²</code>。`;
     } else {
-      phaseDetail = `<strong>阶段 ③ 更新状态：</strong>只沿当前方向推进 <code>dt = 0.1 s</code>，后轴移至 <code>(${cur.after.rear_x.toFixed(2)}, ${cur.after.rear_y.toFixed(2)}) m</code>，航向变为 <code>${cur.after.yaw_deg.toFixed(1)}°</code>。下一拍将丢弃这条圆弧并重新找点！`;
+      phaseDetail = `<strong>阶段 ③ 更新状态：</strong>只沿当前方向推进 <code>dt = 0.1 s</code>，后轴移至 <code>(${cur.after.rear_x.toFixed(2)}, ${cur.after.rear_y.toFixed(2)}) m</code>，航向变为 <code>${cur.after.yaw_deg.toFixed(1)}°</code>。下一拍将丢弃这条圆弧并重新找点。`;
     }
     html += callout("neutral", phaseDetail);
 
@@ -856,11 +856,11 @@
       } else {
         html += callout(
           "wrong",
-          "<strong>不会走到底！</strong>如果锁死方向盘把一段定曲率圆弧走到底，遇到前方 S 弯变向时根本来不及反应；实际每 <code>0.1 s</code> 都会重新找前视点并换新圆弧。"
+          "<strong>不会走到底。</strong>如果锁死方向盘把一段定曲率圆弧走到底，遇到前方 S 弯变向时根本来不及反应；实际每 <code>0.1 s</code> 都会重新找前视点并换新圆弧。"
         );
       }
       html += whyBlock(
-        "<p>如果把一段圆弧走到底，那只是分段的开环控制；Pure Pursuit 的精髓在于<strong>“借整段圆弧算瞬时转角，只执行一小步就重来”</strong>。不断前移的前视点就像始终挂在车前 <code>Ld</code> 处的引路标，让误差在运动中被连续测量和消除。</p>"
+        "<p>如果把一段圆弧走到底，那只是分段的开环控制；Pure Pursuit 的关键在于<strong>“借整段圆弧算瞬时转角，只执行一小步就重来”</strong>。不断前移的前视点就像始终挂在车前 <code>Ld</code> 处的引路标，让误差在运动中被连续测量和消除。</p>"
       );
       html += checkHtml(index, state);
     }
@@ -876,7 +876,7 @@
     return `
       <section class="summary-card" aria-labelledby="summary-title">
         <p class="eyebrow">规则卡</p>
-        <h2 id="summary-title">Pure Pursuit 的三句话</h2>
+        <h2 id="summary-title">Pure Pursuit 的三个要点</h2>
         <ol class="summary-list">
           <li><strong>向前看找点：</strong>以后轴定位最近路径点，再沿参考路径向前找距离 <code>Ld = k·v + Lfc</code> 的前视点，为“先转头后移位”留出提前量。</li>
           <li><strong>圆弧定转角：</strong>由前视点方位角 <code>α</code> 和 <code>Ld</code> 定出相切圆弧曲率，算出前轮转角 <code>δ = atan2(2·WB·sin(α), Ld)</code> 并限幅。</li>
@@ -930,7 +930,7 @@
       html += `
         <div class="choice-row stacked">
           <button class="choice ${state.prediction === "short_good" ? "is-wrong" : ""}" type="button" data-action="ch6-predict" data-value="short_good">Lfc 越短越平稳，Lfc 越长过弯越紧贴路径</button>
-          <button class="choice" type="button" data-action="ch6-predict" data-value="tradeoff">过短（0.8 m）会剧烈过冲振荡；过长（6.5 m）虽平缓但汇入慢，且在弯道提前转向“切角”</button>
+          <button class="choice" type="button" data-action="ch6-predict" data-value="tradeoff">过短（0.8 m）会明显过冲振荡；过长（6.5 m）虽平缓但汇入慢，且在弯道提前转向“切角”</button>
           <button class="choice ${state.prediction === "identical" ? "is-wrong" : ""}" type="button" data-action="ch6-predict" data-value="identical">只要闭环重算，三条轨迹最终完全一样</button>
         </div>
         <div class="hint-row"><button class="text-button" type="button" data-action="show-answer">我不知道，先看答案</button></div>`;
@@ -942,10 +942,10 @@
 
     if (state.prediction === "tradeoff") {
       const msg =
-        "<code>Lfc = 0.8 m</code> 直道过冲高达 <code>+2.71 m</code>、全程画龙（弯中误差 <code>4.46 m</code>）；<code>Lfc = 6.5 m</code> 方向极缓，但在弯顶明显向内切角（最大误差 <code>1.05 m</code>）；默认 <code>2.0 m</code> 兼顾收敛速度与弯道精度（最大误差 <code>0.67 m</code>）。";
+        "<code>Lfc = 0.8 m</code> 直道过冲 <code>+2.71 m</code>、全程左右摆动（弯中误差 <code>4.46 m</code>）；<code>Lfc = 6.5 m</code> 方向极缓，但在弯顶明显向内切角（最大误差 <code>1.05 m</code>）；默认 <code>2.0 m</code> 兼顾收敛速度与弯道精度（最大误差 <code>0.67 m</code>）。";
       html += state.helpUsed
         ? callout("neutral", `<strong>前视距离是响应速度与平顺性的折中。</strong>${msg}`)
-        : callout("correct", `<strong>对！</strong>${msg}`);
+        : callout("correct", `<strong>对。</strong>${msg}`);
     } else {
       html += callout(
         "wrong",
@@ -991,8 +991,8 @@
 
     html += whyBlock(
       isSpeed
-        ? "<p>车速同时通过两条通道影响闭环：一方面 <code>Ld = k·v + Lfc</code> 把巡航前视从 <code>2.28 m</code> 自动拉长到 <code>3.11 m</code> 抑制高频甩尾；另一方面 <code>40 km/h</code> 下每 <code>0.1 s</code> 前进超过 <code>1.1 m</code>，叠加最大转角限制，弯道误差仍从 <code>0.67 m</code> 升至 <code>1.13 m</code>。因此前视参数必须与目标车速协同整定。</p>"
-        : "<p>前视距离过短时，微小横向偏差就会算出极大的方位角 <code>α</code>，加上车辆“先转头后移位”的运动学滞后，必然冲过中线来回画龙；前视过长时，视线跨过弯顶把弧线当弦线，还没入弯就提前拐向内侧，造成切角失真。</p>"
+        ? "<p>车速同时通过两条通道影响闭环：一方面 <code>Ld = k·v + Lfc</code> 把巡航前视从 <code>2.28 m</code> 自动拉长到 <code>3.11 m</code> 抑制高频摆动；另一方面 <code>40 km/h</code> 下每 <code>0.1 s</code> 前进超过 <code>1.1 m</code>，叠加最大转角限制，弯道误差仍从 <code>0.67 m</code> 升至 <code>1.13 m</code>。因此前视参数必须与目标车速协同整定。</p>"
+        : "<p>前视距离过短时，微小横向偏差就会算出极大的方位角 <code>α</code>，加上车辆“先转头后移位”的运动学滞后，必然冲过中线来回摆动；前视过长时，视线跨过弯顶把弧线当弦线，还没入弯就提前拐向内侧，造成切角失真。</p>"
     );
 
     html += hintHtml(index, state);

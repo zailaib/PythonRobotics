@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>第 15.5 课 · 阻尼刹车、平方总账与前馈扛弯 · 为什么光看偏多远会画龙，怎样让“未来总账单”自己算出最稳一盘舵？</title>
+  <title>第 15.5 课 · 阻尼刹车、平方总账与前馈过弯 · 为什么光看偏多远会摆动，怎样让“未来总账单”算出合适的转向？</title>
   <link rel="stylesheet" href="../map-bridges.css">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -34,13 +34,13 @@
     <section class="warmup-hero" aria-labelledby="bridge-title">
       <div class="hero-copy">
         <p class="eyebrow">第 15.5 课（概念桥）· 在第 15 课与第 16 课之间</p>
-        <h1 id="bridge-title">为什么光看“偏多远”会左右画龙，<br>怎样让未来总账单自己算出最稳一盘舵？</h1>
+        <h1 id="bridge-title">为什么光看“偏多远”会左右摆动，<br>怎样让未来总账单算出合适的转向？</h1>
         <p class="hero-lead">
-          以前跟线靠人工试凑一个打舵倍数：调小了慢吞吞赖在路外，调大了又冲过中心线来回“画龙”。
-          如果把<strong>“偏离距离 + 回扑快慢”四把尺子</strong>装齐，再用一张<strong>同时计入偏离与打舵劳累的平方总账单</strong>从后往前倒推——不用撒点瞎试，数学就能一步算出既稳又省力的打舵法则，再配上<strong>看弯道提前预打角</strong>，急弯也能丝滑贴线！
+          以前跟线靠人工试凑一个转向倍数：调小了会长时间偏离路线，调大了又冲过中心线来回“摆动”。
+          如果把<strong>“偏离距离 + 回扑快慢”四个量</strong>都计入，再用一张<strong>同时计入偏离与转向变化的平方总账单</strong>从后往前倒推，不用试凑就能算出转向比例，再配上<strong>按弯道提前给出的转向角</strong>，急弯也能贴近路线。
         </p>
         <div class="hero-actions">
-          <a class="button primary" href="#step-1">先看为什么光看距离会画龙</a>
+          <a class="button primary" href="#step-1">先看为什么光看距离会摆动</a>
         </div>
         <p class="hero-note">概念桥，不保存学习进度；不计入 20 门算法课程。</p>
       </div>
@@ -51,25 +51,25 @@
           <li>
             <a href="#step-1">
               <span class="station-number">01</span>
-              <span class="station-text"><strong>弹簧拉力配速度阻尼</strong><small>同偏左 1 米，为何一个猛打一个收舵</small></span>
+              <span class="station-text"><strong>弹簧拉力配速度阻尼</strong><small>同样偏左 1 米，为什么一个需要多打、一个需要收回</small></span>
             </a>
           </li>
           <li>
             <a href="#step-2">
               <span class="station-number">02</span>
-              <span class="station-text"><strong>平方总账倒推与半径 1 收缩圈</strong><small>不靠手凑，每拍乘小于 1 的数归零</small></span>
+              <span class="station-text"><strong>平方总账倒推与半径 1 收缩圈</strong><small>不靠试凑，每拍乘小于 1 的数趋于 0</small></span>
             </a>
           </li>
           <li>
             <a href="#step-3">
               <span class="station-number">03</span>
-              <span class="station-text"><strong>弯道预打角 + 偏差微调</strong><small>为什么纯反馈一进急弯必先外甩</small></span>
+              <span class="station-text"><strong>弯道预打角 + 偏差微调</strong><small>为什么纯反馈进入急弯会先向外偏</small></span>
             </a>
           </li>
           <li>
             <a href="#step-4">
               <span class="station-number">04</span>
-              <span class="station-text"><strong>随车速轻打与两道硬边界</strong><small>高速防画龙，看清短视与打满死区</small></span>
+              <span class="station-text"><strong>随车速轻打与两道硬边界</strong><small>高速时防止摆动，看清只看当前与转角上限</small></span>
             </a>
           </li>
         </ol>
@@ -81,48 +81,48 @@
         <span class="step-index" aria-hidden="true">01</span>
         <div>
           <p class="eyebrow">第 1 组图 · 给弹簧装上液压减震器</p>
-          <h2 id="step-1-title">只盯着“离路中心偏了几米”打方向盘，为什么车会左右画龙停不下来？</h2>
-          <p class="step-question">两辆车离中心线同样偏左 1 米，它们的方向盘真的该往同一边拧吗？</p>
+          <h2 id="step-1-title">只盯着“离路中心偏了几米”打方向盘，为什么车会左右摆动停不下来？</h2>
+          <p class="step-question">两辆车离中心线同样偏左 1 米，它们的方向盘真的该往同一边转吗？</p>
         </div>
       </header>
 
       <div class="step-copy scene-lead">
         <p>
-          就像门上只装弹簧不装液压闭门器会“砰砰”来回撞门框一样，开车回线不仅要看<strong>现在偏多远</strong>，更要看<strong>正在往哪扑、扑得多快</strong>：
+          就像门上只装弹簧、不装阻尼闭门器会来回摆动一样，回到路线中间不仅要知道<strong>当前偏多远</strong>，还要知道<strong>车辆正在向哪边移动、移动多快</strong>：
         </p>
       </div>
 
       <div class="scene-grid">
         <article class="scene-card">
           <p class="scene-kicker">场景 1 · 只看距离不看势头</p>
-          <h3>冲到路中心才回舵，早已斜扎过头</h3>
-          <svg id="scene-snake-svg" class="scene-svg" viewBox="0 0 360 250" role="img" aria-label="小车偏在路左侧，一路向右打舵冲向中心线，压线瞬间车头仍大幅斜向下，冲穿到右侧形成反复S形画龙"></svg>
+          <h3>到路中心才回正，车头已经斜向另一侧</h3>
+          <svg id="scene-snake-svg" class="scene-svg" viewBox="0 0 360 250" role="img" aria-label="小车偏在路左侧，一路向右转向靠近中心线，压线时车头仍斜向另一侧，越过中心线后形成反复 S 形摆动"></svg>
           <p class="scene-caption">
-            车在左边就一直往右打方向；等轮子刚压上中心线时，车头还斜着往下猛冲，惯性带着它一头扎去右边，越摆越欢。
+            车在左边就一直往右打方向；等车轮刚压上中心线时，车头仍斜向另一侧，惯性带着它越过中心线，摆动幅度继续增大。
           </p>
         </article>
 
         <article class="scene-card">
           <p class="scene-kicker">场景 2 · 同样偏左 1 米的两种处境</p>
-          <h3>外逃要重救，快速回扑反而要提前收舵！</h3>
-          <svg id="scene-twin-svg" class="scene-svg" viewBox="0 0 360 250" role="img" aria-label="上下对比两辆同样位于中心线左侧1米的小车：上车朝左上方继续外逃需向右猛打，下车已朝右下方快速回扑需提前向左收方向盘刹住势头"></svg>
+          <h3>继续向外偏就要多转，快速回到线前反而要提前收回</h3>
+          <svg id="scene-twin-svg" class="scene-svg" viewBox="0 0 360 250" role="img" aria-label="上下对比两辆同样位于中心线左侧1米的小车：上车朝左上方继续外逃需向右打舵，下车已朝右下方快速回扑需提前向左收方向盘刹住势头"></svg>
           <p class="scene-caption">
-            两车位置一模一样！但上车正往路外飞，得重手往右拉；下车已经在高速扑回中心线，此刻必须<strong>提前反向收舵当阻尼刹车</strong>！
+            两车位置相同。上面那辆正向外偏，需要用力向右转；下面那辆正快速回到中心线，此刻必须<strong>提前反向收回转向，起到阻尼作用</strong>。
           </p>
         </article>
 
         <article class="scene-card">
-          <p class="scene-kicker">场景 3 · 四把尺子合体</p>
-          <h3>位置拉回 + 变化率阻尼 = 丝滑贴线</h3>
+          <p class="scene-kicker">场景 3 · 四个量一起使用</p>
+          <h3>位置拉回 + 变化率阻尼 = 平稳回线</h3>
           <svg id="scene-four-svg" class="scene-svg" viewBox="0 0 360 250" role="img" aria-label="同时观察偏离距离、横移快慢、车头歪角与转头快慢四项指标，小车柔和右切并在接近中心线前平顺回正贴合"></svg>
           <p class="scene-caption">
-            把<strong>偏多远、横移多快、车头歪多少、转头多快</strong>四个量一起喂给控制器（每拍用前后两次读数相减就能算出快慢），冲势自然被稳稳按住。
+            把<strong>偏多远、横移多快、车头歪多少、转头多快</strong>四个量一起送入控制器（每拍用前后两次读数相减就能算出快慢），回线时的摆动会被抑制。
           </p>
         </article>
       </div>
 
       <p class="takeaway">
-        <strong>先抓第一性原理：</strong>位置和角度管“把车拉回路中央”，它们的变化快慢管“快到线前提前踩住势头”——有拉有刹才不画龙。
+        <strong>位置和角度负责把车拉回路线中央，它们的变化速度负责提前抑制回扑：</strong>有拉有刹，回线才不摆动。
       </p>
     </section>
 
@@ -131,7 +131,7 @@
         <span class="step-index" aria-hidden="true">02</span>
         <div>
           <p class="eyebrow">第 2 组图 · 平方总账倒推与安全收缩圈</p>
-          <h2 id="step-2-title">四个量各配多大比例不用猜：怎样靠“平方总账倒推”一步锁定稳态解？</h2>
+          <h2 id="step-2-title">四个量的比例不用试凑：怎样靠“平方总账倒推”得到稳态解？</h2>
           <p class="step-question">为什么要算“平方和”？什么叫“每拍缩小倍数落在半径 1 的圆圈里就绝对稳定”？</p>
         </div>
       </header>
@@ -139,13 +139,13 @@
       <div class="step-body">
         <div class="step-copy">
           <p>
-            与其拍脑袋瞎试四个打舵比例，不如直接立一张公平的<strong>未来累计总账单</strong>，让数学从终点一步步往前倒推：
+            与其手工试凑四个转向比例，不如直接列出<strong>未来累计总账单</strong>，从终点一步步往前倒推：
           </p>
 
           <div class="formula-card" aria-label="平方总账单与倒推收缩法则">
-            <p class="formula-label">未来总账单 = 每拍（偏离平方 × 在乎程度 + 打舵平方 × 心疼程度）累加</p>
-            <p class="formula-main">① 倒推稳态账本：从“只剩 1 步 → 剩 2 步 → 剩几十步”往前倒推，打舵比例很快稳定不动！</p>
-            <p class="formula-sub">② 半径为 1 的收缩圈：每走一拍，剩余偏差乘一次“缩放倍数”——只要倍数大小严格小于 1（落在半径 1 绿圈内），连乘几十拍必然像 0.8 × 0.8 × … → 0 那样归零！</p>
+            <p class="formula-label">未来总账单 = 每拍（偏离平方 × 在乎程度 + 转向平方 × 心疼程度）累加</p>
+            <p class="formula-main">① 倒推稳态账本：从“只剩 1 步 → 剩 2 步 → 剩几十步”往前倒推，转向比例很快稳定。</p>
+            <p class="formula-sub">② 半径为 1 的收缩圈：每走一拍，剩余偏差乘一次“缩放倍数”——只要倍数大小严格小于 1（落在半径 1 绿圈内），连乘几十拍会像 0.8 × 0.8 × … → 0 那样趋于 0。</p>
           </div>
 
           <p>
@@ -157,7 +157,7 @@
               A. 把偏差和转角写成“平方”只是习惯问题；直接把带正负号的偏差加起来当总账单，效果完全一样
             </button>
             <button class="quiz-option" type="button" data-quiz="right">
-              B. 直接相加会让“偏左 2 米”和“偏右 -2 米”正负抵消成 0 分作弊！平方既保证非负不抵消、对大偏差成倍重罚，求谷底时又恰好能一步解出简洁的按比例打舵法则
+              B. 直接相加会让“偏左 2 米”和“偏右 -2 米”正负抵消为 0 分。平方既保证非负、不抵消，又对大偏差给出更大的惩罚，求最小值时还能解出按比例计算的转向法则
             </button>
           </div>
           <div class="bridge-feedback" id="bill-quiz-feedback" hidden></div>
@@ -165,12 +165,12 @@
 
         <div class="demo-card" aria-label="不同罚分比重下的回线轨迹与半径1稳定收缩圈演示">
           <div class="demo-top">
-            <span class="demo-label">左：回线平顺度与打舵幅度 · 右：每拍缩放倍数在“半径 = 1 收缩圈”内外位置</span>
+            <span class="demo-label">左：回线平顺度与转向幅度 · 右：每拍缩放倍数在“半径 = 1 收缩圈”内外位置</span>
             <span class="demo-hint">账本天平与稳定圈</span>
           </div>
           <div class="demo-actions">
             <button class="button ghost small is-active" type="button" data-bill="balanced">① 均衡账本 ★</button>
-            <button class="button ghost small" type="button" data-bill="heavy_err">② 重罚偏离（猛打急扑）</button>
+            <button class="button ghost small" type="button" data-bill="heavy_err">② 重罚偏离（打舵幅度大）</button>
             <button class="button ghost small" type="button" data-bill="heavy_steer">③ 心疼方向盘（省力慢漂）</button>
             <button class="button ghost small" type="button" data-bill="unstable">④ 反例：倍数 &gt; 1 跑出圈外</button>
           </div>
@@ -181,7 +181,7 @@
       </div>
 
       <p class="takeaway">
-        <strong>一句话把天书变常识：</strong>倒推迭代就是“把未来每一拍的后果提前折算回今天”；特征值进单位圆就是“每过一拍偏差打个折（乘小于 1 的数），越折越小直到清零”。
+        <strong>倒推和单位圆的含义：</strong>倒推迭代把未来每一拍的后果折算回当前；特征值落在单位圆内，表示每过一拍偏差乘以一个小于 1 的数，逐步减小到 0。
       </p>
     </section>
 
@@ -189,32 +189,32 @@
       <header class="step-head">
         <span class="step-index" aria-hidden="true">03</span>
         <div>
-          <p class="eyebrow">第 3 组图 · 弯道预打角挑大梁 + 偏差反馈修小差</p>
-          <h2 id="step-3-title">既然自动算出的反馈比例已经是最优了，为什么一进急弯还会被甩出去？</h2>
-          <p class="step-question">如果此刻小车分毫不差压在急弯中心线上（四个偏差全为 0），纯靠偏差反馈会打出多少度方向盘？</p>
+          <p class="eyebrow">第 3 组图 · 弯道预打角为主，偏差反馈修正</p>
+          <h2 id="step-3-title">既然自动算出的反馈比例已经是最优了，为什么进入急弯还会向外偏？</h2>
+          <p class="step-question">如果此刻小车正好压在急弯中心线上（四个偏差全为 0），纯靠偏差反馈会给出多少度转向角？</p>
         </div>
       </header>
 
       <div class="step-body">
         <div class="step-copy">
           <p>
-            想一想纯偏差反馈的脾气：<strong>“有偏差才打舵，零偏差就回零！”</strong>这在直路上完美，一进急弯却藏着一个死穴：
+            纯偏差反馈的规则是<strong>“有偏差才转向，零偏差就回零”</strong>。这在直路上没有问题，进入急弯后会出现一个局限：
           </p>
           <ul class="plain-list">
-            <li><strong>纯靠偏差反馈必先外甩：</strong>如果车完美压在急左弯中心线上（偏差 = 0），纯反馈算出来是 <strong>0° 直冲</strong>！车子必须先往弯外甩出一大截、攒出足够大的冤枉偏差，才能向反馈“讨来”转弯所需的打角——永远慢半拍！</li>
-            <li><strong>看弯道给“预打角”挑大梁：</strong>道路有多弯其实早就画在地图上了！根据<strong>车身前后轮距与弯道半径的几何三角形</strong>，提前把过弯所需的主打角算好喂进去（前馈），再让偏差反馈专心收拾地面打滑或起步歪斜的几厘米小残差，两全其美！</li>
+            <li><strong>纯靠偏差反馈会先向外偏：</strong>如果车正好压在急左弯中心线上（偏差 = 0），纯反馈算出的转向角是 <strong>0°</strong>，车辆会暂时直行；必须先向外偏出一段、积累出足够大的偏差，才能得到过弯所需的转向角，因此总会慢一步。</li>
+            <li><strong>按弯道给出“预打角”：</strong>道路的弯曲程度在地图上已经给出。根据<strong>车身前后轮距与弯道半径的几何三角形</strong>，提前算好过弯所需的主要转向角（前馈），再由偏差反馈处理地面打滑或初始偏差造成的几厘米小残差。</li>
           </ul>
         </div>
 
-        <div class="demo-card" aria-label="急弯上纯偏差反馈外甩、纯预打角漂移与前馈加反馈双剑合璧对比">
+        <div class="demo-card" aria-label="急弯上纯偏差反馈外偏、纯预打角漂移与前馈加反馈组合对比">
           <div class="demo-top">
-            <span class="demo-label">切换查看急左弯上三种控制分工的真实走向</span>
-            <span class="demo-hint">过弯双搭档</span>
+            <span class="demo-label">切换查看急左弯上三种控制分工的轨迹</span>
+            <span class="demo-hint">过弯分工</span>
           </div>
           <div class="demo-actions">
-            <button class="button ghost small" type="button" data-curve="fb_only">① 只靠偏差反馈（外甩滞后！）</button>
-            <button class="button ghost small" type="button" data-curve="ff_only">② 只靠弯道预打角（遇歪越飘越远）</button>
-            <button class="button ghost small is-active" type="button" data-curve="both">③ 预打角 + 偏差反馈双搭档 ★</button>
+            <button class="button ghost small" type="button" data-curve="fb_only">① 只靠偏差反馈（向外偏且滞后）</button>
+            <button class="button ghost small" type="button" data-curve="ff_only">② 只靠弯道预打角（初始偏差无法修正）</button>
+            <button class="button ghost small is-active" type="button" data-curve="both">③ 预打角 + 偏差反馈 ★</button>
           </div>
           <svg id="curve-svg" class="bridge-svg scene-svg" viewBox="0 0 620 310" role="img" aria-label="对比急弯中纯反馈必须外漂才能攒出转角、纯开环预打角无法修正初偏，以及预打角扛大头配反馈修微差紧贴弯心的轨迹"></svg>
           <div class="readout-grid" id="curve-readout"></div>
@@ -223,7 +223,7 @@
       </div>
 
       <p class="takeaway">
-        <strong>记住这对黄金搭档：</strong>已知的弯道弯曲度交给“预打角（前馈）”提前扛下九成重担，未知的颠簸小偏差交给“最优反馈”轻轻抚平。
+        <strong>前馈与反馈的分工：</strong>已知的弯道弯曲度由“预打角（前馈）”提前承担大部分转向，未知的颠簸和偏差由“最优反馈”修正。
       </p>
     </section>
 
@@ -232,53 +232,53 @@
         <span class="step-index" aria-hidden="true">04</span>
         <div>
           <p class="eyebrow">第 4 组图 · 车速自适应换挡与两道硬边界</p>
-          <h2 id="step-4-title">车开快了方向盘该怎么变？遇到什么极限路况这套账本会力不从心？</h2>
-          <p class="step-question">为什么高速上打方向盘必须比低速挪车轻得多？如果蒙住远光灯高速冲进发卡弯会怎样？</p>
+          <h2 id="step-4-title">车开快了方向盘该怎么变？会遇到什么极限路况？</h2>
+          <p class="step-question">为什么高速上打方向盘必须比低速挪车轻得多？如果看不到前方、高速冲进发卡弯会怎样？</p>
         </div>
       </header>
 
       <div class="step-body">
         <div class="step-copy">
           <p>
-            带着这两条实战洞察走进第 16 课，你就能同时看清它的本领与天花板：
+            带着这两条实际限制走进第 16 课，可以同时看清它能处理的部分和边界：
           </p>
           <ul class="plain-list">
-            <li><strong>车速实时填进账本，快慢自动换挡：</strong>车速越快，同样打 5° 方向盘蹿出去的横向距离就越猛——每拍把实时车速填进预测表重算一次，高速时打舵比例会自动调轻防画龙；而刚起步<strong>车速为 0 时比例自动归零</strong>，绝不会像手工除车速那样触发除零报错！</li>
-            <li><strong>两道硬边界指明下一代进化方向：</strong>一是它<strong>只看车轮正下方当前点</strong>（看不见前方五米外的发卡急弯，不会提前减速或预打舵）；二是算账时<strong>不知道方向盘最多只能拧到机械死区（比如 ±45°）</strong>——高速扎进急弯顶死上限就会甩出弯外，而这正是第 17 课“带未来视野与硬上限的模型预测控制”要攻克的关卡！</li>
+            <li><strong>车速实时计入账本，快慢自动换挡：</strong>车速越快，同样的 5° 转向造成的横向位移越大。每拍把实时车速代入预测表重算，高速时转向比例会变小，避免摆动；而刚起步<strong>车速为 0 时比例自动变为 0</strong>，不会像手工除以车速那样出现除零。</li>
+            <li><strong>两道硬边界指出了下一课要补充的内容：</strong>一是它<strong>只看车辆当前位置</strong>（看不到前方五米外的急弯，不会提前减速或预转向）；二是计算时<strong>不含方向盘的机械转角上限（比如 ±45°）</strong>，高速进入急弯、转角达到上限后会冲出弯道，这正是第 17 课“带未来视野与硬上限的模型预测控制”要处理的问题。</li>
           </ul>
         </div>
 
-        <div class="demo-card" aria-label="车速自适应调轻增益与高速急弯打满死区脱轨两个实战图解">
+        <div class="demo-card" aria-label="车速自适应调轻增益与高速急弯打满转角上限脱轨两个实战图解">
           <div class="demo-top">
-            <span class="demo-label">随车速自动柔化与高速急弯打满死区边界</span>
+            <span class="demo-label">随车速调整转向比例与高速急弯转角上限</span>
             <span class="demo-hint">教学示意</span>
           </div>
           <div class="cost-grid">
             <figure class="cost-card">
-              <figcaption><strong>随车速自动换挡：越快打舵越轻柔</strong><span>停车归零免除零，高速降比例防画龙</span></figcaption>
-              <svg id="cost-speed-svg" class="cost-svg scene-svg" viewBox="0 0 300 220" role="img" aria-label="对比停车0速时打舵比例安全归零、低速时比例较大灵活纠偏、高速时自动调小比例平稳不画龙的柱状曲线"></svg>
+              <figcaption><strong>随车速调整：车速越快，转向比例越小</strong><span>停车时比例为零，避免除零；高速时降低比例，避免摆动</span></figcaption>
+              <svg id="cost-speed-svg" class="cost-svg scene-svg" viewBox="0 0 300 220" role="img" aria-label="对比停车 0 速时转向比例安全归零、低速时比例较大便于纠偏、高速时自动调小比例以平稳回线的柱状曲线"></svg>
             </figure>
             <figure class="cost-card">
-              <figcaption><strong>高速急弯边界：脚下短视 + 打满死区</strong><span>入弯无预警，方向盘拧到底仍甩出弯外</span></figcaption>
-              <svg id="cost-limit-svg" class="cost-svg scene-svg" viewBox="0 0 300 220" role="img" aria-label="高速小车只看脚下直道未提前减速预转，冲进急弯后方向盘顶死最大转角红线仍因转弯半径太大甩出弯道"></svg>
+              <figcaption><strong>高速急弯边界：只看当前 + 转角上限</strong><span>入弯前没有预警，方向盘到上限仍会冲出弯道</span></figcaption>
+              <svg id="cost-limit-svg" class="cost-svg scene-svg" viewBox="0 0 300 220" role="img" aria-label="高速小车只看当前直道、未提前减速预转，冲进急弯后方向盘达到最大转角仍因转弯半径太大冲出弯道"></svg>
             </figure>
           </div>
           <p class="demo-caption">
-            上左：每拍重算小账本天然具备全速域自适应；上右：补上“往前看几步 + 显式认清转角硬上限”，就自然进化到下一课的模型预测控制！
+            上左：每拍重算小账本，转向比例随车速变化；上右：补上“往前看几步 + 转角上限”，就是下一课的模型预测控制。
           </p>
         </div>
       </div>
 
       <p class="takeaway">
-        <strong>四句话过桥：</strong>速度阻尼防画龙，平方倒推入圆中；前馈扛弯反馈补，看清急弯迈向新高峰！
+        <strong>回顾：</strong>速度阻尼抑制摆动，平方总账倒推并检查单位圆；前馈承担弯道转向，反馈修正偏差，看清前方与转角上限后进入下一课。
       </p>
     </section>
 
     <section class="warmup-finish" aria-labelledby="finish-title">
       <p class="eyebrow">概念桥 · 下一步</p>
-      <h2 id="finish-title">带着这四把钥匙，轻松走进第 16 课 LQR 最优转向控制</h2>
+      <h2 id="finish-title">带着这四组图，走进第 16 课 LQR 最优转向控制</h2>
       <p>
-        进了第 16 课，你会亲手对比四种车姿下四项反馈力矩的正负号、在画布上点选四条回线轨迹核对平方账单、逐轮观察 4×4 账本怎样在 41 轮内稳定并把极点收进单位圆、在多弯三次样条赛道上拆解前馈与反馈的默契配合，并亲历高速急弯顶死限幅通向第 17 课的完整闭环！
+        进了第 16 课，你会亲手对比四种车姿下四项反馈力矩的正负号、在画布上点选四条回线轨迹核对平方账单、逐轮观察 4×4 账本怎样在 41 轮内稳定并把极点收进单位圆、在多弯三次样条赛道上查看前馈与反馈的配合，并看到高速急弯中转角达到上限的过程及其与第 17 课的衔接。
       </p>
       <p class="finish-note">
         这座桥不保存学习进度，也不替代第 16 课的样条赛道实跑；跨课入口在页面顶栏。

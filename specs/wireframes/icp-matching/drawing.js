@@ -327,7 +327,7 @@
       ctx,
       view.left + view.width / 2,
       view.top + 15,
-      `60 点无标签扫描：首轮仅 ${ch1.init_match_pct}% 配准 → ${ch1.iterations} 轮迭代 100% 归零贴合！`,
+      `60 点无标签扫描：首轮仅 ${ch1.init_match_pct}% 配准 → ${ch1.iterations} 轮迭代 100% 归零贴合。`,
       { bg: "rgba(230, 245, 242, 0.96)", border: "#86efac", color: "#115e59" }
     );
   }
@@ -348,7 +348,7 @@
     ctx.textAlign = "left";
     ctx.textBaseline = "bottom";
     ctx.fillText(
-      "交替迭代双曲线：橙线对应点距离总和 (162m → 0m) · 青线真搭档配准率 (33.3% → 100%!)",
+      "交替迭代双曲线：橙线对应点距离总和 (162m → 0m) · 青线真搭档配准率 (33.3% → 100%)",
       plotX,
       plotY - 6
     );
@@ -471,7 +471,7 @@
     const banners = {
       init: `初始错位 (第 1 轮关联)：66.7% 连线找错邻居（橙虚线）· 正确配对仅 ${sel.snap.match_rate_pct}%`,
       iter4: `第 4 轮拉近中途：走廊边移边换舞伴 · 正确配对升至 ${sel.snap.match_rate_pct}% · 残差降至 ${sel.snap.error.toFixed(1)}m`,
-      final: `第 9 轮收敛终态：100.0% 精确点对点咬合 · 残差 0.000m (恢复 Δθ = +${ch1.recovered_yaw_deg.toFixed(1)}°)!`,
+      final: `第 9 轮收敛终态：100.0% 精确点对点咬合 · 残差 0.000m (恢复 Δθ = +${ch1.recovered_yaw_deg.toFixed(1)}°)。`,
     };
     drawPill(ctx, view.left + view.width / 2, view.top + 15, banners[state.stageKey], {
       bg: state.stageKey === "init" ? "#fff7ed" : "#e6f5f2",
@@ -647,7 +647,7 @@
           ctx,
           p.x - 12,
           p.y - 26,
-          showAfter ? "第 3 轮 C3 → 改牵真拐角 P3!" : "待配对蓝拐角 C3 (0.74, -1.90)",
+          showAfter ? "第 3 轮 C3 → 改牵真拐角 P3。" : "待配对蓝拐角 C3 (0.74, -1.90)",
           {
             bg: "#eaf1ff",
             border: "#93c5fd",
@@ -665,8 +665,8 @@
       !revealed
         ? "直接点击画布候选红点 P1 / P2 / P3 / P5：首轮“就近牵手”会把蓝拐角 C3 配给谁？"
         : showAfter
-          ? "第 3 轮重抓揭晓：东墙合力把蓝云右拉后，C3 自动松开 P2 改牵真拐角 P3 (8/8 全对)！"
-          : "首轮真相：就近规则不认“拐角形状”，只挑直线最近的 P2 (0.75m < P3 的 1.27m)！",
+          ? "第 3 轮重抓揭晓：东墙合力把蓝云右拉后，C3 自动松开 P2 改牵真拐角 P3 (8/8 全对)。"
+          : "首轮真相：就近规则不认“拐角形状”，只挑直线最近的 P2 (0.75m < P3 的 1.27m)。",
       { bg: "rgba(230, 245, 242, 0.96)", border: "#86efac", color: "#115e59" }
     );
   }
@@ -709,7 +709,7 @@
     } else if (state.mode === "centered") {
       drawPointCloud(ctx, view, ch3.p_shift, { color: C.ref, radius: 4.5 });
       drawPointCloud(ctx, view, ch3.c_shift, { color: C.curr, radius: 4.5 });
-      drawCentroidDiamond(ctx, view, [0, 0], C.centroid, "双云重心叠在 (0, 0) · 只剩纯旋转 -24°!", {
+      drawCentroidDiamond(ctx, view, [0, 0], C.centroid, "双云重心叠在 (0, 0) · 只剩纯旋转 -24°。", {
         dx: 0,
         dy: 26,
       });
@@ -746,7 +746,7 @@
       ctx.stroke();
       ctx.restore();
       drawArrowScreen(ctx, pCmOld.x, pCmOld.y, pCmRot.x, pCmRot.y, C.wrongPair, 2.4);
-      drawPill(ctx, pCmRot.x - 16, pCmRot.y - 24, `绕原点硬转甩偏 ${ch3.origin_rot_mean_err.toFixed(2)}m!`, {
+      drawPill(ctx, pCmRot.x - 16, pCmRot.y - 24, `绕世界原点直接旋转时，偏差 ${ch3.origin_rot_mean_err.toFixed(2)}m。`, {
         bg: "#fff1f0",
         border: "#f2c1bc",
         color: "#b42318",
@@ -755,9 +755,9 @@
 
     const titles = {
       raw: "① 原始配对点云：平移与旋转混在一起，两颗平均重心相距 2.40m",
-      centered: "② 各自减去自家重心：双云重心叠在 (0,0)，平移干扰清零只剩纯旋转！",
-      aligned: "③ 绕重心旋转 +24.0° 后补回平移：16 对点一步归零重合！",
-      wrong_origin: `⚠️ 反例：不减重心直接绕世界原点 (0,0) 硬转 → 长力臂把整面墙甩偏 ${ch3.origin_rot_mean_err.toFixed(2)}m！`,
+      centered: "② 各自减去自家重心：双云重心叠在 (0,0)，平移干扰清零只剩纯旋转。",
+      aligned: "③ 绕重心旋转 +24.0° 后补回平移：16 对点一步归零重合。",
+      wrong_origin: `反例：不减重心、直接绕世界原点 (0,0) 旋转时，长力臂把整面墙拉偏 ${ch3.origin_rot_mean_err.toFixed(2)}m。`,
     };
     drawPill(ctx, view.left + view.width / 2, view.top + 16, titles[state.mode], {
       bg: state.mode === "wrong_origin" ? "#fff1f0" : "#e6f5f2",
@@ -975,7 +975,7 @@
       view.left + view.width / 2,
       view.top + 14,
       preset.key === "svd_opt"
-        ? `一步解析最优 (+${ch4.theta_opt_deg.toFixed(0)}°)：直接钉在谷底 · 平方差 = 0.000!`
+        ? `一步解析最优（+${ch4.theta_opt_deg.toFixed(0)}°）：直接到达最小点，平方差 = 0.000。`
         : `${preset.title} · 距离平方和 = ${preset.sq_cost.toFixed(1)}`,
       {
         bg: preset.key === "svd_opt" ? "#eaf8f1" : "#fff7ed",
@@ -1060,7 +1060,7 @@
     ctx.fillStyle = snap.d_error !== null && snap.d_error <= DATA.meta.eps ? "#047857" : C.muted;
     ctx.fillText(
       snap.d_error !== null && snap.d_error <= DATA.meta.eps
-        ? "✓ 改善量 <= 0.0001 自动停机!"
+        ? "✓ 改善量 <= 0.0001 自动停机。"
         : `停机门槛: 改善量 <= ${DATA.meta.eps}`,
       left,
       y + 36
@@ -1243,7 +1243,7 @@
       ctx,
       region.x + region.w / 2,
       region.y + 28,
-      `3D 点云无缝配准 (45 点 · roll=-10°, dz=-5m)：${c3d.iters} 轮迭代误差 ${c3d.err_before.toFixed(2)}m → 0.000m!`,
+      `3D 点云配准（45 点 · roll=-10°, dz=-5m）：${c3d.iters} 轮迭代误差 ${c3d.err_before.toFixed(2)}m → 0.000m。`,
       { bg: "#eaf8f1", border: "#86efac", color: "#065f46" }
     );
   }
@@ -1309,7 +1309,7 @@
         drawArrowScreen(ctx, pA.x, pA.y, pB.x, pB.y, "rgba(109, 40, 217, 0.50)", 1.5, [4, 3]);
       });
       const pCluster = view.toPt([-7.6, 0.4]);
-      drawPill(ctx, pCluster.x + 28, pCluster.y, "9 颗杂波外点强拽最近墙面!", {
+      drawPill(ctx, pCluster.x + 28, pCluster.y, "9 颗杂波外点被配到最近墙面。", {
         bg: "#f5f3ff",
         border: "#c4b5fd",
         color: "#5b21b6",
@@ -1321,8 +1321,8 @@
 
     const banners = {
       good_init: `① 合理初值 (-18° 在收敛碗内)：9 轮精准归零 · 墙面误差 0.000m`,
-      large_rot_trap: `② 过大初偏 (+135° 超出收敛碗)：横竖墙十字错咬卡进死胡同 · 墙面误差 ${c2d.wall_rmse.toFixed(2)}m!`,
-      outlier_bias: `③ 15% 杂波外点干扰：无门槛就近牵手拉偏重心，整面好墙被拽偏 ${c2d.wall_rmse.toFixed(2)}m!`,
+      large_rot_trap: `② 初始角偏差过大（+135°，超出收敛碗）：横竖墙互相错配，陷入局部极小 · 墙面误差 ${c2d.wall_rmse.toFixed(2)}m。`,
+      outlier_bias: `③ 15% 杂波外点干扰：没有距离门槛时就近配对，把重心拉偏，整面墙被拉偏 ${c2d.wall_rmse.toFixed(2)}m。`,
     };
     drawPill(ctx, view.left + view.width / 2, view.top + 16, banners[c2d.key], {
       bg: ok ? "#eaf8f1" : "#fff1f0",
