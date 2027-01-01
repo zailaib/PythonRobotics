@@ -6,7 +6,6 @@
 | 版本 | 2（第一性原理首读修订稿） |
 | 适用算法 | `slam.fastslam2`（M4 里程碑第 3 课 · 观测引导分身 SLAM），v1 |
 | 素材来源 | `SLAM/FastSLAM2/fast_slam2.py`、`docs/modules/4_slam/FastSLAM2/FastSLAM2_main.rst` |
-| 先修概念桥 | [`specs/precision-proposal-bridge-lesson.md`](precision-proposal-bridge-lesson.md)（[`线框`](wireframes/precision-proposal/index.html)） |
 | 配套线框 | [`specs/wireframes/fastslam2/index.html`](wireframes/fastslam2/index.html) |
 | 配套数据 | [`specs/wireframes/fastslam2/data.js`](wireframes/fastslam2/data.js) |
 | 状态 | 六章第一性原理导学、32 分身盲撒 vs 读数拉回对照、`8-6-10` 变化率几何、把握度合成椭圆、处境预公开的四角分身点选、五步“车图双修”接力与 1.0/2.0 同台对决已落地；自由实验和真实后端尚未接入 |
@@ -20,11 +19,11 @@ FastSLAM 2.0（Montemerlo 等人提出）是总认知顺序中的 **第 12 课**
 - 在第 11 课中，每个分身在试走步只听里程计，看到老路标时只改路标的 `2×2` 小账本、**绝不挪动自己的车位**；
 - 一旦遇到工程里最常见的**“轮子糙（里程计易打滑）+ 激光准（吻合带极窄）”**，或者算力只够开 `5 ~ 20` 个分身时，盲撒出去的分身十有八九掉在窄带外作废，迅速引发分身贫化。
 
-**首读原则（第一性原理优先）**：不在首屏硬抛 `self.P`、`Hv = ∂z/∂x`、`P_new = (Hv^T Sf⁻¹ Hv + P⁻¹)⁻¹` 或 `Woodbury 恒等式`，而是顺着 [第 11.5 课：把握度相加与观测牵引](precision-proposal-bridge-lesson.md) 建立的三条朴素直觉推进：
+**首读原则（第一性原理优先）**：不在首屏硬抛 `self.P`、`Hv = ∂z/∂x`、`P_new = (Hv^T Sf⁻¹ Hv + P⁻¹)⁻¹` 或 `Woodbury 恒等式`，而是先用三条朴素直觉推进：
 
 1. **先看读数再落脚**：别让分身傻站在盲猜原位等淘汰，看到已登记的老路标时，顺着读数反差主动把分身拉进吻合区；
 2. **距离拉视线、角度转车头**：车迎着路标走与路标朝车退正好反号，原地左转不改距离只 1:1 改变相对夹角；
-3. **按双方把握度（精度）相加折中**：只有分身自己还愿意听劝、且所看的老锚点已经定得很准时才大步拉回；首次见到的陌生新路标没有旧坐标对照，不能拉车。
+3. **按双方把握度（有多确定）相加折中**：范围越窄、把握度越大；只有分身自己还愿意听劝、且所看的老锚点已经定得很准时才大步拉回；首次见到的陌生新路标没有旧坐标对照，不能拉车。
 
 课程按认知顺序拆为六章：
 
@@ -37,7 +36,7 @@ FastSLAM 2.0（Montemerlo 等人提出）是总认知顺序中的 **第 12 课**
 
 ### 1.2 先修与下一步
 
-- **先修**：紧接 [第 11 课：FastSLAM 1.0](wireframes/fastslam1/index.html)；若对“盲撒脱靶、把握度相加、距离/方向反推车位”还不熟，先走一遍 [第 11.5 课：把握度相加与观测牵引](precision-proposal-bridge-lesson.md)（条件独立拆账见 [第 10.5 课](conditional-independence-bridge-lesson.md)）。
+- **先修**：紧接 [第 11 课：FastSLAM 1.0](wireframes/fastslam1/index.html)（条件独立拆账见 [第 10.5 课](conditional-independence-bridge-lesson.md)）；把握度、距离/方向反推车位等直觉由本课第 1–3 章就地建立。
 - **下一步**：进入现代 SLAM 后端收官课 [第 13 课：图优化 SLAM（Graph-Based SLAM）](wireframes/graph-slam/index.html)。
 
 ### 1.3 学完后应该能够
@@ -65,4 +64,4 @@ FastSLAM 2.0（Montemerlo 等人提出）是总认知顺序中的 **第 12 课**
 
 ## 3. 概览页与六章结构摘要
 
-概览页采用四张平实卡片，首屏不出现矩阵求逆式与源码函数名；先修区直连 [第 11.5 课：把握度相加与观测牵引](wireframes/precision-proposal/index.html) 与 [第 11 课：FastSLAM 1.0](wireframes/fastslam1/index.html)，下一步经 [第 12.5 课：橡皮筋网络、钉死起点与局部稀疏](wireframes/spring-graph/index.html) 进入 [第 13 课：图优化 SLAM](wireframes/graph-slam/index.html)。最后一章以“FastSLAM 2.0 的四句话”规则卡完成分身滤波 SLAM 收束。
+概览页采用四张平实卡片，首屏不出现矩阵求逆式与源码函数名；先修区直连 [第 10.5 课：条件独立与拆账](wireframes/conditional-independence/index.html) 与 [第 11 课：FastSLAM 1.0](wireframes/fastslam1/index.html)，下一步经 [第 12.5 课：橡皮筋网络、钉死起点与局部稀疏](wireframes/spring-graph/index.html) 进入 [第 13 课：图优化 SLAM](wireframes/graph-slam/index.html)。最后一章以“FastSLAM 2.0 的四句话”规则卡完成分身滤波 SLAM 收束。

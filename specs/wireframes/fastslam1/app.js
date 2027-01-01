@@ -25,7 +25,7 @@
         prompt: "既然分身这么好用，为什么不干脆连 2×2 小椭圆也省掉，直接让每个分身靠随机撒点同时硬猜“车的位置 + 所有路标的坐标”？",
         options: [
           "因为分身不能表示平面坐标",
-          "未知量一多就会撞上高维盲猜困境：同时猜准几十上百个坐标的概率几乎为零；只让分身猜 3 个数的车位姿，把条件独立的路标交给各自 2×2 小账本精算，才算得动也猜得中",
+          "未知量一多，就不能把所有坐标放在一起猜：要同时猜准几十上百个坐标，几乎不可能；只让分身猜 3 个数的车位姿，把条件独立的路标交给各自 2×2 小账本精算，才算得动也猜得中",
           "因为路标每拍都在自己乱跑",
         ],
         answer: 1,
@@ -888,7 +888,7 @@
         <p class="next-lesson">
           <strong>衔接与下一步：</strong><br>
           • 回看概念桥：<a class="inline-link" href="../conditional-independence/index.html">第 10.5 课：条件独立与拆账</a> · 前一课：<a class="inline-link" href="../ekf-slam/index.html" data-external="true">第 10 课：EKF-SLAM</a><br>
-          • 直接下一步：先过 <a class="inline-link" href="../precision-proposal/index.html">第 11.5 课：把握度相加与观测牵引</a>，再进 <a class="inline-link" href="../fastslam2/index.html" data-external="true">第 12 课：FastSLAM 2.0</a>（解决盲撒脱靶：让每个分身先看一眼当拍读数再落脚）<br>
+          • 直接下一步：进 <a class="inline-link" href="../fastslam2/index.html" data-external="true">第 12 课：FastSLAM 2.0</a>（解决盲撒脱靶：让每个分身先看一眼当拍读数再落脚）<br>
           • 全轨迹后端：<a class="inline-link" href="../graph-slam/index.html" data-external="true">第 13 课：图优化 SLAM</a> · 返回 <a class="inline-link" href="../index.html">20 门算法学习地图</a>
         </p>
         <div class="action-row" style="margin-top: 12px;">

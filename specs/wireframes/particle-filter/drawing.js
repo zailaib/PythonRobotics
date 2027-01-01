@@ -585,6 +585,12 @@
     drawWorldGrid(ctx, view, 1, 1, 3.2);
 
     const bPt = view.toPt([ch3.beacon.x, ch3.beacon.y]);
+    const trueY = 2.0;
+    const trueX = ch3.beacon.x - Math.sqrt(ch3.beacon.measured_d ** 2 - trueY ** 2);
+    const truePt = [trueX, trueY];
+    const truePrevPt = [trueX - 0.28, trueY - 0.08];
+    const pTruePrev = view.toPt(truePrevPt);
+    const pTrue = view.toPt(truePt);
     const rObsPx = ch3.beacon.measured_d * view.scale;
     const sigmaPx = DATA.params.q_range_sigma * view.scale;
 
@@ -688,6 +694,31 @@
       });
     });
 
+    // 真身先走一步，信标读数来自这个新位置；上一拍真身用虚影表示。
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(view.left, view.top, view.width, view.height);
+    ctx.clip();
+    ctx.globalAlpha = 0.5;
+    ctx.fillStyle = C.trueLine;
+    ctx.beginPath();
+    ctx.arc(pTruePrev.x, pTruePrev.y, 5.0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1.0;
+    drawArrowScreen(ctx, pTruePrev.x, pTruePrev.y, pTrue.x, pTrue.y, C.trueLine, 2.4, [5, 3]);
+    ctx.beginPath();
+    ctx.arc(pTrue.x, pTrue.y, 15, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(29, 78, 216, 0.5)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+    drawRobotMarker(ctx, view, truePt, 0, C.trueLine, 9.5);
+    drawPill(ctx, pTrue.x - 96, pTrue.y + 44, "真身：先走一步", {
+      color: "#ffffff",
+      bg: "#1d4ed8",
+      border: "rgba(29,78,216,0.9)",
+    });
+
     if (revealed) {
       // Show Weighted Estimate vs Unweighted Simple Mean!
       if (state.showUnweighted) {
@@ -729,7 +760,7 @@
       view.top + 18,
       revealed
         ? "气泡越大，越吻合读数：P_A 离读数只差 -0.013m，占了 91.8% 的得分！"
-        : "点击画布中的候选分身 P_A ~ P_D：谁离信标读数最近？",
+        : "真身先走一步，信标才测得 8.20m；再点候选分身看谁最吻合",
       { color: C.ink, bg: "rgba(255,255,255,0.96)" }
     );
   }

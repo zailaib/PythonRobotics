@@ -39,7 +39,7 @@
           <p class="hero-question">“当轮子里程计很飘、而激光传感器很准时，上一课盲撒出去的分身十有八九都掉在窄靶带外浪费了——能不能让每个分身先看一眼这一拍的读数，自己主动挪到靠谱的位置上？”</p>
           <p class="hero-lead">
             上一课里，每个分身只听里程计盲目试走，看到老路标时只改路标的 <code>2×2</code> 小账本、绝不挪动自己的车位。一旦传感器很准或算力只够开寥寥几个分身，盲撒分身就会大面积脱靶作废。
-            本课在上一课骨架上只加一步：给每个分身记一张自己的 <code>3×3</code> 车位不确定范围，看到老路标时按<strong>双方把握度比例</strong>把分身的车位和车头主动拉向读数吻合区——哪怕只用 <code>5</code> 个分身，也能把轨迹误差压低 <strong>60.4%</strong>！
+            本课在上一课骨架上只加一步：给每个分身记一张自己的 <code>3×3</code> 车位不确定范围，看到老路标时按<strong>双方把握度比例</strong>（范围越窄，把握度越大）把分身的车位和车头主动拉向读数吻合区——哪怕只用 <code>5</code> 个分身，也能把轨迹误差压低 <strong>60.4%</strong>！
           </p>
           <div class="hero-actions">
             <button class="button primary" type="button" data-action="start-lesson">开始导学</button>
@@ -106,9 +106,7 @@
         <div class="strip-item">
           <span class="strip-label">先修与姊妹课</span>
           <p>
-            如果对“为什么传感器越准盲撒越脱靶、为什么把方差倒过来变成把握度就能直接相加、距离与方向差怎样反推车怎么动”还不熟，先过
-            <a class="inline-link" href="../precision-proposal/index.html">第 11.5 课：把握度相加与观测牵引</a>。
-            本课紧接 <a class="inline-link" href="../fastslam1/index.html" data-external="true">第 11 课：FastSLAM 1.0</a>（拆账基础见
+            本课紧接 <a class="inline-link" href="../fastslam1/index.html" data-external="true">第 11 课：FastSLAM 1.0</a>，第 1–3 章会就地补齐“先看读数再落脚、距离/方向反推车位、把握度相加”的直觉（拆账基础见
             <a class="inline-link" href="../conditional-independence/index.html">第 10.5 课</a>；全部课程见
             <a class="inline-link" href="../index.html">20 课算法地图</a>）。
           </p>

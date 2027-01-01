@@ -54,8 +54,8 @@
     {
       id: "importance_weight",
       shortTitle: "谁更吻合，谁的话语权更大",
-      title: "谁猜的距离更准，谁的话语权更大",
-      question: "信标 L0 说“离我 8.20 米”。几个候选分身各自猜了不同位置，怎样判断谁离这个读数最近，再把位置合起来？",
+      title: "真身先走一步，再看谁猜的距离更准",
+      question: "真身先走一步后，信标 L0 说“离我 8.20 米”。几个候选分身各自猜了不同位置，怎样判断谁离这个读数最近，再把位置合起来？",
       hint: "绿色虚线弧标出离 L0 恰好 8.20 米的位置——点击画布上最贴近它的候选分身。",
       check: {
         prompt: "同一拍同时看到多颗信标的距离时，为什么一个分身必须同时接近所有信标的距离，而不能只看其中一颗？",
@@ -614,17 +614,22 @@
 
     setScene({
       kicker: "更新步 · 按距离吻合度打分",
-      title: "信标说离它 8.20 米：哪个分身最可能？",
-      caption: "绿色虚线弧及柔光带标出离 L0 恰好 8.20±0.20 米的范围。",
+      title: "真身先走一步，信标才说离它 8.20 米：哪个分身最可能？",
+      caption: "绿色虚线弧及柔光带标出离 L0 恰好 8.20±0.20 米的范围；蓝色真身先走一步，信标才从它的新位置读到这个距离。",
       legend: [
         { swatch: "swatch-range", label: "离 L0 8.20m 的可能位置" },
         { swatch: "swatch-particle", label: "候选分身（点击画布选择）" },
         { swatch: "swatch-pf", label: "按吻合度合成的估计" },
+        { swatch: "swatch-true", label: "真身（这一拍先走了一步）" },
       ],
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("直接点击左侧画布中的候选分身（或下方按钮），预测谁离这颗信标的读数最近，再揭示它的得分。");
+    html += purposeBlock("真身先走一步，信标才从它的新位置给出 8.20m 读数；每个分身也各自带噪走了一步，然后按自己的预测距离与这个读数比。再点击候选分身，看谁的权重最高。");
+    html += callout(
+      "neutral",
+      "<strong>顺序别反：</strong>这一拍不是真身站着不动。先让真身按真实运动走一步、各分身按带噪运动走一步，再由信标从真身的新位置测距；最后才用这个读数给分身打分。"
+    );
 
     html += `
       <div class="choice-row">
@@ -1111,6 +1116,17 @@
     else renderLesson();
   }
 
+  function openDeepLinkedChapter() {
+    const match = window.location.hash.match(/^#chapter-(\d+)$/);
+    if (!match) return;
+    const index = Number(match[1]) - 1;
+    if (!Number.isInteger(index) || index < 0 || index >= CHAPTERS.length) return;
+    appState.mode = "lesson";
+    appState.chapterIndex = index;
+    syncModeUI();
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+
   /* ---------- Canvas Direct Hit-Testing (Chapter 3) ---------- */
 
   dom.sceneCanvas.addEventListener("mousemove", (ev) => {
@@ -1347,7 +1363,9 @@
     if (appState.mode === "overview") renderOverview();
     else renderLesson();
   });
+  window.addEventListener("hashchange", openDeepLinkedChapter);
 
   renderStaticLists();
   syncModeUI();
+  openDeepLinkedChapter();
 })();

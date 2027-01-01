@@ -118,7 +118,7 @@
       svgText(92, 43, "树 A（手抖 ±0.3m）", { cls: "point-label", fill: C.green }),
       svgText(268, 43, "邮筒 B（手抖 ±0.3m）", { cls: "point-label", fill: C.amber }),
       svgText(180, 122, "无连线：改 A 不影响 B", { cls: "chart-note", fill: C.teal }),
-      svgText(180, 217, "脚印 O 钉死已知（误差 = 0）", { cls: "chart-note", fill: C.blue }),
+      svgText(180, 217, "观测点 O 已知（误差 = 0）", { cls: "chart-note", fill: C.blue }),
     ].join("");
   }
 
@@ -134,12 +134,12 @@
       `<circle cx="74" cy="76" r="4.5" fill="#94a3b8" />`,
       `<circle cx="232" cy="76" r="4.5" fill="#94a3b8" />`,
       `<circle cx="152" cy="184" r="6" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="3 3" />`,
-      svgText(134, 204, "真脚印", { cls: "chart-soft", anchor: "end" }),
+      svgText(134, 204, "真实位置", { cls: "chart-soft", anchor: "end" }),
 
       // Drifted observer & co-drifted landmarks (+54px shift)
       `<path d="M 158 184 L 198 184" stroke="${C.red}" stroke-width="2.2" />`,
       `<polygon points="203,184 195,179 195,189" fill="${C.red}" />`,
-      svgText(180, 173, "脚下偏 +1m", { cls: "chart-note", fill: C.red, size: "9.5" }),
+      svgText(180, 173, "位置偏了 +1m", { cls: "chart-note", fill: C.red, size: "9.5" }),
 
       line(206, 184, 128, 76, "measure-line", `stroke="${C.green}"`),
       line(206, 184, 286, 76, "measure-line", `stroke="${C.amber}"`),
@@ -167,13 +167,13 @@
     const el = $("scene-curse-svg");
     if (!el) return;
     const bars = [
-      { label: "猜 1 个量", sub: "仅 1 维", pct: 33.33, frac: "1 / 3", col: C.teal },
-      { label: "猜 2 个量", sub: "平面点", pct: 11.11, frac: "1 / 9", col: C.blue },
-      { label: "猜 4 个量", sub: "车+1路标", pct: 1.23, frac: "1 / 81", col: C.amber },
-      { label: "猜 8 个量", sub: "车+3路标", pct: 0.015, frac: "1 / 6561", col: C.red },
+      { label: "猜 1 个量", sub: "1 个未知数", pct: 33.33, frac: "1 / 3", col: C.teal },
+      { label: "猜 2 个量", sub: "车的位置（2 个数）", pct: 11.11, frac: "1 / 9", col: C.blue },
+      { label: "猜 4 个量", sub: "车 + 1 个路标", pct: 1.23, frac: "1 / 81", col: C.amber },
+      { label: "猜 8 个量", sub: "车 + 3 个路标", pct: 0.015, frac: "1 / 6561", col: C.red },
     ];
     let out = `<rect x="18" y="16" width="324" height="218" rx="12" fill="#fbfdff" />`;
-    out += svgText(180, 38, "假定单维盲猜撞进好区间的概率 = 1/3", {
+    out += svgText(180, 38, "只猜 1 个数时，猜进靠谱范围的机会 = 1/3", {
       cls: "chart-note",
       fill: C.inkSoft,
     });

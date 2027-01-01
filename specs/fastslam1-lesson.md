@@ -18,7 +18,7 @@
 FastSLAM 1.0（Montemerlo 等人提出）是总认知顺序中的 **第 11 课**，直接汇合了 [第 8 课：粒子滤波](wireframes/particle-filter/index.html) 的“分身群”与 [第 10 课：EKF-SLAM](wireframes/ekf-slam/index.html) 的“无地图、无 GPS 边走边建图”：
 
 - 在第 10 课中，车和所有路标绑在同一张大表里：路标达到成千上万颗时，每看一眼路牌都要把数亿个交叉格重算一遍，而且单个椭圆很难承受剧烈偏转或多假设模糊；
-- 在第 8 课中，一群分身不怕转弯和多峰分布，但如果直接让分身在“车位 + 上千颗路标”的高维空间里随机撒点硬猜，命中率会瞬间归零。
+- 在第 8 课中，一群分身不怕转弯和多峰分布，但如果让分身把“车位 + 上千颗路标”放在一起随机猜，几乎猜不中。
 
 **首读原则（第一性原理优先）**：不在一开头堆砌 `Rao-Blackwell 因式分解`、`class Particle`、`update_kf_with_cholesky` 等术语或源码名，而是先顺着 [第 10.5 课：条件独立与拆账](conditional-independence-bridge-lesson.md) 的物理直觉发问：
 
@@ -30,6 +30,8 @@ FastSLAM 1.0（Montemerlo 等人提出）是总认知顺序中的 **第 11 课**
 - **小账本记路标**：在每个分身内部，每颗路标只需单独记一张互不相连的 `2×2` 位置小账本；重看老路标时按“距离 + 相对方向”吻合度给分身打分，分身分化过大时按分数比例把高分分身连同它的整本小账本一起复制成新名额。
 
 > 这里说的“车路已知”不是机器人知道真实轨迹，也不是所有分身共享一条路线；它只表示某一个分身内部把该分身采样出的整条路线当作已知条件。不同分身有不同车路，真实路线仍未知。
+
+> 意会：每个分身像带着一台“假 GPS”，先猜定一条完整路线，路标才各算各的；假 GPS 是采样假设，不是真值。
 
 课程按认知负担由低到高拆为六章：
 
@@ -43,7 +45,7 @@ FastSLAM 1.0（Montemerlo 等人提出）是总认知顺序中的 **第 11 课**
 ### 1.2 先修
 
 - 建议先完成 [第 10 课：EKF-SLAM](wireframes/ekf-slam/index.html) 与 [第 8 课：粒子滤波](wireframes/particle-filter/index.html)；
-- 如果对“共同原因造成耦合、按住车路恢复独立、为什么不能高维盲猜”还不熟，先过 [第 10.5 课：条件独立与拆账](conditional-independence-bridge-lesson.md)。
+- 如果对“共同原因造成耦合、按住车路恢复独立、为什么不能把所有未知量放在一起猜”还不熟，先过 [第 10.5 课：条件独立与拆账](conditional-independence-bridge-lesson.md)。
 
 ### 1.3 学完后应该能够
 
@@ -89,6 +91,6 @@ FastSLAM 1.0（Montemerlo 等人提出）是总认知顺序中的 **第 11 课**
 
 ## 3. 概览页与六章结构摘要
 
-概览页采用四张平实卡片（**解决什么问题 / 算法目标 / 核心思想 / 硬前提、假设与性能边界**），首屏不出现源码函数名与复杂概率式；先修区直连 [第 10.5 课：条件独立与拆账](wireframes/conditional-independence/index.html)、[第 10 课：EKF-SLAM](wireframes/ekf-slam/index.html) 与 [第 8 课：粒子滤波](wireframes/particle-filter/index.html)，下一步衔接 [第 11.5 课：把握度相加与观测牵引](wireframes/precision-proposal/index.html)、[第 12 课：FastSLAM 2.0](wireframes/fastslam2/index.html) 与 [第 13 课：图优化 SLAM](wireframes/graph-slam/index.html)。全零起点初始化、前 3 秒原地预热与源码函数对应表置于折叠说明栏。
+概览页采用四张平实卡片（**解决什么问题 / 算法目标 / 核心思想 / 硬前提、假设与性能边界**），首屏不出现源码函数名与复杂概率式；先修区直连 [第 10.5 课：条件独立与拆账](wireframes/conditional-independence/index.html)、[第 10 课：EKF-SLAM](wireframes/ekf-slam/index.html) 与 [第 8 课：粒子滤波](wireframes/particle-filter/index.html)，下一步衔接 [第 12 课：FastSLAM 2.0](wireframes/fastslam2/index.html) 与 [第 13 课：图优化 SLAM](wireframes/graph-slam/index.html)。全零起点初始化、前 3 秒原地预热与源码函数对应表置于折叠说明栏。
 
 六章交互与理解检查均遵循“先看现象与几何关系 → 自己判断或点选 → 揭示真实数值与三层为什么 → 可选折叠深入源码与公式 → 无黑话理解检查”，在最后一章收束为“FastSLAM 1.0 的四句话”规则卡。

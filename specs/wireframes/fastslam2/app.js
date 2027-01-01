@@ -566,7 +566,7 @@
     });
 
     let html = questionHtml(index);
-    html += purposeBlock("开关“锚点观测约束弧带”与“按把握度拉回结果”，看清两份带误差的线索怎样折中合成更准的新车位。");
+    html += purposeBlock("把握度就是“有多确定”：范围越窄，把握度越大。开关“锚点观测约束弧带”与“按把握度拉回结果”，看清两份带误差的线索怎样折中合成更准的新车位。");
 
     html += `
       <div class="toggle-row">
@@ -839,7 +839,7 @@
         </ol>
         <p class="next-lesson">
           <strong>衔接与下一步：</strong><br>
-          • 回看概念桥：<a class="inline-link" href="../precision-proposal/index.html">第 11.5 课：把握度相加与观测牵引</a> · 姊妹前课：<a class="inline-link" href="../fastslam1/index.html" data-external="true">第 11 课：FastSLAM 1.0</a><br>
+          • 姊妹前课：<a class="inline-link" href="../fastslam1/index.html" data-external="true">第 11 课：FastSLAM 1.0</a><br>
           • 直接下一步：先走 <a class="inline-link" href="../spring-graph/index.html">第 12.5 课：橡皮筋网络、钉死起点与局部稀疏</a>，再进 <a class="inline-link" href="../graph-slam/index.html" data-external="true">第 13 课：图优化 SLAM (Graph-Based SLAM)</a>（保留全部历史脚印，让重逢观测把整条旧轨迹一次性绷直）<br>
           • 全局总览：返回 <a class="inline-link" href="../index.html">20 门算法学习地图</a>
         </p>

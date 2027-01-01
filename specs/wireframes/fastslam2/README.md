@@ -1,6 +1,6 @@
 # FastSLAM 2.0 观测引导分身同时定位与建图 · 可点击交互线框
 
-本目录是第 12 课（M4 里程碑第 3 课）**FastSLAM 2.0 观测引导分身同时定位与建图**的自包含前端交互线框，配套课程脚本见 [`../../fastslam2-lesson.md`](../../fastslam2-lesson.md)，前置概念桥见 [`../precision-proposal/index.html`](../precision-proposal/index.html)。
+本目录是第 12 课（M4 里程碑第 3 课）**FastSLAM 2.0 观测引导分身同时定位与建图**的自包含前端交互线框，配套课程脚本见 [`../../fastslam2-lesson.md`](../../fastslam2-lesson.md)。
 
 ## 文件说明
 

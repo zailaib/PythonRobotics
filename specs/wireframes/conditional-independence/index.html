@@ -37,7 +37,7 @@
         <h1 id="bridge-title">两颗毫不相干的路标，<br>为什么会绑在一起、又怎样拆开？</h1>
         <p class="hero-lead">
           路边的树和邮筒各自钉在地上，本来互不相干；可在边走边画地图时，它们的估计误差却总是同进同退，把账本越绑越大。
-          这座桥只看清一件事：它们扯上关系，只因为你是从<strong>同一个没站准的位置</strong>去量它们的；一旦假定立足点已经固定，两颗路标立刻各算各的。
+          这座桥只看清一件事：它们扯上关系，只因为<strong>量它们的时候，车自己的位置也没拿准</strong>——起点是已知的，但车开动后只能靠里程计推算，位姿误差会一路累积；一旦把量它们时的那条路线当作已知条件，两颗路标立刻各算各的。
         </p>
         <div class="hero-actions">
           <a class="button primary" href="#step-1">先看误差为什么会绑在一起</a>
@@ -51,13 +51,13 @@
           <li>
             <a href="#step-1">
               <span class="station-number">01</span>
-              <span class="station-text"><strong>为什么会绑在一起</strong><small>共同立足点偏差与盲猜困境</small></span>
+              <span class="station-text"><strong>为什么会绑在一起</strong><small>位置不准，为什么不能一起猜</small></span>
             </a>
           </li>
           <li>
             <a href="#step-2">
               <span class="station-number">02</span>
-              <span class="station-text"><strong>给定共同原因就拆开</strong><small>条件独立：斩断唯一的共同原因</small></span>
+              <span class="station-text"><strong>知道位置，误差就互不影响</strong><small>位置已知后，两颗目标各算各的</small></span>
             </a>
           </li>
           <li>
@@ -82,24 +82,28 @@
         <div>
           <p class="eyebrow">第 1 组图 · 耦合从哪里来</p>
           <h2 id="step-1-title">树和邮筒各自静止，为什么画出来的误差会同进同退？</h2>
-          <p class="step-question">明明是两次分开的测量，是什么把两颗路标绑在了同一根绳上？又为什么不能干脆靠撒点硬猜全部坐标？</p>
+          <p class="step-question">明明是两次分开的测量，是什么把两颗路标绑在了同一根绳上？又为什么不能把所有坐标放在一起猜？</p>
         </div>
       </header>
 
       <div class="step-copy scene-lead">
         <p>
-          先从最朴素的常识出发：你拿尺子量左边的树 A，再转身量右边的邮筒 B，两次手抖本来互不影响。
-          真正让 A 和 B 在账本里死死绑住的，不是尺子，而是<strong>你自己脚下没站准</strong>。
+          先从最朴素的常识出发：你拿尺子量左边的树 A，再转身量右边的邮筒 B，两次测量各有误差，互不影响。
+          真正让 A 和 B 在账本里死死绑住的，不是尺子，而是<strong>量它们的时候，你自己脚下没站准</strong>。
         </p>
+        <div class="inline-note">
+          <strong>别和“起点已知”搞混：</strong>第 10、11 课的共同前提是出发时起点位置与朝向已知，不是说每一刻的位置都准。
+          车开起来后只能靠里程计推算，位置和角度的误差会一路累积；这里说的“没站准”，指的是<strong>量到路标那一刻</strong>车自己的位姿已经不确定，不是起点不知道。
+        </div>
       </div>
 
       <div class="scene-grid">
         <article class="scene-card">
-          <p class="scene-kicker">场景 1 · 脚印钉死时</p>
-          <h3>两次测量手抖，本来互不传染</h3>
-          <svg id="scene-fixed-svg" class="scene-svg" viewBox="0 0 360 250" role="img" aria-label="站在固定已知的脚印上分别测量左边的树 A 和右边的邮筒 B，两团小误差各自独立，没有连线"></svg>
+          <p class="scene-kicker">场景 1 · 位置完全已知时</p>
+          <h3>两次测量各有误差，互不影响</h3>
+          <svg id="scene-fixed-svg" class="scene-svg" viewBox="0 0 360 250" role="img" aria-label="站在固定且已知的位置上分别测量左边的树 A 和右边的邮筒 B，两团小误差各自独立，没有连线"></svg>
           <p class="scene-caption">
-            如果脚下位置完全确定，量 A 时手抖偏远 10 厘米，不会让量 B 也偏远。知道 A 的真位置，并不会帮你把 B 改得更准。
+            如果站在哪里完全确定，量 A 时偏了 10 厘米，不会让量 B 也跟着偏。知道 A 的真位置，也不会让 B 更准。
           </p>
         </article>
 
@@ -113,17 +117,17 @@
         </article>
 
         <article class="scene-card">
-          <p class="scene-kicker">场景 3 · 全靠撒点盲猜</p>
+          <p class="scene-kicker">场景 3 · 把所有未知量一起猜</p>
           <h3>未知量一多，一起猜中几乎不可能</h3>
-          <svg id="scene-curse-svg" class="scene-svg" viewBox="0 0 360 250" role="img" aria-label="随着同时盲猜的未知数从 1 个增加到 2 个、4 个、8 个，随机撒点同时落入靠谱区间的命中率从三分之一断崖跌到六千五百六十一分之一"></svg>
+          <svg id="scene-curse-svg" class="scene-svg" viewBox="0 0 360 250" role="img" aria-label="随着一起猜的未知数从 1 个增加到 2 个、4 个、8 个，同时猜中的机会从三分之一降到六千五百六十一分之一"></svg>
           <p class="scene-caption">
-            那能不能不用大表，把“人 + 所有目标”合在一起撒分身盲猜？假定猜准 1 个数的机会是 1/3，同时猜准 2 个是 1/9，猜准 8 个只剩 1/6561——几十颗路标就会全军覆没。
+            那能不能不用大表，把“观测者的位置 + 所有目标的坐标”放在一起猜？假定猜准 1 个数的机会是 1/3，同时猜准 2 个是 1/9，猜准 8 个只剩 1/6561——目标一多，就几乎猜不中。
           </p>
         </article>
       </div>
 
       <p class="takeaway">
-        <strong>先抓第一性原理：</strong>大表之所以稠密，是因为“我站在哪”不确定，把所有目标串成了蚂蚱；而全靠撒点之所以失败，是因为不能拿骰子同时猜成百上千个坐标。
+        <strong>简单说：</strong>大表之所以稠密，是因为量测时“我站在哪”不确定（起点已知，车走起来后会漂），把所有目标的误差绑在了一起；而把所有未知量放在一起猜之所以不行，是因为要同时猜中成百上千个坐标，几乎做不到。
       </p>
     </section>
 
@@ -131,8 +135,8 @@
       <header class="step-head">
         <span class="step-index" aria-hidden="true">02</span>
         <div>
-          <p class="eyebrow">第 2 组图 · 先用一次站位</p>
-          <h2 id="step-2-title">先用一次站位：共同原因给定后，两颗目标的误差立刻断开</h2>
+          <p class="eyebrow">第 2 组图 · 把位置定住</p>
+          <h2 id="step-2-title">把位置定住，两颗目标的误差就不再互相影响</h2>
           <p class="step-question">把“立足点未知”切换成“假定立足点固定”，右边那团斜着的联合误差会发生什么变化？</p>
         </div>
       </header>
@@ -150,7 +154,7 @@
           </div>
 
           <div class="inline-note">
-            <strong>先说明一个简化：</strong>这里先画“一次站位 x”，是为了看清共同原因。
+            <strong>先说明一个简化：</strong>这里先假设“站在某个位置，而且这个位置已知”，是为了看清共同原因。
             在完整 SLAM 里，共同原因要给定的是<strong>整条路线 x<sub>1:t</sub></strong>，不是只看当前一帧位置；
             只固定当前位姿，不能保证过去累积的误差耦合都被切断。第 3 组图才把它变成“路线”，第 11 课用粒子群表示路线的多种可能。
           </div>
@@ -203,7 +207,7 @@
         <div>
           <p class="eyebrow">第 3 组图 · 混合拆账</p>
           <h2 id="step-3-title">没人告诉真路线怎么办？让分身管路线，小卡片管路标</h2>
-          <p class="step-question">现实里观测者的真路线并不知道——怎样既避开高维盲猜，又用上“按住路线就能拆账”的好处？</p>
+          <p class="step-question">现实里不知道车的真实路线——怎样既不用把所有未知量一起猜，又能用上“知道路线就能拆账”的好处？</p>
         </div>
       </header>
 
@@ -223,8 +227,12 @@
             <strong>“车路已知”是什么：</strong>不是机器人知道了真实轨迹，也不是所有分身共用一条路线；它只表示<strong>某一个分身</strong>假设的整条路线在该分身内部被当作已知条件。不同分身有不同车路，真实路线仍然未知。
           </div>
 
+          <div class="inline-note">
+            <strong>再意会一下：</strong>每个分身都带着一台“假 GPS”，上面写着它自己猜的一条完整路线；路线定了，两颗路标才各算各的。这个“独立”只在这台假 GPS 的路线下成立，不是额外假设路标天生独立；把所有假 GPS 混起来看，两颗路标仍然相关。EKF 没有这台假 GPS，路线的不确定直接留在大表里。
+          </div>
+
           <ul class="plain-list">
-            <li><strong>不再高维盲猜：</strong>分身只需要猜车自己的平面位置与朝向（3 个数），不管地图里有 10 颗还是 10,000 颗目标，分身空间的维度都不变。</li>
+            <li><strong>不用把所有未知量一起猜：</strong>分身只需要猜车自己的平面位置与朝向（3 个数）；地图里有 10 颗还是 10,000 颗目标，分身要猜的个数都一样。</li>
             <li><strong>看一眼只改一张卡：</strong>某个分身看到 3 号目标时，只需更新自己手里第 3 张 <code>2×2</code> 小卡片（4 个数），其余 9,999 张小卡一字不动。</li>
             <li><strong>靠打分选出对的路线：</strong>哪个分身假定的路线更接近真相，它手里小卡片预测的读数就更准、得分更高，下一拍就多复制几份。</li>
           </ul>
@@ -233,7 +241,7 @@
             <summary>为什么文献里把它叫做“Rao-Blackwell 化”？</summary>
             <div class="formal-summary">
               <p>
-                统计学家 Rao 与 Blackwell 证明过一条朴素原则：在一堆未知量里，<strong>凡是能在给定少数变量后用公式算清的部分，就别再拿随机撒点去硬猜</strong>——只对非猜不可的那一小部分撒点，其余部分直接用解析公式维护，方差更小、效率高得多。
+                统计学家 Rao 与 Blackwell 证明过一条朴素原则：在一堆未知量里，<strong>凡是能在给定少数变量后用公式算清的部分，就别再靠随机猜</strong>——只对非猜不可的那一小部分撒点，其余部分直接用解析公式维护，方差更小、效率高得多。
               </p>
             </div>
           </details>
@@ -275,7 +283,7 @@
         <div class="premise-grid">
           <article>
             <h3>共同前提</h3>
-            <p>起点位置与朝向已知；路标是静止的点特征；运动/观测模型与噪声模型已知；都是在线估计。</p>
+            <p>起点位置与朝向已知（出发时；车开动后靠里程计推算，位姿误差会累积）；路标是静止的点特征；运动/观测模型与噪声模型已知；都是在线估计。</p>
           </article>
           <article>
             <h3>EKF-SLAM · 第 10 课</h3>
@@ -298,7 +306,7 @@
             拆账之所以精确成立，全靠“除了车走过的整条路线之外，各目标之间再没有别的共同变数”。一旦这个前提破了，或者分身没撒对地方，小卡片也会出问题：
           </p>
           <ul class="plain-list">
-            <li><strong>目标之间不能另有隐形纽带：</strong>如果两盏灯装在同一辆移动推车上一起走，哪怕你自己的脚印钉得死死的，两盏灯的位置误差依然绑在一起，拆不成独立卡片。</li>
+            <li><strong>目标之间不能另有隐形纽带：</strong>如果两盏灯装在同一辆移动推车上一起走，哪怕你脚下的位置完全确定，两盏灯的位置误差依然绑在一起，拆不成独立卡片。</li>
             <li><strong>分身群必须盖住真路线：</strong>每张小卡片算的都是“<em>假如这条路线成立</em>，目标在哪”。如果所有分身的路线假设都偏了，再精致的小卡片也会整本偏掉。</li>
             <li><strong>相关性转存到了“分身与账本的绑定”里：</strong>虽然单个分身内部没有跨目标连线，但不同分身拿着不同的整套卡片；按分数复制分身时，必须<strong>把整套卡片独立复制一份</strong>，多次复制后早期老卡片的多样性也会逐渐同源。</li>
           </ul>
